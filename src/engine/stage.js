@@ -1,0 +1,528 @@
+/* =========================================================================
+   Stage — renderer, environment, water, lighting, camera, model loading
+   ========================================================================= */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CameraSpring } from './spring.js';
+
+const THREE_VERSION = '0.160.0';
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// High quality (ambient occlusion, real glass) on desktops; phones get the lighter path.
+// Override with ?quality=high or ?quality=low (high also turns off automatic downgrading).
+const QUALITY_PARAM = new URLSearchParams(location.search).get('quality');
+export const HIGH_QUALITY = QUALITY_PARAM ? QUALITY_PARAM === 'high' : !matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+const ADAPTIVE = QUALITY_PARAM !== 'high';
+
+export function createStage(container) {
+  /* ---------- Renderer ---------- */
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  // Frames still to draw; see "render on demand" below
+  let dirty = 3;
+  let interior = false, pendingExteriorLimits = false;   // interior camera mode (see setInterior)
+  const invalidate = (frames = 2) => { dirty = Math.max(dirty, frames); };
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 600);
+  camera.position.set(13, 5.5, 13);
+
+  /* ---------- Environment (reflections) ---------- */
+  // Built-in room light first (instant); a studio HDRI replaces it when loaded.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  let hdriLoaded = false, hdrEquirect = null;
+  async function setEnvironment(url) {
+    if (!url) return;
+    try {
+      // .hdr directly, or packed as JSON (scripts/pack-web.mjs) for hosts that only serve web types
+      // Packed as JSON: decode in place (no blob:/data: URLs — some hosts block them)
+      let hdr;
+      if (/\.json$/i.test(url)) {
+        const j = await (await fetch(url)).json();
+        const bytes = base64ToBytes(j.data);
+        const t = new RGBELoader().parse(bytes.buffer);
+        hdr = new THREE.DataTexture(t.data, t.width, t.height, THREE.RGBAFormat, t.type);
+        hdr.colorSpace = THREE.LinearSRGBColorSpace;
+        hdr.minFilter = hdr.magFilter = THREE.LinearFilter;
+        hdr.generateMipmaps = false; hdr.flipY = true; hdr.needsUpdate = true;
+      } else {
+        hdr = await new RGBELoader().loadAsync(url);
+      }
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      const env = pmrem.fromEquirectangular(hdr).texture;
+      hdrEquirect?.dispose();
+      hdrEquirect = hdr;                       // kept for the path tracer (photo mode)
+      scene.environment?.dispose?.();
+      scene.environment = env;
+      hdriLoaded = true;
+      setTheme(themeNow);
+    } catch (err) { console.warn('[stage] HDRI failed, keeping room light', err); }
+  }
+
+  /* ---------- Post-processing: MSAA + ambient occlusion + tone mapping ---------- */
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType, samples: HIGH_QUALITY ? 4 : 2,
+  }));
+  composer.addPass(new RenderPass(scene, camera));
+  let gtao = null;
+  if (HIGH_QUALITY) {
+    gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16 });
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
+    gtao.blendIntensity = 0.85;
+    composer.addPass(gtao);
+  }
+  composer.addPass(new OutputPass());
+
+  /* ---------- Lights ---------- */
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 0.6);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff4e5, 2.2);
+  sun.position.set(12, 18, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun);
+
+  /* ---------- Water ---------- */
+  const waterNormals = makeWaterNormalMap();
+  waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
+  waterNormals.repeat.set(160, 160);
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: 0x05080c, roughness: 0.18, metalness: 0.0,
+    normalMap: waterNormals, normalScale: new THREE.Vector2(0.12, 0.12),
+    envMapIntensity: 1.1,
+  });
+  waterMat.name = 'SYS_Water';
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), waterMat);
+  water.rotation.x = -Math.PI / 2;
+  water.receiveShadow = true;
+  scene.add(water);
+
+  scene.fog = new THREE.Fog(0x000000, 40, 160);
+
+  /* ---------- Studio floor (no water): invisible ground that only shows the shadow ---------- */
+  const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  floor.visible = false;
+  scene.add(floor);
+  // Soft blurred contact shadow under the hull (like a studio render), sized in setModel()
+  const blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), color: 0x000000, transparent: true, depthWrite: false, opacity: 0.5 });
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), blobMat);
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.004; blob.renderOrder = -1; blob.visible = false;
+  scene.add(blob);
+
+  let sceneKind = 'water', themeNow = 'dark';
+  const studioBg = { dark: studioGradient(true), light: studioGradient(false) };
+  function setScene(kind) {
+    sceneKind = kind === 'studio' ? 'studio' : 'water';
+    const studio = sceneKind === 'studio';
+    water.visible = !studio;
+    floor.visible = studio;
+    blob.visible = studio;
+    scene.fog.near = studio ? 1e4 : 40;
+    scene.fog.far = studio ? 2e4 : 160;
+    boatRoot.position.set(0, 0, 0); boatRoot.rotation.set(0, 0, 0);
+    setTheme(themeNow);
+  }
+
+  /* ---------- Controls ---------- */
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 5;
+  controls.maxDistance = 42;
+  controls.maxPolarAngle = Math.PI * 0.48;   // stay above the water line
+  controls.target.set(0, 1.6, 0);
+  controls.enablePan = true;
+  controls.screenSpacePanning = true;
+
+  const camSpring = new CameraSpring(camera, controls);
+  // Interruptible: the moment the user grabs the scene, the flight yields.
+  // Interruptible: grabbing the scene stops a flight where it is. A flight INTO an
+  // interior is the exception: it completes instantly, so the visitor never ends up
+  // half-way outside with interior controls (no zoom, orbit around a mid-point).
+  controls.addEventListener('start', () => (interior ? camSpring.finish() : camSpring.stop()));
+
+  /* ---------- Model root ---------- */
+  const boatRoot = new THREE.Group();
+  boatRoot.name = 'BoatRoot';
+  scene.add(boatRoot);
+
+  /* ---------- Theme ---------- */
+  function setTheme(theme) {
+    themeNow = theme;
+    const dark = theme === 'dark';
+    const bg = new THREE.Color(dark ? 0x000000 : 0xffffff);
+    // Studio: seamless radial gradient backdrop. Water: solid colour so the fog blends in.
+    scene.background = sceneKind === 'studio' ? studioBg[dark ? 'dark' : 'light'] : bg;
+    scene.fog.color.copy(bg);
+    blobMat.opacity = dark ? 0.75 : 0.42;
+    waterMat.color.set(dark ? 0x060a10 : 0x8fa4b0);
+    waterMat.roughness = dark ? 0.18 : 0.22;
+    // With the studio HDRI most light comes from the environment; the sun just casts the shadow.
+    hemi.intensity = hdriLoaded ? (dark ? 0.15 : 0.3) : (dark ? 0.45 : 0.9);
+    hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
+    sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
+    renderer.toneMappingExposure = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1);
+    floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
+    invalidate?.();
+  }
+
+  /* ---------- Resize ---------- */
+  // UI covering the canvas (side panel / bottom sheet). The boat is centred in
+  // the free area by rendering an off-centre sub-view of a smaller "full" frame.
+  const insets = { right: 0, bottom: 0 };
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight;
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(renderer.getPixelRatio());
+    composer.setSize(w, h);
+    const fw = Math.max(1, w - insets.right), fh = Math.max(1, h - insets.bottom);
+    camera.aspect = fw / fh;
+    // On narrow screens pull the camera's FOV wider so the boat fits.
+    camera.fov = lensFor(fw / fh);
+    camera.setViewOffset(fw, fh, 0, 0, w, h);
+    camera.updateProjectionMatrix();
+    invalidate?.();
+  }
+  function lensFor(aspect) { return interior ? (aspect < 0.8 ? 80 : 64) : (aspect < 0.8 ? 52 : 35); }
+  function setInsets(next) { Object.assign(insets, next); resize(); }
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  /* ---------- Loop: render on demand ----------
+     A still studio scene costs nothing: frames are drawn only while something
+     changes (camera, colour fades, textures arriving, water). Anything that
+     changes the picture from outside calls invalidate(). */
+  const clock = new THREE.Clock();
+  const tickers = new Set();       // fn(dt, t) → true while still animating
+  const lastCamPos = new THREE.Vector3(), lastCamQuat = new THREE.Quaternion();
+  controls.addEventListener('start', () => invalidate());
+
+  // Adaptive quality: if moving frames are slow, drop ambient occlusion
+  const slow = []; let lastFrame = 0;
+  function watchSpeed(now, continuous) {
+    if (!gtao?.enabled || !ADAPTIVE || document.visibilityState !== 'visible') return;
+    if (continuous && lastFrame) {
+      slow.push(now - lastFrame);
+      if (slow.length > 60) slow.shift();
+      if (slow.length === 60) {
+        const median = [...slow].sort((a, b) => a - b)[30];
+        if (median > 40) { gtao.enabled = false; console.info(`[stage] ${Math.round(median)} ms/frame — ambient occlusion off for this device`); }
+      }
+    }
+    lastFrame = now;
+  }
+
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min(clock.getDelta(), 1 / 20);
+    const t = clock.elapsedTime;
+    camSpring.update(dt);
+    // Lens eases between exterior and interior; exterior distance limits return after landing
+    const wantFov = lensFor(camera.aspect);
+    if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); invalidate(); }
+    if (pendingExteriorLimits && !camSpring.active) { controls.minDistance = EXTERIOR.min; pendingExteriorLimits = false; }
+    const moved = controls.update();
+    const water = !reducedMotion() && sceneKind === 'water';
+    if (water) {
+      waterNormals.offset.x = t * 0.004;
+      waterNormals.offset.y = t * 0.0025;
+      boatRoot.position.y = Math.sin(t * 0.7) * 0.025;
+      boatRoot.rotation.z = Math.sin(t * 0.55) * 0.004;
+      boatRoot.rotation.x = Math.sin(t * 0.43 + 1) * 0.003;
+    }
+    if (capturing || paused) return;     // a photo capture is driving the renderer / stage hidden
+    let busy = false;
+    for (const fn of tickers) if (fn(dt, t)) busy = true;
+    // Orbit damping keeps reporting "moved" for ~2 s with invisible sub-millimetre
+    // changes; only count movement you can actually see, so the view comes to rest.
+    const visibleMove = moved && (camera.position.distanceToSquared(lastCamPos) > 1e-8
+      || camera.quaternion.angleTo(lastCamQuat) > 2e-5);
+    lastCamPos.copy(camera.position); lastCamQuat.copy(camera.quaternion);
+    const animating = water || visibleMove || busy || camSpring.active;
+    if (animating || dirty > 0) {
+      photo?.cancel(now);                // any change drops the photoreal view
+      composer.render(dt);
+      watchSpeed(now, animating);
+      if (!animating) dirty--;
+    } else {
+      lastFrame = 0;
+      photo?.frame(now);                 // at rest: refine into a photoreal still
+    }
+  });
+
+  /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
+  let photo = null, capturing = false, paused = false;
+  // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
+  const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
+  const setPhoto = (p) => { photo = p; };
+  const renderBase = () => composer.render(0);
+  // Hide the stage helpers the path tracer must not see; returns a restore function
+  function hideHelpers() {
+    const list = [water, floor, blob].map((m) => [m, m.visible]);
+    list.forEach(([m]) => (m.visible = false));
+    return () => list.forEach(([m, v]) => (m.visible = v));
+  }
+  // Saved images: landscape 3:2 photo, standard lens, no panel offset; returns an end function
+  const CAPTURE_ASPECT = 3 / 2;
+  function frameForCapture(width) {
+    const height = Math.round(width / CAPTURE_ASPECT);
+    camera.clearViewOffset();
+    camera.aspect = CAPTURE_ASPECT; camera.fov = lensFor(CAPTURE_ASPECT);
+    camera.updateProjectionMatrix();
+    return height;
+  }
+  function beginCapture(width) {
+    capturing = true;
+    const pr = renderer.getPixelRatio();
+    const height = frameForCapture(width);
+    renderer.setPixelRatio(1); renderer.setSize(width, height, false);
+    composer.setPixelRatio(1); composer.setSize(width, height);
+    return () => { renderer.setPixelRatio(pr); capturing = false; resize(); invalidate(3); };
+  }
+
+  /* ---------- Model loading ---------- */
+  // Draco decoder shipped with the app (assets/draco, from three@0.160.0) so hosts that block
+  // third-party downloads (e.g. artifact pages) still decode the model
+  const draco = new DRACOLoader().setDecoderPath(new URL('../../assets/draco/', import.meta.url).href);
+  const gltfLoader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+
+  async function loadGLB(url, onProgress) {
+    let gltf;
+    if (/\.json$/i.test(url)) {
+      // Packed glTF (scripts/pack-web.mjs): unpack the embedded geometry ourselves and parse
+      // it as an in-memory GLB, so the browser never fetches data:/blob: URLs. Textures are
+      // ordinary image files next to the model.
+      const json = await (await fetch(url)).json();
+      onProgress?.(0.6);
+      let bin = null;
+      const uri = json.buffers?.[0]?.uri;
+      if (uri?.startsWith('data:')) { bin = base64ToBytes(uri.slice(uri.indexOf(',') + 1)); delete json.buffers[0].uri; }
+      gltf = await gltfLoader.parseAsync(buildGLB(json, bin), url.slice(0, url.lastIndexOf('/') + 1));
+    } else {
+      gltf = await gltfLoader.loadAsync(url, (e) => e.total && onProgress?.(e.loaded / e.total));
+    }
+    const root = gltf.scene;
+    root.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        // Glass from Archicad usually comes as transparent; keep it from hiding things behind it.
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((m) => { if (m.transparent) m.depthWrite = false; });
+      }
+    });
+    return root;
+  }
+
+  /* Real exports: fix units/orientation, centre on X/Z, keep waterline (Y=0) as modelled.
+     transform: { units: 'm'|'cm'|'mm', rotateY: degrees, offset: [x,y,z], autoCenter: true } */
+  function normalize(object3d, t = {}) {
+    const unitScale = { m: 1, cm: 0.01, mm: 0.001 }[t.units ?? 'm'] ?? 1;
+    object3d.scale.multiplyScalar(unitScale * (t.scale ?? 1));
+    if (t.rotateY) object3d.rotation.y += THREE.MathUtils.degToRad(t.rotateY);
+    object3d.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object3d);
+    if (t.autoCenter !== false && !box.isEmpty()) {
+      const c = box.getCenter(new THREE.Vector3());
+      object3d.position.x -= c.x; object3d.position.z -= c.z;
+    }
+    // ground: stand the boat on y = 0 (studio scene, no waterline). Optional CFG_ parts
+    // (motor, ladders) are ignored so hiding them never leaves the boat hovering.
+    if (t.ground && !box.isEmpty()) {
+      object3d.updateMatrixWorld(true);
+      const base = new THREE.Box3();
+      object3d.traverse((o) => {
+        if (!o.isMesh) return;
+        for (let p = o; p && p !== object3d; p = p.parent) if (/^cfg_/i.test(p.name)) return;
+        base.expandByObject(o);
+      });
+      object3d.position.y -= (base.isEmpty() ? box : base).min.y;
+    }
+    if (t.offset) object3d.position.add(new THREE.Vector3(...t.offset));
+    object3d.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(object3d).getSize(new THREE.Vector3());
+    const bottom = new THREE.Box3().setFromObject(object3d).min.y;
+    return { size: size.toArray().map((v) => +v.toFixed(2)), bottom: +bottom.toFixed(2) };
+  }
+
+  function setModel(object3d) {
+    boatRoot.clear();
+    boatRoot.add(object3d);
+    // Fit shadow camera to the model
+    const box = new THREE.Box3().setFromObject(object3d);
+    const size = box.getSize(new THREE.Vector3()).length();
+    const half = Math.max(8, size * 0.7);
+    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
+    sun.shadow.camera.updateProjectionMatrix();
+    // Contact shadow footprint: a little larger than the hull
+    const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    blob.scale.set(s.x * 1.25, s.z * 1.6, 1);
+    blob.position.set(c.x, 0.004, c.z);
+    invalidate(4); photo?.changed('geometry');
+  }
+
+  /* Interior views: preset.inside = true. The camera stands in the room and the
+     orbit becomes "look around in place" (target 10 cm ahead, no zoom/pan) with a
+     wider lens. Exterior limits come back once the flight out has landed. */
+  const EXTERIOR = { min: 5, max: 42 };
+  function setInterior(on) {
+    interior = on;
+    controls.enableZoom = !on; controls.enablePan = !on;
+    controls.minDistance = 0.01;               // relaxed during the flight
+    controls.maxDistance = on ? 100 : EXTERIOR.max;
+    pendingExteriorLimits = !on;
+    setTheme(themeNow);                        // exposure differs inside
+  }
+
+  function flyTo(preset, { instant = false } = {}) {
+    const pos = new THREE.Vector3(...preset.pos);
+    let target = new THREE.Vector3(...preset.target);
+    if (!!preset.inside !== interior) setInterior(!!preset.inside);
+    if (preset.inside) target = pos.clone().add(target.sub(pos).normalize().multiplyScalar(0.1));
+    if (instant || reducedMotion()) {
+      camera.position.copy(pos);
+      controls.target.copy(target);
+      camSpring.stop();
+    } else {
+      camSpring.to(pos, target);
+    }
+  }
+
+  /* ---------- Snapshot (PNG) ---------- */
+  function snapshot(width = 2400) {
+    const prev = { pr: renderer.getPixelRatio() };
+    const height = frameForCapture(width);   // landscape photo framing
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    composer.setPixelRatio(1);
+    composer.setSize(width, height);
+    composer.render(0);                      // same AO + anti-aliasing as on screen
+    const url = renderer.domElement.toDataURL('image/png');
+    renderer.setPixelRatio(prev.pr);
+    resize();
+    return url;
+  }
+
+  // Scene content changed (option applied, model swapped, texture arrived): tell photo mode
+  const isInterior = () => interior;
+  const sceneChanged = (kind = 'geometry') => { photo?.changed(kind); invalidate(); };
+
+  return {
+    THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, setModel, normalize, loadGLB, flyTo,
+    snapshot, tickers, setInsets, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
+    // photo mode hooks
+    setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
+  };
+}
+
+/* base64 → bytes without fetch(data:) */
+function base64ToBytes(b64) {
+  const s = atob(b64), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+/* Assemble a GLB container (JSON chunk + optional BIN chunk) in memory */
+function buildGLB(json, bin) {
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jsonLen = Math.ceil(enc.length / 4) * 4;
+  const binLen = bin ? Math.ceil(bin.length / 4) * 4 : 0;
+  const total = 12 + 8 + jsonLen + (bin ? 8 + binLen : 0);
+  const buf = new ArrayBuffer(total), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4e4f534a, true);
+  u8.set(enc, 20); u8.fill(0x20, 20 + enc.length, 20 + jsonLen);       // pad JSON with spaces
+  if (bin) {
+    const o = 20 + jsonLen;
+    dv.setUint32(o, binLen, true); dv.setUint32(o + 4, 0x004e4942, true);
+    u8.set(bin, o + 8);                                                // BIN pads with zeros
+  }
+  return buf;
+}
+
+/* Seamless studio backdrop (cyclorama look): light pool low-centre, soft vignette to the corners */
+function studioGradient(dark) {
+  const w = 1024, h = 1024;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const stops = dark
+    ? [[0, '#3a3a3d'], [0.45, '#1f1f21'], [1, '#070708']]
+    : [[0, '#f4f4f5'], [0.45, '#dedee0'], [1, '#a9a9ad']];
+  const grd = g.createRadialGradient(w * 0.42, h * 0.62, 0, w * 0.42, h * 0.62, w * 0.82);
+  for (const [o, col] of stops) grd.addColorStop(o, col);
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  // Fine noise kills 8-bit banding in the gradient
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 3; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/* Radial falloff used for the contact shadow */
+function blobTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.35, 'rgba(255,255,255,0.75)');
+  grd.addColorStop(0.7, 'rgba(255,255,255,0.22)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+
+/* Tileable procedural normal map for gentle lake ripples */
+function makeWaterNormalMap(size = 256) {
+  const h = new Float32Array(size * size);
+  const waves = [
+    [3, 1, 0.9, 0.3], [1, 4, 0.7, 1.7], [5, -2, 0.45, 2.4], [-2, 7, 0.35, 0.9],
+    [9, 3, 0.2, 4.1], [-7, -9, 0.15, 3.3], [13, -5, 0.1, 5.2],
+  ];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let v = 0;
+    for (const [fx, fy, a, ph] of waves) v += a * Math.sin(2 * Math.PI * (fx * x + fy * y) / size + ph);
+    h[y * size + x] = v;
+  }
+  const data = new Uint8Array(size * size * 4);
+  const s = 2.2;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const l = h[y * size + ((x - 1 + size) % size)], r = h[y * size + ((x + 1) % size)];
+    const d = h[((y - 1 + size) % size) * size + x], u = h[((y + 1) % size) * size + x];
+    let nx = (l - r) * s, ny = (d - u) * s, nz = 1;
+    const len = Math.hypot(nx, ny, nz); nx /= len; ny /= len; nz /= len;
+    const i = (y * size + x) * 4;
+    data[i] = (nx * 0.5 + 0.5) * 255; data[i + 1] = (ny * 0.5 + 0.5) * 255; data[i + 2] = (nz * 0.5 + 0.5) * 255; data[i + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.needsUpdate = true;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  return tex;
+}

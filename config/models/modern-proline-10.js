@@ -1,0 +1,372 @@
+/* =========================================================================
+   Modern 10 ProLine — from the order form "New Formular orders 2026.10.1.xlsx"
+     • sheet "Modern 10 ProLine"       → standard choices + optional items 1a–44
+     • sheet "Additional equipment"    → column "Modern 9/10" (items marked "–" are
+                                         not available for this size and left out)
+   All prices EUR net, version 2026.10.
+   3D link: the model (Archicad → scripts/prepare_model.py) exposes
+     MAT_Frame, MAT_Cabin_Cladding (elevation), MAT_Deck (terrace), MAT_Hull_Paint
+     (floats), MAT_Roof_Cover, CFG_Drive_Outboard, CFG_Roof_Terrace.
+   Everything else changes the price and the order summary only.
+   ========================================================================= */
+
+const NONE = { map: 'none' };
+/* CC0 PBR textures (Poly Haven, see assets/CREDITS.md). size = metres per tile;
+   floors use rotation 90 so the boards run along the boat. */
+const T = 'assets/textures/';
+const TEX = {
+  // Wooden elevation: brightened honey-oak version of synthetic_wood (scripts/brighten_texture.py)
+  woodBoards: { color: T + 'synthetic_wood_light_color.jpg', normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 1.4 },
+  // Terrace decking from the client's photos (scripts/make_deck_tex.py). rotation 0 = boards run
+  // across the boat, parallel to the cabin front, like the reference render. ~14 cm continuous planks (no butt joints).
+  deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
+  // Horizontal anthracite siding (wood-grain embossed boards with a groove between them):
+  // relief + roughness of synthetic_wood turned 90°, plain anthracite colour, ~37 cm boards
+  siding:     { normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 9.0, rotation: 90, normalScale: 1.8 },
+  aluPlate:   { normal: T + 'blue_metal_plate_normal.jpg', rough: T + 'blue_metal_plate_rough.jpg', size: 2, normalScale: 0.5 },
+  grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
+  // interior (matches the reference renders)
+  oakParquet: { color: T + 'laminate_floor_03_color.jpg', normal: T + 'laminate_floor_03_normal.jpg', rough: T + 'laminate_floor_03_rough.jpg', size: 1.3, rotation: 90 },
+  walnut:     { color: T + 'walnut_veneer_02_color.jpg', normal: T + 'walnut_veneer_02_normal.jpg', rough: T + 'walnut_veneer_02_rough.jpg', size: 1.2, rotation: 90, normalScale: 0.6 },
+  marble:     { color: T + 'marble_01_color.jpg', normal: T + 'marble_01_normal.jpg', rough: T + 'marble_01_rough.jpg', size: 1.6, normalScale: 0.4 },
+};
+const VIEW = {
+  elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },
+  terrace:   { pos: [10, 6.5, 6],     target: [3.2, 1.0, 0] },
+  floats:    { pos: [5, 1.4, 10.5],   target: [0, 0.5, 0] },
+  stern:     { pos: [-10.5, 2.6, 5.5], target: [-4.4, 0.8, 0] },
+  roof:      { pos: [8, 10, 9],       target: [-0.5, 3.0, 0] },
+};
+const TERRACE = 'roofterrace:ladder|stairs';   // either roof-terrace version
+
+const model = {
+  id: 'modern-proline-10',
+  name: 'Modern 10 ProLine',
+  tagline: '10.00 × 4.00 m · house 7.00 × 3.65 m (25.5 m²) · draught 0.40–0.50 m · CE cat. D',
+  basePrice: 107900,
+  glb: 'models/modern-proline-10.gltf.json',   // embedded glTF (scripts/pack-web.mjs); the .glb works locally too
+  scene: 'studio',
+  transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
+  cameras: {
+    exterior: { label: 'Exterior', pos: [11, 5.2, 11], target: [0, 2.0, 0] },
+    side:     { label: 'Side',     pos: [0, 2.6, 15],  target: [0, 2.0, 0] },
+    bow:      { label: 'Bow',      pos: [12, 3.5, -4], target: [0.5, 1.9, 0] },
+    top:      { label: 'Top',      pos: [0.01, 19, 0.01], target: [0, 0, 0] },
+    // inside: true → stand in the room and look around in place (wider lens)
+    // Boat A is open-plan: glass bow end at x≈3.2, kitchen block mid-north (z≈-1.2), stern rooms at x<-3.8
+    living:   { label: 'Living',   inside: true, pos: [3.02, 2.3, -0.25], target: [-3.0, 2.0, 0.1] },
+    kitchen:  { label: 'Kitchen',  inside: true, pos: [1.7, 2.32, 0.05],  target: [-0.9, 1.75, -1.35] },
+  },
+  /* Interior look from the reference renders: light oak parquet, walnut kitchen and
+     bunks, white marble worktop, white walls, grey fabric sofa, white tall cabinet. */
+  // Float-beam end caps sit flush on the white frame and flicker as a dark square
+  hiddenFaces: [{ remove: 'MAT_Hull_Paint', under: 'MAT_Frame' }],
+  fixedMaterials: [
+    { match: '^Drewno - Orzech poziomo', color: '#ece2d6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet },
+    { match: '^Drewno - (Mahoń|Orzech pionowo)', color: '#dcc6b1', roughness: 0.7, metalness: 0, textures: TEX.walnut },
+    { match: '^Kamień', color: '#ffffff', roughness: 0.35, metalness: 0, textures: TEX.marble },
+    { match: '^Tynk szlachetny|^Beton|Królewski błękit', color: '#efede9', roughness: 0.92, metalness: 0, map: 'none' },
+    { match: '^Tkanina', color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
+    { match: '^Farba - Cynober|^Plastik - Laminat', color: '#e7e5e0', roughness: 0.55, metalness: 0, map: 'none' },
+    // Roof slats over the terraces: solid black powder-coated steel (not perforated)
+    { match: '^Metal - Perforowany', color: '#1c1d1f', roughness: 0.5, metalness: 0.6, map: 'none', opaque: true },
+    // Roof outside the roof terrace always keeps the grey membrane (grass only inside the railings)
+    { match: '^MAT_Roof_Cover', color: '#c7c9ca', roughness: 0.75, metalness: 0, map: 'none' },
+  ],
+  groups: [
+    /* ---------------- Standard — choices included in the price ---------------- */
+    {
+      id: 'railings', title: 'Railings', type: 'material', target: 'MAT_Railing', camera: 'bow',
+      options: [
+        { id: 'steel',  name: 'Stainless steel 304', price: 0, color: '#d9dbdd', swatch: '#c8cbce', metalness: 1, roughness: 0.22, map: 'none' },
+        { id: 'anthra', name: 'Anthracite',          price: 0, color: '#2c2e31', metalness: 0.3, roughness: 0.45, map: 'none' },
+      ],
+    },
+    {
+      id: 'frame', title: 'Aluminium design frame', type: 'material', target: 'MAT_Frame', camera: 'exterior',
+      options: [
+        { id: 'white', name: 'White', price: 0, color: '#ecebe7', roughness: 0.4, metalness: 0.2 },
+        { id: 'black', name: 'Black', price: 0, color: '#18181a', roughness: 0.4, metalness: 0.3 },
+      ],
+    },
+    {
+      id: 'elevation', title: 'Elevation', type: 'material', target: 'MAT_Cabin_Cladding', camera: VIEW.elevation,
+      desc: 'Horizontal anthracite siding panels as standard; wooden elevation as an option.',
+      options: [
+        { id: 'steel', name: 'Siding panels · Anthracite', price: 0, color: '#3d434b', swatch: '#3d434b', metalness: 0, roughness: 0.85, textures: TEX.siding },
+        { id: 'wood',  name: 'Wooden elevation',      price: 1200, color: '#ffffff', metalness: 0, textures: TEX.woodBoards },
+      ],
+    },
+    {
+      id: 'design', title: 'Elevation design element', type: 'variant', camera: VIEW.elevation,
+      options: [
+        { id: 'white', name: 'White', price: 0 },
+        { id: 'grass', name: 'Grass', price: 0 },
+      ],
+    },
+    {
+      id: 'terrace', title: 'Terrace', type: 'material', target: 'MAT_Deck', camera: VIEW.terrace,
+      options: [
+        { id: 'composite', name: 'Composite', price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckBoards },
+        { id: 'natural',   name: 'Natural wood', price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckNatural },
+      ],
+    },
+    {
+      id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
+      desc: 'Catamaran, galvanised steel float construction, 8 × 1.2 m floats per side.',
+      options: [
+        { id: 'pe',  name: 'Polyethylene', price: 0,     color: '#202124', roughness: 0.72, metalness: 0, ...NONE },
+        { id: 'alu', name: 'Aluminium',    price: 20000, color: '#dfe3e7', swatch: '#c6cacd', metalness: 1, roughness: 0.45, textures: TEX.aluPlate },
+      ],
+    },
+    {
+      id: 'heating', title: 'Heating', type: 'variant',
+      desc: 'Wall radiators with WiFi control and a bathroom ladder heater. One to choose.',
+      options: [
+        { id: 'ac',       name: 'Air-condition', price: 0 },
+        { id: 'gas',      name: 'Gas',           price: 0 },
+        { id: 'electric', name: 'Electric',      price: 0 },
+      ],
+    },
+    {
+      id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: 'living',
+      desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
+      options: [
+        { id: 'matt',        name: 'Matt white',   price: 0,    color: '#f3f2ef', roughness: 0.9,  metalness: 0, map: 'none' },
+        { id: 'glossy',      name: 'Glossy white', price: 0,    color: '#f5f4f1', roughness: 0.06, metalness: 0, map: 'none' },
+        { id: 'mattblack',   name: 'Matt black',   price: 1700, color: '#16161a', roughness: 0.85, metalness: 0, map: 'none' },
+        { id: 'glossyblack', name: 'Glossy black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'bathset', title: 'Bathroom set', type: 'variant',
+      desc: 'Bathroom cabinet with sink: black, 50 × 50.',
+      options: [ { id: 'black', name: 'Black', price: 0 }, { id: 'gold', name: 'Gold', price: 0 } ],
+    },
+    {
+      id: 'portholes', title: 'Porthole rims in inside doors', type: 'variant',
+      options: [ { id: 'yes', name: 'Yes', price: 0 }, { id: 'no', name: 'No', price: 0 } ],
+    },
+
+    /* ---------------- Drive (form items 3 – 5) ---------------- */
+    {
+      id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
+      options: [
+        { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
+        { id: 'victron', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard'],
+          desc: 'Outboard, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
+        { id: 'electric', name: 'Electric Floating package · 15 kW', price: 26900, show: ['CFG_Drive_Outboard'],
+          desc: '15 kW electric outboard + 72 V 200 Ah LiFePO4; solar ≥3200 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
+      ],
+    },
+    {
+      id: 'console', title: 'Steering console', type: 'variant', camera: VIEW.stern,
+      desc: 'Aluminium frame design — with a floating package.',
+      options: [ { id: 'grey', name: 'Grey', price: 0 }, { id: 'white', name: 'White', price: 0 } ],
+    },
+
+    /* ---------------- Roof (form items 16 – 20) ---------------- */
+    {
+      id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
+      desc: 'Standard: fixed roof slats above the bow and aft terraces (partial shade, not watertight).',
+      options: [
+        { id: 'none',   name: 'No roof terrace', price: 0, show: [] },
+        { id: 'ladder', name: 'Roof terrace 3.5 × 3.5 m · folding rails, ladder', price: 7000, show: ['CFG_Roof_Terrace'] },
+        { id: 'stairs', name: 'Roof terrace 3.5 × 3.5 m · folding rails, comfortable stairs', price: 10000, show: ['CFG_Roof_Terrace'] },
+      ],
+    },
+    {
+      id: 'roofcover', title: 'Roof terrace surface', type: 'material', target: 'MAT_Roof_Terrace', camera: VIEW.roof,
+      desc: 'Floor inside the roof-terrace railings. Standard: light-grey PVC/TPO roofing membrane; artificial grass needs a roof terrace.',
+      options: [
+        { id: 'standard', name: 'Roofing membrane · light grey', price: 0, color: '#c7c9ca', roughness: 0.75, metalness: 0, map: 'none' },
+        { id: 'grass',    name: 'Artificial grass',           price: 1400, color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass, requires: [TERRACE] },
+      ],
+    },
+    {
+      id: 'roofx', title: 'Roof extras', type: 'extras', camera: VIEW.roof,
+      options: [
+        { id: 'slats',     name: 'Electric watertight roof slats (bow & aft)', price: 2500 },
+        { id: 'roofing',   name: 'Roof terrace roofing',              price: 3000, requires: [TERRACE], note: 'Requires a roof terrace' },
+        { id: 'steel316r', name: 'Steel 316 for roof railings & stairs', price: 0, priceLabel: '+50%', requires: [TERRACE], note: 'Requires a roof terrace' },
+        { id: 'strong1',   name: 'Stronger roof above the living room', price: 1650, excludes: ['roofx:strong2'] },
+        { id: 'strong2',   name: 'Stronger roof above the whole house', price: 3100, excludes: ['roofx:strong1'] },
+        { id: 'longroof',  name: '1 m longer front terrace roof with supports', price: 2400 },
+        { id: 'gutter',    name: 'Gutter system',                     price: 1000 },
+      ],
+    },
+
+    /* ---------------- Optional equipment ---------------- */
+    {
+      id: 'energy', title: 'Energy', type: 'extras',
+      options: [
+        { id: 'solar5',  name: 'Victron Solar 5 kWh (static)',  price: 10900, requires: ['package:static'], excludes: ['energy:solar10'],
+          desc: 'Solar ≥1600 W, Victron 5 kW 48 V inverter, 5 kWh storage, screen, meter, navigation lamps.', note: 'Static houseboats' },
+        { id: 'solar10', name: 'Victron Solar 10 kWh (static)', price: 13100, requires: ['package:static'], excludes: ['energy:solar5'],
+          desc: 'Solar ≥2400 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen, meter, navigation lamps.', note: 'Static houseboats' },
+        { id: 'land',    name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
+        { id: 'panels',  name: '2 extra solar panels',      price: 550 },
+        { id: 'storage', name: 'Added energy storage 5 kWh', price: 1900 },
+        { id: 'meter',   name: 'Electric meter',            price: 350 },
+        { id: 'navl',    name: 'Navigation lamps',          price: 500, excludes: ['energy:navbsh'] },
+        { id: 'navbsh',  name: 'Navigation lamps with BSH approval', price: 1000, excludes: ['energy:navl'] },
+      ],
+    },
+    {
+      id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
+      options: [
+        { id: 'honda',    name: 'Change engine: Honda 20 Hp',   price: 2200, requires: ['package:victron'], excludes: ['boat:mercury', 'boat:hidea'], note: 'Victron Floating package' },
+        { id: 'mercury',  name: 'Change engine: Mercury 15 Hp', price: 2200, requires: ['package:victron'], excludes: ['boat:honda', 'boat:hidea'], note: 'Victron Floating package' },
+        { id: 'hidea',    name: 'Change engine: Hidea 30 Hp',   price: 2200, requires: ['package:victron'], excludes: ['boat:honda', 'boat:mercury'], note: 'Victron Floating package' },
+        { id: 'thruster', name: 'Thruster',                     price: 8140 },
+        { id: 'navsys',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
+        { id: 'frame',    name: 'Extra frame around engine',    price: 500 },
+        { id: 'bench',    name: 'Engine enclosure — bench',     price: 2500 },
+        { id: 'bench2',   name: 'Additional engine enclosure(s) — bench', price: 1500 },
+        { id: 'opendeck', name: 'Engine construction with opening terrace', price: 1400 },
+        { id: 'consolep', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000 },
+        { id: 'cover',    name: 'Steering console cover',       price: 500 },
+        { id: 'fuelf',    name: 'Fuel filter with water separator', price: 400 },
+        { id: 'fuel100',  name: 'Fuel tank 100 l',              price: 250 },
+        { id: 'box',      name: 'Box in float (400 l)',         price: 850 },
+        { id: 'trimaran', name: 'Trimaran',                     price: 2800 },
+        { id: 'joists',   name: 'Aluminium joists under the decking', price: 1200 },
+        { id: 'woodline', name: 'Added wood line around the houseboat', price: 1500 },
+        { id: 'siderail', name: 'Side railings without floating package', price: 1400, requires: ['package:static'], note: 'Static houseboats' },
+        { id: 'steel316', name: 'Steel 316 for lower railings', price: 1000 },
+        { id: 'reg',      name: 'Polish registration documents', price: 400 },
+      ],
+    },
+    {
+      id: 'living', title: 'Interior & comfort', type: 'extras',
+      options: [
+        { id: 'bedroom',  name: 'Additional bedroom',            price: 2750 },
+        { id: 'bed',      name: 'Bedroom furnishing, double bed', price: 1000 },
+        { id: 'walls',    name: 'Design walls in bedroom (white lamels / textile / HPL)', price: 700 },
+        { id: 'japanese', name: 'Japanese design package (wallpapers, carbon panels)', price: 3000 },
+        { id: 'herring',  name: 'Herringbone flooring',          price: 500 },
+        { id: 'radiator', name: 'Design radiator',               price: 490 },
+        { id: 'slide',    name: 'Interior sliding door without porthole', price: 550 },
+        { id: 'door70',   name: 'Interior door 70 cm',           price: 450 },
+        { id: 'round',    name: 'Round stairs',                  price: 2000 },
+        { id: 'frontst',  name: 'Stairs on front terrace',       price: 850 },
+        { id: 'hook',     name: 'Outside hook for a hanging chair', price: 600 },
+        { id: 'window',   name: 'Added side window or round window', price: 1375 },
+        { id: 'glass3',   name: '3-glass windows',               price: 7000 },
+        { id: 'sauna',    name: 'Sauna for 2 persons',           price: 7700 },
+        { id: 'wheel',    name: 'Wheelchair pack (90 cm doors, walk-in shower, handles, basin)', price: 10000 },
+      ],
+    },
+    {
+      id: 'climate', title: 'Heating & climate', type: 'extras',
+      options: [
+        { id: 'ac25',    name: 'Air-condition 2.5 kW for living room', price: 3000, requires: ['heating:gas'], note: 'Only with gas heating' },
+        { id: 'canal',   name: 'Canal air-condition',           price: 3000 },
+        { id: 'pump',    name: 'Heat pump Ferroli 3.2 + 100 l warm-water tank', price: 5900 },
+        { id: 'acbed',   name: 'Added air-condition in bedroom', price: 1920 },
+        { id: 'acceil',  name: 'Air-condition hidden in ceiling', price: 1920 },
+        { id: 'diesel',  name: 'Diesel air heating',            price: 1920 },
+        { id: 'floor',   name: 'Floor heating, water system (electric / diesel)', price: 3900 },
+        { id: 'oil',     name: 'Electric oil wall heaters PURMO, 2 pcs (30% less energy)', price: 1000 },
+        { id: 'winter',  name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
+      ],
+    },
+    {
+      id: 'kitchen', title: 'Kitchen & bathroom', type: 'extras',
+      desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
+      options: [
+        { id: 'dish',     name: 'Dishwasher',                   price: 950 },
+        { id: 'micro',    name: 'Microwave',                    price: 600 },
+        { id: 'quartz',   name: 'Sintered quartz worktop, recessed sink, wall plinth', price: 2100 },
+        { id: 'gas2',     name: 'Flameless gas cooker, 2 plates', price: 490 },
+        { id: 'filter',   name: 'Drinking-water filter (reverse osmosis)', price: 1000 },
+        { id: 'wc',       name: 'Bigger wall-hung WC',          price: 700 },
+        { id: 'boiler80', name: 'Boiler 80 l',                  price: 450, excludes: ['kitchen:boiler50'] },
+        { id: 'boiler50', name: 'Boiler 50 l WiFi',             price: 450, excludes: ['kitchen:boiler80'] },
+        { id: 'thermo',   name: 'Thermostatic tap',             price: 350 },
+        { id: 'cind1',    name: 'Cinderella toilet Classic Electric', price: 5900, excludes: ['kitchen:cind2'] },
+        { id: 'cind2',    name: 'Cinderella toilet Comfort (gas or electric)', price: 6400, excludes: ['kitchen:cind1'] },
+        { id: 'shower',   name: 'Shower under the terrace',     price: 850 },
+        { id: 'sewage',   name: 'Sewage treatment plant for 4 people', price: 18000 },
+        { id: 'gasbox',   name: 'Gas bottle box, laminate anthracite', price: 800 },
+        { id: 'gasswitch',name: 'Automatic gas-bottle changeover switch', price: 450 },
+      ],
+    },
+    {
+      id: 'media', title: 'Lights, media & security', type: 'extras',
+      options: [
+        { id: 'night',    name: 'Sleeping lights in bedroom, 2 pcs', price: 400, excludes: ['media:nightusb'] },
+        { id: 'nightusb', name: 'Sleeping lights with USB, 2 pcs',   price: 550, excludes: ['media:night'] },
+        { id: 'dimmer',   name: 'Dimmer for living-room LED lights', price: 350 },
+        { id: 'posts',    name: '2 sockets on front corner posts',   price: 400 },
+        { id: 'socket',   name: 'Added 230 V socket or TV antenna socket', price: 100 },
+        { id: 'outsock',  name: 'Outside 230 V socket',              price: 250 },
+        { id: 'radio',    name: 'Radio with 2 speakers',             price: 800 },
+        { id: 'spkinst',  name: 'Speakers installation',             price: 300 },
+        { id: 'outspk',   name: 'Outside speakers, 2 pcs (black)',   price: 600 },
+        { id: 'tvdvbt',   name: 'TV socket + DVB-T antenna (coax)',  price: 250 },
+        { id: 'tveth',    name: 'TV socket, Ethernet CAT-6',         price: 100 },
+        { id: 'glomex',   name: 'TV antenna Glomex',                 price: 350 },
+        { id: 'tv',       name: 'Smart TV 42″ with wall mount',      price: 1400 },
+        { id: 'tvlift',   name: 'Pop-up TV lift + wardrobe (without TV)', price: 2100 },
+        { id: 'alarm',    name: 'Ajax security alarm (2 sensors, keypad, siren)', price: 1400 },
+        { id: 'smoke',    name: 'Smoke sensor',                      price: 400 },
+        { id: 'cam',      name: 'Outside rotating IP WiFi camera, Full HD', price: 400 },
+        { id: 'lock',     name: 'Electronic smart door lock',        price: 750 },
+        { id: 'hotel',    name: 'Hotel card switch',                 price: 250 },
+      ],
+    },
+    {
+      id: 'shade', title: 'Curtains, blinds & nets', type: 'extras',
+      options: [
+        { id: 'curtains', name: 'Curtains for all windows and doors, grey', price: 1500 },
+        { id: 'curtfront',name: 'Curtain for front doors, grey',   price: 600 },
+        { id: 'plisse',   name: 'Plissés for side windows, windows and back door', price: 2000 },
+        { id: 'blindw',   name: 'External blinds for side windows, wall switch', price: 2600, excludes: ['shade:blindr'] },
+        { id: 'blindr',   name: 'External blinds for side windows, remote control', price: 3000, excludes: ['shade:blindw'] },
+        { id: 'netdoor',  name: 'Mosquito net on front and back doors', price: 2200 },
+        { id: 'netwin',   name: 'Mosquito nets for windows, 2 pcs', price: 1100 },
+      ],
+    },
+    {
+      id: 'service', title: 'Warranty & service', type: 'extras',
+      desc: 'Standard: full 2-year warranty for private users; 1 year (second year not full) for charter/rental.',
+      options: [
+        { id: 'warranty', name: 'Full warranty for the second year (charter / rental)', price: 6000 },
+        { id: 'logo',     name: 'Logo like La Mare × 2',      price: 200 },
+        { id: 'material', name: 'Out-of-standard material',   price: 450 },
+        { id: 'late',     name: 'Late change',                price: 600 },
+      ],
+    },
+  ],
+};
+
+/* Two-step flow: design the outside first, then step inside.
+   Each group belongs to one step; the step switch shows only its groups,
+   its camera views (inside: true presets belong to the interior) and flies
+   to the step camera. */
+/* Interior = D5 360° panoramas (equirectangular 2:1), one per room and option
+   combination, named view__option-version (e.g. living__ceiling-glossyblack.jpg).
+   The Interior step shows the render matching the chosen options; a missing
+   combination falls back to the closest file. startLon = first viewing direction. */
+model.panoramaSet = {
+  folder: 'panoramas',
+  manifest: 'panoramas/manifest.json',             // written by scripts/compress-panoramas.ps1
+  options: ['ceiling', 'bathset', 'portholes', 'heating'],   // priority when an exact render is missing
+  views: [                                           // only rooms with at least one file are shown
+    { id: 'living',   name: 'Living room', startLon: 180 },
+    { id: 'kitchen',  name: 'Kitchen',     startLon: 180 },
+    { id: 'bunk',     name: 'Bunk room',   startLon: 180 },
+    { id: 'bathroom', name: 'Bathroom',    startLon: 180 },
+  ],
+};
+
+model.steps = [
+  { id: 'exterior', label: 'Exterior', camera: 'exterior' },
+  { id: 'interior', label: 'Interior', camera: 'living' },
+];
+const INTERIOR = new Set(['ceiling', 'heating', 'bathset', 'portholes', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
+for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+
+export default model;

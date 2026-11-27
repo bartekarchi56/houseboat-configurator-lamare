@@ -1,0 +1,210 @@
+/* =========================================================================
+   Applier — maps configurator state onto the 3D model by name.
+   Works with the placeholder AND with your GLB, as long as names follow:
+     objects   CFG_...   (Blender may append .001 — handled)
+     materials MAT_...
+   ========================================================================= */
+import * as THREE from 'three';
+
+/* Name normalisation, tolerant of what exporters do to names:
+     "CFG_Roof_Solar.001"  (Blender duplicate)      → cfg_roof_solar
+     "CFG_Roof_Solar001"   (GLTFLoader strips dots) → cfg_roof_solar
+     "MAT_Hull Paint"      (Archicad surface name)  → mat_hull_paint
+   Avoid names that themselves end in three digits (e.g. CFG_Engine_100). */
+export const normName = (n = '') =>
+  n.trim().replace(/[.\s_-]?\d{3}$/, '').replace(/[\s.\-]+/g, '_').toLowerCase();
+
+export function createApplier(root, model, stage) {
+  const materials = new Map();   // normalised name → [material]
+  const objects = new Map();     // normalised name → [Object3D]
+  const rawNames = { materials: new Set(), objects: new Set() };
+
+  root.traverse((o) => {
+    if (/^cfg_/i.test(o.name ?? '')) {
+      // Skip a child that repeats its parent's CFG name (exporter wrappers)
+      if (!(o.parent && normName(o.parent.name) === normName(o.name))) push(objects, normName(o.name), o);
+      rawNames.objects.add(o.name);
+    }
+    if (o.isMesh) {
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (/^mat_/i.test(m?.name ?? '')) { push(materials, normName(m.name), m); rawNames.materials.add(m.name); }
+      }
+    }
+  });
+
+  // What the config expects vs. what the model has
+  const expected = { materials: new Set(), objects: new Set() };
+  for (const g of model.groups) {
+    if (g.type === 'material') expected.materials.add(g.target);
+    for (const o of g.options) (o.show ?? []).forEach((n) => expected.objects.add(n));
+  }
+  const report = {
+    materials: [...expected.materials].map((n) => ({ name: n, found: materials.get(normName(n))?.length ?? 0 })),
+    objects: [...expected.objects].map((n) => ({ name: n, found: objects.get(normName(n))?.length ?? 0 })),
+    extraMaterials: [...rawNames.materials].filter((n) => ![...expected.materials].some((e) => normName(e) === normName(n))),
+    extraObjects: [...rawNames.objects].filter((n) => ![...expected.objects].some((e) => normName(e) === normName(n))),
+  };
+
+  const textureLoader = new THREE.TextureLoader();
+  const texCache = new Map();
+  const colorTargets = new Map(); // material → target color
+
+  // Smooth colour transitions (critically-damped exponential approach)
+  const tick = (dt) => {
+    const k = 1 - Math.exp(-dt * 14);
+    for (const [m, c] of colorTargets) {
+      m.color.lerp(c, k);
+      if (Math.abs(m.color.r - c.r) + Math.abs(m.color.g - c.g) + Math.abs(m.color.b - c.b) < 0.002) { m.color.copy(c); colorTargets.delete(m); }
+    }
+    return colorTargets.size > 0;     // keep rendering while a colour is still fading
+  };
+  stage.tickers.add(tick);
+
+  /* Fixed looks (not customer options), e.g. the interior from the reference renders.
+     model.fixedMaterials: [{ match: 'regex on surface name', ...same inputs as an option }]
+     Applied once when the model loads; the first matching rule wins. */
+  const fixedReport = {};
+  if (model.fixedMaterials?.length) {
+    const rules = model.fixedMaterials.map((r) => ({ ...r, re: new RegExp(r.match, 'i') }));
+    const seen = new Set();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) {
+        if (!m || seen.has(m)) continue;
+        seen.add(m);
+        const rule = rules.find((r) => r.re.test(m.name || ''));
+        if (rule) { applyMaterial(m, rule, true); (fixedReport[rule.match] ??= []).push(m.name); }
+      }
+    });
+  }
+  report.fixed = fixedReport;
+
+  function apply(cfg, { instant = false } = {}) {
+    stage.invalidate(3); stage.sceneChanged?.('geometry');   // visibility and materials may change
+    for (const g of model.groups) {
+      if (g.type === 'material') {
+        const opt = cfg.selectedOptions(g.id)[0];
+        for (const m of materials.get(normName(g.target)) ?? []) applyMaterial(m, opt, instant);
+      } else {
+        const all = new Set(g.options.flatMap((o) => o.show ?? []).map(normName));
+        const on = new Set(cfg.selectedOptions(g.id).flatMap((o) => o.show ?? []).map(normName));
+        for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
+      }
+    }
+  }
+
+  /* Option material inputs:
+       color, roughness, metalness                      — base values (color tints any texture)
+       textures: { color, normal, rough, size, rotation, normalScale }
+                 PBR set; size = metres per tile (model UVs are 1 unit = 1 m), rotation in degrees
+       map: 'none'                                      — plain colour, drop the model's own texture
+       map: 'url' / pattern: 'planks'|'wood'            — single colour texture (older style)
+     An option with none of these restores the model's own textures. */
+  function applyMaterial(m, opt, instant) {
+    const ud = m.userData;
+    if (!('origMap' in ud)) {
+      ud.origMap = m.map ?? null; ud.origNormal = m.normalMap ?? null; ud.origRough = m.roughnessMap ?? null;
+    }
+    const tx = opt.textures;
+    let map, normal, rough;
+    if (tx) {
+      map = tx.color ? setTex(tx.color, tx, true) : null;
+      normal = tx.normal ? setTex(tx.normal, tx, false) : null;
+      rough = tx.rough ? setTex(tx.rough, tx, false) : null;
+    } else if (opt.map === 'none') {
+      map = normal = rough = null;
+    } else {
+      map = opt.map ? loadTex(opt.map) : opt.pattern ? patternTex(opt.pattern) : ud.origMap;
+      normal = ud.origNormal; rough = ud.origRough;
+    }
+    const target = new THREE.Color(opt.color ?? '#ffffff');
+    if (instant) { m.color.copy(target); colorTargets.delete(m); } else colorTargets.set(m, target);
+    // With a roughness map, roughness acts as a multiplier (1 = use the map as is)
+    if (opt.roughness != null) m.roughness = opt.roughness; else if (rough) m.roughness = 1;
+    if (opt.metalness != null) m.metalness = opt.metalness;
+    if (normal) m.normalScale.setScalar(tx?.normalScale ?? 1);
+    const changed = m.map !== map || m.normalMap !== normal || m.roughnessMap !== rough;
+    m.map = map; m.normalMap = normal; m.roughnessMap = rough;
+    // opaque: true — solid surface (drops see-through holes such as perforated-metal maps)
+    if (opt.opaque && (m.transparent || m.alphaTest || m.alphaMap || m.opacity < 1)) {
+      m.transparent = false; m.alphaTest = 0; m.alphaMap = null; m.opacity = 1; m.depthWrite = true;
+      m.needsUpdate = true;
+    }
+    if (changed) m.needsUpdate = true;
+  }
+
+  function loadTex(url) {
+    if (!texCache.has(url)) {
+      const t = textureLoader.load(url, () => stage.sceneChanged?.('materials'));
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = stage.renderer.capabilities.getMaxAnisotropy();
+      texCache.set(url, t);
+    }
+    return texCache.get(url);
+  }
+  // One texture per (file, size, rotation); the browser downloads each file once
+  function setTex(url, tx, isColor) {
+    const key = `${url}|${tx.size ?? 1}|${tx.rotation ?? 0}`;
+    if (!texCache.has(key)) {
+      const t = textureLoader.load(url, () => stage.sceneChanged?.('materials'));
+      t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.setScalar(1 / (tx.size ?? 1));
+      t.rotation = THREE.MathUtils.degToRad(tx.rotation ?? 0);
+      t.anisotropy = stage.renderer.capabilities.getMaxAnisotropy();
+      texCache.set(key, t);
+    }
+    return texCache.get(key);
+  }
+  function patternTex(kind) {
+    const key = `pattern:${kind}`;
+    if (!texCache.has(key)) {
+      const t = new THREE.CanvasTexture(kind === 'wood' ? woodCanvas() : planksCanvas());
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = stage.renderer.capabilities.getMaxAnisotropy();
+      texCache.set(key, t);
+    }
+    return texCache.get(key);
+  }
+
+  function dispose() { stage.tickers.delete(tick); }
+
+  return { apply, dispose, report };
+}
+
+function push(map, k, v) { if (!map.has(k)) map.set(k, []); const a = map.get(k); if (!a.includes(v)) a.push(v); }
+
+/* 1 m × 1 m deck planks (≈14 cm boards), near-white so the option colour tints it */
+function planksCanvas() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const boards = 7, bw = 512 / boards;
+  for (let i = 0; i < boards; i++) {
+    const shade = 225 + Math.floor(Math.random() * 30);
+    g.fillStyle = `rgb(${shade},${shade},${shade})`;
+    g.fillRect(0, i * bw, 512, bw);
+    for (let k = 0; k < 40; k++) {
+      g.strokeStyle = `rgba(0,0,0,${0.02 + Math.random() * 0.04})`;
+      g.beginPath(); const y = i * bw + Math.random() * bw; g.moveTo(0, y); g.bezierCurveTo(170, y + 2, 340, y - 2, 512, y + Math.random() * 2); g.stroke();
+    }
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, i * bw, 512, 3);       // caulk seam
+    const joint = (i * 197) % 512; g.fillRect(joint, i * bw, 2, bw);       // butt joint
+  }
+  return c;
+}
+/* Vertical cladding boards for the cabin */
+function woodCanvas() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const boards = 5, bw = 512 / boards;
+  for (let i = 0; i < boards; i++) {
+    const shade = 215 + Math.floor(Math.random() * 35);
+    g.fillStyle = `rgb(${shade},${shade},${shade})`; g.fillRect(i * bw, 0, bw, 512);
+    for (let k = 0; k < 50; k++) {
+      g.strokeStyle = `rgba(0,0,0,${0.03 + Math.random() * 0.05})`;
+      g.beginPath(); const x = i * bw + Math.random() * bw; g.moveTo(x, 0); g.bezierCurveTo(x + 3, 170, x - 3, 340, x + Math.random() * 2, 512); g.stroke();
+    }
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(i * bw, 0, 3, 512);
+  }
+  return c;
+}

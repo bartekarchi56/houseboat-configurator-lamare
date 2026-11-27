@@ -1,0 +1,400 @@
+/* =========================================================================
+   Boot — loads brand config (?brand=lamare), builds stage + UI, wires state
+   ========================================================================= */
+import { createStage } from './engine/stage.js';
+import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
+import { Configurator, formatPrice } from './engine/configurator.js';
+import { createApplier } from './engine/applier.js';
+import { upgradeMaterials } from './engine/materials.js';
+import { removeHiddenFaces } from './engine/zfight.js';
+import { createPhotoMode } from './engine/photo.js';
+import { createPanoView } from './ui/panoview.js';
+
+/* D5 panorama file names: view__option-version__option-version.jpg
+   An option left out of the name means that option's standard (first) choice. */
+function parsePano(file) {
+  const [view, ...parts] = file.replace(/\.[a-z]+$/i, '').split('__');
+  const opts = {};
+  for (const part of parts) { const i = part.indexOf('-'); if (i > 0) opts[part.slice(0, i)] = part.slice(i + 1); }
+  return { file, view, opts };
+}
+/* Best render for a room: every option that matches the current choice scores,
+   options earlier in the priority list score more (ceiling > bath set > …). */
+function bestPano(room, files, cfg, priority) {
+  let best = null, bestScore = -1;
+  for (const f of files) {
+    if (f.view !== room) continue;
+    let score = 0;
+    priority.forEach((gid, i) => {
+      const g = cfg.groups.get(gid); if (!g) return;
+      const implied = f.opts[gid] ?? g.options[0].id;
+      if (implied === cfg.state.get(gid)) score += 2 ** (priority.length - i);
+    });
+    if (score > bestScore) { bestScore = score; best = f; }
+  }
+  return best;
+}
+import { renderPanel, segmented, toast, priceTicker, openQuote, printSpec } from './ui/ui.js';
+import { makeSheet } from './ui/sheet.js';
+import { openPanorama } from './ui/panorama.js';
+import { icons, abitLogo } from './ui/icons.js';
+
+// Engine mark — inject once, before anything can fail, so the loader always shows it
+document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` ${abitLogo}`));
+
+const $ = (s) => document.querySelector(s);
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+const progress = (p) => { $('.loader-bar i').style.width = `${Math.round(p * 100)}%`; };
+
+async function boot() {
+  const params = new URLSearchParams(location.search);
+  const brandId = (params.get('brand') || 'lamare').replace(/[^a-z0-9_-]/gi, '');
+  const { default: config } = await import(`../config/${brandId}.js`);
+  const { brand } = config;
+  progress(0.2);
+
+  /* Brand */
+  document.documentElement.style.setProperty('--accent', brand.accent);
+  document.documentElement.style.setProperty('--accent-contrast', brand.accentContrast);
+  document.title = `${brand.name} Configurator · abit.`;
+  document.querySelectorAll('.brand-mark').forEach((el) => (el.textContent = brand.name));
+
+  /* Stage */
+  const stage = createStage($('#stage'));
+  stage.setEnvironment(brand.environment);   // studio HDRI for lighting and reflections
+  // Photoreal stills: the view refines by path tracing whenever the camera rests (desktop, studio scene)
+  const photo = brand.photoreal === false ? null : createPhotoMode(stage);
+  if (photo) stage.setPhoto(photo);
+  const takePicture = async (width) => {
+    if (!photo) return stage.snapshot(width);
+    toast('Rendering photo…', 2200);
+    return photo.capture(width);
+  };
+
+  /* Theme: auto → light → dark */
+  const themeBtn = $('#theme-btn');
+  const mqDark = matchMedia('(prefers-color-scheme: dark)');
+  let themePref = store.get('theme') || 'auto';
+  const applyTheme = () => {
+    const t = themePref === 'auto' ? (mqDark.matches ? 'dark' : 'light') : themePref;
+    document.documentElement.dataset.theme = t;
+    stage.setTheme(t);
+    themeBtn.innerHTML = icons[themePref === 'auto' ? 'auto' : themePref === 'light' ? 'sun' : 'moon'];
+    themeBtn.setAttribute('aria-label', `Theme: ${themePref}. Change theme`);
+  };
+  themeBtn.addEventListener('click', () => {
+    themePref = { auto: 'light', light: 'dark', dark: 'auto' }[themePref];
+    store.set('theme', themePref); applyTheme(); toast(`Theme: ${themePref === 'auto' ? 'Automatic' : themePref === 'light' ? 'Light' : 'Dark'}`, 1400);
+  });
+  mqDark.addEventListener('change', applyTheme);
+  applyTheme();
+
+  /* Model */
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models[0];
+  let cfg, applier, panel, cams;
+  let panoView = null;              // interior 360° view, when the model has D5 panoramas
+  const setPrice = priceTicker($('#price-total'), brand);
+  const shareUrl = () => `${location.origin}${location.pathname}${location.search}#${cfg.encode()}`;
+
+  /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
+  function mount(root, m, { source, isGLB, dropped = false }) {
+    stage.setScene(m.scene ?? 'water');
+    const info = isGLB ? stage.normalize(root, m.transform) : null;
+    // CAD materials → physical finishes (glass, metal, paint…) before the applier binds them
+    const finishes = isGLB ? upgradeMaterials(root, { rules: m.finishes, high: stage.highQuality }) : null;
+    if (finishes) console.info('[configurator] finishes', finishes);
+    // CAD faces hidden flush under other surfaces flicker (z-fighting): drop them
+    if (isGLB && m.hiddenFaces) console.info('[configurator] hidden faces removed', removeHiddenFaces(root, m.hiddenFaces));
+    stage.setModel(root);
+    applier?.dispose();
+    applier = createApplier(root, m, stage);
+    applier.apply(cfg, { instant: true });
+    const r = applier.report;
+    const missing = [...r.materials, ...r.objects].filter((x) => !x.found).length;
+    console.info('[configurator] model check', { source, ...info, ...r });
+    // Developer aid only — customers never see it
+    const dev = dropped || params.has('debug');
+    if (dev && missing) toast(`${missing} configurable name(s) not found in the model — see Model check`, 4200);
+    if (dev) showModelCheck(r, { source, info });
+  }
+
+  async function loadModel(m) {
+    if (panoView) { panoView.dispose(); panoView = null; stage.setPaused(false); }
+    model = m;
+    cfg = new Configurator(m);
+    if (hashParams.get('m') === m.id) cfg.decode(location.hash.slice(1));
+    let root = null;
+    if (m.glb) {
+      try { root = await stage.loadGLB(m.glb, (p) => progress(0.3 + p * 0.6)); }
+      catch (err) { console.error(err); toast(`Couldn’t load ${m.glb} — showing placeholder`); }
+    }
+    mount(root ?? buildPlaceholderBoat(), m, { source: root ? m.glb : 'built-in placeholder', isGLB: !!root });
+    progress(0.95);
+
+    $('#model-name').textContent = m.name;
+    $('#model-tagline').textContent = m.tagline;
+    $('#brand-model').textContent = m.name;
+    $('#price-sub').textContent = brand.vatNote;
+
+    // Fresh nodes on every model load so old click handlers don't stack up
+    for (const sel of ['#panel-body', '#cams']) { const el = $(sel); el.replaceWith(el.cloneNode(false)); }
+    panel = renderPanel($('#panel-body'), cfg, brand, {
+      onSelect: (g, o) => { cfg.select(g, o); focusCamera(m, g, o); },
+      onInterior: showInterior,
+    });
+    cfg.onChange((c, notes) => {
+      applier.apply(c);
+      if (panoView && panoRoom) { const url = panoUrl(panoRoom); if (url) panoView.show(url); }   // same room, matching render
+      panel.sync();
+      setPrice(c.total);
+      history.replaceState(null, '', `#${c.encode()}`);
+      notes.forEach((n) => toast(n, 3400));
+    });
+    setPrice(cfg.total);
+
+    /* Steps (e.g. 1 · Exterior → 2 · Interior) and the camera views of each step.
+       m.steps: [{ id, label, camera }]; groups carry `step`; presets with inside: true
+       belong to the interior step. Models without steps show everything at once. */
+    const steps = m.steps?.length ? m.steps : null;
+    let step = steps ? steps[0].id : null;
+    const presetsFor = (stepId) => {
+      const all = Object.entries(m.cameras);
+      const list = !steps ? all : all.filter(([, c]) => (stepId === 'interior' ? !!c.inside : !c.inside));
+      const items = list.map(([id, c]) => ({ id, label: c.label }));
+      if (m.groups.some((g) => g.id === 'layout')) items.push({ id: 'interior', label: 'Interior' });
+      // D5 360° panoramas: a "360°" button with the interior views (or always, without steps)
+      if (m.panoramas?.length && (!steps || stepId === 'interior')) items.push({ id: 'pano', label: '360°' });
+      return items;
+    };
+    function buildCams(current) {
+      const el = $('#cams'); el.replaceWith(el.cloneNode(false));
+      cams = segmented($('#cams'), presetsFor(step), current, (id) => {
+        if (id === 'interior') { showInterior(); return; }
+        if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
+        stage.flyTo(m.cameras[id]);
+      }, 'Camera view');
+    }
+    /* Interior as D5 360° panoramas (m.panoramaSet): the view shows the render that
+       matches the chosen options and swaps when they change. Without files for this
+       model the interior falls back to the live 3D views. */
+    const panoSet = m.panoramaSet ?? null;
+    let panoFiles = null, panoRoom = null;
+    function panoUrl(room) {
+      const f = bestPano(room, panoFiles || [], cfg, panoSet.options);
+      return f ? `${panoSet.folder ?? 'panoramas'}/${f.file}` : null;
+    }
+    async function loadPanoList() {
+      if (panoFiles) return panoFiles;
+      try {
+        const j = await (await fetch(panoSet.manifest, { cache: 'no-cache' })).json();
+        panoFiles = (j.files || []).map(parsePano);
+      } catch (err) { console.warn('[configurator] no panorama list', err); panoFiles = []; }
+      return panoFiles;
+    }
+    const panoRooms = () => panoSet.views.filter((v) => panoFiles?.some((f) => f.view === v.id));
+    function buildPanoCams(rooms) {
+      const el = $('#cams'); el.replaceWith(el.cloneNode(false));
+      cams = segmented($('#cams'), rooms.map((r) => ({ id: r.id, label: r.name })), panoRoom, (id) => {
+        panoRoom = id;
+        const url = panoUrl(id); if (url) panoView?.show(url, { lookAt: rooms.find((r) => r.id === id).startLon ?? 180 });
+      }, 'Room');
+    }
+    async function enterPano() {
+      await loadPanoList();
+      const rooms = panoRooms();
+      if (!rooms.length || step !== 'interior') return false;
+      if (!rooms.some((r) => r.id === panoRoom)) panoRoom = rooms[0].id;
+      if (!panoView) { panoView = createPanoView($('#stage')); syncInsets(); }
+      stage.setPaused(true);
+      buildPanoCams(rooms);
+      panoView.show(panoUrl(panoRoom), { lookAt: rooms.find((r) => r.id === panoRoom).startLon ?? 180 });
+      return true;
+    }
+    function exitPano() {
+      if (!panoView) return;
+      panoView.dispose(); panoView = null;
+      stage.setPaused(false);
+    }
+
+    let stepSwitch = null;
+    function setStep(id, { fly = true } = {}) {
+      step = id;
+      const s = steps.find((x) => x.id === id);
+      $('#panel-body').querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== id; });
+      stepSwitch?.set(id);
+      buildCams(s.camera);
+      if (panoSet && id === 'interior') {
+        // Panoramas if available, otherwise fly into the 3D interior
+        enterPano().then((ok) => { if (!ok && fly && step === 'interior') stage.flyTo(m.cameras[s.camera]); });
+        fly = false;
+      } else {
+        exitPano();
+      }
+      if (fly) stage.flyTo(m.cameras[s.camera]);
+      $('#panel-body').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    { const host = $('#step-switch'); host.replaceWith(host.cloneNode(false)); }
+    if (steps) {
+      const host = $('#step-switch'); host.hidden = false;
+      stepSwitch = segmented(host, steps.map((s, i) => ({ id: s.id, label: `${i + 1} · ${s.label}` })), step, (id) => setStep(id), 'Configuration step');
+      // Continue / back at the end of each step
+      steps.forEach((s, i) => {
+        const nav = document.createElement('div');
+        nav.className = 'step-nav'; nav.dataset.step = s.id;
+        const next = steps[i + 1], prev = steps[i - 1];
+        if (next) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-primary btn-block" data-to="${next.id}">Continue to ${next.label.toLowerCase()} →</button>`);
+        if (prev) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-glass btn-block" data-to="${prev.id}">← Back to ${prev.label.toLowerCase()}</button>`);
+        nav.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) setStep(b.dataset.to); });
+        $('#panel-body').appendChild(nav);
+      });
+      setStep(step, { fly: false });
+    } else {
+      $('#step-switch').hidden = true;
+      buildCams('exterior');
+    }
+    // Any manual orbit means no preset is current
+    stage.controls.addEventListener('start', () => cams.set(null));
+    stage.flyTo(m.cameras.exterior, { instant: true });
+    stage.camera.position.multiplyScalar(1.6);           // gentle intro dolly-in
+    stage.flyTo(m.cameras.exterior);
+  }
+
+  /* Camera per option group (Twikit-style): picking an option shows the part it changes.
+     config: group.camera / option.camera = preset id ('exterior') or { pos, target }. */
+  function focusCamera(m, groupId, optionId) {
+    if (panoView) return;            // interior shown as 360° renders: no 3D flights
+    const g = m.groups.find((x) => x.id === groupId);
+    const view = g?.options.find((o) => o.id === optionId)?.camera ?? g?.camera;
+    if (!view) return;
+    const preset = typeof view === 'string' ? m.cameras[view] : view;
+    if (!preset) { console.warn(`[configurator] unknown camera "${view}" in group ${groupId}`); return; }
+    stage.flyTo(preset);
+    cams?.set(typeof view === 'string' ? view : null);
+  }
+
+  /* Fixed 360° renders (e.g. D5 panoramas) — model.panoramas: [{ id, name, file, startLon? }] */
+  function showPanoramas(m) {
+    openPanorama({
+      title: m.name,
+      layouts: m.panoramas.map((p) => ({ id: p.id, name: p.name, panorama: p.file, startLon: p.startLon })),
+      current: m.panoramas[0].id,
+    });
+  }
+
+  function showInterior() {
+    const g = model.groups.find((x) => x.id === 'layout');
+    if (!g) return;
+    openPanorama({
+      title: model.name,
+      layouts: g.options.map((o) => ({ id: o.id, name: o.name, panorama: o.panorama })),
+      current: cfg.state.get('layout'),
+      onSelectLayout: (id) => cfg.select('layout', id),
+    });
+  }
+
+  /* Model switcher (only shown with 2+ models) */
+  if (config.models.length > 1) {
+    const host = $('#model-switch'); host.hidden = false;
+    segmented(host, config.models.map((m) => ({ id: m.id, label: m.name })), model.id, (id) => {
+      const m = config.models.find((x) => x.id === id);
+      history.replaceState(null, '', '#');
+      loadModel(m);
+    }, 'Model');
+  }
+
+  await loadModel(model);
+  // A pasted share link in the same tab only changes the hash — reload to apply it.
+  addEventListener('hashchange', () => location.reload());
+
+  /* Drag & drop a .glb onto the page to test an export against the current config */
+  async function loadFile(file) {
+    if (!/\.(glb|gltf)$/i.test(file.name)) { toast('Drop a .glb file exported from Blender'); return; }
+    toast(`Loading ${file.name}…`, 1600);
+    const url = URL.createObjectURL(file);
+    try {
+      const root = await stage.loadGLB(url);
+      mount(root, model, { source: `${file.name} (${(file.size / 1e6).toFixed(1)} MB, dropped)`, isGLB: true, dropped: true });
+    } catch (err) {
+      console.error(err); toast(`Couldn’t read ${file.name}: ${err.message || err}`, 5000);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dropping'); });
+  addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+  addEventListener('drop', (e) => {
+    e.preventDefault(); document.body.classList.remove('dropping');
+    const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f);
+  });
+  window.configurator = { stage, photo, loadFile, get cfg() { return cfg; }, get report() { return applier.report; } };
+
+  /* Actions */
+  $('#share-btn').addEventListener('click', async () => {
+    const url = shareUrl();
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${model.name} — my configuration`, url });
+      else { await navigator.clipboard.writeText(url); toast('Link copied — anyone with it sees this configuration'); }
+    } catch { /* user cancelled share sheet */ }
+  });
+  let busyPicture = false;
+  $('#snap-btn').addEventListener('click', async () => {
+    if (busyPicture) return; busyPicture = true;
+    try {
+      const a = document.createElement('a');
+      a.href = await takePicture(2400); a.download = `${model.id}-configuration.png`; a.click();
+      toast('Image saved');
+    } finally { busyPicture = false; }
+  });
+  $('#spec-btn').addEventListener('click', async () => {
+    if (busyPicture) return; busyPicture = true;
+    try { printSpec(cfg, brand, await takePicture(1800), shareUrl()); } finally { busyPicture = false; }
+  });
+  $('#quote-btn').addEventListener('click', () => openQuote(cfg, brand, { shareUrl }));
+
+  makeSheet($('.panel'), [$('.sheet-handle'), $('.panel-head'), $('.panel-foot')]);
+
+  /* Keep the boat centred in the area the panel doesn't cover */
+  const mqMobile = matchMedia('(max-width: 820px)');
+  const syncInsets = () => {
+    const p = $('.panel');
+    const set = (v) => { stage.setInsets(v); panoView?.setInsets(v); };
+    if (mqMobile.matches) set({ right: 0, bottom: $('.sheet-handle').offsetHeight + $('.panel-foot').offsetHeight });
+    else set({ right: p.offsetWidth + 16, bottom: 0 });
+  };
+  addEventListener('resize', syncInsets);
+  mqMobile.addEventListener('change', syncInsets);
+  syncInsets();
+
+  progress(1);
+  setTimeout(() => $('.loader').classList.add('done'), 250);
+}
+
+/* Model check panel — which config names the model satisfies */
+function showModelCheck(r, { source, info }) {
+  document.querySelector('.check-panel')?.remove();
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const row = (x) => `<li class="${x.found ? 'ok' : 'miss'}"><span>${x.found ? '✓' : '✗'}</span><code>${esc(x.name)}</code>${x.found > 1 ? `<em>×${x.found}</em>` : ''}</li>`;
+  const extras = (title, list) => list.length ? `<h4>${title}</h4><ul>${list.map((n) => `<li class="extra"><span>·</span><code>${esc(n)}</code></li>`).join('')}</ul>` : '';
+  const sizeWarn = info && (Math.max(...info.size) > 40 || Math.max(...info.size) < 3)
+    ? `<p class="warn">Size looks wrong for a houseboat. Set <code>transform: { units: 'cm' }</code> or <code>'mm'</code> in config.</p>` : '';
+  const el = document.createElement('section');
+  el.className = 'check-panel glass-heavy';
+  el.setAttribute('aria-label', 'Model check');
+  el.innerHTML = `
+    <header><strong>Model check</strong><button class="icon-btn" aria-label="Close model check">${icons.close}</button></header>
+    <p class="src">${esc(source)}</p>
+    ${info ? `<p class="src">Size ${info.size.join(' × ')} m (L × H × W) · bottom at y = ${info.bottom} m</p>` : ''}
+    ${sizeWarn}
+    <h4>Materials the config recolours</h4><ul>${r.materials.map(row).join('')}</ul>
+    <h4>Objects the config toggles</h4><ul>${r.objects.map(row).join('')}</ul>
+    ${extras('In model, not used by config', [...r.extraMaterials, ...r.extraObjects])}`;
+  el.querySelector('button').addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+}
+
+boot().catch((err) => {
+  console.error(err);
+  document.querySelector('.loader-inner').insertAdjacentHTML('beforeend', `<p style="color:var(--text-2);margin-top:1rem">Couldn’t start the configurator. ${String(err.message || err)}</p>`);
+});

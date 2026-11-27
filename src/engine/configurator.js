@@ -1,0 +1,153 @@
+/* =========================================================================
+   Configurator engine — pure state, rules, pricing, URL (no 3D, no DOM)
+   ========================================================================= */
+
+export class Configurator {
+  constructor(model) {
+    this.model = model;
+    this.groups = new Map(model.groups.map((g) => [g.id, g]));
+    this.state = new Map();
+    for (const g of model.groups) {
+      this.state.set(g.id, g.type === 'extras' ? new Set() : g.options[0].id);
+    }
+    this.listeners = new Set();
+  }
+
+  onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  emit(notes = []) { for (const fn of this.listeners) fn(this, notes); }
+
+  option(groupId, optionId) { return this.groups.get(groupId)?.options.find((o) => o.id === optionId); }
+  isSelected(groupId, optionId) {
+    const v = this.state.get(groupId);
+    return v instanceof Set ? v.has(optionId) : v === optionId;
+  }
+  selectedOptions(groupId) {
+    const g = this.groups.get(groupId), v = this.state.get(groupId);
+    return g.options.filter((o) => (v instanceof Set ? v.has(o.id) : v === o.id));
+  }
+
+  /* Select an option (single groups) or toggle it (extras). Returns human-readable notes. */
+  select(groupId, optionId, { silent = false } = {}) {
+    const g = this.groups.get(groupId);
+    const opt = this.option(groupId, optionId);
+    if (!g || !opt) return [];
+    const notes = [];
+    let turnedOn = true;
+
+    if (g.type === 'extras') {
+      const set = this.state.get(groupId);
+      if (set.has(optionId)) { set.delete(optionId); turnedOn = false; } else set.add(optionId);
+    } else {
+      if (this.state.get(groupId) === optionId) return [];
+      this.state.set(groupId, optionId);
+    }
+
+    if (turnedOn) {
+      for (const ref of opt.requires ?? []) {
+        if (!this.#met(ref)) {
+          const [rg, alts] = ref.split(':');
+          const ro = alts.split('|')[0];          // pick the first alternative
+          this.#set(rg, ro, true);
+          notes.push(`${this.option(rg, ro).name} added — needed for ${opt.name}`);
+        }
+      }
+      for (const ref of opt.excludes ?? []) {
+        const [rg, ro] = ref.split(':');
+        if (this.isSelected(rg, ro)) {
+          this.#set(rg, ro, false);
+          notes.push(`${this.option(rg, ro).name} removed — not available with ${opt.name}`);
+        }
+      }
+    }
+    notes.push(...this.#validate());
+    if (!silent) this.emit(notes);
+    return notes;
+  }
+
+  /* "group:opt" or "group:optA|optB" (any of the alternatives) */
+  #met(ref) {
+    const [g, alts] = ref.split(':');
+    return alts.split('|').some((o) => this.isSelected(g, o));
+  }
+  #label(ref) {
+    const [g, alts] = ref.split(':');
+    const ids = alts.split('|');
+    return ids.length > 1 ? this.groups.get(g).title : this.option(g, ids[0]).name;
+  }
+
+  #set(groupId, optionId, on) {
+    const v = this.state.get(groupId);
+    if (v instanceof Set) on ? v.add(optionId) : v.delete(optionId);
+    else if (on) this.state.set(groupId, optionId);
+  }
+
+  /* Drop anything whose requirements are no longer met (e.g. hot tub after leaving the terrace). */
+  #validate() {
+    const notes = [];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
+        const missing = (o.requires ?? []).find((ref) => !this.#met(ref));
+        if (!missing) continue;
+        if (g.type === 'extras') {
+          this.state.get(g.id).delete(o.id);
+          notes.push(`${o.name} removed — requires ${this.#label(missing)}`);
+          changed = true;
+        } else {
+          // Single choice: fall back to the first option whose requirements are met
+          const ok = g.options.find((x) => (x.requires ?? []).every((ref) => this.#met(ref)));
+          if (ok && ok.id !== o.id) {
+            this.state.set(g.id, ok.id);
+            notes.push(`${g.title}: back to ${ok.name} — ${o.name} requires ${this.#label(missing)}`);
+            changed = true;
+          }
+        }
+      }
+    }
+    return notes;
+  }
+
+  /* ---------- Pricing & summary ---------- */
+  get total() {
+    let sum = this.model.basePrice;
+    for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) sum += o.price || 0;
+    return sum;
+  }
+  lines() {
+    const out = [{ group: 'Model', name: this.model.name, price: this.model.basePrice }];
+    for (const g of this.model.groups) {
+      const sel = this.selectedOptions(g.id);
+      if (g.type === 'extras') sel.forEach((o) => out.push({ group: g.title, name: o.name, price: o.price || 0 }));
+      else out.push({ group: g.title, name: sel[0].name, price: sel[0].price || 0 });
+    }
+    return out;
+  }
+
+  /* ---------- Shareable URL ---------- */
+  encode() {
+    const parts = [];
+    for (const [gid, v] of this.state) parts.push(`${gid}:${v instanceof Set ? [...v].join('+') : v}`);
+    return `m=${encodeURIComponent(this.model.id)}&c=${encodeURIComponent(parts.join(','))}`;
+  }
+  decode(str) {
+    const p = new URLSearchParams(str);
+    const c = p.get('c');
+    if (!c) return;
+    for (const part of c.split(',')) {
+      const [gid, val = ''] = part.split(':');
+      const g = this.groups.get(gid);
+      if (!g) continue;
+      if (g.type === 'extras') {
+        this.state.set(gid, new Set(val.split('+').filter((id) => g.options.some((o) => o.id === id))));
+      } else if (g.options.some((o) => o.id === val)) {
+        this.state.set(gid, val);
+      }
+    }
+    this.#validate();
+  }
+}
+
+export function formatPrice(value, brand) {
+  return new Intl.NumberFormat(brand.locale, { style: 'currency', currency: brand.currency, maximumFractionDigits: 0 }).format(value);
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>rect.bg{fill:#1b1b1b}g{fill:#fcfcfc}@media (prefers-color-scheme:dark){rect.bg{fill:#fcfcfc}g{fill:#1b1b1b}}</style>
+  <rect class="bg" width="64" height="64" rx="14"/>
+  <!-- "a." from the abit. wordmark -->
+  <g transform="translate(11 18) scale(0.112) translate(-468 -888)">
+    <path fill-rule="evenodd" d="M596 888a128 128 0 1 0 0 256a128 128 0 1 0 0-256zM596 955a58 62 0 1 1 0 124a58 62 0 1 1 0-124z"/>
+    <rect x="660" y="1016" width="67" height="119"/>
+    <circle cx="800" cy="1101" r="42"/>
+  </g>
+</svg>

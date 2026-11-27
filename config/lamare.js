@@ -1,0 +1,49 @@
+/* =========================================================================
+   Brand + product configuration — Lamare
+   -------------------------------------------------------------------------
+   Brand settings live here; each model lives in config/models/<id>.js.
+   A future project = copy this file, change the brand block and models,
+   and load it with  index.html?brand=<file-name-without-.js>
+
+   How options map to the 3D model (names come from your Archicad layers /
+   Blender object names, exported to GLB):
+     • type "material" → recolours every mesh whose material name equals `target`
+     • type "variant"  → exactly one option; shows the objects in `show`,
+                         hides every other option's objects in the group
+     • type "extras"   → multi-select; each option shows its `show` objects
+     • options without `show` only change the price and the order summary
+
+   Rules:
+     requires: ["group:option"]        → selecting this auto-selects that
+     requires: ["group:optA|optB"]     → needs either of them
+     excludes: ["group:option"]        → selecting this removes that
+     A choice whose requirement disappears is removed (extras) or reset to the
+     first allowed option (single choices), with a message to the visitor.
+   ========================================================================= */
+import modernProLine10 from './models/modern-proline-10.js';
+import modernProLine11 from './models/modern-proline-11.js';
+import modernProLine15 from './models/modern-proline-15.js';
+
+export default {
+  brand: {
+    id: 'lamare',
+    name: 'Lamare',
+    accent: '#c8a96a',          // champagne gold; used sparingly
+    accentContrast: '#111111',
+    currency: 'EUR',
+    locale: 'pl-PL',
+    vatNote: 'Net price EUR, VAT not included',
+    // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
+    environment: 'assets/env/studio_small_09_1k.hdr.json',   // packed HDR (scripts/pack-web.mjs)
+    // Quote requests: set an HTTPS endpoint (form service / CRM webhook) to POST JSON.
+    // If empty, the form opens the visitor's e-mail app addressed to quoteEmail.
+    quoteEndpoint: '',
+    quoteEmail: 'sales@example.com',
+  },
+
+  models: [
+    modernProLine10,
+    modernProLine11,
+    modernProLine15,
+  ],
+};

@@ -1,0 +1,69 @@
+/* =========================================================================
+   Material finishes — turn CAD-export materials into physically based ones.
+   Archicad/FBX surfaces arrive as flat "standard" materials (no metalness,
+   glass as simple transparency). Rules match surface names (PL + EN) and
+   apply a finish. A model can add or override rules in config:
+     finishes: [{ match: 'Farba - Antracyt', finish: 'painted-metal' }, …]
+   `match` is a case-insensitive regular expression (string) on the name.
+   ========================================================================= */
+import * as THREE from 'three';
+
+const DEFAULT_RULES = [
+  { match: 'szk(ł|l)o|glass|szyb|window', finish: 'glass' },
+  { match: 'nierdzew|stainless|chrom|polished', finish: 'polished-metal' },
+  { match: '^metal - stal$|steel|żeliwo|iron|cynk|zinc', finish: 'satin-metal' },
+  { match: 'alumin|^alu', finish: 'satin-metal' },
+  { match: '^MAT_Frame$', finish: 'painted-metal' },
+  { match: 'farba|paint|powder', finish: 'paint' },
+  { match: 'drewno|wood|oak|dąb|deska|deski|plank', finish: 'wood' },
+  { match: 'tkanina|fabric|textile|tapicer', finish: 'fabric' },
+];
+
+/* What each finish sets. `physical: true` upgrades the material type. */
+const FINISHES = {
+  glass: (high) => high
+    ? { physical: true, metalness: 0, roughness: 0.04, transmission: 1, ior: 1.5, thickness: 0.02,
+        transparent: false, opacity: 1, envMapIntensity: 1.2, specularIntensity: 1 }
+    : { metalness: 0, roughness: 0.04, transparent: true, opacity: 0.32, envMapIntensity: 1.4 },
+  'polished-metal': () => ({ metalness: 1, roughness: 0.16, envMapIntensity: 1.1 }),
+  'satin-metal':    () => ({ metalness: 1, roughness: 0.38, envMapIntensity: 1 }),
+  'painted-metal':  () => ({ physical: true, metalness: 0.25, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.28 }),
+  paint:            () => ({ metalness: 0, roughness: 0.55 }),
+  wood:             () => ({ metalness: 0, roughness: 0.72 }),
+  fabric:           () => ({ physical: true, metalness: 0, roughness: 0.92, sheen: 0.6, sheenRoughness: 0.8 }),
+};
+
+export function upgradeMaterials(root, { rules = [], high = true } = {}) {
+  // Model rules first so they win over the defaults
+  const all = [...rules, ...DEFAULT_RULES].map((r) => ({ ...r, re: new RegExp(r.match, 'i') }));
+  const replaced = new Map();   // old material → new (shared materials stay shared)
+  const report = {};
+
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const next = list.map((m) => {
+      if (!m || !m.isMeshStandardMaterial) return m;
+      if (replaced.has(m)) return replaced.get(m);
+      const rule = all.find((r) => r.re.test(m.name || ''));
+      if (!rule || !FINISHES[rule.finish]) { replaced.set(m, m); return m; }
+      const { physical, ...props } = FINISHES[rule.finish](high);
+      let out = m;
+      if (physical && !m.isMeshPhysicalMaterial) {
+        out = new THREE.MeshPhysicalMaterial();
+        THREE.MeshStandardMaterial.prototype.copy.call(out, m);
+        out.defines = { STANDARD: '', PHYSICAL: '' };
+        out.name = m.name;
+      }
+      Object.assign(out, props);
+      out.needsUpdate = true;
+      replaced.set(m, out);
+      (report[rule.finish] ??= []).push(m.name);
+      return out;
+    });
+    o.material = Array.isArray(o.material) ? next : next[0];
+    // Real glass must not hide what's behind it in the shadow map
+    if (next.some((m) => m.transmission > 0 || m.transparent)) o.castShadow = false;
+  });
+  return report;
+}

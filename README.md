@@ -1,0 +1,27 @@
+# Houseboat Configurator
+
+3D configurator for LAMARE houseboats (Modern 10, 11 and 15 ProLine), built on the abit. configurator engine. Static site: three.js from a CDN, no build step.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/. It has to be served over HTTP (opening `index.html` as a file will not load the modules).
+
+## Structure
+
+- `index.html`: page shell
+- `src/engine/`: 3D stage, materials, configurator rules and pricing, photo mode (path tracer)
+- `src/ui/`: panel, spec sheet, 360° panoramas
+- `config/lamare.js`: brand settings (currency, quote e-mail or endpoint, HDRI)
+- `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
+- `models/`: glTF models and their textures
+- `assets/`: textures, Draco decoder, HDR environment, icons
+- `panoramas/`: interior 360° renders per ceiling finish
+
+## Before going live
+
+- Set `quoteEmail` or `quoteEndpoint` in `config/lamare.js` (still `sales@example.com`).
+- Model preparation scripts (`scripts/prepare_model.py`, `scripts/pack-web.mjs`) and texture credits (`assets/CREDITS.md`) are on the original computer and not in this repo yet.
