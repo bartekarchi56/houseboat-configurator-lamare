@@ -47,7 +47,15 @@ M = {
     'curtain': mat('MAT_Curtain', '#9a9894', 0.95),
     'plisse':  mat('MAT_Plisse', '#e9e6df', 0.9),
     'dwall':   mat('MAT_Design_Wall', '#f2f1ee', 0.7),
-    'tiles':   mat('MAT_Bath_Tiles', '#f4f4f2', 0.3),
+    'tiles':   mat('MAT_Bath_Wall', '#f4f4f2', 0.3),
+    'oven':    mat('MAT_Oven', '#1b1b1d', 0.35, 0.3),
+    'kwall':   mat('MAT_Kitchen_Wall', '#f2f2f0', 0.4),
+    'lampA':   mat('MAT_Lamp', '#1a1a1c', 0.45, 0.4),
+    'leather': mat('INT_Leather', '#b8774f', 0.6),
+    'socket':  mat('MAT_Socket', '#3a3b3e', 0.4),
+    'skirt':   mat('MAT_Skirting', '#9a9a98', 0.5),
+    'rad':     mat('MAT_Radiator', '#3a3b3e', 0.4, 0.3),
+    'gold':    mat('INT_Gold', '#c9a15a', 0.25, 1.0),
     'white':   mat('INT_White_Gloss', '#f4f4f2', 0.25),
     'whitem':  mat('INT_White_Matt', '#efeeea', 0.7),
     'black':   mat('INT_Black_Metal', '#18181a', 0.45, 0.5),
@@ -293,7 +301,13 @@ def radiator_x(name, y0, y1, xwall, z0, z1, side, parent):
         ya = y0 + (y1 - y0) * i / n
         box(f'{name}_F{i}', (xa, ya + .005, z0), (xb, ya + (y1 - y0) / n - .005, z1), M['white'], parent, bevel=0.007)
 
-radiator_y('Radiator_Living', 87.03, 87.25, 18.01, 0.15, 0.95, -1, P)
+radiator_y('Radiator_Living', 87.03, 87.25, 18.01, 0.15, 0.95, -1, 'CFG_Radiator_Std')
+# Decorative radiator (catalogue: anthracite / black / white): tall, vertical flat tubes
+for k in range(4):
+    xa = 87.02 + k * 0.06
+    box(f'RadD_Tube{k}', (xa, 17.905, 0.12), (xa + 0.05, 17.935, 1.80), M['rad'], 'CFG_Radiator_Design', bevel=0.008)
+for z in (0.2, 1.72): box(f'RadD_Bar{z}', (87.02, 17.94, z), (87.25, 17.96, z + 0.04), M['rad'], 'CFG_Radiator_Design', bevel=0.004)
+tube('RadD_Valve', [(87.05, 17.92, 0.12), (87.05, 17.92, 0.03)], 0.009, M['steel'], 'CFG_Radiator_Design')
 
 # Ceiling downlights
 def downlight(name, x, y, parent):
@@ -307,40 +321,88 @@ K = 'INT_Kitchen'
 FRONT_Y = 15.461            # base fronts face north at this y
 UP_Y = 15.247               # wall cabinets
 mods = [(87.546, 87.907), (87.907, 88.507), (88.507, 89.107)]
-# Hob: 2-zone induction, left of the sink in the 60 cm module
+# Hob in the 60 cm module, left of the sink: one CFG group per catalogue hob
 hx, hy = 88.81, 15.17
-rounded_rect_slab('Hob', hx, hy, 0.915, 0.29, 0.50, 0.006, 0.01, M['hob'], K)
-for i, (dx, dy, r) in enumerate(((0, -0.11, 0.085), (0, 0.12, 0.075))):
-    cyl(f'Hob_Ring{i}', (hx + dx, hy + dy, 0.9215), r, 0.0012, M['hobring'], K, segs=48)
-    cyl(f'Hob_RingIn{i}', (hx + dx, hy + dy, 0.9218), r - 0.006, 0.0014, M['hob'], K, segs=48)
-# Fridge-freezer at the bow end of the kitchen
+def hob_glass(name, w, d, zones, parent):
+    rounded_rect_slab(name, hx, hy, 0.915, w, d, 0.006, 0.01, M['hob'], parent)
+    for i, (dx, dy, r) in enumerate(zones):
+        cyl(f'{name}_Ring{i}', (hx + dx, hy + dy, 0.9215), r, 0.0012, M['hobring'], parent, segs=48)
+        cyl(f'{name}_RingIn{i}', (hx + dx, hy + dy, 0.9218), r - 0.006, 0.0014, M['hob'], parent, segs=48)
+hob_glass('Hob_Induction', 0.29, 0.52, ((0, -0.11, 0.085), (0, 0.12, 0.075)), 'CFG_Hob_Induction')     # Välbildad
+hob_glass('Hob_Lagan1', 0.29, 0.30, ((0, 0.0, 0.09),), 'CFG_Hob_Lagan1')                                  # Lagan 1 zone
+hob_glass('Hob_Lagan2', 0.29, 0.52, ((0, -0.11, 0.08), (0, 0.12, 0.08)), 'CFG_Hob_Lagan2')                # Lagan 2 zones
+hob_glass('Hob_Grundad', 0.50, 0.52, ((-0.11, -0.12, 0.08), (0.11, -0.12, 0.07), (-0.11, 0.12, 0.07), (0.11, 0.12, 0.08)), 'CFG_Hob_Grundad')
+def gas_hob(name, burners, parent):
+    rounded_rect_slab(name, hx, hy, 0.915, 0.30 if len(burners) < 3 else 0.45, 0.52, 0.008, 0.01, M['steel'], parent)
+    for i, (dx, dy, r) in enumerate(burners):
+        cyl(f'{name}_Cap{i}', (hx + dx, hy + dy, 0.935), r, 0.022, M['black'], parent, segs=32)
+        for k in range(4):
+            a = math.radians(45 + 90 * k)
+            tube(f'{name}_Grid{i}{k}', [(hx + dx + r * 1.1 * math.cos(a), hy + dy + r * 1.1 * math.sin(a), 0.95), (hx + dx + r * 2.2 * math.cos(a), hy + dy + r * 2.2 * math.sin(a), 0.95)], 0.004, M['black'], parent)
+gas_hob('Hob_Gas2', ((0, -0.12, 0.035), (0, 0.11, 0.045)), 'CFG_Hob_Gas2')
+gas_hob('Hob_Gas3', ((-0.09, -0.12, 0.035), (-0.09, 0.11, 0.045), (0.1, 0.0, 0.04)), 'CFG_Hob_Gas3')
+# Oven under the hob (front 4.5 cm proud of the doors, so it covers that door's handle)
+ox0, ox1 = 88.512, 89.102
+box('Oven_Front', (ox0, FRONT_Y, 0.105), (ox1, FRONT_Y + 0.045, 0.675), M['oven'], 'INT_Kitchen', bevel=0.006)
+box('Oven_Window', (ox0 + 0.06, FRONT_Y + 0.045, 0.18), (ox1 - 0.06, FRONT_Y + 0.047, 0.52), M['screen'], 'INT_Kitchen', bevel=0.004)
+tube('Oven_Handle', [(ox0 + 0.06, FRONT_Y + 0.045, 0.60), (ox0 + 0.06, FRONT_Y + 0.075, 0.60), (ox1 - 0.06, FRONT_Y + 0.075, 0.60), (ox1 - 0.06, FRONT_Y + 0.045, 0.60)], 0.007, M['steel'], 'INT_Kitchen')
+for k in range(2): cyl(f'Oven_Knob{k}', (ox0 + 0.08 + k * 0.06, FRONT_Y + 0.055, 0.645), 0.013, 0.02, M['steel'], 'INT_Kitchen', axis='Y', segs=20)
+# Kitchen wall panel around the window (white board / stainless / wallpaper)
+KW_Y = 14.866; WIN = (87.654, 88.854, 0.90, 1.35)
+box('KWall_L', (87.546, KW_Y, 0.915), (WIN[0], KW_Y + 0.006, 1.50), M['kwall'], 'INT_Kitchen', bevel=0)
+box('KWall_R', (WIN[1], KW_Y, 0.915), (89.107, KW_Y + 0.006, 1.50), M['kwall'], 'INT_Kitchen', bevel=0)
+box('KWall_T', (WIN[0], KW_Y, WIN[3]), (WIN[1], KW_Y + 0.006, 1.50), M['kwall'], 'INT_Kitchen', bevel=0)
+# Tall fridge-freezer at the bow end of the kitchen (catalogue upgrade; standard = under-counter, hidden)
 fx0, fx1, fy0, fy1 = 86.96, 87.53, 14.88, 15.50
-box('Fridge_Body', (fx0, fy0, 0.0), (fx1, fy1 - .02, 1.86), M['white'], K, bevel=0.012)
-box('Fridge_DoorLow', (fx0 + .004, fy1 - .025, 0.03), (fx1 - .004, fy1, 1.11), M['white'], K, bevel=0.006)
-box('Fridge_DoorUp', (fx0 + .004, fy1 - .025, 1.125), (fx1 - .004, fy1, 1.85), M['white'], K, bevel=0.006)
+FT = 'CFG_Fridge_Tall'
+box('Fridge_Body', (fx0, fy0, 0.0), (fx1, fy1 - .02, 1.86), M['white'], FT, bevel=0.012)
+box('Fridge_DoorLow', (fx0 + .004, fy1 - .025, 0.03), (fx1 - .004, fy1, 1.11), M['white'], FT, bevel=0.006)
+box('Fridge_DoorUp', (fx0 + .004, fy1 - .025, 1.125), (fx1 - .004, fy1, 1.85), M['white'], FT, bevel=0.006)
+tube('Fridge_HandleUp', [(fx1 - .05, fy1, 1.18), (fx1 - .05, fy1 + .03, 1.18), (fx1 - .05, fy1 + .03, 1.42), (fx1 - .05, fy1, 1.42)], 0.007, M['steel'], FT)
+tube('Fridge_HandleLow', [(fx1 - .05, fy1, 0.80), (fx1 - .05, fy1 + .03, 0.80), (fx1 - .05, fy1 + .03, 1.04), (fx1 - .05, fy1, 1.04)], 0.007, M['steel'], FT)
 
-# Handles: three styles, each its own CFG group so the configurator can switch them
-for style in ('Bar', 'Knob', 'Gola'): group(f'CFG_Handle_{style}')
+# Cabinet handles, one CFG group per catalogue model (finish via MAT_Handle)
+def bagganas(name, c, L, parent):          # D-shaped bar on two round legs
+    c = Vector(c); a = Vector((1, 0, 0)); o = Vector((0, 1, 0)); d = 0.03
+    tube(name, [c - a * L / 2, c - a * L / 2 + o * d * 0.8, c - a * (L / 2 - 0.01) + o * d, c + a * (L / 2 - 0.01) + o * d, c + a * L / 2 + o * d * 0.8, c + a * L / 2], 0.0055, M['handle'], parent)
+def orrnas(name, c, L, parent):            # long thin straight bar on two posts
+    bar_handle(name, c, L, 'X', (0, 1), parent)
+def hackas(name, x0, x1, ztop, y, parent):  # aluminium grip profile on the top edge of the front
+    box(name + '_Top', (x0 + 0.003, y - 0.002, ztop - 0.004), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
+    box(name + '_Lip', (x0 + 0.003, y + 0.016, ztop - 0.03), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
+def strap(name, c, parent):                # Östernäs leather loop with two screws
+    c = Vector(c); pts = []
+    for k in range(13):
+        t = math.pi * k / 12
+        pts.append(c + Vector((0, 0.028 * math.sin(t), -0.05 + 0.10 * k / 12)))
+    tube(name, pts, 0.008, M['leather'], parent)
+    for z in (-0.05, 0.05): cyl(f'{name}_Screw{z}', c + Vector((0, 0.009, z)), 0.006, 0.004, M['steel'], parent, axis='Y', segs=16)
+def leather_knob(name, c, parent):
+    c = Vector(c)
+    tube(name, [c + Vector((0, 0, -0.025)), c + Vector((0, 0.024, -0.012)), c + Vector((0, 0.024, 0.012)), c + Vector((0, 0, 0.025))], 0.009, M['leather'], parent)
+    cyl(name + '_Screw', c + Vector((0, 0.034, 0)), 0.008, 0.004, M['steel'], parent, axis='Y', segs=16)
+
+for st in ('Bagganas', 'Orrnas', 'Hackas', 'Strap', 'Knob', 'Gola'): group(f'CFG_Handle_{st}')
 for i, (x0, x1) in enumerate(mods):
-    xc = (x0 + x1) / 2; L = 0.16 if x1 - x0 < 0.5 else 0.32
-    # base: drawer (0.681-0.836) + door (0.101-0.681)
-    bar_handle(f'H_Bar_Drawer{i}', (xc, FRONT_Y, 0.79), L, 'X', (0, 1), 'CFG_Handle_Bar')
-    bar_handle(f'H_Bar_Door{i}', (xc, FRONT_Y, 0.62), L, 'X', (0, 1), 'CFG_Handle_Bar')
-    bar_handle(f'H_Bar_Wall{i}', (xc, UP_Y, 1.56), L, 'X', (0, 1), 'CFG_Handle_Bar')
-    knob(f'H_Knob_Drawer{i}', (xc, FRONT_Y, 0.79), (0, 1), 'CFG_Handle_Knob')
-    knob(f'H_Knob_Door{i}', (x1 - 0.06, FRONT_Y, 0.61), (0, 1), 'CFG_Handle_Knob')
-    knob(f'H_Knob_Wall{i}', (x1 - 0.06, UP_Y, 1.56), (0, 1), 'CFG_Handle_Knob')
-# Handleless: aluminium J-profile in the existing groove under the drawers and under the wall cabinets
+    xc = (x0 + x1) / 2; L = 0.128 if x1 - x0 < 0.5 else 0.25
+    for nm, (y, z) in (('Drawer', (FRONT_Y, 0.79)), ('Door', (FRONT_Y, 0.61)), ('Wall', (UP_Y, 1.57))):
+        bagganas(f'H_Bag_{nm}{i}', (xc, y, z), L, 'CFG_Handle_Bagganas')
+        orrnas(f'H_Orr_{nm}{i}', (xc, y, z), L + 0.06, 'CFG_Handle_Orrnas')
+        strap(f'H_Strap_{nm}{i}', (x1 - 0.05, y, z if nm != 'Drawer' else 0.76), 'CFG_Handle_Strap') if nm != 'Drawer' else strap(f'H_Strap_{nm}{i}', (xc, y, 0.76), 'CFG_Handle_Strap')
+        leather_knob(f'H_Knob_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z), 'CFG_Handle_Knob')
+    hackas(f'H_Hack_Drawer{i}', x0, x1, 0.836, FRONT_Y, 'CFG_Handle_Hackas')
+    hackas(f'H_Hack_Door{i}', x0, x1, 0.681, FRONT_Y, 'CFG_Handle_Hackas')
+    box(f'H_Hack_Wall{i}', (x0 + 0.003, UP_Y - 0.002, 1.50), (x1 - 0.003, UP_Y + 0.022, 1.508), M['handle'], 'CFG_Handle_Hackas', bevel=0.002)
+# Handleless (Voxtorp fronts): aluminium J-profile in the groove and under the wall cabinets
 box('H_Gola_Base', (87.556, FRONT_Y - 0.06, 0.652), (89.097, FRONT_Y - 0.004, 0.708), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
 box('H_Gola_Wall', (87.556, UP_Y - 0.03, 1.50), (89.097, UP_Y + 0.004, 1.515), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
-# Fridge handles follow the kitchen handle finish (always present)
-tube('Fridge_HandleUp', [(fx1 - .05, fy1, 1.18), (fx1 - .05, fy1 + .03, 1.18), (fx1 - .05, fy1 + .03, 1.42), (fx1 - .05, fy1, 1.42)], 0.007, M['handle'], K)
-tube('Fridge_HandleLow', [(fx1 - .05, fy1, 0.80), (fx1 - .05, fy1 + .03, 0.80), (fx1 - .05, fy1 + .03, 1.04), (fx1 - .05, fy1, 1.04)], 0.007, M['handle'], K)
 for i, x in enumerate((87.75, 88.75)): downlight(f'Light_Kitchen{i}', x, 15.9, 'INT_Lights')
 
-# Microwave on top of the fridge (option)
-box('Microwave_Body', (fx0 + .03, fy0 + .05, 1.865), (fx1 - .03, fy1 - .07, 2.135), M['black'], 'CFG_Microwave', bevel=0.01)
-box('Microwave_Window', (fx0 + .06, fy1 - .075, 1.90), (fx1 - .16, fy1 - .065, 2.10), M['screen'], 'CFG_Microwave', bevel=0.004)
+# Microwave (option) built into the 60 cm wall cabinet
+mx0, mx1 = 87.912, 88.502
+box('Microwave_Front', (mx0, UP_Y, 1.505), (mx1, UP_Y + 0.045, 1.885), M['black'], 'CFG_Microwave', bevel=0.006)
+box('Microwave_Window', (mx0 + 0.03, UP_Y + 0.045, 1.55), (mx1 - 0.16, UP_Y + 0.047, 1.84), M['screen'], 'CFG_Microwave', bevel=0.003)
+box('Microwave_Panel', (mx1 - 0.13, UP_Y + 0.045, 1.60), (mx1 - 0.03, UP_Y + 0.047, 1.80), M['screen'], 'CFG_Microwave', bevel=0.002)
 
 # ================================================================ BATHROOM
 B = 'INT_Bathroom'
@@ -366,25 +428,47 @@ tube('Shower_Arm', [(bx1, (sy0 + by1) / 2, 2.12), (bx1 - 0.35, (sy0 + by1) / 2, 
 tube('Shower_Riser', [(bx1 - 0.01, (sy0 + by1) / 2, 1.0), (bx1 - 0.01, (sy0 + by1) / 2, 2.12)], 0.011, M['bathfit'], B)
 rounded_rect_slab('Shower_Head', bx1 - 0.38, (sy0 + by1) / 2, 2.09, 0.25, 0.25, 0.012, 0.02, M['bathfit'], B)
 box('Shower_Mixer', (bx1 - 0.05, (sy0 + by1) / 2 - 0.08, 1.02), (bx1 - 0.005, (sy0 + by1) / 2 + 0.08, 1.10), M['bathfit'], B, bevel=0.008)
-# Wall-hung WC on the north wall, flush plate above
+# Toilets (catalogue): electric 24V/230V standard, wall-hung and Cinderella as upgrades
 wx = 87.72
-box('WC_Frame', (wx - 0.22, by1 - 0.14, 0.0), (wx + 0.22, by1, 1.12), M['whitem'], B, bevel=0.004)
-box('WC_Plate', (wx - 0.12, by1 - 0.148, 0.98), (wx + 0.12, by1 - 0.14, 1.12), M['bathfit'], B, bevel=0.002)
+WCW = 'CFG_WC_Wall'
+box('WC_Frame', (wx - 0.22, by1 - 0.14, 0.0), (wx + 0.22, by1, 1.12), M['whitem'], WCW, bevel=0.004)
+box('WC_Plate', (wx - 0.12, by1 - 0.148, 0.98), (wx + 0.12, by1 - 0.14, 1.12), M['bathfit'], WCW, bevel=0.002)
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1)
 bmesh.ops.scale(bm, vec=(0.18, 0.27, 0.16), verts=bm.verts)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.06], context='VERTS')
 bmesh.ops.translate(bm, vec=(wx, by1 - 0.14 - 0.25, 0.40), verts=bm.verts)
-finish(bm, 'WC_Bowl', M['ceramic'], B)
-rounded_rect_slab('WC_Seat', wx, by1 - 0.14 - 0.26, 0.40, 0.36, 0.50, 0.03, 0.15, M['ceramic'], B)
-# Vanity 50 x 50 on the west wall + basin + mirror
+finish(bm, 'WC_Bowl', M['ceramic'], WCW)
+rounded_rect_slab('WC_Seat', wx, by1 - 0.14 - 0.26, 0.40, 0.36, 0.50, 0.03, 0.15, M['ceramic'], WCW)
+# Electric marine toilet (floor standing, compact) with wall switch
+WCE = 'CFG_WC_Electric'
+rounded_rect_slab('WCE_Base', wx, by1 - 0.30, 0.0, 0.30, 0.38, 0.30, 0.10, M['ceramic'], WCE)
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1)
+bmesh.ops.scale(bm, vec=(0.19, 0.25, 0.14), verts=bm.verts)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.04], context='VERTS')
+bmesh.ops.translate(bm, vec=(wx, by1 - 0.33, 0.40), verts=bm.verts)
+finish(bm, 'WCE_Bowl', M['ceramic'], WCE)
+rounded_rect_slab('WCE_Seat', wx, by1 - 0.34, 0.40, 0.37, 0.47, 0.025, 0.15, M['ceramic'], WCE)
+rounded_rect_slab('WCE_Lid', wx, by1 - 0.08, 0.42, 0.37, 0.05, 0.40, 0.02, M['ceramic'], WCE)
+box('WCE_Switch', (wx + 0.26, by1 - 0.012, 0.95), (wx + 0.34, by1, 1.05), M['socket'], WCE, bevel=0.004)
+# Cinderella incinerating toilet: tall box with seat on top
+WCC = 'CFG_WC_Cinderella'
+box('WCC_Body', (wx - 0.20, by1 - 0.60, 0.0), (wx + 0.20, by1 - 0.01, 0.52), M['ceramic'], WCC, bevel=0.04, segs=4)
+rounded_rect_slab('WCC_Seat', wx, by1 - 0.33, 0.52, 0.36, 0.44, 0.03, 0.14, M['black'], WCC)
+box('WCC_Panel', (wx - 0.12, by1 - 0.605, 0.40), (wx + 0.12, by1 - 0.595, 0.47), M['screen'], WCC, bevel=0.003)
+# Vanity: black steel open frame 50 x 50 with La Mare logo plate, white basin on top, round mirror
 vy0, vy1 = 16.86, 17.36
-box('Vanity_Cabinet', (bx0, vy0, 0.35), (bx0 + 0.45, vy1, 0.82), M['bathfit'], B, bevel=0.004)
-box('Vanity_Gap', (bx0 + 0.448, vy0 + 0.01, 0.58), (bx0 + 0.452, vy1 - 0.01, 0.585), M['rubber'], B)
-rounded_rect_slab('Basin', bx0 + 0.235, (vy0 + vy1) / 2, 0.82, 0.46, 0.50, 0.12, 0.05, M['ceramic'], B)
-rounded_rect_slab('Basin_Bowl', bx0 + 0.25, (vy0 + vy1) / 2, 0.905, 0.34, 0.38, 0.036, 0.06, mat('INT_Basin_In', '#e9e9e7', 0.15), B)
-tube('Basin_Tap', [(bx0 + 0.04, (vy0 + vy1) / 2, 0.94), (bx0 + 0.04, (vy0 + vy1) / 2, 1.13), (bx0 + 0.17, (vy0 + vy1) / 2, 1.13), (bx0 + 0.17, (vy0 + vy1) / 2, 1.08)], 0.011, M['bathfit'], B)
-box('Mirror', (bx0 + 0.004, vy0 + 0.02, 1.20), (bx0 + 0.02, vy1 - 0.02, 1.85), M['mirror'], B, bevel=0.002)
-box('Mirror_LED', (bx0 + 0.02, vy0 + 0.04, 1.86), (bx0 + 0.05, vy1 - 0.04, 1.88), M['led'], B)
+VX = bx0 + 0.45
+for yy in (vy0 + 0.012, vy1 - 0.012):
+    tube(f'Vanity_FrameF{yy}', [(VX, yy, 0.0), (VX, yy, 0.80)], 0.012, M['black'], B)
+    tube(f'Vanity_FrameB{yy}', [(bx0 + 0.015, yy, 0.30), (VX, yy, 0.30)], 0.012, M['black'], B)
+    tube(f'Vanity_FrameT{yy}', [(bx0 + 0.015, yy, 0.80), (VX, yy, 0.80)], 0.012, M['black'], B)
+box('Vanity_Shelf', (bx0 + 0.01, vy0 + 0.02, 0.29), (VX, vy1 - 0.02, 0.31), M['black'], B, bevel=0.003)
+box('Vanity_Logo', (VX - 0.002, (vy0 + vy1) / 2 - 0.08, 0.74), (VX + 0.004, (vy0 + vy1) / 2 + 0.08, 0.78), M['bathfit'], B, bevel=0.001)
+rounded_rect_slab('Basin', bx0 + 0.24, (vy0 + vy1) / 2, 0.80, 0.46, 0.50, 0.12, 0.03, M['ceramic'], B)
+rounded_rect_slab('Basin_Bowl', bx0 + 0.25, (vy0 + vy1) / 2, 0.885, 0.36, 0.40, 0.036, 0.05, mat('INT_Basin_In', '#e9e9e7', 0.15), B)
+tube('Basin_Tap', [(bx0 + 0.04, (vy0 + vy1) / 2, 0.92), (bx0 + 0.04, (vy0 + vy1) / 2, 1.14), (bx0 + 0.19, (vy0 + vy1) / 2, 1.14), (bx0 + 0.19, (vy0 + vy1) / 2, 1.09)], 0.011, M['bathfit'], B)
+cyl('Mirror', (bx0 + 0.012, (vy0 + vy1) / 2, 1.55), 0.27, 0.012, M['mirror'], B, axis='X', segs=64)
+cyl('Mirror_Rim', (bx0 + 0.009, (vy0 + vy1) / 2, 1.55), 0.285, 0.012, M['black'], B, axis='X', segs=64)
 # Towel ladder heater on the east wall, by the door
 for k, yy in enumerate((16.74, 17.12)):
     tube(f'Towel_Rail{k}', [(bx1 - 0.04, yy, 0.25), (bx1 - 0.04, yy, 1.55)], 0.013, M['bathfit'], B)
@@ -540,6 +624,73 @@ oil_heater('OilHeater_Bunk', 90.2, 90.7, 16.179, -1, 'CFG_Oil_Heaters') if False
 for i in range(6):
     xa = 89.85 + i * 0.08
     box(f'OilHeater_Stern_C{i}', (xa + 0.006, 16.179 - 0.11, 0.12), (xa + 0.074, 16.179 - 0.02, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
+
+# ================================================================ CATALOGUE DETAILS
+# Bar lamps over the dining table (one CFG per catalogue lamp)
+lx, ly = 86.02, 15.50
+def cord(name, z, parent): tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
+cord('Solin_Cord', 1.62, 'CFG_Lamp_Solin')
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
+bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
+o = finish(bm, 'Solin_Shade', M['black'], 'CFG_Lamp_Solin'); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
+cyl('Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], 'CFG_Lamp_Solin', segs=40)
+cyl('Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], 'CFG_Lamp_Solin', segs=20)
+cord('Mark_Cord', 1.70, 'CFG_Lamp_Markslojd')
+cyl('Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], 'CFG_Lamp_Markslojd', segs=40, r2=0.03)
+cyl('Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], 'CFG_Lamp_Markslojd', segs=24)
+for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
+    g = f'CFG_Lamp_{nm}'
+    box(f'{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
+    for k in (-0.3, 0.0, 0.3):
+        tube(f'{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
+        cyl(f'{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
+        cyl(f'{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
+
+# Vector Premium Model E doors: three horizontal grooves on both faces of the bathroom door
+for side, yy in (('S', 16.546), ('N', 16.694)):
+    for z in (0.52, 1.02, 1.86):
+        box(f'DoorGroove_{side}{z}', (87.52, yy - 0.002, z), (88.09, yy + 0.002, z + 0.006), M['rubber'], 'INT_Doors')
+
+# Sockets and switches (anthracite or white)
+def plate(name, x, y, z, facing, n=1):
+    w = 0.085 * n; d = 0.012
+    if facing in ('+y', '-y'):
+        y0 = y if facing == '+y' else y - d
+        box(name, (x - w / 2, y0, z - 0.0425), (x + w / 2, y0 + d, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
+    else:
+        x0 = x if facing == '+x' else x - d
+        box(name, (x0, y - w / 2, z - 0.0425), (x0 + d, y + w / 2, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
+plate('Switch_Bath', 88.30, 16.569, 1.05, '-y')          # outside the bathroom door
+plate('Socket_Sofa', 87.268, 16.75, 0.30, '-x', 2)       # living side of the bathroom wall
+plate('Socket_Kitchen', 88.98, 14.872, 1.10, '+y', 2)    # on the kitchen wall panel
+plate('Switch_Bunk', 89.75, 16.279, 1.05, '+y')
+plate('Socket_Bunk', 91.10, 16.279, 0.30, '+y')
+plate('Switch_Stern', 89.95, 16.179, 1.05, '-y')
+plate('Switch_Living', 87.268, 16.62, 1.05, '-x', 2)
+
+# Skirting boards (6 cm) along the solid walls of the rooms
+def skirt_x(name, x0, x1, y, inward):
+    ya, yb = sorted((y, y + inward * 0.012))
+    box(name, (x0, ya, 0.0), (x1, yb, 0.06), M['skirt'], 'INT_Skirting', bevel=0.002)
+def skirt_y(name, y0, y1, x, inward):
+    xa, xb = sorted((x, x + inward * 0.012))
+    box(name, (xa, y0, 0.0), (xb, y1, 0.06), M['skirt'], 'INT_Skirting', bevel=0.002)
+skirt_x('Sk_LivN', 86.73, 87.272, 18.0, -1)
+skirt_y('Sk_BathW', 16.569, 18.0, 87.272, -1)
+skirt_x('Sk_BathS1', 87.272, 87.43, 16.569, -1)
+skirt_x('Sk_BathS2', 88.15, 89.11, 16.569, -1)
+skirt_x('Sk_KitS', 86.73, 86.96, 14.863, +1)
+skirt_y('Sk_BunkW', 16.669, 18.0, 89.011, +1)
+skirt_x('Sk_BunkS', 89.90, 91.62, 16.279, +1)
+skirt_y('Sk_BunkE1', 16.279, 16.43, 91.621, -1)
+skirt_y('Sk_BunkE2', 16.92, 18.0, 91.621, -1)
+skirt_x('Sk_BunkN1', 89.011, 90.0, 18.0, -1)
+skirt_x('Sk_BunkN2', 90.37, 91.62, 18.0, -1)
+skirt_x('Sk_SternS1', 89.207, 90.0, 14.863, +1)
+skirt_x('Sk_SternS2', 90.37, 91.62, 14.863, +1)
+skirt_x('Sk_SternN', 89.90, 91.62, 16.179, -1)
+skirt_y('Sk_SternE', 14.863, 15.32, 91.621, -1)
 
 # ---------------------------------------------------------------- export
 # Apply modifiers so the export carries the final shapes

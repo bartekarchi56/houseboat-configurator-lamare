@@ -1,10 +1,14 @@
-const base = require('./rooms.js');
-module.exports = async (ctx) => {
-  const { page } = ctx;
+// SHOTS: [{ name, cam: '<preset>' | {inside,pos,target}, sel: [[group, option], …] }]
+module.exports = async ({ page, out }) => {
   await page.evaluate(() => { window.configurator.photo.frame = () => false; });
-  const cams = await page.evaluate(() => window.configurator.cfg.model.cameras);
-  const fronts = { inside: true, pos: [0.34, 2.22, 0.02], target: [-0.06, 1.77, -1.03] };
-  const shots = JSON.parse(process.env.SHOTS).map((v) => typeof v === 'string' ? v : ({ ...v, cam: v.name === 'L_fronts' ? fronts : cams[{ L_living: 'living', L_bath: 'bathroom', L_bunks: 'bunks' }[v.name]] }));
-  process.env.SHOTS = JSON.stringify(shots); process.env.PHOTO = '1';
-  await base(ctx);
+  for (const v of JSON.parse(process.env.SHOTS)) {
+    await page.evaluate((v) => {
+      const c = window.configurator, m = c.cfg.model;
+      for (const [g, o] of v.sel ?? []) c.cfg.select(g, o);
+      c.stage.flyTo(typeof v.cam === 'string' ? m.cameras[v.cam] : v.cam, { instant: true }); c.stage.invalidate(10);
+    }, v);
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: out(v.name + '.png'), clip: { x: 0, y: 0, width: 980, height: 850 }, timeout: 120000 });
+    console.log('shot', v.name);
+  }
 };

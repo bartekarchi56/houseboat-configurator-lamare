@@ -30,6 +30,11 @@ chairs, bunk beds, tiles, bathroom set, door handles and the visible options (cu
 plissés, TV, microwave, night lights, design walls, oil heaters, portholes) all change in 3D.
 See `scripts/interior/README.md`.
 
+The interior choices come from the La Mare website catalogue (floors, skirting, kitchen fronts,
+handles, worktops, kitchen wall, hobs, ovens, sinks, fridges, bar lamps, bathroom walls,
+bathroom set, toilets, doors, sockets, radiators, curtains, blinds), with the same names and
+the website's prices. See `scripts/catalog/README.md`.
+
 ## Before going live
 
 - Set `quoteEmail` or `quoteEndpoint` in `config/lamare.js` (still `sales@example.com`).

@@ -10,7 +10,13 @@
    Everything else changes the price and the order summary only.
    ========================================================================= */
 
+import CAT from '../catalog-lamare.js';
+import { catalogGroup } from '../catalog-helpers.js';
+
 const NONE = { map: 'none' };
+const SITE = 'modern-10-proline';
+// A catalogue group with a standard (non-catalogue) choice put first, which is the default
+const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });          // this model's id on lamare.pl (prices, catalogue)
 /* CC0 PBR textures (Poly Haven, see assets/CREDITS.md). size = metres per tile;
    floors use rotation 90 so the boards run along the boat. */
 const T = 'assets/textures/';
@@ -153,94 +159,69 @@ const model = {
         { id: 'electric', name: 'Electric',      price: 0 },
       ],
     },
-    /* ---------------- Interior finishes (3D) ---------------- */
-    {
-      id: 'floor', title: 'Floor', type: 'material', target: 'MAT_Floor', camera: 'living',
-      options: [
-        { id: 'oak',     name: 'Light oak',    price: 0, color: '#ece2d6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#d9c7ad' },
-        { id: 'natural', name: 'Natural oak',  price: 0, color: '#d8b48c', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#b98f62' },
-        { id: 'grey',    name: 'Grey oak',     price: 0, color: '#c3beb6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#a29d95' },
-        { id: 'walnut',  name: 'Walnut',       price: 0, color: '#b49a86', roughness: 0.6, metalness: 0, textures: TEX.walnutFloor, swatch: '#6e4c36' },
-      ],
-    },
-    {
-      id: 'fronts', title: 'Kitchen fronts', type: 'material', target: 'MAT_Kitchen_Front', camera: IN.fronts,
-      options: [
-        { id: 'walnut',  name: 'Walnut veneer', price: 0, color: '#dcc6b1', roughness: 0.7, metalness: 0, textures: TEX.walnut, swatch: '#7a5238' },
-        { id: 'oak',     name: 'Light oak',     price: 0, color: '#ffffff', roughness: 0.7, metalness: 0, textures: TEX.oakFront, swatch: '#cfae84' },
-        { id: 'white',   name: 'Matt white',    price: 0, color: '#eeede9', roughness: 0.75, metalness: 0, map: 'none' },
-        { id: 'sage',    name: 'Sage green',    price: 0, color: '#8e9a87', roughness: 0.75, metalness: 0, map: 'none' },
-        { id: 'anthra',  name: 'Anthracite',    price: 0, color: '#3a3c3f', roughness: 0.7, metalness: 0, map: 'none' },
-      ],
-    },
-    {
-      id: 'handles', title: 'Kitchen handles', type: 'variant', camera: IN.fronts,
-      options: [
-        { id: 'gola', name: 'Handleless profile', price: 0, show: ['CFG_Handle_Gola'] },
-        { id: 'bar',  name: 'Bar handles',        price: 0, show: ['CFG_Handle_Bar'] },
-        { id: 'knob', name: 'Round knobs',        price: 0, show: ['CFG_Handle_Knob'] },
-      ],
-    },
-    {
-      id: 'handlefinish', title: 'Handle finish', type: 'material', target: 'MAT_Handle', camera: IN.fronts,
-      desc: 'Kitchen handles or profile and the fridge handles.',
-      options: [
-        { id: 'black', name: 'Matt black',     price: 0, color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' },
-        { id: 'steel', name: 'Brushed steel',  price: 0, color: '#c9ccce', roughness: 0.32, metalness: 1, map: 'none' },
-        { id: 'brass', name: 'Brushed brass',  price: 0, color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' },
-      ],
-    },
-    {
-      id: 'worktop', title: 'Worktop', type: 'material', target: 'MAT_Worktop', camera: IN.fronts,
-      options: [
-        { id: 'marble', name: 'Laminate · white marble look', price: 0, color: '#ffffff', roughness: 0.35, metalness: 0, textures: TEX.marble, swatch: '#ecebe7' },
-        { id: 'quartzb', name: 'Sintered quartz · black, recessed sink, wall plinth', price: 2100, color: '#1e1e20', roughness: 0.22, metalness: 0, map: 'none' },
-        { id: 'quartzw', name: 'Sintered quartz · white, recessed sink, wall plinth', price: 2100, color: '#f3f2ef', roughness: 0.22, metalness: 0, map: 'none' },
-      ],
-    },
-    {
-      id: 'sofa', title: 'Sofa fabric', type: 'material', target: 'MAT_Sofa', camera: 'living',
-      options: [
-        { id: 'grey',   name: 'Light grey',   price: 0, color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
-        { id: 'beige',  name: 'Beige',        price: 0, color: '#c4b39b', roughness: 0.95, metalness: 0, map: 'none' },
-        { id: 'anthra', name: 'Anthracite',   price: 0, color: '#4a4a4d', roughness: 0.95, metalness: 0, map: 'none' },
-        { id: 'green',  name: 'Bottle green velvet', price: 0, color: '#3d5748', roughness: 0.7, metalness: 0, map: 'none' },
-      ],
-    },
-    {
-      id: 'chairs', title: 'Dining chairs', type: 'material', target: 'MAT_Chair', camera: IN.dining,
-      options: [
-        { id: 'taupe', name: 'Taupe',      price: 0, color: '#a39584', roughness: 0.9, metalness: 0, map: 'none' },
-        { id: 'grey',  name: 'Grey',       price: 0, color: '#8d8c8a', roughness: 0.9, metalness: 0, map: 'none' },
-        { id: 'black', name: 'Black',      price: 0, color: '#262628', roughness: 0.85, metalness: 0, map: 'none' },
-      ],
-    },
-    {
-      id: 'bunkwood', title: 'Bunk beds', type: 'material', target: 'MAT_Bunk', camera: 'bunks',
-      options: [
-        { id: 'walnut', name: 'Walnut', price: 0, color: '#a98d7a', roughness: 0.6, metalness: 0, textures: TEX.walnut, swatch: '#5a3d2b' },
-        { id: 'oak',    name: 'Light oak', price: 0, color: '#ffffff', roughness: 0.6, metalness: 0, textures: TEX.oakFront, swatch: '#cfae84' },
-        { id: 'white',  name: 'White',  price: 0, color: '#efeeea', roughness: 0.6, metalness: 0, map: 'none' },
-      ],
-    },
-    {
-      id: 'tiles', title: 'Bathroom tiles', type: 'material', target: 'MAT_Bath_Tiles', camera: 'bathroom',
-      desc: 'Wall tiles 60 × 30 cm, floor to ceiling.',
-      options: [
-        { id: 'white', name: 'Gloss white', price: 0, color: '#ffffff', roughness: 0.18, metalness: 0, textures: TEX.tiles, swatch: '#f2f2f0' },
-        { id: 'sand',  name: 'Sand',        price: 0, color: '#dccfbd', roughness: 0.35, metalness: 0, textures: TEX.tiles, swatch: '#cdbca5' },
-        { id: 'grey',  name: 'Concrete grey', price: 0, color: '#a7a7a4', roughness: 0.5, metalness: 0, textures: TEX.tiles, swatch: '#8f8f8c' },
-        { id: 'green', name: 'Sage green',  price: 0, color: '#9fb0a0', roughness: 0.3, metalness: 0, textures: TEX.tiles, swatch: '#829583' },
-      ],
-    },
-    {
-      id: 'doorhandles', title: 'Door handles', type: 'material', target: 'MAT_Door_Handle', camera: IN.door,
-      options: [
-        { id: 'black', name: 'Matt black',    price: 0, color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' },
-        { id: 'steel', name: 'Brushed steel', price: 0, color: '#c9ccce', roughness: 0.32, metalness: 1, map: 'none' },
-        { id: 'brass', name: 'Brushed brass', price: 0, color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' },
-      ],
-    },
+    /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */
+    catalogGroup(CAT, 'floor', { target: 'MAT_Floor', camera: 'living', siteModel: SITE, roughness: 0.55 }),
+    catalogGroup(CAT, 'skirt', { target: 'MAT_Skirting', camera: 'living', siteModel: SITE, roughness: 0.5, items: {
+      'gray-103': { color: '#8f8f8d' }, 'brown-oak-104': { color: '#8a6a4c' }, 'black-102': { color: '#1c1c1e' } } }),
+    catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: IN.fronts, siteModel: SITE, rotation: 90, items: {
+      'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
+      'ringhult-light-white':       { color: '#f1f1ee', roughness: 0.12 },
+      'enkoping':                   { color: '#f0efea', roughness: 0.55 },
+      'voxtorp-grey-bez-uchwytow':  { color: '#55595a', roughness: 0.4, requires: ['handles:none'] },
+      'askersund-jesion':           { roughness: 0.6 },
+      'nickebo':                    { color: '#3b3d3c', roughness: 0.7 } } }),
+    withFirst({ id: 'none', name: 'No handles (handleless Voxtorp fronts)', price: 0, show: ['CFG_Handle_Gola'], none: true },
+      catalogGroup(CAT, 'handles', { type: 'variant', camera: IN.fronts, siteModel: SITE, items: {
+      'bagganas-black':  { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' }] },
+      'bagganas-silver': { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
+      'bagganas-gold':   { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' }] },
+      'hackas':          { show: ['CFG_Handle_Hackas'],   materials: [{ target: 'MAT_Handle', color: '#232325', roughness: 0.4, metalness: 0.6, map: 'none' }] },
+      'orrnas-silver':   { show: ['CFG_Handle_Orrnas'],   materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
+      'osternas-uchwyt': { show: ['CFG_Handle_Strap'] },
+      'osternas-gaka':   { show: ['CFG_Handle_Knob'] } } })),
+    catalogGroup(CAT, 'worktop', { target: 'MAT_Worktop', camera: IN.fronts, siteModel: SITE, roughness: 0.4 }),
+    catalogGroup(CAT, 'kwall', { target: 'MAT_Kitchen_Wall', camera: 'kitchen', siteModel: SITE, items: {
+      'biaa-pyta': { color: '#f3f3f1', roughness: 0.35 },
+      'pyta-ze-stali-nierdzewnej': { color: '#c9ccce', roughness: 0.3, metalness: 1 },
+      'tapeta-w-kolorze-scandinavian-grey': { color: '#a9aaa7', roughness: 0.9 } } }),
+    catalogGroup(CAT, 'hob', { type: 'variant', camera: IN.fronts, siteModel: SITE, items: {
+      'indukcja-valbildad': { show: ['CFG_Hob_Induction'] }, 'lagan-1-pole': { show: ['CFG_Hob_Lagan1'] },
+      'lagan-2-pola': { show: ['CFG_Hob_Lagan2'] }, 'gazowa-navy-load-2-palniki': { show: ['CFG_Hob_Gas2'] },
+      'indukcja-grundad': { show: ['CFG_Hob_Grundad'] }, 'gazowa-navy-load-3-palniki': { show: ['CFG_Hob_Gas3'] },
+      'dynacook-x2-gaz-bez-pomienia': { show: ['CFG_Hob_Gas2'] } } }),
+    catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: IN.fronts, siteModel: SITE, items: {
+      'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
+      'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
+    catalogGroup(CAT, 'sink', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE, items: {
+      'maa-lodowka-pod-blatem': { show: [] }, 'duza-lodowka-z-zamrazarka': { show: ['CFG_Fridge_Tall'] } } }),
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: IN.dining, siteModel: SITE, items: {
+      'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
+      'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
+    catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', camera: 'bathroom', siteModel: SITE, roughness: 0.3 }),
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'material', target: 'MAT_Bath_Fitting', camera: 'bathroom', siteModel: SITE,
+      desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
+      skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'], items: {
+      'zestaw-czarny-lugano-slim-rea-kabina-i-kolumna': { color: '#161618', roughness: 0.35, metalness: 0.7 },
+      'zestaw-zoty-lugano-slim-rea-kabina-i-kolumna': { color: '#c9a15a', roughness: 0.25, metalness: 1 } } }),
+    catalogGroup(CAT, 'toilet', { type: 'variant', camera: 'bathroom', siteModel: SITE, items: {
+      'toaleta-24v-230v': { show: ['CFG_WC_Electric'] }, 'toaleta-podwieszana': { show: ['CFG_WC_Wall'] },
+      'cinderella-standard': { show: ['CFG_WC_Cinderella'] }, 'cinderella-comfort': { show: ['CFG_WC_Cinderella'] } } }),
+    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: IN.door, siteModel: SITE, items: {
+      'vector-premium-model-e': { show: [] }, 'vector-premium-model-e-z-bulajem': { show: ['CFG_Porthole'] },
+      'drzwi-przesuwne-vector': { show: [] } } }),
+    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: IN.door, siteModel: SITE, items: {
+      'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
+    withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0, show: ['CFG_Radiator_Std'] },
+      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: 'living', siteModel: SITE, items: {
+        'antracytowy': { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#3a3b3e', roughness: 0.45, metalness: 0.3, map: 'none' }] },
+        'czarny':      { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#161618', roughness: 0.45, metalness: 0.3, map: 'none' }] },
+        'biay':        { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#f0f0ee', roughness: 0.4, metalness: 0.1, map: 'none' }] } },
+        desc: 'Standard: white wall radiator. Design radiator in the living room (Grzejnik ozdobny) +490 €.' })),
+    catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: 'living', siteModel: SITE, roughness: 0.95, items: {
+      'szare': { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }),
+    catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: 'living', siteModel: SITE, roughness: 0.9 }),
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: 'living',
       desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
@@ -251,19 +232,6 @@ const model = {
         { id: 'glossyblack', name: 'Glossy black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, map: 'none' },
       ],
     },
-    {
-      id: 'bathset', title: 'Bathroom set', type: 'material', target: 'MAT_Bath_Fitting', camera: 'bathroom',
-      desc: 'Bathroom cabinet with sink 50 × 50, taps, shower set and towel heater in one finish.',
-      options: [
-        { id: 'black', name: 'Black', price: 0, color: '#161618', roughness: 0.35, metalness: 0.7, map: 'none' },
-        { id: 'gold',  name: 'Gold',  price: 0, color: '#c9a15a', roughness: 0.25, metalness: 1, map: 'none' },
-      ],
-    },
-    {
-      id: 'portholes', title: 'Porthole rims in inside doors', type: 'variant', camera: IN.door,
-      options: [ { id: 'yes', name: 'Yes', price: 0, show: ['CFG_Porthole'] }, { id: 'no', name: 'No', price: 0, show: [] } ],
-    },
-
     /* ---------------- Drive (form items 3 – 5) ---------------- */
     {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
@@ -361,8 +329,6 @@ const model = {
         { id: 'walls',    name: 'Design walls in bedroom (white lamels / textile / HPL)', price: 700, show: ['CFG_Design_Wall'], camera: 'bunks' },
         { id: 'japanese', name: 'Japanese design package (wallpapers, carbon panels)', price: 3000 },
         { id: 'herring',  name: 'Herringbone flooring',          price: 500 },
-        { id: 'radiator', name: 'Design radiator',               price: 490 },
-        { id: 'slide',    name: 'Interior sliding door without porthole', price: 550 },
         { id: 'door70',   name: 'Interior door 70 cm',           price: 450 },
         { id: 'round',    name: 'Round stairs',                  price: 2000 },
         { id: 'frontst',  name: 'Stairs on front terrace',       price: 850 },
@@ -392,15 +358,12 @@ const model = {
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [
         { id: 'dish',     name: 'Dishwasher',                   price: 950 },
+        { id: 'quartz',   name: 'Sintered quartz worktop, recessed sink, wall plinth', price: 2100 },
         { id: 'micro',    name: 'Microwave',                    price: 600, show: ['CFG_Microwave'], camera: 'kitchen' },
-        { id: 'gas2',     name: 'Flameless gas cooker, 2 plates', price: 490 },
         { id: 'filter',   name: 'Drinking-water filter (reverse osmosis)', price: 1000 },
-        { id: 'wc',       name: 'Bigger wall-hung WC',          price: 700 },
         { id: 'boiler80', name: 'Boiler 80 l',                  price: 450, excludes: ['kitchen:boiler50'] },
         { id: 'boiler50', name: 'Boiler 50 l WiFi',             price: 450, excludes: ['kitchen:boiler80'] },
         { id: 'thermo',   name: 'Thermostatic tap',             price: 350 },
-        { id: 'cind1',    name: 'Cinderella toilet Classic Electric', price: 5900, excludes: ['kitchen:cind2'] },
-        { id: 'cind2',    name: 'Cinderella toilet Comfort (gas or electric)', price: 6400, excludes: ['kitchen:cind1'] },
         { id: 'shower',   name: 'Shower under the terrace',     price: 850 },
         { id: 'sewage',   name: 'Sewage treatment plant for 4 people', price: 18000 },
         { id: 'gasbox',   name: 'Gas bottle box, laminate anthracite', price: 800 },
@@ -468,8 +431,9 @@ model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['floor', 'fronts', 'handles', 'handlefinish', 'worktop', 'sofa', 'chairs', 'bunkwood', 'tiles', 'doorhandles',
-  'ceiling', 'heating', 'bathset', 'portholes', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
+const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'fridge', 'bar',
+  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
+  'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
 
 export default model;

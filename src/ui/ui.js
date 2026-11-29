@@ -8,6 +8,8 @@ import { Spring } from '../engine/spring.js';
 /* Price difference label: "+2 400 €", "−8 900 €", or "Included" */
 export const delta = (p, brand, zero = 'Included') =>
   !p ? zero : `${p > 0 ? '+' : '−'}${formatPrice(Math.abs(p), brand)}`;
+// Option price text: a price, or its label (e.g. a catalogue upgrade priced on request)
+const optPrice = (o, brand, zero) => (!o.price && o.priceLabel ? o.priceLabel : delta(o.price, brand, zero));
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -54,20 +56,20 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       inner = `<div class="swatches" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="swatch${o.none ? ' swatch-none' : ''}" role="radio" data-g="${g.id}" data-o="${o.id}"
           ${o.icon ? `style="background-image:url('${esc(o.icon)}');background-size:cover;background-position:center"` : ''}
-          aria-label="${esc(o.name)}, ${delta(o.price, brand, 'included')}" title="${esc(o.name)}"></button>`).join('') + `</div>`;
+          aria-label="${esc(o.name)}, ${optPrice(o, brand, 'included')}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
     } else if (g.type === 'material') {
       inner = `<div class="swatches" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="swatch" role="radio" data-g="${g.id}" data-o="${o.id}"
           style="--sw:${esc(o.textures?.color ? (o.color ?? '#ffffff') : (o.swatch ?? o.color))}"
-          ${o.textures?.color ? `data-img="${esc(o.textures.color)}"`
+          ${o.photo ? `data-photo="${esc(o.photo)}"` : o.textures?.color ? `data-img="${esc(o.textures.color)}"`
             : o.textures ? `data-grooves="${Math.round(o.textures.rotation ?? 0) % 180 === 90 ? 'h' : 'v'}"`
             : (o.pattern || (o.swatch && o.map !== 'none') ? 'data-texture' : '')}
-          aria-label="${esc(o.name)}, ${delta(o.price, brand, 'included')}" title="${esc(o.name)}"></button>`).join('') + `</div>`;
+          aria-label="${esc(o.name)}, ${optPrice(o, brand, 'included')}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
     } else if (g.type === 'variant') {
       inner = `<div class="options" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="opt" role="radio" data-g="${g.id}" data-o="${o.id}">
           <span class="opt-name">${esc(o.name)}</span>
-          <span class="opt-price">${delta(o.price, brand)}</span>
+          <span class="opt-price">${esc(optPrice(o, brand))}</span>
           ${o.desc ? `<span class="opt-desc">${esc(o.desc)}</span>` : ''}
         </button>`).join('') + `</div>`;
       if (g.id === 'layout') inner += `<button type="button" class="btn btn-glass" data-action="interior" style="margin-top:var(--s-3)">${icons.pano}View interior in 360°</button>`;
@@ -102,6 +104,12 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
   panelBody.querySelectorAll('.swatch[data-grooves]').forEach((s) => {
     const angle = s.dataset.grooves === 'h' ? '180deg' : '90deg';
     s.style.backgroundImage = `repeating-linear-gradient(${angle}, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.45) 1px 2.5px, transparent 2.5px 9px), linear-gradient(var(--sw), var(--sw))`;
+  });
+  // Catalogue photo (e.g. the La Mare catalogue decor) shown as it is
+  panelBody.querySelectorAll('.swatch[data-photo]').forEach((s) => {
+    s.style.backgroundImage = `url("${s.dataset.photo}")`;
+    s.style.backgroundSize = 'cover';
+    s.style.backgroundPosition = 'center';
   });
   // Real material photo in the circle, tinted exactly like the 3D surface (multiply)
   panelBody.querySelectorAll('.swatch[data-img]').forEach((s) => {

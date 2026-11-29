@@ -36,7 +36,10 @@ export function createApplier(root, model, stage) {
   const expected = { materials: new Set(), objects: new Set() };
   for (const g of model.groups) {
     if (g.type === 'material') expected.materials.add(g.target);
-    for (const o of g.options) (o.show ?? []).forEach((n) => expected.objects.add(n));
+    for (const o of g.options) {
+      (o.show ?? []).forEach((n) => expected.objects.add(n));
+      (o.materials ?? []).forEach((x) => expected.materials.add(x.target));
+    }
   }
   const report = {
     materials: [...expected.materials].map((n) => ({ name: n, found: materials.get(normName(n))?.length ?? 0 })),
@@ -89,6 +92,14 @@ export function createApplier(root, model, stage) {
         const all = new Set(g.options.flatMap((o) => o.show ?? []).map(normName));
         const on = new Set(cfg.selectedOptions(g.id).flatMap((o) => o.show ?? []).map(normName));
         for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
+      }
+    }
+    /* Linked materials: an option may also set materials, e.g. a handle model that
+       shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }] */
+    for (const g of model.groups) {
+      if (g.type === 'material') continue;
+      for (const o of cfg.selectedOptions(g.id)) {
+        for (const x of o.materials ?? []) for (const m of materials.get(normName(x.target)) ?? []) applyMaterial(m, x, instant);
       }
     }
   }
