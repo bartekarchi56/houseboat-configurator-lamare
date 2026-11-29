@@ -36,3 +36,20 @@ export function catalogGroup(cat, gid, opts = {}) {
   });
   return { id: opts.id ?? gid, title: src.title, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };
 }
+
+/* Prices from the website: the base price and every option with an order-form `code`
+   take the price from the La Mare price list (config/prices-lamare.js, generated from
+   the site's data/lamare-prices.json). A code the price list doesn't have keeps the
+   price written in the config and is reported in the console. */
+export function applySitePrices(model, sitePrices) {
+  if (!sitePrices) { console.warn(`[prices] no website price list for ${model.id}`); return model; }
+  model.basePrice = sitePrices.base;
+  const missing = [];
+  for (const g of model.groups) for (const o of g.options) {
+    if (!o.code) continue;
+    const it = sitePrices.items[o.code];
+    if (it) o.price = +it.price; else missing.push(`${g.id}:${o.id} (${o.code})`);
+  }
+  if (missing.length) console.warn('[prices] not in the website price list:', missing.join(', '));
+  return model;
+}
