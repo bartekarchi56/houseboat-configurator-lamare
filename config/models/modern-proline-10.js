@@ -114,35 +114,22 @@ const model = {
         { id: 'anthra', name: 'Anthracite',          price: 0, color: '#2c2e31', metalness: 0.3, roughness: 0.45, map: 'none' },
       ],
     },
+    catalogGroup(CAT, 'mframe', { id: 'frame', target: 'MAT_Frame', camera: 'exterior', siteModel: SITE, roughness: 0.4, metalness: 0.25, items: {
+      'anthracite-ral-7016-mat': { color: '#383e42' }, 'black-ral-9005-mat': { color: '#141416' },
+      'grey-ral-7024-mat': { color: '#474b4e' }, 'white-ral-9010-mat': { color: '#ecebe7', metalness: 0.2 } } }),
     {
-      id: 'frame', title: 'Aluminium design frame', type: 'material', target: 'MAT_Frame', camera: 'exterior',
-      options: [
-        { id: 'white', name: 'White', price: 0, color: '#ecebe7', roughness: 0.4, metalness: 0.2 },
-        { id: 'black', name: 'Black', price: 0, color: '#18181a', roughness: 0.4, metalness: 0.3 },
-      ],
+      ...catalogGroup(CAT, 'mpanel', { id: 'elevation', target: 'MAT_Cabin_Cladding', camera: VIEW.elevation, siteModel: SITE, roughness: 0.85, items: {
+        'anthracite-ral-7016': { color: '#3d434b', swatch: '#3d434b', textures: TEX.siding, map: undefined },
+        'black-ral-9005': { color: '#18191b', swatch: '#18191b', textures: TEX.siding, map: undefined },
+        'brown-ral-8019': { color: '#3f3735', swatch: '#3f3735', textures: TEX.siding, map: undefined },
+        'white-ral-7024-ultramat-c4': { color: '#e6e5e1', swatch: '#e6e5e1', textures: TEX.siding, map: undefined } } }),
+      desc: 'Horizontal siding panels in four colours; wooden elevation as an option.',
     },
-    {
-      id: 'elevation', title: 'Elevation', type: 'material', target: 'MAT_Cabin_Cladding', camera: VIEW.elevation,
-      desc: 'Horizontal anthracite siding panels as standard; wooden elevation as an option.',
-      options: [
-        { id: 'steel', name: 'Siding panels · Anthracite', price: 0, color: '#3d434b', swatch: '#3d434b', metalness: 0, roughness: 0.85, textures: TEX.siding },
-        { id: 'wood', code: 't1.6',  name: 'Wooden elevation',      price: 1200, color: '#ffffff', metalness: 0, textures: TEX.woodBoards },
-      ],
-    },
-    {
-      id: 'design', title: 'Elevation design element', type: 'variant', camera: VIEW.elevation,
-      options: [
-        { id: 'white', name: 'White', price: 0 },
-        { id: 'grass', name: 'Grass', price: 0 },
-      ],
-    },
-    {
-      id: 'terrace', title: 'Terrace', type: 'material', target: 'MAT_Deck', camera: VIEW.terrace,
-      options: [
-        { id: 'composite', name: 'Composite', price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckBoards },
-        { id: 'natural',   name: 'Natural wood', price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckNatural },
-      ],
-    },
+    catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', display: 'list', camera: VIEW.elevation, siteModel: SITE }),
+    catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
+      'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
+      'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+      'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
       desc: 'Catamaran, galvanised steel float construction, 8 × 1.2 m floats per side.',
@@ -436,6 +423,9 @@ const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwa
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+
+// Wooden elevation (order form, not in the catalogue) after the catalogue panel colours
+model.groups.find((g) => g.id === 'elevation').options.push({ id: 'wood', code: 't1.6',  name: 'Wooden elevation',      price: 1200, color: '#ffffff', metalness: 0, textures: TEX.woodBoards });
 
 // Base price and option prices from the website's price list (by order-form code)
 applySitePrices(model, PRICES.models[SITE]);
