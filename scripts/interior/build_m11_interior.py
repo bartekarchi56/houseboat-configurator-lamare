@@ -26,7 +26,7 @@ for side, yy in (('S', 17.136), ('N', 17.264)):
         box(f'DoorGroove_{side}{z}', (87.42, yy - 0.002, z), (88.02, yy + 0.002, z + 0.006), M['rubber'], 'INT_Doors')
 
 # ---------------------------------------------------------------- living (bow)
-bar_lamps(85.55, 16.62)
+bar_lamps(85.05, 17.30)
 # radiators on the living-room face of the bathroom wall: standard white or the design radiator
 radiator_x('Radiator_Living', 17.32, 17.58, 87.29, 0.15, 0.95, -1, 'CFG_Radiator_Std')
 design_radiator_x(87.29, 17.33, -1)

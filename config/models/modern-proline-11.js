@@ -51,7 +51,7 @@ const model = {
     living:   { label: 'Living', inside: true, pos: [0.74, 2.47, -0.26], target: [3.14, 1.87, 0.44] },
     kitchen:  { label: 'Kitchen', inside: true, pos: [2.54, 2.52, 0.04], target: [1.11, 2.02, -1.76] },
     bathroom: { label: 'Bathroom', inside: true, pos: [0.02, 2.59, 0.44], target: [-0.56, 1.97, 1.74] },
-    bedroom:  { label: 'Bedroom', inside: true, pos: [-0.76, 2.57, -0.11], target: [-2.46, 1.67, -1.46] },
+    bedroom:  { label: 'Bedroom', inside: true, pos: [-3.16, 2.57, -0.01], target: [-0.66, 1.92, -1.36] },
   },
   fixedMaterials: [
     ...m10.fixedMaterials,
