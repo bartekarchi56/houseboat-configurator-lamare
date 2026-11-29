@@ -1,6 +1,7 @@
 /* =========================================================================
    Boot — loads brand config (?brand=lamare), builds stage + UI, wires state
    ========================================================================= */
+import * as THREE from 'three';
 import { createStage } from './engine/stage.js';
 import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
 import { Configurator, formatPrice } from './engine/configurator.js';
@@ -131,11 +132,16 @@ async function boot() {
     if (m.glb) {
       try { root = await stage.loadGLB(m.glb, (p) => progress(0.3 + p * 0.5)); }
       catch (err) { console.error(err); toast(`Couldn’t load ${m.glb} — showing placeholder`); }
+      if (root) await applyAO(root, m.ao?.[m.glb], m.ao?.intensity);
     }
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
     if (root && m.parts?.length) {
-      const parts = await Promise.allSettled(m.parts.map((url) => stage.loadGLB(url)));
+      const parts = await Promise.allSettled(m.parts.map(async (url) => {
+        const part = await stage.loadGLB(url);
+        await applyAO(part, m.ao?.[url], m.ao?.intensity);
+        return part;
+      }));
       parts.forEach((p, i) => {
         if (p.status === 'fulfilled') root.add(...p.value.children);
         else console.warn('[configurator] part not loaded', m.parts[i], p.reason);
@@ -380,6 +386,21 @@ async function boot() {
 
   progress(1);
   setTimeout(() => $('.loader').classList.add('done'), 250);
+}
+
+/* Baked ambient occlusion (scripts/interior/bake_ao.py): one atlas per model file, laid
+   out in its second UV set (TEXCOORD_1). Darkens corners, contact areas and closed rooms
+   for the light that comes from the environment, so interiors stop looking flat. */
+async function applyAO(root, url, intensity = 1) {
+  if (!url) return;
+  let tex;
+  try { tex = await new THREE.TextureLoader().loadAsync(url); }
+  catch (err) { console.warn('[configurator] AO map not loaded', url, err); return; }
+  tex.flipY = false; tex.channel = 1; tex.colorSpace = THREE.NoColorSpace;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry.attributes.uv1) return;
+    for (const mat of [].concat(o.material)) { mat.aoMap = tex; mat.aoMapIntensity = intensity; mat.needsUpdate = true; }
+  });
 }
 
 /* Give CAD materials configurable names without editing the model file.
