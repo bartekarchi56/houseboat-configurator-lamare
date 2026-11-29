@@ -667,7 +667,7 @@ plate('Socket_Kitchen', 88.98, 14.872, 1.10, '+y', 2)    # on the kitchen wall p
 plate('Switch_Bunk', 89.75, 16.279, 1.05, '+y')
 plate('Socket_Bunk', 91.10, 16.279, 0.30, '+y')
 plate('Switch_Stern', 89.95, 16.179, 1.05, '-y')
-plate('Switch_Living', 87.268, 16.62, 1.05, '-x', 2)
+plate('Switch_Living', 87.268, 16.70, 1.05, '-x', 2)
 
 # Skirting boards (6 cm) along the solid walls of the rooms
 def skirt_x(name, x0, x1, y, inward):
