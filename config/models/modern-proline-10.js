@@ -29,6 +29,9 @@ const TEX = {
   // interior (matches the reference renders)
   oakParquet: { color: T + 'laminate_floor_03_color.jpg', normal: T + 'laminate_floor_03_normal.jpg', rough: T + 'laminate_floor_03_rough.jpg', size: 1.3, rotation: 90 },
   walnut:     { color: T + 'walnut_veneer_02_color.jpg', normal: T + 'walnut_veneer_02_normal.jpg', rough: T + 'walnut_veneer_02_rough.jpg', size: 1.2, rotation: 90, normalScale: 0.6 },
+  walnutFloor:{ color: T + 'walnut_veneer_02_color.jpg', normal: T + 'walnut_veneer_02_normal.jpg', rough: T + 'walnut_veneer_02_rough.jpg', size: 1.3, rotation: 90, normalScale: 0.6 },
+  oakFront:   { color: T + 'synthetic_wood_light_color.jpg', normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 1.2, rotation: 90, normalScale: 0.4 },
+  tiles:      { color: T + 'tiles_60x30_color.jpg', size: 0.6 },
   marble:     { color: T + 'marble_01_color.jpg', normal: T + 'marble_01_normal.jpg', rough: T + 'marble_01_rough.jpg', size: 1.6, normalScale: 0.4 },
 };
 const VIEW = {
@@ -38,14 +41,31 @@ const VIEW = {
   stern:     { pos: [-10.5, 2.6, 5.5], target: [-4.4, 0.8, 0] },
   roof:      { pos: [8, 10, 9],       target: [-0.5, 3.0, 0] },
 };
-const TERRACE = 'roofterrace:ladder|stairs';   // either roof-terrace version
+const TERRACE = 'roofterrace:ladder|stairs';
+// Interior close-ups (inside: true = stand in the room)
+const IN = {
+  fronts: { inside: true, pos: [0.34, 2.22, 0.02],  target: [-0.06, 1.77, -1.03] },
+  door:   { inside: true, pos: [1.29, 2.47, -0.53], target: [0.47, 2.37, 0.17] },
+  tv:     { inside: true, pos: [2.69, 2.27, 0.57],  target: [1.02, 2.27, 0.87] },
+  dining: { inside: true, pos: [1.6, 2.4, 0.6],     target: [2.27, 1.6, -0.93] },
+};   // either roof-terrace version
 
 const model = {
   id: 'modern-proline-10',
   name: 'Modern 10 ProLine',
   tagline: '10.00 × 4.00 m · house 7.00 × 3.65 m (25.5 m²) · draught 0.40–0.50 m · CE cat. D',
   basePrice: 107900,
-  glb: 'models/modern-proline-10.gltf.json',   // embedded glTF (scripts/pack-web.mjs); the .glb works locally too
+  glb: 'models/modern-proline-10.gltf.json',
+  // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
+  parts: ['models/modern-proline-10-interior.gltf.json'],
+  /* Configurable names for Archicad surfaces (the model file stays as exported) */
+  materialAliases: [
+    { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },      // kitchen fronts and carcass
+    { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
+    { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
+    { match: '^Drewno - Sosna|^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },   // interior doors
+    { match: '^Metal - Żeliwo', object: 'Ściany', to: 'MAT_Door_Handle' },
+  ],   // embedded glTF (scripts/pack-web.mjs); the .glb works locally too
   scene: 'studio',
   transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
   cameras: {
@@ -55,8 +75,11 @@ const model = {
     top:      { label: 'Top',      pos: [0.01, 19, 0.01], target: [0, 0, 0] },
     // inside: true → stand in the room and look around in place (wider lens)
     // Boat A is open-plan: glass bow end at x≈3.2, kitchen block mid-north (z≈-1.2), stern rooms at x<-3.8
-    living:   { label: 'Living',   inside: true, pos: [3.02, 2.3, -0.25], target: [-3.0, 2.0, 0.1] },
-    kitchen:  { label: 'Kitchen',  inside: true, pos: [1.7, 2.32, 0.05],  target: [-0.9, 1.75, -1.35] },
+    living:   { label: 'Living',   inside: true, pos: [1.14, 2.47, -0.18], target: [3.09, 1.82, 0.47] },
+    kitchen:  { label: 'Kitchen',  inside: true, pos: [2.29, 2.52, 0.82],  target: [-0.01, 2.02, -1.33] },
+    bathroom: { label: 'Bathroom', inside: true, pos: [0.49, 2.59, 0.19], target: [0.24, 2.02, 1.57] },
+    bunks:    { label: 'Bunk room', inside: true, pos: [-1.21, 2.57, -0.01], target: [-2.81, 1.77, 1.12] },
+    cabin:    { label: 'Stern cabin', inside: true, pos: [-1.11, 2.57, -0.43], target: [-3.01, 1.72, -1.18] },
   },
   /* Interior look from the reference renders: light oak parquet, walnut kitchen and
      bunks, white marble worktop, white walls, grey fabric sofa, white tall cabinet. */
@@ -69,6 +92,7 @@ const model = {
     { match: '^Tynk szlachetny|^Beton|Królewski błękit', color: '#efede9', roughness: 0.92, metalness: 0, map: 'none' },
     { match: '^Tkanina', color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
     { match: '^Farba - Cynober|^Plastik - Laminat', color: '#e7e5e0', roughness: 0.55, metalness: 0, map: 'none' },
+    { match: '^INT_Door_Leaf', color: '#f1f0ec', roughness: 0.45, metalness: 0, map: 'none' },
     // Roof slats over the terraces: solid black powder-coated steel (not perforated)
     { match: '^Metal - Perforowany', color: '#1c1d1f', roughness: 0.5, metalness: 0.6, map: 'none', opaque: true },
     // Roof outside the roof terrace always keeps the grey membrane (grass only inside the railings)
@@ -129,6 +153,94 @@ const model = {
         { id: 'electric', name: 'Electric',      price: 0 },
       ],
     },
+    /* ---------------- Interior finishes (3D) ---------------- */
+    {
+      id: 'floor', title: 'Floor', type: 'material', target: 'MAT_Floor', camera: 'living',
+      options: [
+        { id: 'oak',     name: 'Light oak',    price: 0, color: '#ece2d6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#d9c7ad' },
+        { id: 'natural', name: 'Natural oak',  price: 0, color: '#d8b48c', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#b98f62' },
+        { id: 'grey',    name: 'Grey oak',     price: 0, color: '#c3beb6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet, swatch: '#a29d95' },
+        { id: 'walnut',  name: 'Walnut',       price: 0, color: '#b49a86', roughness: 0.6, metalness: 0, textures: TEX.walnutFloor, swatch: '#6e4c36' },
+      ],
+    },
+    {
+      id: 'fronts', title: 'Kitchen fronts', type: 'material', target: 'MAT_Kitchen_Front', camera: IN.fronts,
+      options: [
+        { id: 'walnut',  name: 'Walnut veneer', price: 0, color: '#dcc6b1', roughness: 0.7, metalness: 0, textures: TEX.walnut, swatch: '#7a5238' },
+        { id: 'oak',     name: 'Light oak',     price: 0, color: '#ffffff', roughness: 0.7, metalness: 0, textures: TEX.oakFront, swatch: '#cfae84' },
+        { id: 'white',   name: 'Matt white',    price: 0, color: '#eeede9', roughness: 0.75, metalness: 0, map: 'none' },
+        { id: 'sage',    name: 'Sage green',    price: 0, color: '#8e9a87', roughness: 0.75, metalness: 0, map: 'none' },
+        { id: 'anthra',  name: 'Anthracite',    price: 0, color: '#3a3c3f', roughness: 0.7, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'handles', title: 'Kitchen handles', type: 'variant', camera: IN.fronts,
+      options: [
+        { id: 'gola', name: 'Handleless profile', price: 0, show: ['CFG_Handle_Gola'] },
+        { id: 'bar',  name: 'Bar handles',        price: 0, show: ['CFG_Handle_Bar'] },
+        { id: 'knob', name: 'Round knobs',        price: 0, show: ['CFG_Handle_Knob'] },
+      ],
+    },
+    {
+      id: 'handlefinish', title: 'Handle finish', type: 'material', target: 'MAT_Handle', camera: IN.fronts,
+      desc: 'Kitchen handles or profile and the fridge handles.',
+      options: [
+        { id: 'black', name: 'Matt black',     price: 0, color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' },
+        { id: 'steel', name: 'Brushed steel',  price: 0, color: '#c9ccce', roughness: 0.32, metalness: 1, map: 'none' },
+        { id: 'brass', name: 'Brushed brass',  price: 0, color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' },
+      ],
+    },
+    {
+      id: 'worktop', title: 'Worktop', type: 'material', target: 'MAT_Worktop', camera: IN.fronts,
+      options: [
+        { id: 'marble', name: 'Laminate · white marble look', price: 0, color: '#ffffff', roughness: 0.35, metalness: 0, textures: TEX.marble, swatch: '#ecebe7' },
+        { id: 'quartzb', name: 'Sintered quartz · black, recessed sink, wall plinth', price: 2100, color: '#1e1e20', roughness: 0.22, metalness: 0, map: 'none' },
+        { id: 'quartzw', name: 'Sintered quartz · white, recessed sink, wall plinth', price: 2100, color: '#f3f2ef', roughness: 0.22, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'sofa', title: 'Sofa fabric', type: 'material', target: 'MAT_Sofa', camera: 'living',
+      options: [
+        { id: 'grey',   name: 'Light grey',   price: 0, color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
+        { id: 'beige',  name: 'Beige',        price: 0, color: '#c4b39b', roughness: 0.95, metalness: 0, map: 'none' },
+        { id: 'anthra', name: 'Anthracite',   price: 0, color: '#4a4a4d', roughness: 0.95, metalness: 0, map: 'none' },
+        { id: 'green',  name: 'Bottle green velvet', price: 0, color: '#3d5748', roughness: 0.7, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'chairs', title: 'Dining chairs', type: 'material', target: 'MAT_Chair', camera: IN.dining,
+      options: [
+        { id: 'taupe', name: 'Taupe',      price: 0, color: '#a39584', roughness: 0.9, metalness: 0, map: 'none' },
+        { id: 'grey',  name: 'Grey',       price: 0, color: '#8d8c8a', roughness: 0.9, metalness: 0, map: 'none' },
+        { id: 'black', name: 'Black',      price: 0, color: '#262628', roughness: 0.85, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'bunkwood', title: 'Bunk beds', type: 'material', target: 'MAT_Bunk', camera: 'bunks',
+      options: [
+        { id: 'walnut', name: 'Walnut', price: 0, color: '#a98d7a', roughness: 0.6, metalness: 0, textures: TEX.walnut, swatch: '#5a3d2b' },
+        { id: 'oak',    name: 'Light oak', price: 0, color: '#ffffff', roughness: 0.6, metalness: 0, textures: TEX.oakFront, swatch: '#cfae84' },
+        { id: 'white',  name: 'White',  price: 0, color: '#efeeea', roughness: 0.6, metalness: 0, map: 'none' },
+      ],
+    },
+    {
+      id: 'tiles', title: 'Bathroom tiles', type: 'material', target: 'MAT_Bath_Tiles', camera: 'bathroom',
+      desc: 'Wall tiles 60 × 30 cm, floor to ceiling.',
+      options: [
+        { id: 'white', name: 'Gloss white', price: 0, color: '#ffffff', roughness: 0.18, metalness: 0, textures: TEX.tiles, swatch: '#f2f2f0' },
+        { id: 'sand',  name: 'Sand',        price: 0, color: '#dccfbd', roughness: 0.35, metalness: 0, textures: TEX.tiles, swatch: '#cdbca5' },
+        { id: 'grey',  name: 'Concrete grey', price: 0, color: '#a7a7a4', roughness: 0.5, metalness: 0, textures: TEX.tiles, swatch: '#8f8f8c' },
+        { id: 'green', name: 'Sage green',  price: 0, color: '#9fb0a0', roughness: 0.3, metalness: 0, textures: TEX.tiles, swatch: '#829583' },
+      ],
+    },
+    {
+      id: 'doorhandles', title: 'Door handles', type: 'material', target: 'MAT_Door_Handle', camera: IN.door,
+      options: [
+        { id: 'black', name: 'Matt black',    price: 0, color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' },
+        { id: 'steel', name: 'Brushed steel', price: 0, color: '#c9ccce', roughness: 0.32, metalness: 1, map: 'none' },
+        { id: 'brass', name: 'Brushed brass', price: 0, color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' },
+      ],
+    },
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: 'living',
       desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
@@ -140,13 +252,16 @@ const model = {
       ],
     },
     {
-      id: 'bathset', title: 'Bathroom set', type: 'variant',
-      desc: 'Bathroom cabinet with sink: black, 50 × 50.',
-      options: [ { id: 'black', name: 'Black', price: 0 }, { id: 'gold', name: 'Gold', price: 0 } ],
+      id: 'bathset', title: 'Bathroom set', type: 'material', target: 'MAT_Bath_Fitting', camera: 'bathroom',
+      desc: 'Bathroom cabinet with sink 50 × 50, taps, shower set and towel heater in one finish.',
+      options: [
+        { id: 'black', name: 'Black', price: 0, color: '#161618', roughness: 0.35, metalness: 0.7, map: 'none' },
+        { id: 'gold',  name: 'Gold',  price: 0, color: '#c9a15a', roughness: 0.25, metalness: 1, map: 'none' },
+      ],
     },
     {
-      id: 'portholes', title: 'Porthole rims in inside doors', type: 'variant',
-      options: [ { id: 'yes', name: 'Yes', price: 0 }, { id: 'no', name: 'No', price: 0 } ],
+      id: 'portholes', title: 'Porthole rims in inside doors', type: 'variant', camera: IN.door,
+      options: [ { id: 'yes', name: 'Yes', price: 0, show: ['CFG_Porthole'] }, { id: 'no', name: 'No', price: 0, show: [] } ],
     },
 
     /* ---------------- Drive (form items 3 – 5) ---------------- */
@@ -243,7 +358,7 @@ const model = {
       options: [
         { id: 'bedroom',  name: 'Additional bedroom',            price: 2750 },
         { id: 'bed',      name: 'Bedroom furnishing, double bed', price: 1000 },
-        { id: 'walls',    name: 'Design walls in bedroom (white lamels / textile / HPL)', price: 700 },
+        { id: 'walls',    name: 'Design walls in bedroom (white lamels / textile / HPL)', price: 700, show: ['CFG_Design_Wall'], camera: 'bunks' },
         { id: 'japanese', name: 'Japanese design package (wallpapers, carbon panels)', price: 3000 },
         { id: 'herring',  name: 'Herringbone flooring',          price: 500 },
         { id: 'radiator', name: 'Design radiator',               price: 490 },
@@ -268,7 +383,7 @@ const model = {
         { id: 'acceil',  name: 'Air-condition hidden in ceiling', price: 1920 },
         { id: 'diesel',  name: 'Diesel air heating',            price: 1920 },
         { id: 'floor',   name: 'Floor heating, water system (electric / diesel)', price: 3900 },
-        { id: 'oil',     name: 'Electric oil wall heaters PURMO, 2 pcs (30% less energy)', price: 1000 },
+        { id: 'oil',     name: 'Electric oil wall heaters PURMO, 2 pcs (30% less energy)', price: 1000, show: ['CFG_Oil_Heaters'], camera: 'living' },
         { id: 'winter',  name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
       ],
     },
@@ -277,8 +392,7 @@ const model = {
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [
         { id: 'dish',     name: 'Dishwasher',                   price: 950 },
-        { id: 'micro',    name: 'Microwave',                    price: 600 },
-        { id: 'quartz',   name: 'Sintered quartz worktop, recessed sink, wall plinth', price: 2100 },
+        { id: 'micro',    name: 'Microwave',                    price: 600, show: ['CFG_Microwave'], camera: 'kitchen' },
         { id: 'gas2',     name: 'Flameless gas cooker, 2 plates', price: 490 },
         { id: 'filter',   name: 'Drinking-water filter (reverse osmosis)', price: 1000 },
         { id: 'wc',       name: 'Bigger wall-hung WC',          price: 700 },
@@ -296,8 +410,8 @@ const model = {
     {
       id: 'media', title: 'Lights, media & security', type: 'extras',
       options: [
-        { id: 'night',    name: 'Sleeping lights in bedroom, 2 pcs', price: 400, excludes: ['media:nightusb'] },
-        { id: 'nightusb', name: 'Sleeping lights with USB, 2 pcs',   price: 550, excludes: ['media:night'] },
+        { id: 'night',    name: 'Sleeping lights in bedroom, 2 pcs', price: 400, excludes: ['media:nightusb'], show: ['CFG_Night_Lights'], camera: 'bunks' },
+        { id: 'nightusb', name: 'Sleeping lights with USB, 2 pcs',   price: 550, excludes: ['media:night'], show: ['CFG_Night_Lights'], camera: 'bunks' },
         { id: 'dimmer',   name: 'Dimmer for living-room LED lights', price: 350 },
         { id: 'posts',    name: '2 sockets on front corner posts',   price: 400 },
         { id: 'socket',   name: 'Added 230 V socket or TV antenna socket', price: 100 },
@@ -308,7 +422,7 @@ const model = {
         { id: 'tvdvbt',   name: 'TV socket + DVB-T antenna (coax)',  price: 250 },
         { id: 'tveth',    name: 'TV socket, Ethernet CAT-6',         price: 100 },
         { id: 'glomex',   name: 'TV antenna Glomex',                 price: 350 },
-        { id: 'tv',       name: 'Smart TV 42″ with wall mount',      price: 1400 },
+        { id: 'tv',       name: 'Smart TV 42″ with wall mount',      price: 1400, show: ['CFG_TV'], camera: IN.tv },
         { id: 'tvlift',   name: 'Pop-up TV lift + wardrobe (without TV)', price: 2100 },
         { id: 'alarm',    name: 'Ajax security alarm (2 sensors, keypad, siren)', price: 1400 },
         { id: 'smoke',    name: 'Smoke sensor',                      price: 400 },
@@ -320,9 +434,9 @@ const model = {
     {
       id: 'shade', title: 'Curtains, blinds & nets', type: 'extras',
       options: [
-        { id: 'curtains', name: 'Curtains for all windows and doors, grey', price: 1500 },
-        { id: 'curtfront',name: 'Curtain for front doors, grey',   price: 600 },
-        { id: 'plisse',   name: 'Plissés for side windows, windows and back door', price: 2000 },
+        { id: 'curtains', name: 'Curtains for all windows and doors, grey', price: 1500, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: 'living' },
+        { id: 'curtfront',name: 'Curtain for front doors, grey',   price: 600, show: ['CFG_Curtains_Bow'], camera: 'living' },
+        { id: 'plisse',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: 'living' },
         { id: 'blindw',   name: 'External blinds for side windows, wall switch', price: 2600, excludes: ['shade:blindr'] },
         { id: 'blindr',   name: 'External blinds for side windows, remote control', price: 3000, excludes: ['shade:blindw'] },
         { id: 'netdoor',  name: 'Mosquito net on front and back doors', price: 2200 },
@@ -346,27 +460,16 @@ const model = {
    Each group belongs to one step; the step switch shows only its groups,
    its camera views (inside: true presets belong to the interior) and flies
    to the step camera. */
-/* Interior = D5 360° panoramas (equirectangular 2:1), one per room and option
-   combination, named view__option-version (e.g. living__ceiling-glossyblack.jpg).
-   The Interior step shows the render matching the chosen options; a missing
-   combination falls back to the closest file. startLon = first viewing direction. */
-model.panoramaSet = {
-  folder: 'panoramas',
-  manifest: 'panoramas/manifest.json',             // written by scripts/compress-panoramas.ps1
-  options: ['ceiling', 'bathset', 'portholes', 'heating'],   // priority when an exact render is missing
-  views: [                                           // only rooms with at least one file are shown
-    { id: 'living',   name: 'Living room', startLon: 180 },
-    { id: 'kitchen',  name: 'Kitchen',     startLon: 180 },
-    { id: 'bunk',     name: 'Bunk room',   startLon: 180 },
-    { id: 'bathroom', name: 'Bathroom',    startLon: 180 },
-  ],
-};
+/* Interior = live 3D: Archicad shell + furniture from models/modern-proline-10-interior.gltf.json.
+   (The D5 360° panoramas in /panoramas are no longer used for this model: with handle,
+   front and fabric choices the number of renders would multiply out of reach.) */
 
 model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['ceiling', 'heating', 'bathset', 'portholes', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
+const INTERIOR = new Set(['floor', 'fronts', 'handles', 'handlefinish', 'worktop', 'sofa', 'chairs', 'bunkwood', 'tiles', 'doorhandles',
+  'ceiling', 'heating', 'bathset', 'portholes', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
 
 export default model;

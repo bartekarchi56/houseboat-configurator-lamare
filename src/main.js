@@ -129,9 +129,20 @@ async function boot() {
     if (hashParams.get('m') === m.id) cfg.decode(location.hash.slice(1));
     let root = null;
     if (m.glb) {
-      try { root = await stage.loadGLB(m.glb, (p) => progress(0.3 + p * 0.6)); }
+      try { root = await stage.loadGLB(m.glb, (p) => progress(0.3 + p * 0.5)); }
       catch (err) { console.error(err); toast(`Couldn’t load ${m.glb} — showing placeholder`); }
     }
+    /* Extra parts modelled separately (interior furniture, details). Same coordinate
+       frame as the main model, merged in before normalising so they move with it. */
+    if (root && m.parts?.length) {
+      const parts = await Promise.allSettled(m.parts.map((url) => stage.loadGLB(url)));
+      parts.forEach((p, i) => {
+        if (p.status === 'fulfilled') root.add(...p.value.children);
+        else console.warn('[configurator] part not loaded', m.parts[i], p.reason);
+      });
+      progress(0.85);
+    }
+    if (root && m.materialAliases) aliasMaterials(root, m.materialAliases);
     mount(root ?? buildPlaceholderBoat(), m, { source: root ? m.glb : 'built-in placeholder', isGLB: !!root });
     progress(0.95);
 
@@ -369,6 +380,26 @@ async function boot() {
 
   progress(1);
   setTimeout(() => $('.loader').classList.add('done'), 250);
+}
+
+/* Give CAD materials configurable names without editing the model file.
+   rules: [{ match: 'regex on material name', object: 'regex on mesh or parent name' (optional), to: 'MAT_X' }]
+   With `object`, only those meshes get the new name (the material is cloned for them),
+   so e.g. pine door leaves can become MAT_Door while pine deck beams stay as they are. */
+function aliasMaterials(root, rules) {
+  const compiled = rules.map((r) => ({ ...r, re: new RegExp(r.match, 'i'), obj: r.object ? new RegExp(r.object, 'i') : null, clones: new Map() }));
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const names = [o.name, o.parent?.name ?? ''];
+    const list = [].concat(o.material).map((m) => {
+      const r = compiled.find((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
+      if (!r) return m;
+      if (!r.obj) { m.name = r.to; return m; }
+      if (!r.clones.has(m)) { const c = m.clone(); c.name = r.to; r.clones.set(m, c); }
+      return r.clones.get(m);
+    });
+    o.material = Array.isArray(o.material) ? list : list[0];
+  });
 }
 
 /* Model check panel — which config names the model satisfies */

@@ -21,6 +21,15 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `assets/`: textures, Draco decoder, HDR environment, icons
 - `panoramas/`: interior 360° renders per ceiling finish
 
+## Interior (Modern 10)
+
+The Modern 10 interior is live 3D: the Archicad shell plus furniture and details modelled
+in Blender (`models/modern-proline-10-interior.gltf.json`, built by
+`scripts/interior/build_m10_interior.py`). Kitchen fronts, handles, worktop, floor, sofa,
+chairs, bunk beds, tiles, bathroom set, door handles and the visible options (curtains,
+plissés, TV, microwave, night lights, design walls, oil heaters, portholes) all change in 3D.
+See `scripts/interior/README.md`.
+
 ## Before going live
 
 - Set `quoteEmail` or `quoteEndpoint` in `config/lamare.js` (still `sales@example.com`).

@@ -28,6 +28,14 @@ const model = {
   tagline: '11.20 × 4.85 m · house 7.26 × 4.02 m (29.2 m²) · draught 0.40–0.50 m · CE cat. D',
   basePrice: 132000,
   glb: 'models/modern-proline-11.gltf.json',
+  // Modern 10's interior furniture and room views don't fit this hull: not inherited
+  parts: [],
+  materialAliases: [],
+  cameras: {
+    ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
+    living:  { label: 'Living',  inside: true, pos: [3.02, 2.3, -0.25], target: [-3.0, 2.0, 0.1] },
+    kitchen: { label: 'Kitchen', inside: true, pos: [1.7, 2.32, 0.05],  target: [-0.9, 1.75, -1.35] },
+  },
   fixedMaterials: [
     ...m10.fixedMaterials,
     { match: '^MAT_Grass_Panel', color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass },
