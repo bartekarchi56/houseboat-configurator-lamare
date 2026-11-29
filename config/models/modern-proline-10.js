@@ -65,6 +65,12 @@ const model = {
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
   parts: ['models/modern-proline-10-interior.gltf.json'],
+  // Baked ambient occlusion per file (scripts/interior/add_uv2.py + bake_ao.py); off until the rebake is checked
+  aoPending: {
+    'models/modern-proline-10.gltf.json': 'models/modern-proline-10_ao.jpg',
+    'models/modern-proline-10-interior.gltf.json': 'models/modern-proline-10-interior_ao.jpg',
+    intensity: 1,
+  },
   /* Configurable names for Archicad surfaces (the model file stays as exported) */
   materialAliases: [
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },      // kitchen fronts and carcass

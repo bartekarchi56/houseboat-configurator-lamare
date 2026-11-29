@@ -5,6 +5,26 @@ moved, resized or restyled and rebuilt in a minute. The Archicad model (`models/
 is never edited: the furniture goes into its own file, `models/<model>-interior.gltf.json`,
 listed under `parts` in the model config and merged in when the page loads.
 
+## Models
+
+- `build_m10_interior.py`: Modern 10, full furniture (its Archicad interior was nearly empty)
+- `build_m11_interior.py`, `build_m15_interior.py`: Modern 11 and 15 already have Archicad/IFC
+  furniture; these add the catalogue details (kitchen handles, hobs, oven, kitchen wall panel,
+  bar lamps, curtains, blinds, sockets, and for Modern 11 also bathroom wall panels, porthole,
+  radiators, TV, night lights, design wall, oil heaters, skirting)
+- `interior_lib.py`: shared helpers and kits (kitchen kit, bar lamps, porthole, radiators …)
+
+## Baked ambient occlusion
+
+```bash
+python add_uv2.py models/<m>.gltf.json build/<m>_uv2.gltf.json --size 2048      # each file of a model
+python bake_ao.py -- build build/<m>_uv2.gltf.json:main build/<m>-interior_uv2.gltf.json:int
+```
+
+then copy the `_uv2` files over the models, save the baked images as `models/<file>_ao.jpg`
+and list them under `ao` in the model config. Optional parts (CFG_*) are baked one group at
+a time over the fixed geometry, so a hidden part never leaves a shadow.
+
 ## Rebuild Modern 10
 
 Needs Blender 4.2+ (the app, or the `bpy` Python module with Python 3.11) and Pillow.

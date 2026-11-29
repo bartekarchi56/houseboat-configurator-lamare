@@ -1,0 +1,76 @@
+"""Modern 11 ProLine: catalogue details added to the Archicad interior (which already has
+the corner sofa, double bed, kitchen, shower, WC, basin and wardrobe).
+
+Run:  bvenv/bin/python build_m11_interior.py -- <out.gltf>
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from interior_lib import *
+
+OUT = sys.argv[-1]
+
+# ---------------------------------------------------------------- kitchen (south wall, 2 × 60 cm)
+kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.243, up_z0=1.50,
+            hob=(86.93, 15.11), hob_z=0.935, oven_mod=1, wall=(86.029, 87.229, 14.866, 0.935, 1.50))
+
+# ---------------------------------------------------------------- bathroom (north, WC part + shower)
+B = 'INT_Bathroom'
+TT = 0.008
+box('Tiles_W', (87.39, 17.24, 0.0), (87.39 + TT, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+box('Tiles_N', (87.39, 18.86 - TT, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+box('Tiles_E', (89.64 - TT, 17.68, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+box('Tiles_S', (88.04, 17.24, 0.0), (88.78, 17.24 + TT, CEIL - 0.01), M['tiles'], B, bevel=0)
+porthole(87.72, 1.45, (('S', 17.138), ('N', 17.262)))
+for side, yy in (('S', 17.136), ('N', 17.264)):
+    for z in (0.52, 1.02, 1.86):
+        box(f'DoorGroove_{side}{z}', (87.42, yy - 0.002, z), (88.02, yy + 0.002, z + 0.006), M['rubber'], 'INT_Doors')
+
+# ---------------------------------------------------------------- living (bow)
+bar_lamps(85.55, 16.62)
+# radiators on the living-room face of the bathroom wall: standard white or the design radiator
+radiator_x('Radiator_Living', 17.32, 17.58, 87.29, 0.15, 0.95, -1, 'CFG_Radiator_Std')
+design_radiator_x(87.29, 17.33, -1)
+# Smart TV 42" (option) on the same wall, facing the sofa
+box('TV_Panel', (87.255, 17.66, 1.03), (87.285, 18.60, 1.57), M['black'], 'CFG_TV', bevel=0.004)
+box('TV_Screen', (87.252, 17.668, 1.038), (87.256, 18.592, 1.562), M['screen'], 'CFG_TV')
+# curtains (bow glass + side windows) and plissé blinds
+curtain('Curtain_BowS', 15.02, 15.37, 84.50, 'Y', 'CFG_Curtains_Bow')
+curtain('Curtain_BowN', 18.36, 18.71, 84.50, 'Y', 'CFG_Curtains_Bow')
+box('Curtain_TrackBow', (84.47, 14.95, 2.385), (84.52, 18.80, 2.405), M['black'], 'CFG_Curtains_Bow')
+curtain('Curtain_SideS', 85.62, 85.94, 14.84, 'X', 'CFG_Curtains_Side')
+curtain('Curtain_SideN', 85.62, 85.94, 18.89, 'X', 'CFG_Curtains_Side')
+box('Curtain_TrackS', (84.45, 14.81, 2.385), (85.97, 14.86, 2.405), M['black'], 'CFG_Curtains_Side')
+box('Curtain_TrackN', (84.45, 18.86, 2.385), (85.97, 18.91, 2.405), M['black'], 'CFG_Curtains_Side')
+plisse('Plisse_LivingS', 84.45, 85.92, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
+plisse('Plisse_LivingN', 84.45, 85.92, 18.955, 'X', -1, 1.55, 2.35, 'CFG_Plisse')
+plisse('Plisse_Bed', 88.47, 89.15, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
+plisse('Plisse_BedE', 90.35, 90.66, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
+
+# ---------------------------------------------------------------- bedroom (south-east, bed head on the west wall)
+for nm, y in (('A', 15.05), ('B', 16.05)):
+    cyl(f'NightLight_{nm}_Base', (88.232, y, 1.15), 0.04, 0.02, M['black'], 'CFG_Night_Lights', axis='X', segs=24)
+    tube(f'NightLight_{nm}_Arm', [(88.24, y, 1.15), (88.32, y, 1.21)], 0.006, M['black'], 'CFG_Night_Lights')
+    cyl(f'NightLight_{nm}_Shade', (88.34, y, 1.19), 0.035, 0.07, M['black'], 'CFG_Night_Lights', segs=24, r2=0.025)
+    cyl(f'NightLight_{nm}_LED', (88.34, y, 1.154), 0.03, 0.002, M['led'], 'CFG_Night_Lights', segs=24)
+# design wall (lamels) behind the bed head
+for i in range(int((16.28 - 14.88) / 0.06)):
+    y = 14.88 + i * 0.06 + 0.01
+    box(f'DesignWall_L{i}', (88.222, y, 0.0), (88.244, y + 0.04, 2.40), M['dwall'], 'CFG_Design_Wall', bevel=0.003)
+box('DesignWall_Back', (88.220, 14.87, 0.0), (88.223, 16.28, 2.40), M['dwall'], 'CFG_Design_Wall')
+# oil heaters (option): bedroom north wall
+for i in range(6):
+    xa = 89.75 + i * 0.08
+    box(f'OilHeater_C{i}', (xa + 0.006, 17.58 - 0.11, 0.12), (xa + 0.074, 17.58 - 0.02, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
+
+# ---------------------------------------------------------------- sockets, switches, skirting
+plate('Switch_Bath', 88.25, 17.138, 1.05, '-y')
+plate('Socket_Sofa', 87.29, 17.20, 0.30, '-x', 2)
+plate('Socket_Kitchen', 87.15, 14.872, 1.10, '+y', 2)
+plate('Switch_Bed', 88.232, 16.45, 1.05, '+x')
+plate('Socket_Bed', 88.232, 14.95, 0.45, '+x')
+skirt_x('Sk_LivN', 85.97, 87.29, 18.86, -1)
+skirt_y('Sk_LivE', 17.24, 18.86, 87.29, -1)
+skirt_y('Sk_BedW', 14.87, 16.30, 88.222, +1)
+skirt_x('Sk_BedN', 88.22, 89.64, 17.58, -1)
+
+export(OUT)

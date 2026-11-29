@@ -1,0 +1,471 @@
+"""Shared parts for the interior builders (Blender bpy).
+A model script does:  from interior_lib import *  … build its layout …  export(OUT)
+Coordinates are the Archicad frame as Blender imports it (metres, floor z = 0).
+Materials: MAT_* are configurable (configurator targets), INT_* fixed; CFG_* empties are
+optional parts the configurator shows or hides.
+"""
+import bpy, bmesh, sys, math, random
+from mathutils import Vector, Matrix
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+CEIL = 2.41          # model scripts may change it (set_ceiling)
+HOB = (0, 0)
+def set_ceiling(z):
+    global CEIL
+    CEIL = z
+
+# ---------------------------------------------------------------- materials
+MATS = {}
+def mat(name, color, rough=0.6, metal=0.0, emit=None, alpha=None, tex=None):
+    if name in MATS: return MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*srgb(color), 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if emit:
+        b.inputs['Emission Color'].default_value = (*srgb(emit), 1); b.inputs['Emission Strength'].default_value = 1.0
+    if alpha is not None:
+        b.inputs['Alpha'].default_value = alpha; m.blend_method = 'BLEND'
+    if tex:
+        t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(tex)
+        m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    MATS[name] = m; return m
+
+def srgb(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+# Configurable (MAT_*) and fixed (INT_*) materials. Colours are the standard choice.
+M = {
+    'front':   mat('MAT_Kitchen_Front', '#8a5a3c', 0.6),     # recoloured by the configurator
+    'handle':  mat('MAT_Handle', '#1c1c1e', 0.4, 0.6),
+    'top':     mat('MAT_Worktop', '#f2f0ec', 0.3),
+    'sofa':    mat('MAT_Sofa', '#8f8a83', 0.95),
+    'chair':   mat('MAT_Chair', '#a39584', 0.9),
+    'bunk':    mat('MAT_Bunk', '#5a3d2b', 0.6),
+    'bathfit': mat('MAT_Bath_Fitting', '#161618', 0.35, 0.7),
+    'curtain': mat('MAT_Curtain', '#9a9894', 0.95),
+    'plisse':  mat('MAT_Plisse', '#e9e6df', 0.9),
+    'dwall':   mat('MAT_Design_Wall', '#f2f1ee', 0.7),
+    'tiles':   mat('MAT_Bath_Wall', '#f4f4f2', 0.3),
+    'oven':    mat('MAT_Oven', '#1b1b1d', 0.35, 0.3),
+    'kwall':   mat('MAT_Kitchen_Wall', '#f2f2f0', 0.4),
+    'lampA':   mat('MAT_Lamp', '#1a1a1c', 0.45, 0.4),
+    'leather': mat('INT_Leather', '#b8774f', 0.6),
+    'socket':  mat('MAT_Socket', '#3a3b3e', 0.4),
+    'skirt':   mat('MAT_Skirting', '#9a9a98', 0.5),
+    'rad':     mat('MAT_Radiator', '#3a3b3e', 0.4, 0.3),
+    'gold':    mat('INT_Gold', '#c9a15a', 0.25, 1.0),
+    'white':   mat('INT_White_Gloss', '#f4f4f2', 0.25),
+    'whitem':  mat('INT_White_Matt', '#efeeea', 0.7),
+    'black':   mat('INT_Black_Metal', '#18181a', 0.45, 0.5),
+    'ceramic': mat('INT_Ceramic', '#f7f7f5', 0.12),
+    'glass':   mat('INT_Shower_Glass', '#dfe8e8', 0.03, 0, alpha=0.18),
+    'frost':   mat('INT_Frosted_Pane', '#eef2f2', 0.35, 0, alpha=0.55),
+    'mirror':  mat('INT_Mirror', '#e8eaec', 0.03, 1.0),
+    'steel':   mat('INT_Steel', '#c9ccce', 0.3, 1.0),
+    'bed':     mat('INT_Bedding', '#f5f4f0', 0.95),
+    'hob':     mat('INT_Hob_Glass', '#0d0d0f', 0.08),
+    'hobring': mat('INT_Hob_Ring', '#3a3a3e', 0.3),
+    'screen':  mat('INT_Screen', '#050506', 0.08),
+    'led':     mat('INT_LED', '#ffffff', 0.5, 0, emit='#fff4e0'),
+    'tray':    mat('INT_Shower_Tray', '#f2f2f0', 0.4),
+    'tabletop':mat('INT_Table_Top', '#efe9e0', 0.4),
+    'rubber':  mat('INT_Dark_Plastic', '#2a2a2c', 0.7),
+}
+
+# ---------------------------------------------------------------- helpers
+ROOT = {}
+def group(name, parent=None):
+    """Empty used as a named group (CFG_* for optional parts, INT_* for fixed ones)."""
+    if name in ROOT: return ROOT[name]
+    e = bpy.data.objects.new(name, None); scene.collection.objects.link(e)
+    if parent: e.parent = group(parent)
+    ROOT[name] = e; return e
+
+def link(obj, parent):
+    scene.collection.objects.link(obj); obj.parent = group(parent); return obj
+
+def finish(bm, name, material, parent, bevel=0.0, segs=2, smooth=True):
+    if bevel > 0:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=segs, profile=0.5, affect='EDGES', clamp_overlap=True)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(material)
+    if smooth:
+        for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    link(o, parent)
+    world_uv(o)
+    if smooth:
+        mod = o.modifiers.new('ws', 'WEIGHTED_NORMAL'); mod.keep_sharp = True
+    return o
+
+def world_uv(o):
+    """Box projection in metres (1 UV unit = 1 m), as the configurator's texture sizes expect."""
+    me = o.data
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            u = {0: (v.y, v.z), 1: (v.x, v.z), 2: (v.x, v.y)}[ax]
+            uv.data[li].uv = u
+
+def box(name, mn, mx, material, parent, bevel=0.003, segs=2):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    sx, sy, sz = (mx[i] - mn[i] for i in range(3))
+    bmesh.ops.scale(bm, vec=(sx, sy, sz), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=[(mn[i] + mx[i]) / 2 for i in range(3)], verts=bm.verts)
+    return finish(bm, name, material, parent, bevel=min(bevel, sx / 2.2, sy / 2.2, sz / 2.2), segs=segs)
+
+def cyl(name, c, r, h, material, parent, axis='Z', segs=32, r2=None, bevel=0.0):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    rot = {'Z': Matrix(), 'X': Matrix.Rotation(math.pi / 2, 4, 'Y'), 'Y': Matrix.Rotation(math.pi / 2, 4, 'X')}[axis]
+    bmesh.ops.transform(bm, matrix=rot, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=c, verts=bm.verts)
+    o = finish(bm, name, material, parent, bevel=bevel, segs=2)
+    return o
+
+def tube(name, pts, r, material, parent, segs=12):
+    """Bent tube through points (towel rails, chair legs, handles)."""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for p, q in zip(sp.points, pts): p.co = (*q, 1)
+    o = bpy.data.objects.new(name + '_c', cu); scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    bpy.data.objects.remove(o)
+    me.materials.clear(); me.materials.append(material)
+    for p in me.polygons: p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); link(ob, parent); world_uv(ob)
+    return ob
+
+def rounded_rect_slab(name, cx, cy, z0, w, d, h, r, material, parent):
+    """Slab with rounded corners in plan (table tops, rugs, trays)."""
+    bm = bmesh.new()
+    pts = []
+    for qx, qy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for k in range(7):
+            a = math.radians(a0 + k * 15)
+            pts.append((cx + qx * (w / 2 - r) + r * math.cos(a), cy + qy * (d / 2 - r) + r * math.sin(a), z0))
+    vs = [bm.verts.new(p) for p in pts]; f = bm.faces.new(vs)
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, 0, h), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(bm, name, material, parent, bevel=min(0.004, h / 3), segs=2)
+
+def bar_handle(name, c, length, axis, out, parent):
+    """Bar handle: rod + two standoffs. c = centre on the front face, out = outward normal (+/-x, +/-y)."""
+    ox, oy = out; d = 0.032
+    a = Vector((1, 0, 0)) if axis == 'X' else Vector((0, 1, 0)) if axis == 'Y' else Vector((0, 0, 1))
+    c = Vector(c); o = Vector((ox, oy, 0))
+    p1, p2 = c - a * (length / 2 - 0.012), c + a * (length / 2 - 0.012)
+    parts = [
+        tube(name + '_bar', [c - a * length / 2 + o * d, c + a * length / 2 + o * d], 0.006, M['handle'], parent),
+        tube(name + '_l', [p1, p1 + o * d], 0.0045, M['handle'], parent),
+        tube(name + '_r', [p2, p2 + o * d], 0.0045, M['handle'], parent),
+    ]
+    return parts
+
+def knob(name, c, out, parent):
+    c = Vector(c); o = Vector((*out, 0))
+    tube(name + '_stem', [c, c + o * 0.02], 0.006, M['handle'], parent)
+    ax = 'X' if out[0] else 'Y'
+    cyl(name + '_cap', c + o * 0.026, 0.014, 0.014, M['handle'], parent, axis=ax, segs=24, bevel=0.003)
+
+def chair(name, c, facing):
+    """Upholstered shell chair on four black legs. facing = direction it looks (radians)."""
+    g = 'INT_Living'
+    cx, cy = c; R = Matrix.Rotation(facing, 4, 'Z')
+    def T(x, y, z): v = R @ Vector((x, y, z)); return (cx + v.x, cy + v.y, v.z)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(0.46, 0.44, 0.07), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0, 0, 0.465), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.03, segments=4, affect='EDGES', clamp_overlap=True)
+    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=(cx, cy, 0), verts=bm.verts)
+    finish(bm, name + '_Seat', M['chair'], g)
+    # curved back shell
+    bm = bmesh.new(); segs = 14; prof = []
+    for i in range(segs + 1):
+        a = math.radians(-70 + 140 * i / segs)
+        prof.append((0.25 * math.sin(a), -0.20 + 0.10 * (1 - math.cos(a)) * 1.0))
+    top, bot = [], []
+    for (x, y) in prof:
+        bot.append(bm.verts.new(T(x * 0.95, y - 0.0, 0.48)))
+        top.append(bm.verts.new(T(x, y - 0.05, 0.80)))
+    for i in range(segs): bm.faces.new((bot[i], bot[i + 1], top[i + 1], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me_o = finish(bm, name + '_Back', M['chair'], g)
+    sol = me_o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.05; sol.offset = 0
+    sub = me_o.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+    for sxy in ((-0.18, -0.16), (0.18, -0.16), (-0.18, 0.16), (0.18, 0.16)):
+        a = T(sxy[0] * 0.9, sxy[1] * 0.9, 0.44); b = T(sxy[0] * 1.15, sxy[1] * 1.15, 0.0)
+        tube(f'{name}_Leg{sxy}', [a, b], 0.011, M['black'], g)
+
+
+def radiator_y(name, x0, x1, ywall, z0, z1, side, parent):
+    """Radiator on a wall that runs along x. side = -1 (sits south of the wall) or +1 (north)."""
+    n = max(4, int((x1 - x0) / 0.045))
+    ya, yb = sorted((ywall + side * .02, ywall + side * .10))
+    for i in range(n):
+        xa = x0 + (x1 - x0) * i / n
+        box(f'{name}_F{i}', (xa + .005, ya, z0), (xa + (x1 - x0) / n - .005, yb, z1), M['white'], parent, bevel=0.007)
+    box(f'{name}_Top', (x0, ya + .01, z1 - .02), (x1, yb - .01, z1), M['white'], parent, bevel=0.004)
+
+
+def radiator_x(name, y0, y1, xwall, z0, z1, side, parent):
+    n = max(4, int((y1 - y0) / 0.045))
+    xa, xb = sorted((xwall + side * .02, xwall + side * .10))
+    for i in range(n):
+        ya = y0 + (y1 - y0) * i / n
+        box(f'{name}_F{i}', (xa, ya + .005, z0), (xb, ya + (y1 - y0) / n - .005, z1), M['white'], parent, bevel=0.007)
+
+
+def downlight(name, x, y, parent):
+    cyl(name + '_Ring', (x, y, CEIL - 0.004), 0.045, 0.008, M['black'], parent, segs=32)
+    cyl(name + '_LED', (x, y, CEIL - 0.009), 0.034, 0.004, M['led'], parent, segs=32)
+
+
+def hob_glass(name, w, d, zones, parent, hx=None, hy=None, z=0.915):
+    hx = HOB[0] if hx is None else hx; hy = HOB[1] if hy is None else hy
+    rounded_rect_slab(name, hx, hy, z, w, d, 0.006, 0.01, M['hob'], parent)
+    for i, (dx, dy, r) in enumerate(zones):
+        cyl(f'{name}_Ring{i}', (hx + dx, hy + dy, z + 0.0065), r, 0.0012, M['hobring'], parent, segs=48)
+        cyl(f'{name}_RingIn{i}', (hx + dx, hy + dy, z + 0.0068), r - 0.006, 0.0014, M['hob'], parent, segs=48)
+
+def gas_hob(name, burners, parent, hx=None, hy=None, z=0.915):
+    hx = HOB[0] if hx is None else hx; hy = HOB[1] if hy is None else hy
+    rounded_rect_slab(name, hx, hy, z, 0.30 if len(burners) < 3 else 0.45, 0.52, 0.008, 0.01, M['steel'], parent)
+    for i, (dx, dy, r) in enumerate(burners):
+        cyl(f'{name}_Cap{i}', (hx + dx, hy + dy, z + 0.02), r, 0.022, M['black'], parent, segs=32)
+        for k in range(4):
+            a = math.radians(45 + 90 * k)
+            tube(f'{name}_Grid{i}{k}', [(hx + dx + r * 1.1 * math.cos(a), hy + dy + r * 1.1 * math.sin(a), z + 0.035), (hx + dx + r * 2.2 * math.cos(a), hy + dy + r * 2.2 * math.sin(a), z + 0.035)], 0.004, M['black'], parent)
+
+def bagganas(name, c, L, parent):          # D-shaped bar on two round legs
+    c = Vector(c); a = Vector((1, 0, 0)); o = Vector((0, 1, 0)); d = 0.03
+    tube(name, [c - a * L / 2, c - a * L / 2 + o * d * 0.8, c - a * (L / 2 - 0.01) + o * d, c + a * (L / 2 - 0.01) + o * d, c + a * L / 2 + o * d * 0.8, c + a * L / 2], 0.0055, M['handle'], parent)
+
+def orrnas(name, c, L, parent):            # long thin straight bar on two posts
+    bar_handle(name, c, L, 'X', (0, 1), parent)
+
+def hackas(name, x0, x1, ztop, y, parent):  # aluminium grip profile on the top edge of the front
+    box(name + '_Top', (x0 + 0.003, y - 0.002, ztop - 0.004), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
+    box(name + '_Lip', (x0 + 0.003, y + 0.016, ztop - 0.03), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
+
+def strap(name, c, parent):                # Östernäs leather loop with two screws
+    c = Vector(c); pts = []
+    for k in range(13):
+        t = math.pi * k / 12
+        pts.append(c + Vector((0, 0.028 * math.sin(t), -0.05 + 0.10 * k / 12)))
+    tube(name, pts, 0.008, M['leather'], parent)
+    for z in (-0.05, 0.05): cyl(f'{name}_Screw{z}', c + Vector((0, 0.009, z)), 0.006, 0.004, M['steel'], parent, axis='Y', segs=16)
+
+def leather_knob(name, c, parent):
+    c = Vector(c)
+    tube(name, [c + Vector((0, 0, -0.025)), c + Vector((0, 0.024, -0.012)), c + Vector((0, 0.024, 0.012)), c + Vector((0, 0, 0.025))], 0.009, M['leather'], parent)
+    cyl(name + '_Screw', c + Vector((0, 0.034, 0)), 0.008, 0.004, M['steel'], parent, axis='Y', segs=16)
+
+
+def bunk(name, x0, x1, y0, y1, ladder_x, ladder_side, parent):
+    """Bunk bed 2 levels: walnut posts and rails, white mattresses, pillows and duvets.
+    ladder_side: +1 = ladder on the north edge, -1 = south edge."""
+    post = 0.05
+    for i, x in enumerate((x0, x1 - post)):
+        for j, y in enumerate((y0, y1 - post)):
+            box(f'{name}_Post{i}{j}', (x, y, 0), (x + post, y + post, 1.72), M['bunk'], parent, bevel=0.006)
+    for lvl, z in (('Low', 0.22), ('Up', 1.22)):
+        box(f'{name}_{lvl}_RailA', (x0 + post, y0, z), (x1 - post, y0 + 0.03, z + 0.16), M['bunk'], parent, bevel=0.005)
+        box(f'{name}_{lvl}_RailB', (x0 + post, y1 - 0.03, z), (x1 - post, y1, z + 0.16), M['bunk'], parent, bevel=0.005)
+        box(f'{name}_{lvl}_RailW', (x0, y0 + post, z), (x0 + 0.03, y1 - post, z + 0.16), M['bunk'], parent, bevel=0.005)
+        box(f'{name}_{lvl}_RailE', (x1 - 0.03, y0 + post, z), (x1, y1 - post, z + 0.16), M['bunk'], parent, bevel=0.005)
+        box(f'{name}_{lvl}_Slats', (x0 + 0.03, y0 + 0.03, z + 0.03), (x1 - 0.03, y1 - 0.03, z + 0.05), M['bunk'], parent)
+        box(f'{name}_{lvl}_Mattress', (x0 + 0.035, y0 + 0.035, z + 0.05), (x1 - 0.035, y1 - 0.035, z + 0.20), M['bed'], parent, bevel=0.03, segs=4)
+        box(f'{name}_{lvl}_Duvet', (x0 + 0.5, y0 + 0.02, z + 0.19), (x1 - 0.02, y1 - 0.02, z + 0.25), M['bed'], parent, bevel=0.03, segs=4)
+        box(f'{name}_{lvl}_Pillow', (x0 + 0.06, y0 + 0.12, z + 0.19), (x0 + 0.42, y1 - 0.12, z + 0.31), M['bed'], parent, bevel=0.05, segs=4)
+    # Upper guard rail
+    yy = y1 - 0.03 if ladder_side < 0 else y0
+    box(f'{name}_Guard', (x0 + post, yy, 1.52), (x1 - post, yy + 0.03, 1.66), M['bunk'], parent, bevel=0.005)
+    # Ladder on the long open side
+    ly = y0 - 0.0 if ladder_side < 0 else y1
+    for k, xx in enumerate((ladder_x - 0.2, ladder_x + 0.17)):
+        box(f'{name}_LadderSide{k}', (xx, ly - 0.03 if ladder_side < 0 else ly, 0), (xx + 0.03, ly if ladder_side < 0 else ly + 0.03, 1.62), M['bunk'], parent, bevel=0.005)
+    for k in range(5):
+        zz = 0.45 + k * 0.25
+        box(f'{name}_LadderStep{k}', (ladder_x - 0.17, ly - 0.03 if ladder_side < 0 else ly, zz), (ladder_x + 0.17, ly if ladder_side < 0 else ly + 0.03, zz + 0.03), M['bunk'], parent, bevel=0.004)
+
+
+def curtain(name, a, b, x_or_y, axis, parent, folds=None):
+    """Gathered curtain hanging from the ceiling track between a and b along `axis` ('Y' = along y)."""
+    n = folds or max(6, int(abs(b - a) / 0.03))
+    bm = bmesh.new(); rows = []
+    for zi, z in enumerate((0.02, CEIL - 0.04)):
+        row = []
+        for i in range(n + 1):
+            t = a + (b - a) * i / n
+            off = 0.035 * math.sin(i * math.pi / 2)
+            row.append(bm.verts.new((x_or_y + off, t, z) if axis == 'Y' else (t, x_or_y + off, z)))
+        rows.append(row)
+    for i in range(n): bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
+    o = finish(bm, name, M['curtain'], parent)
+    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.004
+    sub = o.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+    return o
+
+
+def plisse(name, a, b, wall, axis, inward, z0, z1, parent):
+    n = int((z1 - z0) / 0.025)
+    for i in range(n):
+        za = z0 + i * (z1 - z0) / n
+        depth = 0.012 if i % 2 else 0.0
+        if axis == 'X':
+            y = wall + inward * (0.03 + depth)
+            box(f'{name}_P{i}', (a, min(y, y + inward * 0.01), za), (b, max(y, y + inward * 0.01), za + (z1 - z0) / n), M['plisse'], parent)
+        else:
+            x = wall + inward * (0.03 + depth)
+            box(f'{name}_P{i}', (min(x, x + inward * 0.01), a, za), (max(x, x + inward * 0.01), b, za + (z1 - z0) / n), M['plisse'], parent)
+    box(f'{name}_Rail', (a, wall + inward * 0.02 - 0.015, z1) if axis == 'X' else (wall + inward * 0.02 - 0.015, a, z1),
+        (b, wall + inward * 0.02 + 0.015, z1 + 0.03) if axis == 'X' else (wall + inward * 0.02 + 0.015, b, z1 + 0.03), M['black'], parent)
+
+
+def plate(name, x, y, z, facing, n=1):
+    w = 0.085 * n; d = 0.012
+    if facing in ('+y', '-y'):
+        y0 = y if facing == '+y' else y - d
+        box(name, (x - w / 2, y0, z - 0.0425), (x + w / 2, y0 + d, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
+    else:
+        x0 = x if facing == '+x' else x - d
+        box(name, (x0, y - w / 2, z - 0.0425), (x0 + d, y + w / 2, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
+
+def skirt_x(name, x0, x1, y, inward):
+    ya, yb = sorted((y, y + inward * 0.012))
+    box(name, (x0, ya, 0.0), (x1, yb, 0.06), M['skirt'], 'INT_Skirting', bevel=0.002)
+
+def skirt_y(name, y0, y1, x, inward):
+    xa, xb = sorted((x, x + inward * 0.012))
+    box(name, (xa, y0, 0.0), (xb, y1, 0.06), M['skirt'], 'INT_Skirting', bevel=0.002)
+
+
+def export(out):
+    """Apply modifiers, merge parts per group and material, write glTF."""
+    # Apply modifiers so the export carries the final shapes
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in list(scene.objects):
+        if o.type == 'MESH' and o.modifiers:
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+            o.modifiers.clear(); o.data = me
+    # Merge parts that share a group and a material (fewer draw calls in the browser)
+    from collections import defaultdict
+    buckets = defaultdict(list)
+    for o in list(scene.objects):
+        if o.type == 'MESH': buckets[(o.parent.name if o.parent else '', o.data.materials[0].name)].append(o)
+    for (par, mname), objs in buckets.items():
+        if len(objs) < 2: continue
+        with bpy.context.temp_override(active_object=objs[0], selected_editable_objects=objs, object=objs[0]):
+            bpy.ops.object.join()
+        objs[0].name = f"{par}__{mname}"
+    for o in scene.objects:
+        if o.type == 'MESH' and len(buckets.get((o.parent.name if o.parent else '', o.data.materials[0].name), [])) == 1:
+            o.name = f"{o.parent.name if o.parent else ''}__{o.name}"
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLTF_SEPARATE', export_yup=True, export_apply=True,
+                              export_materials='EXPORT', export_image_format='AUTO', export_extras=False)
+    print('exported', out, len([o for o in scene.objects if o.type == 'MESH']), 'meshes')
+
+
+# ================================================================ KITS (used by the model layouts)
+def kitchen_kit(mods, front_y, up_y, up_z0=1.50, hob=(0, 0), hob_z=0.915, oven_mod=None, wall=None, parent='INT_Kitchen'):
+    """Catalogue kitchen parts on an Archicad kitchen block.
+    mods: [(x0, x1), …] base/wall module edges; fronts face +y at front_y (base) and up_y (wall).
+    hob: hob centre; oven_mod: index of the module that gets the oven; wall: (x0, x1, y, z0, z1)
+    for the kitchen wall panel, optionally with a window hole as wall=(…, (wx0, wx1, wz0, wz1))."""
+    global HOB
+    HOB = hob
+    hob_glass('Hob_Induction', 0.29, 0.52, ((0, -0.11, 0.085), (0, 0.12, 0.075)), 'CFG_Hob_Induction', z=hob_z)
+    hob_glass('Hob_Lagan1', 0.29, 0.30, ((0, 0.0, 0.09),), 'CFG_Hob_Lagan1', z=hob_z)
+    hob_glass('Hob_Lagan2', 0.29, 0.52, ((0, -0.11, 0.08), (0, 0.12, 0.08)), 'CFG_Hob_Lagan2', z=hob_z)
+    hob_glass('Hob_Grundad', 0.50, 0.52, ((-0.11, -0.12, 0.08), (0.11, -0.12, 0.07), (-0.11, 0.12, 0.07), (0.11, 0.12, 0.08)), 'CFG_Hob_Grundad', z=hob_z)
+    gas_hob('Hob_Gas2', ((0, -0.12, 0.035), (0, 0.11, 0.045)), 'CFG_Hob_Gas2', z=hob_z)
+    gas_hob('Hob_Gas3', ((-0.09, -0.12, 0.035), (-0.09, 0.11, 0.045), (0.1, 0.0, 0.04)), 'CFG_Hob_Gas3', z=hob_z)
+    if oven_mod is not None:
+        ox0, ox1 = mods[oven_mod][0] + 0.005, mods[oven_mod][1] - 0.005
+        box('Oven_Front', (ox0, front_y, 0.105), (ox1, front_y + 0.045, 0.675), M['oven'], parent, bevel=0.006)
+        box('Oven_Window', (ox0 + 0.06, front_y + 0.045, 0.18), (ox1 - 0.06, front_y + 0.047, 0.52), M['screen'], parent, bevel=0.004)
+        tube('Oven_Handle', [(ox0 + 0.06, front_y + 0.045, 0.60), (ox0 + 0.06, front_y + 0.075, 0.60), (ox1 - 0.06, front_y + 0.075, 0.60), (ox1 - 0.06, front_y + 0.045, 0.60)], 0.007, M['steel'], parent)
+    if wall:
+        x0, x1, y, z0, z1 = wall[:5]; hole = wall[5] if len(wall) > 5 else None
+        if not hole:
+            box('KWall', (x0, y, z0), (x1, y + 0.006, z1), M['kwall'], parent, bevel=0)
+        else:
+            wx0, wx1, wz0, wz1 = hole
+            box('KWall_L', (x0, y, z0), (wx0, y + 0.006, z1), M['kwall'], parent, bevel=0)
+            box('KWall_R', (wx1, y, z0), (x1, y + 0.006, z1), M['kwall'], parent, bevel=0)
+            box('KWall_T', (wx0, y, wz1), (wx1, y + 0.006, z1), M['kwall'], parent, bevel=0)
+    for st in ('Bagganas', 'Orrnas', 'Hackas', 'Strap', 'Knob', 'Gola'): group(f'CFG_Handle_{st}')
+    for i, (x0, x1) in enumerate(mods):
+        xc = (x0 + x1) / 2; L = 0.128 if x1 - x0 < 0.5 else 0.25
+        for nm, (y, z) in (('Drawer', (front_y, 0.79)), ('Door', (front_y, 0.61)), ('Wall', (up_y, up_z0 + 0.07))):
+            bagganas(f'H_Bag_{nm}{i}', (xc, y, z), L, 'CFG_Handle_Bagganas')
+            orrnas(f'H_Orr_{nm}{i}', (xc, y, z), L + 0.06, 'CFG_Handle_Orrnas')
+            strap(f'H_Strap_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z if nm != 'Drawer' else 0.76), 'CFG_Handle_Strap')
+            leather_knob(f'H_Knob_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z), 'CFG_Handle_Knob')
+        hackas(f'H_Hack_Drawer{i}', x0, x1, 0.836, front_y, 'CFG_Handle_Hackas')
+        hackas(f'H_Hack_Door{i}', x0, x1, 0.681, front_y, 'CFG_Handle_Hackas')
+        box(f'H_Hack_Wall{i}', (x0 + 0.003, up_y - 0.002, up_z0), (x1 - 0.003, up_y + 0.022, up_z0 + 0.008), M['handle'], 'CFG_Handle_Hackas', bevel=0.002)
+    xa, xb = mods[0][0] + 0.01, mods[-1][1] - 0.01
+    box('H_Gola_Base', (xa, front_y - 0.06, 0.652), (xb, front_y - 0.004, 0.708), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
+    box('H_Gola_Wall', (xa, up_y - 0.03, up_z0), (xb, up_y + 0.004, up_z0 + 0.015), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
+
+def bar_lamps(lx, ly):
+    """The four catalogue bar lamps hanging at (lx, ly), one CFG group each."""
+    def cord(name, z, parent):
+        tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
+    cord('Solin_Cord', 1.62, 'CFG_Lamp_Solin')
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
+    bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
+    o = finish(bm, 'Solin_Shade', M['black'], 'CFG_Lamp_Solin'); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
+    cyl('Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], 'CFG_Lamp_Solin', segs=40)
+    cyl('Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], 'CFG_Lamp_Solin', segs=20)
+    cord('Mark_Cord', 1.70, 'CFG_Lamp_Markslojd')
+    cyl('Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], 'CFG_Lamp_Markslojd', segs=40, r2=0.03)
+    cyl('Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], 'CFG_Lamp_Markslojd', segs=24)
+    for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
+        g = f'CFG_Lamp_{nm}'
+        box(f'{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
+        for k in (-0.3, 0.0, 0.3):
+            tube(f'{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
+            cyl(f'{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
+            cyl(f'{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
+
+def porthole(door_x, door_z, y_faces, r=0.15):
+    """Round porthole (rim + frosted pane) on both faces of a door leaf in a wall along x."""
+    for side, yy in y_faces:
+        out = -1 if side == 'S' else 1
+        cyl(f'Porthole_{side}_Glass', (door_x, yy + out * 0.002, door_z), r - 0.02, 0.004, M['frost'], 'CFG_Porthole', axis='Y', segs=48)
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=False, segments=48, radius=r)
+        ring = bm.verts[:]
+        bmesh.ops.create_circle(bm, cap_ends=False, segments=48, radius=r - 0.022)
+        inner = bm.verts[48:]
+        for i in range(48): bm.faces.new((ring[i], ring[(i + 1) % 48], inner[(i + 1) % 48], inner[i]))
+        ext = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))
+        bmesh.ops.translate(bm, vec=(0, 0, 0.012), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.pi / 2, 4, 'X'), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=(door_x, yy + (0.012 if out > 0 else 0), door_z), verts=bm.verts)
+        finish(bm, f'Porthole_{side}_Rim', M['bathfit'], 'CFG_Porthole', bevel=0.002)
+
+def design_radiator_x(x_wall, y0, side, z0=0.12, z1=1.80, parent='CFG_Radiator_Design'):
+    """Vertical flat-tube design radiator on a wall that runs along y (faces side = ±1 in x)."""
+    xa, xb = sorted((x_wall + side * 0.005, x_wall + side * 0.035))
+    for k in range(4):
+        ya = y0 + k * 0.06
+        box(f'RadD_Tube{k}', (xa, ya, z0), (xb, ya + 0.05, z1), M['rad'], parent, bevel=0.008)
+    for z in (z0 + 0.08, z1 - 0.08):
+        box(f'RadD_Bar{z}', (min(xa, xb) - side * 0.0, y0, z), (max(xa, xb) + 0.0, y0 + 0.23, z + 0.04), M['rad'], parent, bevel=0.004)

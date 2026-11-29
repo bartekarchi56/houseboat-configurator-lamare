@@ -1,0 +1,37 @@
+"""Modern 15 ProLine: catalogue details added to the Archicad/IFC interior (fitted bamboo
+beds, desk, green bench, wardrobes, two bathrooms and the kitchen are already modelled).
+
+Run:  bvenv/bin/python build_m15_interior.py -- <out.gltf>
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import interior_lib as L
+from interior_lib import *
+
+OUT = sys.argv[-1]
+L.set_ceiling(2.24)                       # Modern 15: lower ceiling
+C = L.CEIL
+
+# ---------------------------------------------------------------- kitchen (south wall, 3 × 60 cm)
+kitchen_kit(mods=[(153.141, 153.741), (153.741, 154.341), (154.341, 154.941)], front_y=15.481, up_y=15.263, up_z0=1.50,
+            hob=(154.64, 15.18), hob_z=0.945, oven_mod=2, wall=(153.141, 154.941, 14.886, 0.945, 1.50))
+
+# ---------------------------------------------------------------- living (bow): bar lamps, curtains, blinds
+bar_lamps(149.65, 17.25)
+curtain('Curtain_BowS', 14.98, 15.33, 148.56, 'Y', 'CFG_Curtains_Bow')
+curtain('Curtain_BowN', 19.20, 19.55, 148.56, 'Y', 'CFG_Curtains_Bow')
+box('Curtain_TrackBow', (148.53, 14.92, C - 0.025), (148.58, 19.60, C - 0.005), M['black'], 'CFG_Curtains_Bow')
+curtain('Curtain_SideS', 150.50, 150.82, 14.75, 'X', 'CFG_Curtains_Side')
+curtain('Curtain_SideN', 150.50, 150.82, 19.78, 'X', 'CFG_Curtains_Side')
+box('Curtain_TrackS', (148.50, 14.72, C - 0.025), (150.84, 14.77, C - 0.005), M['black'], 'CFG_Curtains_Side')
+box('Curtain_TrackN', (148.50, 19.76, C - 0.025), (150.84, 19.81, C - 0.005), M['black'], 'CFG_Curtains_Side')
+plisse('Plisse_LivingS', 148.51, 150.79, 14.675, 'X', +1, 1.45, C - 0.06, 'CFG_Plisse')
+plisse('Plisse_LivingN', 148.51, 150.79, 19.845, 'X', -1, 1.45, C - 0.06, 'CFG_Plisse')
+plisse('Plisse_S2', 151.64, 152.34, 14.685, 'X', +1, 1.45, C - 0.06, 'CFG_Plisse')
+plisse('Plisse_N2', 151.64, 152.34, 19.835, 'X', -1, 1.45, C - 0.06, 'CFG_Plisse')
+
+# ---------------------------------------------------------------- sockets and switches
+plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)
+plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)
+
+export(OUT)

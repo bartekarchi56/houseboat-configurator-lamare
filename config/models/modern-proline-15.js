@@ -9,6 +9,13 @@
    anthracite railings included, no marine-vinyl roof).
    ========================================================================= */
 import m10 from './modern-proline-10.js';
+import CAT from '../catalog-lamare.js';
+import PRICES from '../prices-lamare.js';
+import { catalogGroup, applySitePrices } from '../catalog-helpers.js';
+
+const SITE = 'modern-15-proline';          // this model's id on lamare.pl (prices, catalogue)
+const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
+const own = (g) => structuredClone(g);     // a copy, so this model's prices never change Modern 10
 
 const T = 'assets/textures/';
 const TEX = {
@@ -34,6 +41,13 @@ const model = {
   tagline: '14.80 × 4.85 m · house 10.86 × 4.02 m (43.6 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
+  // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
+  parts: ['models/modern-proline-15-interior.gltf.json'],
+  materialAliases: [
+    { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
+    { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
+    { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
+  ],
   scene: 'studio',
   transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
   cameras: {
@@ -41,6 +55,8 @@ const model = {
     side:     { label: 'Side',     pos: [0, 2.6, 20],  target: [0, 1.8, 0] },
     bow:      { label: 'Bow',      pos: [16, 4, -5],   target: [1, 1.7, 0] },
     top:      { label: 'Top',      pos: [0.01, 25, 0.01], target: [0, 0, 0] },
+    living:   { label: 'Living',  inside: true, pos: [2.27, 2.47, -0.03], target: [4.87, 1.87, 0.17] },
+    kitchen:  { label: 'Kitchen', inside: true, pos: [0.87, 2.52, -1.03], target: [-0.73, 2.02, -2.13] },
   },
   hiddenFaces: [{ remove: 'MAT_Hull_Paint', under: 'MAT_Frame' }],
   fixedMaterials: [
@@ -51,28 +67,17 @@ const model = {
   groups: [
     /* ---------------- Standard — choices included in the price ---------------- */
     // Railings: same choices as Modern 10 (deck and roof-terrace railings change together)
-    { ...m10.groups.find((g) => g.id === 'railings'), desc: 'Front & back terrace railings, 6 stainless cleats, deck ladder.' },
-    {
-      id: 'frame', title: 'Aluminium design frame', type: 'material', target: 'MAT_Frame', camera: 'exterior',
-      options: [
-        { id: 'white', name: 'White', price: 0, color: '#ecebe7', roughness: 0.4, metalness: 0.2, ...NONE },
-        { id: 'black', name: 'Black', price: 0, color: '#18181a', roughness: 0.4, metalness: 0.3, ...NONE },
-      ],
-    },
+    { ...own(m10.groups.find((g) => g.id === 'railings')), desc: 'Front & back terrace railings, 6 stainless cleats, deck ladder.' },
+    catalogGroup(CAT, 'mframe', { id: 'frame', target: 'MAT_Frame', camera: 'exterior', siteModel: SITE, roughness: 0.4, metalness: 0.25, items: {
+      'anthracite-ral-7016-mat': { color: '#383e42' }, 'black-ral-9005-mat': { color: '#141416' },
+      'grey-ral-7024-mat': { color: '#474b4e' }, 'white-ral-9010-mat': { color: '#ecebe7', metalness: 0.2 } } }),
     // Elevation: same choices as Modern 10 (anthracite siding panels, or wooden elevation +1200 €)
-    { ...m10.groups.find((g) => g.id === 'elevation'), camera: VIEW.elevation },
-    {
-      id: 'design', title: 'Elevation design element', type: 'variant', camera: VIEW.elevation,
-      options: [ { id: 'white', name: 'White', price: 0 }, { id: 'grass', name: 'Grass', price: 0 } ],
-    },
-    {
-      id: 'terrace', title: 'Terrace', type: 'material', target: 'MAT_Deck', camera: VIEW.terrace,
-      desc: 'Standard: aluminium joists under the decking.',
-      options: [
-        { id: 'composite', name: 'Composite',    price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckBoards },
-        { id: 'natural',   name: 'Natural wood', price: 0, color: '#ffffff', metalness: 0, textures: TEX.deckNatural },
-      ],
-    },
+    { ...own(m10.groups.find((g) => g.id === 'elevation')), camera: VIEW.elevation },
+    catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', display: 'list', camera: VIEW.elevation, siteModel: SITE }),
+    catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
+      'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
+      'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+      'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
       desc: 'Catamaran, galvanised steel float construction, 12 × 1.2 m polyethylene floats per side.',
@@ -93,26 +98,66 @@ const model = {
       options: [
         { id: 'matt',   name: 'Matt white',               price: 0,    color: '#f3f2ef', roughness: 0.9,  metalness: 0, ...NONE },
         { id: 'glossy', name: 'Glossy white',             price: 0,    color: '#f5f4f1', roughness: 0.06, metalness: 0, ...NONE },
-        { id: 'black',  name: 'Stretch ceiling · black',  price: 3900, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
-        { id: 'beige',  name: 'Stretch ceiling · beige',  price: 3900, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
+        { id: 'black', code: '23',  name: 'Stretch ceiling · black',  price: 3900, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
+        { id: 'beige', code: '23',  name: 'Stretch ceiling · beige',  price: 3900, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
       ],
     },
-    {
-      id: 'bathset', title: 'Bathroom set', type: 'variant',
-      desc: 'Bathroom cabinet with sink: black, 50 × 50.',
-      options: [ { id: 'black', name: 'Black', price: 0 }, { id: 'gold', name: 'Gold', price: 0 }, { id: 'silver', name: 'Silver', price: 0 } ],
-    },
-    {
-      id: 'portholes', title: 'Porthole rims in inside doors', type: 'variant',
-      options: [ { id: 'yes', name: 'Yes', price: 0 }, { id: 'no', name: 'No', price: 0 } ],
-    },
+    /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */
+    catalogGroup(CAT, 'floor', { target: 'MAT_Floor', camera: 'living', siteModel: SITE, roughness: 0.55 }),
+    catalogGroup(CAT, 'skirt', { type: 'variant', siteModel: SITE }),
+    catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: 'kitchen', siteModel: SITE, rotation: 90, items: {
+      'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
+      'ringhult-light-white': { color: '#f1f1ee', roughness: 0.12 }, 'enkoping': { color: '#f0efea', roughness: 0.55 },
+      'voxtorp-grey-bez-uchwytow': { color: '#55595a', roughness: 0.4, requires: ['handles:none'] },
+      'askersund-jesion': { roughness: 0.6 }, 'nickebo': { color: '#3b3d3c', roughness: 0.7 } } }),
+    withFirst({ id: 'none', name: 'No handles (handleless Voxtorp fronts)', price: 0, show: ['CFG_Handle_Gola'], none: true },
+      catalogGroup(CAT, 'handles', { type: 'variant', camera: 'kitchen', siteModel: SITE, items: {
+        'bagganas-black':  { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' }] },
+        'bagganas-silver': { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
+        'bagganas-gold':   { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' }] },
+        'hackas':          { show: ['CFG_Handle_Hackas'], materials: [{ target: 'MAT_Handle', color: '#232325', roughness: 0.4, metalness: 0.6, map: 'none' }] },
+        'orrnas-silver':   { show: ['CFG_Handle_Orrnas'], materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
+        'osternas-uchwyt': { show: ['CFG_Handle_Strap'] }, 'osternas-gaka': { show: ['CFG_Handle_Knob'] } } })),
+    catalogGroup(CAT, 'worktop', { target: 'MAT_Worktop', camera: 'kitchen', siteModel: SITE, roughness: 0.4 }),
+    catalogGroup(CAT, 'kwall', { target: 'MAT_Kitchen_Wall', camera: 'kitchen', siteModel: SITE, items: {
+      'biaa-pyta': { color: '#f3f3f1', roughness: 0.35 }, 'pyta-ze-stali-nierdzewnej': { color: '#c9ccce', roughness: 0.3, metalness: 1 },
+      'tapeta-w-kolorze-scandinavian-grey': { color: '#a9aaa7', roughness: 0.9 } } }),
+    catalogGroup(CAT, 'hob', { type: 'variant', camera: 'kitchen', siteModel: SITE, items: {
+      'indukcja-valbildad': { show: ['CFG_Hob_Induction'] }, 'lagan-1-pole': { show: ['CFG_Hob_Lagan1'] },
+      'lagan-2-pola': { show: ['CFG_Hob_Lagan2'] }, 'gazowa-navy-load-2-palniki': { show: ['CFG_Hob_Gas2'] },
+      'indukcja-grundad': { show: ['CFG_Hob_Grundad'] }, 'gazowa-navy-load-3-palniki': { show: ['CFG_Hob_Gas3'] },
+      'dynacook-x2-gaz-bez-pomienia': { show: ['CFG_Hob_Gas2'] } } }),
+    catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: 'kitchen', siteModel: SITE, items: {
+      'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
+      'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
+    catalogGroup(CAT, 'sink', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: 'living', siteModel: SITE, items: {
+      'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
+      'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
+    catalogGroup(CAT, 'bathwall', { type: 'variant', siteModel: SITE }),
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', siteModel: SITE,
+      desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
+      skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
+    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: 'living', siteModel: SITE, items: {
+      'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
+    withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0 },
+      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', siteModel: SITE, items: {
+        'antracytowy': { code: 't1.8' }, 'czarny': { code: 't1.8' }, 'biay': { code: 't1.8' } },
+        desc: 'Standard: white wall radiator. Design radiator (Grzejnik ozdobny).' })),
+    catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: 'living', siteModel: SITE, roughness: 0.95, items: {
+      'szare': { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }),
+    catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: 'living', siteModel: SITE, roughness: 0.9 }),
 
     /* ---------------- Drive (items 3 – 8) ---------------- */
     {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
       options: [
         { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
-        { id: 'floating', name: 'Floating package · 2 × Yamaha 30 Hp / Hidea 50 Hp', price: 41500, show: ['CFG_Drive_Outboard'],
+        { id: 'floating', code: '3', name: 'Floating package · 2 × Yamaha 30 Hp / Hidea 50 Hp', price: 41500, show: ['CFG_Drive_Outboard'],
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
       ],
     },
@@ -123,14 +168,14 @@ const model = {
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
       options: [
-        { id: 'engines',  name: 'Change engines: 2 × Yamaha 50 Hp High Thrust / Hidea 60 Hp', price: 7000, requires: ['package:floating'], note: 'Floating package' },
-        { id: 'thruster', name: 'Thruster',                     price: 8140 },
-        { id: 'frame',    name: 'Extra frame around engine',    price: 500 },
-        { id: 'bench',    name: 'Engine enclosure — bench',     price: 3000 },
-        { id: 'opendeck', name: 'Engine construction with opening terrace', price: 1400 },
-        { id: 'woodline', name: 'Added wood line around the houseboat', price: 1400 },
-        { id: 'navsys',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
-        { id: 'box',      name: 'Box in float (400 l)',         price: 850 },
+        { id: 'engines', code: '4',  name: 'Change engines: 2 × Yamaha 50 Hp High Thrust / Hidea 60 Hp', price: 7000, requires: ['package:floating'], note: 'Floating package' },
+        { id: 'thruster', code: '5', name: 'Thruster',                     price: 8140 },
+        { id: 'frame', code: '6',    name: 'Extra frame around engine',    price: 500 },
+        { id: 'bench', code: '7',    name: 'Engine enclosure — bench',     price: 3000 },
+        { id: 'opendeck', code: '8', name: 'Engine construction with opening terrace', price: 1400 },
+        { id: 'woodline', code: '9', name: 'Added wood line around the houseboat', price: 1400 },
+        { id: 'navsys', code: '10',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
+        { id: 'box', code: '11',      name: 'Box in float (400 l)',         price: 850 },
       ],
     },
 
@@ -140,8 +185,8 @@ const model = {
       desc: 'Standard: fixed black steel roof slats above the bow and aft terraces (partial shade, not watertight).',
       options: [
         { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },   // closed roof + full slats
-        { id: 'stairs',   name: 'Roof terrace 8 × 4.5 m · folding 304 rails, comfortable stairs', price: 18000, show: ['CFG_Roof_Terrace'] },
-        { id: 'straight', name: 'Roof terrace 11 × 4.5 m · folding 304 rails, straight stairs from the front', price: 18000, show: ['CFG_Roof_Terrace'] },
+        { id: 'stairs', code: '16',   name: 'Roof terrace 8 × 4.5 m · folding 304 rails, comfortable stairs', price: 18000, show: ['CFG_Roof_Terrace'] },
+        { id: 'straight', code: '17', name: 'Roof terrace 11 × 4.5 m · folding 304 rails, straight stairs from the front', price: 18000, show: ['CFG_Roof_Terrace'] },
       ],
     },
     {
@@ -149,13 +194,13 @@ const model = {
       desc: 'Floor inside the roof-terrace railings. Standard: light-grey roofing membrane; artificial grass needs a roof terrace.',
       options: [
         { id: 'standard', name: 'Roofing membrane · light grey', price: 0, color: '#c7c9ca', roughness: 0.75, metalness: 0, ...NONE },
-        { id: 'grass',    name: 'Artificial grass (8 × 4.5 m)', price: 2900, color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass, requires: [TERRACE] },
+        { id: 'grass', code: '20',    name: 'Artificial grass (8 × 4.5 m)', price: 2900, color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass, requires: [TERRACE] },
       ],
     },
     {
       id: 'roofx', title: 'Roof extras', type: 'extras', camera: VIEW.roof,
       options: [
-        { id: 'slats', name: 'Electric watertight roof slats (bow & aft)', price: 3000 },
+        { id: 'slats', code: '18', name: 'Electric watertight roof slats (bow & aft)', price: 3000 },
       ],
     },
 
@@ -163,74 +208,79 @@ const model = {
     {
       id: 'energy', title: 'Energy', type: 'extras',
       options: [
-        { id: 'solar10', name: 'Solar Package Victron 10 kWh (static)', price: 13100, requires: ['package:static'], note: 'Static houseboats',
+        { id: 'solar10', code: '1', name: 'Solar Package Victron 10 kWh (static)', price: 13100, requires: ['package:static'], note: 'Static houseboats',
           desc: 'Solar ≥2400 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen, meter, navigation lamps.' },
-        { id: 'land', name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
-        { id: 'posts', name: '2 sockets on front corner posts', price: 400 },
+        { id: 'land', code: '2', name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
+        { id: 'posts', code: '30', name: '2 sockets on front corner posts', price: 400 },
       ],
     },
     {
       id: 'living', title: 'Interior & comfort', type: 'extras',
       options: [
-        { id: 'bedroom',  name: 'Additional bedroom',                  price: 2750 },
-        { id: 'walls',    name: 'Design walls in bedrooms (white lamels / textile / HPL)', price: 1200 },
-        { id: 'bed',      name: 'Bedroom furnishing, double bed, 2 pcs', price: 3000 },
-        { id: 'glass3',   name: '3-glass windows',                     price: 7000 },
-        { id: 'sauna',    name: 'Sauna for 2 persons',                 price: 7700 },
+        { id: 'bedroom', code: '21',  name: 'Additional bedroom',                  price: 2750 },
+        { id: 'walls', code: '22',    name: 'Design walls in bedrooms (white lamels / textile / HPL)', price: 1200 },
+        { id: 'bed', code: '24',      name: 'Bedroom furnishing, double bed, 2 pcs', price: 3000 },
+        { id: 'glass3', code: '15',   name: '3-glass windows',                     price: 7000 },
+        { id: 'sauna', code: '41',    name: 'Sauna for 2 persons',                 price: 7700 },
       ],
     },
     {
       id: 'climate', title: 'Heating & climate', type: 'extras',
       options: [
-        { id: 'oil',    name: 'Electric oil wall heaters PURMO, 3 pcs (30% less energy)', price: 1500 },
-        { id: 'diesel', name: 'Diesel air heating',                  price: 3700 },
-        { id: 'winter', name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
+        { id: 'oil', code: '14',    name: 'Electric oil wall heaters PURMO, 3 pcs (30% less energy)', price: 1500 },
+        { id: 'diesel', code: '42', name: 'Diesel air heating',                  price: 3700 },
+        { id: 'winter', code: '12', name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
       ],
     },
     {
       id: 'kitchen', title: 'Kitchen', type: 'extras',
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [
-        { id: 'micro', name: 'Microwave',  price: 600 },
-        { id: 'dish',  name: 'Dishwasher', price: 950 },
+        { id: 'micro', code: '25', name: 'Microwave',  price: 600 },
+        { id: 'dish', code: '26',  name: 'Dishwasher', price: 950 },
       ],
     },
     {
       id: 'media', title: 'Lights & media', type: 'extras',
       options: [
-        { id: 'night',    name: 'Sleeping lights in bedroom, 2 pcs',       price: 400, excludes: ['media:nightusb'] },
-        { id: 'nightusb', name: 'Sleeping lights with USB in bedroom, 4 pcs', price: 1100, excludes: ['media:night'] },
-        { id: 'dimmer',   name: 'Dimmer for living-room LED lights',       price: 350 },
-        { id: 'radio',    name: 'Radio with 2 speakers',                   price: 800 },
-        { id: 'tvdvbt',   name: 'TV socket + DVB-T antenna (coax)',        price: 250 },
-        { id: 'tveth',    name: 'TV socket, Ethernet CAT-6',               price: 100 },
-        { id: 'tv',       name: 'Smart TV 50″ with wall mount',            price: 1600 },
+        { id: 'night', code: '27',    name: 'Sleeping lights in bedroom, 2 pcs',       price: 400, excludes: ['media:nightusb'] },
+        { id: 'nightusb', code: '28', name: 'Sleeping lights with USB in bedroom, 4 pcs', price: 1100, excludes: ['media:night'] },
+        { id: 'dimmer', code: '29',   name: 'Dimmer for living-room LED lights',       price: 350 },
+        { id: 'radio', code: '31',    name: 'Radio with 2 speakers',                   price: 800 },
+        { id: 'tvdvbt', code: '32',   name: 'TV socket + DVB-T antenna (coax)',        price: 250 },
+        { id: 'tveth', code: '33',    name: 'TV socket, Ethernet CAT-6',               price: 100 },
+        { id: 'tv', code: '34',       name: 'Smart TV 50″ with wall mount',            price: 1600 },
       ],
     },
     {
       id: 'shade', title: 'Curtains, blinds & nets', type: 'extras',
       options: [
-        { id: 'curtains', name: 'Curtains for all windows and doors, grey', price: 2000 },
-        { id: 'curtfront',name: 'Curtain for front doors, grey',   price: 800 },
-        { id: 'plisse',   name: 'Plissés for side windows, windows and back door', price: 2000 },
-        { id: 'blinds',   name: 'External blinds for side windows, wall switch', price: 3500 },
-        { id: 'netdoor',  name: 'Mosquito net on front and back doors', price: 2200 },
-        { id: 'netwin',   name: 'Mosquito nets for windows, 2 pcs', price: 1100 },
+        { id: 'curtains', code: '35', name: 'Curtains for all windows and doors, grey', price: 2000, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'] },
+        { id: 'curtfront', code: '36',name: 'Curtain for front doors, grey',   price: 800, show: ['CFG_Curtains_Bow'] },
+        { id: 'plisse', code: '37',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'] },
+        { id: 'blinds', code: '38',   name: 'External blinds for side windows, wall switch', price: 3500 },
+        { id: 'netdoor', code: '39',  name: 'Mosquito net on front and back doors', price: 2200 },
+        { id: 'netwin', code: '40',   name: 'Mosquito nets for windows, 2 pcs', price: 1100 },
       ],
     },
     {
       id: 'service', title: 'Warranty', type: 'extras',
       desc: 'Standard: full 2-year warranty for private users; 1 year (second year not full) for charter/rental.',
-      options: [ { id: 'warranty', name: 'Full warranty for the second year (charter / rental)', price: 9000 } ],
+      options: [ { id: 'warranty', code: '43', name: 'Full warranty for the second year (charter / rental)', price: 9000 } ],
     },
   ],
 };
 
 model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
-  { id: 'interior', label: 'Interior', camera: 'side' },
+  { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['ceiling', 'heating', 'bathset', 'portholes', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
+const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'fridge', 'bar',
+  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
+  'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+
+// Base price and option prices from the website's price list (by order-form code)
+applySitePrices(model, PRICES.models[SITE]);
 
 export default model;
