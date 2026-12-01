@@ -23,7 +23,7 @@ export function catalogGroup(cat, gid, opts = {}) {
   const options = src.items.filter((it) => !skip.includes(it.key)).map((it) => {
     const price = (siteModel && it.prices?.[siteModel]) ?? 0;
     const o = {
-      id: it.key, name: it.name, namePl: it.namePl, catalog: `${gid}:${it.namePl}`, photo: it.photo, price,
+      id: it.key, name: it.name, namePl: it.namePl, catalog: `${gid}:${it.namePl}`, photo: it.swatch ?? it.photo, price,
       ...(it.upgrade && !price ? { priceLabel: 'Price on request' } : {}),
     };
     if (type === 'material') {
@@ -31,7 +31,7 @@ export function catalogGroup(cat, gid, opts = {}) {
         ? { color: '#ffffff', roughness, metalness, textures: { color: it.texture, size: it.textureSize, rotation } }
         : { color: it.color, roughness, metalness, map: 'none' });
     }
-    if (type === 'variant') o.icon = it.photo;
+    if (type === 'variant') o.icon = it.swatch ?? it.photo;
     return { ...o, ...(items[it.key] ?? {}) };
   });
   return { id: opts.id ?? gid, title: src.title, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };

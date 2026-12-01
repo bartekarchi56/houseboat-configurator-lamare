@@ -48,30 +48,44 @@ def seamless(im, size):
     a = a * wx[:, None, None] + np.roll(a, size // 2, axis=0) * (1 - wx)[:, None, None]
     return Image.fromarray(a.clip(0, 255).astype('uint8'))
 
-def planks(decor, seed, px=2048, rows=6, metres=1.2, decor_m=0.4):
-    """Floor texture (1.2 m square): planks 20 cm wide with staggered end joints,
-    each plank sampled from the catalogue decor (grain along the plank)."""
+def planks(decor, seed, px=2048, rows=6, metres=1.2, decor_m=0.4, joints=1, seam=(70, 60, 50), seam_w=3, tint=None):
+    """Wood texture (one tile = `metres` square): `rows` boards per tile with staggered end
+    joints, each board sampled from the decor with the grain running along it."""
     random.seed(seed)
     tile = seamless(decor.rotate(90, expand=True), int(px / metres * decor_m))
     big = Image.new('RGB', (tile.width * 6, tile.height * 6))
     for i in range(6):
         for j in range(6): big.paste(tile, (i * tile.width, j * tile.height))
-    out = Image.new('RGB', (px, px)); d = ImageDraw.Draw(out)
+    out = Image.new('RGB', (px, px))
     rh = px // rows
     for r in range(rows):
-        # one row = one plank (its end joint at 0), then rolled so the
-        # joints of neighbouring rows never line up and the tile still wraps
         row = Image.new('RGB', (px, rh)); rd = ImageDraw.Draw(row)
-        for x0, x1 in ((0, px),):                      # SPC planks are 1.2 m: one per row
+        cuts = sorted(random.sample(range(px // 6, px - px // 6), joints - 1)) if joints > 1 else []
+        edges = [0] + cuts + [px]
+        for x0, x1 in zip(edges, edges[1:]):
             sx, sy = random.randint(0, big.width - px), random.randint(0, big.height - rh)
             seg = big.crop((sx, sy, sx + (x1 - x0), sy + rh))
-            shade = random.uniform(0.94, 1.05)
+            shade = random.uniform(0.93, 1.06)
             row.paste(seg.point(lambda v: max(0, min(255, int(v * shade)))), (x0, 0))
-            rd.line([(x0, 0), (x0, rh)], fill=(70, 60, 50), width=3)
-        rd.line([(0, 0), (px, 0)], fill=(70, 60, 50), width=3)
-        rd.line([(0, 3), (px, 3)], fill=(255, 255, 255), width=1)
+            rd.line([(x0, 0), (x0, rh)], fill=seam, width=seam_w)
+        rd.line([(0, 0), (px, 0)], fill=seam, width=seam_w)
         out.paste(ImageChops.offset(row, (r * 737 + random.randint(0, px // 6)) % px, 0), (0, r * rh))
-    return out.filter(ImageFilter.GaussianBlur(0.5))
+    out = out.filter(ImageFilter.GaussianBlur(0.5))
+    if tint:                                   # match the catalogue colour (mean of the photo)
+        st = ImageStat.Stat(out).mean; tr = [int(tint[i:i + 2], 16) for i in (1, 3, 5)]
+        out = Image.merge('RGB', [ch.point(lambda v, k=tr[i] / max(st[i], 1): max(0, min(255, int(v * k)))) for i, ch in enumerate(out.split())])
+    return out
+
+def swatch_thumb(im, size=192):
+    """Square thumbnail that shows the product: wide catalogue photos (product left, scene
+    right) give their left square; tall ones are fitted on white; others centre-cropped."""
+    w, h = im.size
+    if w > 1.6 * h: sq = im.crop((0, 0, h, h))
+    elif h > 1.6 * w:
+        sq = Image.new('RGB', (h, h), (255, 255, 255)); sq.paste(im, ((h - w) // 2, 0))
+    else:
+        m = min(w, h); sq = im.crop(((w - m) // 2, (h - m) // 2, (w + m) // 2, (h + m) // 2))
+    return sq.resize((size, size), Image.LANCZOS)
 
 # How each group's photos are turned into 3D materials
 CROP = {   # where the plain material sits in the catalogue photo (fraction of width/height)
@@ -111,6 +125,10 @@ for g in cat['groups']:
             'key': slug(it['n']), 'name': en(it['n']), 'namePl': it['n'],
             'photo': f"assets/catalog/{base}", 'color': mean(im, box) if box else mean(im, (w // 4, h // 4, 3 * w // 4, 3 * h // 4)),
         }
+        os.makedirs(os.path.join(OUT_IMG, 'sw'), exist_ok=True)
+        thumb = os.path.splitext(base)[0] + '.jpg'
+        swatch_thumb(im).save(os.path.join(OUT_IMG, 'sw', thumb), quality=86)
+        item['swatch'] = f"assets/catalog/sw/{thumb}"
         if it.get('up'): item['upgrade'] = True
         if it.get('opt'):
             item['orderOption'] = it['opt']
@@ -118,9 +136,16 @@ for g in cat['groups']:
             if pr: item['prices'] = pr          # by website model id, e.g. 'modern-10-proline'
         kind = TEXTURE.get(g['id'])
         if g['id'] == 'fronts' and WOODY_FRONTS.search(it['n']): kind = ('decor', 0.6)
+        OAK_WORKTOP = {'karlby-oak': dict(rows=30, joints=3, metres=1.2, seam=(120, 95, 70), seam_w=2),   # 4 cm staves
+                       'saljan-oak': dict(rows=10, joints=1, metres=1.2, seam=(130, 105, 80), seam_w=2)}  # 12 cm planks
+        if g['id'] == 'worktop' and item['key'] in OAK_WORKTOP:
+            kind = ('oak', 1.2)
         if kind:
             name = f"{g['id']}-{item['key']}.jpg"
             if kind[0] == 'planks': tex = planks(im, k)
+            elif kind[0] == 'oak':
+                scan = Image.open(os.path.join(SITE, 'assets/katalog/floor-kronostep-spc-r278-buckeye-natural.webp')).convert('RGB')
+                tex = planks(scan, k + 11, tint=item['color'], decor_m=0.5, **OAK_WORKTOP[item['key']])
             else: tex = seamless(im.crop(box) if box else im, 1024)
             tex.save(os.path.join(OUT_TEX, name), quality=88)
             item['texture'] = f"assets/catalog/tex/{name}"; item['textureSize'] = kind[1]

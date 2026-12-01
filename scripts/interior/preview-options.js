@@ -1,4 +1,4 @@
-// SHOTS: [{ name, cam: '<preset>' | {inside,pos,target}, sel: [[group, option], …] }]
+// like cat.js, but cam may be a preset name or an object (inside or not)
 module.exports = async ({ page, out }) => {
   await page.evaluate(() => { window.configurator.photo.frame = () => false; });
   for (const v of JSON.parse(process.env.SHOTS)) {

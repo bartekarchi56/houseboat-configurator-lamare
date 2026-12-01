@@ -156,19 +156,24 @@ const model = {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
       options: [
         { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
-        { id: 'floating', code: '3', name: 'Floating package · 2 × Honda 20 Hp / Hidea 30 Hp', price: 35500, show: ['CFG_Drive_Outboard'],
+        { id: 'floating', code: '3', name: 'Floating package · 2 × Honda 20 Hp / Hidea 30 Hp', price: 35500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel, solar panels, Victron inverter and storage.' },
-        { id: 'hybrid', code: '5', name: 'Hybrid Victron Floating package · Hidea 30 Hp + electric 15 kW', price: 35500, show: ['CFG_Drive_Outboard'],
+        { id: 'hybrid', code: '5', name: 'Hybrid Victron Floating package · Hidea 30 Hp + electric 15 kW', price: 35500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '1 outboard with 40 Ah starter battery and 70 l tank, 1 electric outboard 15 kW, 72 V 200 Ah LiFePO4 battery.' },
-        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, show: ['CFG_Drive_Outboard'],
+        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
           desc: '2 electric outboards 15 kW, 2 × 72 V 200 Ah LiFePO4 batteries, solar ≥3200 W, Victron inverter.' },
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'variant', camera: VIEW.stern,
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: VIEW.stern,
       desc: 'With a floating package.',
-      options: [ { id: 'grey', name: 'Grey', price: 0 }, { id: 'white', name: 'White', price: 0 } ],
+      options: [
+        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
+        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
+      ],
     },
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: VIEW.stern, siteModel: SITE, items: {
+      'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
       options: [
@@ -211,9 +216,9 @@ const model = {
     {
       id: 'energy', title: 'Energy', type: 'extras',
       options: [
-        { id: 'solar5', code: '1a',  name: 'Victron Solar Package 5 kWh (static)',  price: 10900, requires: ['package:static'], excludes: ['energy:solar10'], note: 'Static houseboats',
+        { id: 'solar5', code: '1a',  name: 'Victron Solar Package 5 kWh (static)',  price: 10900, camera: VIEW.roof, show: ['CFG_Solar_A'], requires: ['package:static'], excludes: ['energy:solar10'], note: 'Static houseboats',
           desc: 'Solar panels ≥1600 W, Victron inverter, 5 kWh storage.' },
-        { id: 'solar10', code: '1b', name: 'Victron Solar Package 10 kWh (static)', price: 13100, requires: ['package:static'], excludes: ['energy:solar5'], note: 'Static houseboats',
+        { id: 'solar10', code: '1b', name: 'Victron Solar Package 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], requires: ['package:static'], excludes: ['energy:solar5'], note: 'Static houseboats',
           desc: 'Solar panels ≥2400 W, Victron 5 kW inverter, 10 kWh storage.' },
         { id: 'land', code: '2',  name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
         { id: 'posts', code: '36', name: '2 sockets on front corner posts', price: 400 },

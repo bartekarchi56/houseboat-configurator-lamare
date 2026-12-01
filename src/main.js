@@ -401,6 +401,18 @@ async function applyAO(root, url, intensity = 1) {
     if (!o.isMesh || !o.geometry.attributes.uv1) return;
     for (const mat of [].concat(o.material)) { mat.aoMap = tex; mat.aoMapIntensity = intensity; mat.needsUpdate = true; }
   });
+  // A mesh without UV2 that shares one of those materials gets its own copy without AO
+  // (its shader would otherwise read a UV set it doesn't have)
+  const plain = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || o.geometry.attributes.uv1) return;
+    const list = [].concat(o.material).map((m) => {
+      if (!m?.aoMap) return m;
+      if (!plain.has(m)) { const c = m.clone(); c.aoMap = null; plain.set(m, c); }
+      return plain.get(m);
+    });
+    o.material = Array.isArray(o.material) ? list : list[0];
+  });
 }
 
 /* Give CAD materials configurable names without editing the model file.

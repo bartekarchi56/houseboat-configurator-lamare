@@ -58,6 +58,10 @@ M = {
     'skirt':   mat('MAT_Skirting', '#9a9a98', 0.5),
     'rad':     mat('MAT_Radiator', '#3a3b3e', 0.4, 0.3),
     'gold':    mat('INT_Gold', '#c9a15a', 0.25, 1.0),
+    'solarcell': mat('INT_Solar_Cells', '#121a2a', 0.18, 0.3),
+    'solarframe': mat('INT_Solar_Frame', '#b9bdc0', 0.35, 1.0),
+    'console': mat('MAT_Console', '#7d8084', 0.45, 0.1),
+    'wheel':   mat('MAT_Wheel', '#151517', 0.5, 0.0),
     'white':   mat('INT_White_Gloss', '#f4f4f2', 0.25),
     'whitem':  mat('INT_White_Matt', '#efeeea', 0.7),
     'black':   mat('INT_Black_Metal', '#18181a', 0.45, 0.5),
@@ -67,7 +71,7 @@ M = {
     'mirror':  mat('INT_Mirror', '#e8eaec', 0.03, 1.0),
     'steel':   mat('INT_Steel', '#c9ccce', 0.3, 1.0),
     'bed':     mat('INT_Bedding', '#f5f4f0', 0.95),
-    'hob':     mat('INT_Hob_Glass', '#0d0d0f', 0.08),
+    'hob':     mat('INT_Hob_Ceramic', '#08080a', 0.38),
     'hobring': mat('INT_Hob_Ring', '#3a3a3e', 0.3),
     'screen':  mat('INT_Screen', '#050506', 0.08),
     'led':     mat('INT_LED', '#ffffff', 0.5, 0, emit='#fff4e0'),
@@ -248,30 +252,65 @@ def gas_hob(name, burners, parent, hx=None, hy=None, z=0.915):
             a = math.radians(45 + 90 * k)
             tube(f'{name}_Grid{i}{k}', [(hx + dx + r * 1.1 * math.cos(a), hy + dy + r * 1.1 * math.sin(a), z + 0.035), (hx + dx + r * 2.2 * math.cos(a), hy + dy + r * 2.2 * math.sin(a), z + 0.035)], 0.004, M['black'], parent)
 
-def bagganas(name, c, L, parent):          # D-shaped bar on two round legs
-    c = Vector(c); a = Vector((1, 0, 0)); o = Vector((0, 1, 0)); d = 0.03
-    tube(name, [c - a * L / 2, c - a * L / 2 + o * d * 0.8, c - a * (L / 2 - 0.01) + o * d, c + a * (L / 2 - 0.01) + o * d, c + a * L / 2 + o * d * 0.8, c + a * L / 2], 0.0055, M['handle'], parent)
+def bagganas(name, c, L, parent):
+    """Bagganäs: round steel bar bent into a U, rounded corners, 12 mm diameter."""
+    c = Vector(c); a = Vector((1, 0, 0)); o = Vector((0, 1, 0)); d = 0.032; r = 0.012
+    pts = [c - a * L / 2]
+    for k in range(7):                                   # left bend
+        t = math.pi / 2 * k / 6
+        pts.append(c + a * (-L / 2 + r - r * math.cos(t)) + o * (d - r + r * math.sin(t)))
+    for k in range(7):                                   # right bend
+        t = math.pi / 2 - math.pi / 2 * k / 6
+        pts.append(c + a * (L / 2 - r + r * math.cos(t)) + o * (d - r + r * math.sin(t)))
+    pts.append(c + a * L / 2)
+    tube(name, pts, 0.006, M['handle'], parent)
+    for e in (-1, 1): cyl(f'{name}_Rose{e}', c + a * e * L / 2 + o * 0.002, 0.008, 0.004, M['handle'], parent, axis='Y', segs=20)
 
-def orrnas(name, c, L, parent):            # long thin straight bar on two posts
-    bar_handle(name, c, L, 'X', (0, 1), parent)
+def orrnas(name, c, L, parent):
+    """Orrnäs: slim straight bar on two round legs, rounded bar ends."""
+    c = Vector(c); a = Vector((1, 0, 0)); o = Vector((0, 1, 0)); d = 0.034
+    tube(name + '_bar', [c - a * L / 2 + o * d, c + a * L / 2 + o * d], 0.0055, M['handle'], parent)
+    for e in (-1, 1):
+        p = c + a * e * (L / 2 - 0.02)
+        cyl(f'{name}_leg{e}', p + o * d / 2, 0.0055, d, M['handle'], parent, axis='Y', segs=20)
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=0.0056)
+        bmesh.ops.translate(bm, vec=c + a * e * L / 2 + o * d, verts=bm.verts); finish(bm, f'{name}_end{e}', M['handle'], parent)
 
 def hackas(name, x0, x1, ztop, y, parent):  # aluminium grip profile on the top edge of the front
     box(name + '_Top', (x0 + 0.003, y - 0.002, ztop - 0.004), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
     box(name + '_Lip', (x0 + 0.003, y + 0.016, ztop - 0.03), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
 
-def strap(name, c, parent):                # Östernäs leather loop with two screws
-    c = Vector(c); pts = []
-    for k in range(13):
-        t = math.pi * k / 12
-        pts.append(c + Vector((0, 0.028 * math.sin(t), -0.05 + 0.10 * k / 12)))
-    tube(name, pts, 0.008, M['leather'], parent)
-    for z in (-0.05, 0.05): cyl(f'{name}_Screw{z}', c + Vector((0, 0.009, z)), 0.006, 0.004, M['steel'], parent, axis='Y', segs=16)
+def leather_band(name, path, width, thick, parent, across=(1, 0, 0)):
+    """Flat leather band swept along a path; `across` is the band's width direction."""
+    across = Vector(across).normalized()
+    bm = bmesh.new(); rings = []
+    for i, p in enumerate(path):
+        q = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+        tdir = q.normalized(); n = across.cross(tdir).normalized()       # thickness direction
+        rings.append([bm.verts.new(p + across * sx * width / 2 + n * sn * thick / 2) for sx, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for i in range(len(rings) - 1):
+        for k in range(4): bm.faces.new((rings[i][k], rings[i][(k + 1) % 4], rings[i + 1][(k + 1) % 4], rings[i + 1][k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(bm, name, M['leather'], parent, bevel=0.0008, segs=1)
+
+def strap(name, c, parent, L=0.12, vertical=False):
+    """Östernäs handle: a 25 mm leather strap screwed to the front at both ends and bowing
+    out into an arch (about 2.5 cm), brushed-steel screw heads at the ends."""
+    c = Vector(c); a = Vector((0, 0, 1)) if vertical else Vector((1, 0, 0))
+    path = [c + a * (-L / 2 + L * k / 24) + Vector((0, 0.003 + 0.024 * math.sin(math.pi * k / 24) ** 0.75, 0)) for k in range(25)]
+    leather_band(name, path, 0.025, 0.004, parent, across=(1, 0, 0) if vertical else (0, 0, 1))
+    for e in (-1, 1):
+        cyl(f'{name}_Screw{e}', c + a * e * (L / 2 - 0.012) + Vector((0, 0.0085, 0)), 0.0065, 0.004, M['steel'], parent, axis='Y', segs=20)
 
 def leather_knob(name, c, parent):
-    c = Vector(c)
-    tube(name, [c + Vector((0, 0, -0.025)), c + Vector((0, 0.024, -0.012)), c + Vector((0, 0.024, 0.012)), c + Vector((0, 0, 0.025))], 0.009, M['leather'], parent)
-    cyl(name + '_Screw', c + Vector((0, 0.034, 0)), 0.008, 0.004, M['steel'], parent, axis='Y', segs=16)
-
+    """Östernäs knob: short folded leather tab (4 cm) held by a round screw head."""
+    c = Vector(c); path = []
+    for k in range(17):
+        t = k / 16
+        path.append(Vector((c.x, c.y + 0.004 + 0.014 * (1 - math.cos(math.pi * t)) / 2, c.z + 0.012 - 0.036 * math.sin(math.pi * t) ** 0.8)))
+    leather_band(name, path, 0.022, 0.0045, parent)
+    cyl(name + '_Screw', c + Vector((0, 0.0085, 0.012)), 0.006, 0.004, M['steel'], parent, axis='Y', segs=20)
 
 def bunk(name, x0, x1, y0, y1, ladder_x, ladder_side, parent):
     """Bunk bed 2 levels: walnut posts and rails, white mattresses, pillows and duvets.
@@ -412,7 +451,7 @@ def kitchen_kit(mods, front_y, up_y, up_z0=1.50, hob=(0, 0), hob_z=0.915, oven_m
         for nm, (y, z) in (('Drawer', (front_y, 0.79)), ('Door', (front_y, 0.61)), ('Wall', (up_y, up_z0 + 0.07))):
             bagganas(f'H_Bag_{nm}{i}', (xc, y, z), L, 'CFG_Handle_Bagganas')
             orrnas(f'H_Orr_{nm}{i}', (xc, y, z), L + 0.06, 'CFG_Handle_Orrnas')
-            strap(f'H_Strap_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z if nm != 'Drawer' else 0.76), 'CFG_Handle_Strap')
+            strap(f'H_Strap_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z - (0.06 if nm == 'Door' else 0)), 'CFG_Handle_Strap', vertical=(nm != 'Drawer'))
             leather_knob(f'H_Knob_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z), 'CFG_Handle_Knob')
         hackas(f'H_Hack_Drawer{i}', x0, x1, 0.836, front_y, 'CFG_Handle_Hackas')
         hackas(f'H_Hack_Door{i}', x0, x1, 0.681, front_y, 'CFG_Handle_Hackas')
@@ -469,3 +508,81 @@ def design_radiator_x(x_wall, y0, side, z0=0.12, z1=1.80, parent='CFG_Radiator_D
         box(f'RadD_Tube{k}', (xa, ya, z0), (xb, ya + 0.05, z1), M['rad'], parent, bevel=0.008)
     for z in (z0 + 0.08, z1 - 0.08):
         box(f'RadD_Bar{z}', (min(xa, xb) - side * 0.0, y0, z), (max(xa, xb) + 0.0, y0 + 0.23, z + 0.04), M['rad'], parent, bevel=0.004)
+
+
+# ================================================================ ROOF, TERRACE, SKIRTING
+def solar_panels(x0, y0, y1, z, cols, groups, parent_prefix='CFG_Solar'):
+    """Rows of 1.72 × 1.13 m panels on low rails, columns running from x0 towards +x.
+    cols: number of panel columns; groups: list of (CFG group, first column, last column)."""
+    W, H, gap = 1.13, 1.72, 0.02
+    rows = max(1, int((y1 - y0 + gap) // (H + gap)))
+    ys = (y0 + y1) / 2 - rows * (H + gap) / 2 + gap / 2
+    for g, c0, c1 in groups:
+        for ci in range(c0, c1 + 1):
+            xa = x0 + ci * (W + gap)
+            for ri in range(rows):
+                ya = ys + ri * (H + gap)
+                box(f'Solar_{ci}_{ri}_Frame', (xa, ya, z + 0.04), (xa + W, ya + H, z + 0.075), M['solarframe'], g, bevel=0.004)
+                box(f'Solar_{ci}_{ri}_Cells', (xa + 0.02, ya + 0.02, z + 0.075), (xa + W - 0.02, ya + H - 0.02, z + 0.078), M['solarcell'], g, bevel=0)
+            for yy in (ys + 0.25, ys + rows * (H + gap) - 0.27):
+                box(f'Solar_{ci}_Rail{yy:.2f}', (xa, yy, z), (xa + W, yy + 0.04, z + 0.04), M['solarframe'], g, bevel=0.003)
+
+def steering_console(x, y, z, facing, parent='CFG_Console'):
+    """Helm console on the stern terrace: pedestal, sloped dash with screen, steering wheel
+    and throttle. facing: +1 = the helmsman stands at +x looking towards -x (the bow)."""
+    R = Matrix.Rotation(0 if facing > 0 else math.pi, 4, 'Z')
+    def P(dx, dy, dz): v = R @ Vector((dx, dy, dz)); return (x + v.x, y + v.y, z + v.z)
+    def B(name, a, b, mat, bevel=0.012):
+        pa, pb = P(*a), P(*b)
+        box(name, tuple(min(pa[i], pb[i]) for i in range(3)), tuple(max(pa[i], pb[i]) for i in range(3)), mat, parent, bevel=bevel)
+    B('Console_Body', (-0.22, -0.30, 0.0), (0.22, 0.30, 0.92), M['console'], 0.03)
+    B('Console_Plinth', (-0.20, -0.28, 0.0), (0.20, 0.28, 0.06), M['rubber'], 0.01)
+    # sloped dash: a slab tilted towards the helmsman
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.scale(bm, vec=(0.40, 0.58, 0.05), verts=bm.verts)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-28), 3, 'Y'))
+    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=P(0.02, 0, 0.98), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.01, segments=2, affect='EDGES', clamp_overlap=True)
+    finish(bm, 'Console_Dash', M['console'], parent)
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.scale(bm, vec=(0.22, 0.30, 0.006), verts=bm.verts)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-28), 3, 'Y'))
+    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=P(0.0, -0.08, 1.012), verts=bm.verts)
+    finish(bm, 'Console_Screen', M['screen'], parent, smooth=False)
+    # steering wheel on a tilted shaft
+    hub = Vector(P(0.20, 0.12, 1.02)); axis = (R @ Vector((math.cos(math.radians(28)), 0, math.sin(math.radians(28))))).normalized()
+    tube('Console_Shaft', [Vector(P(0.12, 0.12, 0.98)), hub], 0.012, M['black'], parent)
+    u = axis.cross(Vector((0, 0, 1))).normalized(); v = axis.cross(u).normalized()
+    ring = [hub + (u * math.cos(t) + v * math.sin(t)) * 0.17 for t in [2 * math.pi * k / 48 for k in range(49)]]
+    tube('Wheel_Rim', ring, 0.013, M['wheel'], parent)
+    for k in range(3):
+        t = 2 * math.pi * k / 3 + math.pi / 2
+        tube(f'Wheel_Spoke{k}', [hub, hub + (u * math.cos(t) + v * math.sin(t)) * 0.165], 0.008, M['wheel'], parent)
+    cyl('Wheel_Hub', tuple(hub), 0.03, 0.03, M['wheel'], parent, segs=24)
+    # throttle lever
+    tube('Throttle', [Vector(P(0.05, -0.22, 1.0)), Vector(P(0.12, -0.22, 1.14))], 0.007, M['steel'], parent)
+    cyl('Throttle_Knob', P(0.125, -0.22, 1.15), 0.018, 0.03, M['black'], parent, segs=16)
+
+def skirting_from_segments(json_path, bounds, mat_regex, h=0.06, t=0.012, parent='INT_Skirting', min_len=0.04, obj_regex=r'^420-K'):
+    """Skirting along every wall face found at floor level (segments from b_slice.py at z ≈ 0.03).
+    Each board straddles the face: half sits inside the wall, 6 mm shows in the room, so no
+    need to know which side the room is on. bounds = (x0, x1, y0, y1) of the cabin interior."""
+    import json, re as _re
+    rx = _re.compile(mat_regex)
+    x0, x1, y0, y1 = bounds; n = 0
+    for a, b, mname, oname in json.load(open(json_path)):
+        if not rx.search(mname) or not _re.search(obj_regex, oname): continue
+        if not all(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for p in (a, b)): continue
+        A, Bv = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+        L = (Bv - A).length
+        if L < min_len: continue
+        d = (Bv - A).normalized(); nrm = Vector((-d.y, d.x, 0))
+        bm = bmesh.new()
+        corners = [A - nrm * t / 2, Bv - nrm * t / 2, Bv + nrm * t / 2, A + nrm * t / 2]
+        vs = [bm.verts.new((c.x, c.y, 0.0)) for c in corners]
+        f = bm.faces.new(vs)
+        ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+        bmesh.ops.translate(bm, vec=(0, 0, h), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        finish(bm, f'Skirt{n}', M['skirt'], parent, smooth=False); n += 1
+    return n

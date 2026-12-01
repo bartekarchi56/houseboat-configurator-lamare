@@ -84,16 +84,19 @@ export function createApplier(root, model, stage) {
 
   function apply(cfg, { instant = false } = {}) {
     stage.invalidate(3); stage.sceneChanged?.('geometry');   // visibility and materials may change
+    /* Objects: visible when any selected option in any group shows them (e.g. roof solar
+       panels shown by both a drive package and an energy option). */
+    const all = new Set(), on = new Set();
     for (const g of model.groups) {
       if (g.type === 'material') {
         const opt = cfg.selectedOptions(g.id)[0];
         for (const m of materials.get(normName(g.target)) ?? []) applyMaterial(m, opt, instant);
       } else {
-        const all = new Set(g.options.flatMap((o) => o.show ?? []).map(normName));
-        const on = new Set(cfg.selectedOptions(g.id).flatMap((o) => o.show ?? []).map(normName));
-        for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
+        g.options.forEach((o) => (o.show ?? []).forEach((n) => all.add(normName(n))));
+        cfg.selectedOptions(g.id).forEach((o) => (o.show ?? []).forEach((n) => on.add(normName(n))));
       }
     }
+    for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
     /* Linked materials: an option may also set materials, e.g. a handle model that
        shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }] */
     for (const g of model.groups) {

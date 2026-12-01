@@ -231,17 +231,22 @@ const model = {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
       options: [
         { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
-        { id: 'victron', code: '3', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard'],
+        { id: 'victron', code: '3', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: 'Outboard, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
-        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, show: ['CFG_Drive_Outboard'],
+        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
           desc: '15 kW electric outboard + 72 V 200 Ah LiFePO4; solar ≥3200 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'variant', camera: VIEW.stern,
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: VIEW.stern,
       desc: 'Aluminium frame design — with a floating package.',
-      options: [ { id: 'grey', name: 'Grey', price: 0 }, { id: 'white', name: 'White', price: 0 } ],
+      options: [
+        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
+        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
+      ],
     },
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: VIEW.stern, siteModel: SITE, items: {
+      'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
 
     /* ---------------- Roof (form items 16 – 20) ---------------- */
     {
@@ -278,12 +283,12 @@ const model = {
     {
       id: 'energy', title: 'Energy', type: 'extras',
       options: [
-        { id: 'solar5', code: '1a',  name: 'Victron Solar 5 kWh (static)',  price: 10900, requires: ['package:static'], excludes: ['energy:solar10'],
+        { id: 'solar5', code: '1a',  name: 'Victron Solar 5 kWh (static)',  price: 10900, camera: VIEW.roof, show: ['CFG_Solar_A'], requires: ['package:static'], excludes: ['energy:solar10'],
           desc: 'Solar ≥1600 W, Victron 5 kW 48 V inverter, 5 kWh storage, screen, meter, navigation lamps.', note: 'Static houseboats' },
-        { id: 'solar10', code: '1b', name: 'Victron Solar 10 kWh (static)', price: 13100, requires: ['package:static'], excludes: ['energy:solar5'],
+        { id: 'solar10', code: '1b', name: 'Victron Solar 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], requires: ['package:static'], excludes: ['energy:solar5'],
           desc: 'Solar ≥2400 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen, meter, navigation lamps.', note: 'Static houseboats' },
         { id: 'land', code: '2',    name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
-        { id: 'panels', code: 't1.38',  name: '2 extra solar panels',      price: 550 },
+        { id: 'panels', code: 't1.38',  name: '2 extra solar panels',      price: 550, camera: VIEW.roof, show: ['CFG_Solar_X'] },
         { id: 'storage', code: 't1.39', name: 'Added energy storage 5 kWh', price: 1900 },
         { id: 'meter', code: 't1.40',   name: 'Electric meter',            price: 350 },
         { id: 'navl', code: 't1.36',    name: 'Navigation lamps',          price: 500, excludes: ['energy:navbsh'] },
@@ -302,7 +307,7 @@ const model = {
         { id: 'bench', code: '8',    name: 'Engine enclosure — bench',     price: 2500 },
         { id: 'bench2', code: 't1.17',   name: 'Additional engine enclosure(s) — bench', price: 1500 },
         { id: 'opendeck', code: '9', name: 'Engine construction with opening terrace', price: 1400 },
-        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000 },
+        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'] },
         { id: 'cover', code: 't1.86',    name: 'Steering console cover',       price: 500 },
         { id: 'fuelf', code: 't1.89',    name: 'Fuel filter with water separator', price: 400 },
         { id: 'fuel100', code: 't1.90',  name: 'Fuel tank 100 l',              price: 250 },

@@ -34,4 +34,10 @@ plisse('Plisse_N2', 151.64, 152.34, 19.835, 'X', -1, 1.45, C - 0.06, 'CFG_Plisse
 plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)
 plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)
 
+# ---------------------------------------------------------------- skirting, roof, terrace
+print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_walls_z003.json'), (148.35, 159.35, 14.84, 19.70), r'^(Tynk|Beton)'))
+solar_panels(148.26, 15.48, 19.00, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
+solar_panels(148.26, 15.48, 19.00, 2.51, 5, [('CFG_Solar_X', 4, 4)])
+steering_console(159.98, 15.15, 0.0, +1)      # south stern corner (roof stairs are on the north side)
+
 export(OUT)

@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 
 const DEFAULT_RULES = [
+  { match: 'hob_ceramic', finish: 'black-glass' },
   { match: 'szk(ł|l)o|glass|szyb|window', finish: 'glass' },
   { match: 'nierdzew|stainless|chrom|polished', finish: 'polished-metal' },
   { match: '^metal - stal$|steel|żeliwo|iron|cynk|zinc', finish: 'satin-metal' },
@@ -25,6 +26,8 @@ const FINISHES = {
     ? { physical: true, metalness: 0, roughness: 0.04, transmission: 1, ior: 1.5, thickness: 0.02,
         transparent: false, opacity: 1, envMapIntensity: 1.2, specularIntensity: 1 }
     : { metalness: 0, roughness: 0.04, transparent: true, opacity: 0.32, envMapIntensity: 1.4 },
+  // Black ceramic hob glass: dark, with soft reflections (full-strength ones turn it grey indoors)
+  'black-glass':    () => ({ metalness: 0, roughness: 0.22, envMapIntensity: 0.18 }),
   'polished-metal': () => ({ metalness: 1, roughness: 0.16, envMapIntensity: 1.1 }),
   'satin-metal':    () => ({ metalness: 1, roughness: 0.38, envMapIntensity: 1 }),
   'painted-metal':  () => ({ physical: true, metalness: 0.25, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.28 }),
