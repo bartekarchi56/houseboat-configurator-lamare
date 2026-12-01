@@ -99,6 +99,9 @@ def finish(bm, name, material, parent, bevel=0.0, segs=2, smooth=True):
     me.materials.append(material)
     if smooth:
         for p in me.polygons: p.use_smooth = True
+        # keep real edges crisp: smooth only across gentle angles, so flat tops stay flat
+        try: me.set_sharp_from_angle(angle=math.radians(40))
+        except AttributeError: pass
     o = bpy.data.objects.new(name, me)
     link(o, parent)
     world_uv(o)

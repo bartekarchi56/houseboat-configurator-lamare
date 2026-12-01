@@ -64,7 +64,7 @@ const model = {
   basePrice: 107900,
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
-  parts: ['models/modern-proline-10-interior.gltf.json'],
+  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-facade.gltf.json'],
   // Baked ambient occlusion per file (scripts/interior/add_uv2.py + bake_ao.py)
   ao: {
     'models/modern-proline-10.gltf.json': 'models/modern-proline-10_ao.jpg',
@@ -99,6 +99,7 @@ const model = {
   // Float-beam end caps sit flush on the white frame and flicker as a dark square
   hiddenFaces: [{ remove: 'MAT_Hull_Paint', under: 'MAT_Frame' }],
   fixedMaterials: [
+    { match: '^MAT_Grass_Panel', color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass },
     { match: '^Drewno - Orzech poziomo', color: '#ece2d6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet },
     { match: '^Drewno - (Mahoń|Orzech pionowo)', color: '#dcc6b1', roughness: 0.7, metalness: 0, textures: TEX.walnut },
     { match: '^Kamień', color: '#ffffff', roughness: 0.35, metalness: 0, textures: TEX.marble },
@@ -131,7 +132,9 @@ const model = {
         'white-ral-7024-ultramat-c4': { color: '#e6e5e1', swatch: '#e6e5e1', textures: TEX.siding, map: undefined } } }),
       desc: 'Horizontal siding panels in four colours; wooden elevation as an option.',
     },
-    catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', display: 'list', camera: VIEW.elevation, siteModel: SITE }),
+    withFirst({ id: 'none', name: 'Without', price: 0, show: [], none: true },
+      catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
+        'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
     catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
       'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
       'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },

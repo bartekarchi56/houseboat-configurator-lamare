@@ -42,7 +42,7 @@ const model = {
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
-  parts: ['models/modern-proline-15-interior.gltf.json'],
+  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-facade.gltf.json'],
   materialAliases: [
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
@@ -73,7 +73,9 @@ const model = {
       'grey-ral-7024-mat': { color: '#474b4e' }, 'white-ral-9010-mat': { color: '#ecebe7', metalness: 0.2 } } }),
     // Elevation: same choices as Modern 10 (anthracite siding panels, or wooden elevation +1200 €)
     { ...own(m10.groups.find((g) => g.id === 'elevation')), camera: VIEW.elevation },
-    catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', display: 'list', camera: VIEW.elevation, siteModel: SITE }),
+    withFirst({ id: 'none', name: 'Without', price: 0, show: [], none: true },
+      catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
+        'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
     catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
       'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
       'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },

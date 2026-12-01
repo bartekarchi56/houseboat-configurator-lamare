@@ -1,0 +1,89 @@
+"""Elevation design element for Modern 10 / Modern 15: white cut panel (pattern taken from the
+Modern 11 model) and grass wall, fitted to the solid parts of the side walls.
+
+Run:  bvenv/bin/python build_facade.py -- <m10|m15> <modern-proline-11.gltf.json> <out.gltf>
+"""
+import sys, os, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from interior_lib import *
+
+MODEL, SRC, OUT = sys.argv[-3:]
+L = {
+  # side: (wall y, outward sign), cut-panel runs [(x0, x1, holes)], grass runs [(x0, x1)]
+  'm10': {'S': (14.61, -1, [(86.76, 89.93, [(87.65, 88.85, 0.90, 1.35)])], [(86.76, 87.62), (88.88, 89.93)]),
+          'N': (18.26, +1, [(86.76, 89.93, [])], [(86.76, 89.93), (90.44, 91.59)])},
+  'm15': {'S': (14.63, -1, [(152.42, 159.29, [(153.39, 154.58, 0.92, 1.38), (156.95, 158.14, 0.92, 1.38)])],
+                [(152.42, 153.36), (154.61, 156.92), (158.17, 159.29)]),
+          'N': (19.89, +1, [(155.15, 156.41, [])], [(155.15, 156.41), (157.85, 159.29)])},
+}[MODEL]
+Z0, Z1 = 0.04, 2.29
+
+# ---- source pattern: DesignPanelA of Modern 11 (south wall, outer face at y≈14.59, x 86.00–91.59)
+tmp = os.path.join(os.path.dirname(os.path.abspath(SRC)), '.__src.gltf'); shutil.copy(SRC, tmp)
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=tmp); os.remove(tmp)
+new = [o for o in bpy.data.objects if o not in before]
+src = next(o for o in new if o.name.startswith('DesignPanelA'))
+bm_src = bmesh.new(); bm_src.from_mesh(src.data); bm_src.transform(src.matrix_world)
+# keep only the white faces (the oak faces sit inside the wall)
+white_idx = [i for i, m in enumerate(src.data.materials) if 'Biel' in m.name]
+bmesh.ops.delete(bm_src, geom=[f for f in bm_src.faces if f.material_index not in white_idx], context='FACES')
+xs = [v.co.x for v in bm_src.verts]; SX0, SX1 = min(xs), max(xs); SL = SX1 - SX0
+ys = [v.co.y for v in bm_src.verts]; SYOUT = min(ys)
+print('source', round(SX0, 3), round(SX1, 3), 'outer y', round(SYOUT, 3))
+for o in new: bpy.data.objects.remove(o, do_unlink=True)
+
+WHITE = mat('INT_Design_Panel', '#f1f0ec', 0.45)
+GRASS = mat('MAT_Grass_Panel', '#5f8f2f', 1.0)
+
+def cut_panel(name, wall_y, out, x0, x1, holes):
+    bm = bmesh.new()
+    k, x = 0, x0
+    while x < x1:
+        part = bm_src.copy()
+        M_ = Matrix.Translation((x - SX0, 0, 0))
+        if k % 2:      # mirror every other copy so the pattern runs on across the joint
+            M_ = Matrix.Translation((x + SL, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) @ Matrix.Translation((-SX0, 0, 0))
+        part.transform(M_)
+        if k % 2: bmesh.ops.reverse_faces(part, faces=part.faces)
+        me = bpy.data.meshes.new('tmp'); part.to_mesh(me); part.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        x += SL; k += 1
+    # trim to [x0, x1]
+    g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x0, 0, 0), plane_no=(1, 0, 0), clear_inner=True)
+    g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x1, 0, 0), plane_no=(1, 0, 0), clear_outer=True)
+    # move from the Modern 11 south wall to this wall (mirror for the north side)
+    if out < 0: bm.transform(Matrix.Translation((0, wall_y - 0.02 - SYOUT, 0)))
+    else:
+        bm.transform(Matrix.Translation((0, wall_y + 0.02, 0)) @ Matrix.Scale(-1, 4, (0, 1, 0)) @ Matrix.Translation((0, -SYOUT, 0)))
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    o = finish(bm, name, WHITE, 'CFG_Panel_White', smooth=False)
+    yo, yi = (wall_y - 0.025, wall_y + 0.02) if out < 0 else (wall_y - 0.02, wall_y + 0.025)
+    ya, yb = (wall_y - 0.024, wall_y) if out < 0 else (wall_y, wall_y + 0.024)   # outside the wall face
+    for i, (hx0, hx1, hz0, hz1) in enumerate(holes):
+        cutter = box(f'{name}_Hole{i}', (hx0 - 0.03, yo - 0.05, hz0 - 0.03), (hx1 + 0.03, yi + 0.05, hz1 + 0.03), WHITE, 'TMP', bevel=0)
+        mod = o.modifiers.new('hole', 'BOOLEAN'); mod.object = cutter; mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+        bpy.data.objects.remove(cutter, do_unlink=True)
+        # thin frame round the window opening
+        F = 0.03
+        box(f'{name}_HoleT{i}', (hx0 - F, ya, hz1), (hx1 + F, yb, hz1 + F), WHITE, 'CFG_Panel_White', bevel=0.004)
+        box(f'{name}_HoleB{i}', (hx0 - F, ya, hz0 - F), (hx1 + F, yb, hz0), WHITE, 'CFG_Panel_White', bevel=0.004)
+        box(f'{name}_HoleL{i}', (hx0 - F, ya, hz0), (hx0, yb, hz1), WHITE, 'CFG_Panel_White', bevel=0.004)
+        box(f'{name}_HoleR{i}', (hx1, ya, hz0), (hx1 + F, yb, hz1), WHITE, 'CFG_Panel_White', bevel=0.004)
+    # end posts close the trimmed pattern
+    for j, xe in enumerate((x0, x1 - 0.04)):
+        box(f'{name}_End{j}', (xe, ya, Z0), (xe + 0.04, yb, Z1), WHITE, 'CFG_Panel_White', bevel=0.004)
+
+for side, (wy, out, cuts, grass) in L.items():
+    for i, (x0, x1, holes) in enumerate(cuts):
+        cut_panel(f'Cut_{side}{i}', wy, out, x0, x1, holes)
+    for i, (x0, x1) in enumerate(grass):
+        y0, y1 = (wy - 0.025, wy) if out < 0 else (wy, wy + 0.025)
+        box(f'Grass_{side}{i}', (x0, y0, Z0), (x1, y1, Z1), GRASS, 'CFG_Panel_Grass', bevel=0.006)
+
+if 'TMP' in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects['TMP'], do_unlink=True)
+export(OUT)

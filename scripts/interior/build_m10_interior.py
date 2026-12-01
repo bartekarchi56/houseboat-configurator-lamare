@@ -79,7 +79,7 @@ cyl('Dining_Column', (dt.x, dt.y, 0.37), 0.035, 0.70, M['black'], P, segs=24)
 cyl('Dining_Foot', (dt.x, dt.y, 0.012), 0.22, 0.024, M['black'], P, segs=48, r2=0.20, bevel=0.004)
 
 chair('Chair_W', (85.43, 15.50), math.radians(-90))   # west of the table, facing east
-chair('Chair_N', (86.02, 16.10), math.radians(180))   # north of the table, facing south
+chair('Chair_E', (86.61, 15.50), math.radians(90))    # east of the table, facing west (opposite Chair_W)
 
 # Wall radiator (Thermeco style) on the north wall next to the sofa
 radiator_y('Radiator_Living', 87.03, 87.25, 18.01, 0.15, 0.95, -1, 'CFG_Radiator_Std')
