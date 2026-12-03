@@ -38,7 +38,7 @@ const model = {
   basePrice: 132000,
   glb: 'models/modern-proline-11.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m11_interior.py)
-  parts: ['models/modern-proline-11-interior.gltf.json'],
+  parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json'],
   ao: undefined,
   materialAliases: [
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },

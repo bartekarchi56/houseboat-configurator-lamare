@@ -42,7 +42,7 @@ const model = {
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
-  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-facade.gltf.json'],
+  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json'],
   materialAliases: [
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },

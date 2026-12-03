@@ -64,7 +64,7 @@ const model = {
   basePrice: 107900,
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
-  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-facade.gltf.json'],
+  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json'],
   // Baked ambient occlusion per file (scripts/interior/add_uv2.py + bake_ao.py)
   ao: {
     'models/modern-proline-10.gltf.json': 'models/modern-proline-10_ao.jpg',
