@@ -78,6 +78,11 @@ M = {
     'tray':    mat('INT_Shower_Tray', '#f2f2f0', 0.4),
     'tabletop':mat('INT_Table_Top', '#efe9e0', 0.4),
     'rubber':  mat('INT_Dark_Plastic', '#2a2a2c', 0.7),
+    'sinksteel': mat('INT_Sink_Steel', '#c4c7c9', 0.3, 1.0),
+    'granite': mat('INT_Granite_Black', '#1f1f21', 0.55),
+    'drain':   mat('INT_Drain', '#0c0c0d', 0.6),
+    'chrome':  mat('INT_Chrome', '#eceef0', 0.06, 1.0),
+    'tapblack':mat('INT_Tap_Black', '#141416', 0.45, 0.3),
 }
 
 # ---------------------------------------------------------------- helpers
@@ -278,9 +283,31 @@ def orrnas(name, c, L, parent):
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=0.0056)
         bmesh.ops.translate(bm, vec=c + a * e * L / 2 + o * d, verts=bm.verts); finish(bm, f'{name}_end{e}', M['handle'], parent)
 
-def hackas(name, x0, x1, ztop, y, parent):  # aluminium grip profile on the top edge of the front
-    box(name + '_Top', (x0 + 0.003, y - 0.002, ztop - 0.004), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
-    box(name + '_Lip', (x0 + 0.003, y + 0.016, ztop - 0.03), (x1 - 0.003, y + 0.022, ztop + 0.004), M['handle'], parent, bevel=0.002)
+def hackas(name, xc, L, edge, y, parent, down=False):
+    """Hackås: anthracite aluminium grip profile clipped on the top edge of a front (bottom edge on
+    wall cabinets, down=True). A flange lies on the edge, a J-shaped lip hangs in front of the
+    front leaving a finger channel. Extruded from the real profile, rounded ends."""
+    s = -1 if down else 1
+    prof = [(-0.018, 0.0025), (0.006, 0.0025), (0.013, 0.0008), (0.0185, -0.0035), (0.0205, -0.010), (0.0205, -0.0235),
+            (0.0190, -0.0265), (0.0160, -0.0270), (0.0148, -0.0245), (0.0148, -0.0115), (0.0133, -0.0068), (0.0090, -0.0040),
+            (0.0025, -0.0034), (0.0025, -0.0120), (0.0, -0.0120), (0.0, 0.0), (-0.018, 0.0)]
+    bm = bmesh.new()
+    vs = [bm.verts.new((xc - L / 2, y + v, edge + s * h)) for v, h in prof]
+    f = bm.faces.new(vs if not down else vs[::-1])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(L, 0, 0), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    return finish(bm, name, M['handle'], parent, bevel=0.0006, segs=1)
+
+def shaker(name, x0, x1, z0, z1, y, parent, s=0.055):
+    """Enköping frame-and-panel front: a raised frame (stiles and rails) on the flat front."""
+    s = min(s, (z1 - z0) / 4.2, (x1 - x0) / 5)
+    box(name + '_L', (x0, y, z0), (x0 + s, y + 0.007, z1), M['front'], parent, bevel=0.0025)
+    box(name + '_R', (x1 - s, y, z0), (x1, y + 0.007, z1), M['front'], parent, bevel=0.0025)
+    box(name + '_B', (x0 + s - 0.002, y, z0), (x1 - s + 0.002, y + 0.007, z0 + s), M['front'], parent, bevel=0.0025)
+    box(name + '_T', (x0 + s - 0.002, y, z1 - s), (x1 - s + 0.002, y + 0.007, z1), M['front'], parent, bevel=0.0025)
+    box(name + '_P', (x0 + s, y, z0 + s), (x1 - s, y + 0.0025, z1 - s), M['front'], parent, bevel=0.001)
 
 def leather_band(name, path, width, thick, parent, across=(1, 0, 0)):
     """Flat leather band swept along a path; `across` is the band's width direction."""
@@ -447,7 +474,7 @@ def export(out):
 
 
 # ================================================================ KITS (used by the model layouts)
-def kitchen_kit(mods, front_y, up_y, up_z0=1.50, hob=(0, 0), hob_z=0.915, oven_mod=None, wall=None, parent='INT_Kitchen'):
+def kitchen_kit(mods, front_y, up_y, up_z0=1.526, up_z1=2.339, hob=(0, 0), hob_z=0.915, oven_mod=None, wall=None, sink=None, parent='INT_Kitchen'):
     """Catalogue kitchen parts on an Archicad kitchen block.
     mods: [(x0, x1), …] base/wall module edges; fronts face +y at front_y (base) and up_y (wall).
     hob: hob centre; oven_mod: index of the module that gets the oven; wall: (x0, x1, y, z0, z1)
@@ -455,7 +482,7 @@ def kitchen_kit(mods, front_y, up_y, up_z0=1.50, hob=(0, 0), hob_z=0.915, oven_m
     global HOB
     HOB = hob
     hob_glass('Hob_Induction', 0.29, 0.52, ((0, -0.11, 0.085), (0, 0.12, 0.075)), 'CFG_Hob_Induction', z=hob_z)
-    hob_glass('Hob_Lagan1', 0.29, 0.30, ((0, 0.0, 0.09),), 'CFG_Hob_Lagan1', z=hob_z)
+    hob_glass('Hob_Lagan1', 0.29, 0.52, ((0, 0.0, 0.10),), 'CFG_Hob_Lagan1', z=hob_z)
     hob_glass('Hob_Lagan2', 0.29, 0.52, ((0, -0.11, 0.08), (0, 0.12, 0.08)), 'CFG_Hob_Lagan2', z=hob_z)
     hob_glass('Hob_Grundad', 0.50, 0.52, ((-0.11, -0.12, 0.08), (0.11, -0.12, 0.07), (-0.11, 0.12, 0.07), (0.11, 0.12, 0.08)), 'CFG_Hob_Grundad', z=hob_z)
     gas_hob('Hob_Gas2', ((0, -0.12, 0.035), (0, 0.11, 0.045)), 'CFG_Hob_Gas2', z=hob_z)
@@ -482,34 +509,260 @@ def kitchen_kit(mods, front_y, up_y, up_z0=1.50, hob=(0, 0), hob_z=0.915, oven_m
             orrnas(f'H_Orr_{nm}{i}', (xc, y, z), L + 0.06, 'CFG_Handle_Orrnas')
             strap(f'H_Strap_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z - (0.06 if nm == 'Door' else 0)), 'CFG_Handle_Strap', vertical=(nm != 'Drawer'))
             leather_knob(f'H_Knob_{nm}{i}', ((x1 - 0.05) if nm != 'Drawer' else xc, y, z), 'CFG_Handle_Knob')
-        hackas(f'H_Hack_Drawer{i}', x0, x1, 0.836, front_y, 'CFG_Handle_Hackas')
-        hackas(f'H_Hack_Door{i}', x0, x1, 0.681, front_y, 'CFG_Handle_Hackas')
-        box(f'H_Hack_Wall{i}', (x0 + 0.003, up_y - 0.002, up_z0), (x1 - 0.003, up_y + 0.022, up_z0 + 0.008), M['handle'], 'CFG_Handle_Hackas', bevel=0.002)
+        L = 0.216 if x1 - x0 < 0.5 else 0.316
+        hackas(f'H_Hack_Drawer{i}', xc, L, 0.854, front_y, 'CFG_Handle_Hackas')
+        if i != oven_mod: hackas(f'H_Hack_Door{i}', xc, L, 0.654, front_y, 'CFG_Handle_Hackas')
+        hackas(f'H_Hack_Wall{i}', xc, L, up_z0, up_y, 'CFG_Handle_Hackas', down=True)
+        # Enköping: frame-and-panel fronts (the doors behind the oven have none)
+        shaker(f'Frame_Drawer{i}', x0 + 0.002, x1 - 0.002, 0.682, 0.853, front_y, 'CFG_Front_Frame', s=0.045)
+        if i != oven_mod: shaker(f'Frame_Door{i}', x0 + 0.002, x1 - 0.002, 0.102, 0.653, front_y, 'CFG_Front_Frame')
+        shaker(f'Frame_Wall{i}', x0 + 0.002, x1 - 0.002, up_z0 + 0.001, up_z1 - 0.001, up_y, 'CFG_Front_Frame')
     xa, xb = mods[0][0] + 0.01, mods[-1][1] - 0.01
     box('H_Gola_Base', (xa, front_y - 0.06, 0.652), (xb, front_y - 0.004, 0.708), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
     box('H_Gola_Wall', (xa, up_y - 0.03, up_z0), (xb, up_y + 0.004, up_z0 + 0.015), M['handle'], 'CFG_Handle_Gola', bevel=0.002)
+    if sink: sink_kit(*sink)
 
-def bar_lamps(lx, ly):
-    """The four catalogue bar lamps hanging at (lx, ly), one CFG group each."""
-    def cord(name, z, parent):
-        tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
-    cord('Solin_Cord', 1.62, 'CFG_Lamp_Solin')
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
-    bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
-    o = finish(bm, 'Solin_Shade', M['black'], 'CFG_Lamp_Solin'); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
-    cyl('Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], 'CFG_Lamp_Solin', segs=40)
-    cyl('Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], 'CFG_Lamp_Solin', segs=20)
-    cord('Mark_Cord', 1.70, 'CFG_Lamp_Markslojd')
-    cyl('Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], 'CFG_Lamp_Markslojd', segs=40, r2=0.03)
-    cyl('Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], 'CFG_Lamp_Markslojd', segs=24)
+# ---------------------------------------------------------------- sinks, taps, bar lamps
+def rr_loop(cx, cy, w, d, r, n=6):
+    """Rounded rectangle outline (counter-clockwise)."""
+    r = max(min(r, w / 2 - 1e-4, d / 2 - 1e-4), 1e-4); pts = []
+    for qx, qy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for k in range(n + 1):
+            a = math.radians(a0 + k * 90 / n)
+            pts.append((cx + qx * (w / 2 - r) + r * math.cos(a), cy + qy * (d / 2 - r) + r * math.sin(a)))
+    return pts
+
+def rprism(cx, cy, w, d, r, z0, z1, bevel_bottom=0.0):
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((x, y, z0)) for x, y in rr_loop(cx, cy, w, d, r)])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, 0, z1 - z0), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bevel_bottom:
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if all(abs(v.co.z - z0) < 1e-6 for v in e.verts)],
+                        offset=bevel_bottom, segments=4, profile=0.5, affect='EDGES', clamp_overlap=True)
+    return bm
+
+def carve(o, cutters):
+    """Boolean-subtract bmesh cutters from object o (exact solver), result applied."""
+    tmp = []
+    for i, bm in enumerate(cutters):
+        me = bpy.data.meshes.new(f'{o.name}_cut{i}'); bm.to_mesh(me); bm.free()
+        c = bpy.data.objects.new(me.name, me); scene.collection.objects.link(c); tmp.append(c)
+        m = o.modifiers.new(f'b{i}', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.solver = 'EXACT'; m.object = c
+    for m in list(o.modifiers):
+        if m.type != 'BOOLEAN': o.modifiers.remove(m)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    for m in list(o.modifiers): o.modifiers.remove(m)
+    old = o.data; o.data = me; bpy.data.meshes.remove(old)
+    for c in tmp: bpy.data.objects.remove(c)
+    for p in me.polygons: p.use_smooth = True
+    try: me.set_sharp_from_angle(angle=math.radians(40))
+    except AttributeError: pass
+    if not me.uv_layers: world_uv(o)
+    o.modifiers.new('ws', 'WEIGHTED_NORMAL').keep_sharp = True
+    return o
+
+# Catalogue sinks: (outer w, d, corner r, rim height above the worktop, material,
+# bowls [(dx, dy, w, d, corner r, depth)], drainer (dx0, dx1) or None). dx/dy from the sink centre.
+SINKS = {
+    'Boholmen':  (0.47, 0.30, 0.035, 0.004, 'sinksteel', [(0, 0, 0.43, 0.26, 0.03, 0.15)], None),
+    'Fyndig':    (0.46, 0.40, 0.012, 0.004, 'sinksteel', [(0, 0.01, 0.40, 0.33, 0.02, 0.16)], None),
+    'Langudden': (0.46, 0.46, 0.020, 0.005, 'sinksteel', [(0, 0.045, 0.40, 0.33, 0.035, 0.17)], None),
+    'Chichi':    (0.44, 0.44, 0.015, 0.010, 'granite',   [(0, 0.015, 0.37, 0.35, 0.03, 0.18)], None),
+    'Zorba2513': (0.52, 0.46, 0.015, 0.010, 'granite',   [(-0.06, 0.02, 0.27, 0.37, 0.03, 0.18), (0.165, 0.02, 0.14, 0.30, 0.03, 0.13)], None),
+    'ZorbaG11A': (0.62, 0.44, 0.015, 0.010, 'granite',   [(-0.10, 0.015, 0.36, 0.36, 0.03, 0.18)], (0.10, 0.29)),
+}
+SINK_SHIFT = {'ZorbaG11A': 0.10}   # bowl stays over the cabinet, drainer to the right
+
+def worktop_piece(name, x0, x1, y0, y1, hole, parent, z0=0.88, z1=0.915, lip=0.02, lip_z=0.935):
+    """The worktop module under the sink (replaces the CAD one), with a hole for the bowls.
+    Top UVs follow the CAD worktop (u = x, v = 1 - y) so the grain continues."""
+    hx0, hx1, hy0, hy1 = hole
+    x0 -= 0.001; x1 += 0.001   # overlap the CAD neighbours a hair: no light crack at the joints
+    parts = [((x0, y0, z0), (hx0, y1, z1)), ((hx1, y0, z0), (x1, y1, z1)), ((hx0, y0, z0), (hx1, hy0, z1)),
+             ((hx0, hy1, z0), (hx1, y1, z1)), ((x0, y0, z1), (x1, y0 + lip, lip_z))]
+    for i, (a, b) in enumerate(parts):
+        o = box(f'{name}_{i}', a, b, M['top'], parent, bevel=0)
+        uv = o.data.uv_layers.active
+        for p in o.data.polygons:
+            if abs(p.normal.z) > 0.9:
+                for li in p.loop_indices: uv.data[li].uv = (uv.data[li].uv[0], 1 - uv.data[li].uv[1])
+
+def sink_model(key, cx, cy, z, parent):
+    w, d, r, rim, mk, bowls, drainer = SINKS[key]
+    m = M[mk]; steel = mk == 'sinksteel'
+    o = finish(rprism(cx, cy, w, d, r, z - 0.24, z + rim), f'Sink_{key}', m, parent, smooth=False)
+    cuts = [rprism(cx + dx, cy + dy, bw, bd, br, z - depth, z + rim + 0.05, bevel_bottom=min(0.035, depth / 3))
+            for dx, dy, bw, bd, br, depth in bowls]
+    if steel:   # pressed steel: a soft raised rim around the bowl
+        cuts.append(rprism(cx, cy, w - 0.03, d - 0.03, max(r - 0.01, 0.005), z + rim - 0.0015, z + rim + 0.05))
+    if drainer:  # draining grooves
+        for k in range(7):
+            gx = cx + drainer[0] + (drainer[1] - drainer[0]) * (k + 0.5) / 7
+            cuts.append(rprism(gx, cy + 0.02, 0.012, d - 0.12, 0.006, z + rim - 0.004, z + rim + 0.05))
+    carve(o, cuts)
+    for i, (dx, dy, bw, bd, br, depth) in enumerate(bowls):
+        bx, by, bz = cx + dx, cy + dy, z - depth
+        cyl(f'Sink_{key}_Drain{i}', (bx, by, bz + 0.0015), 0.042 if bw > 0.2 else 0.032, 0.003, M['sinksteel'] if steel else m, parent, segs=40, bevel=0.001)
+        cyl(f'Sink_{key}_DrainIn{i}', (bx, by, bz + 0.0028), 0.03 if bw > 0.2 else 0.022, 0.001, M['sinksteel'], parent, segs=40)
+        for k in range(8):   # strainer slots
+            a = math.pi * k / 8
+            ob = box(f'Sink_{key}_Slot{i}_{k}', (bx - 0.012, by - 0.0012, bz + 0.0034), (bx + 0.012, by + 0.0012, bz + 0.0036), M['drain'], parent, bevel=0)
+            T = Matrix.Translation((bx, by, 0)); ob.data.transform(T @ Matrix.Rotation(a, 4, 'Z') @ T.inverted())
+    if steel and key == 'Langudden':   # tap hole cover on the back deck
+        cyl('Sink_Langudden_Plug', (cx + 0.14, cy - d / 2 + 0.04, z + rim + 0.002), 0.017, 0.004, M['sinksteel'], parent, segs=32, bevel=0.0015)
+
+def sink_kit(mx0, mx1, y0, y1, z=0.915):
+    """Six catalogue sinks for the sink module x mx0..mx1 (worktop y0 wall .. y1 front edge): each its
+    own group with the matching worktop piece; the four taps behind them (CFG_Tap_*)."""
+    cx = (mx0 + mx1) / 2
+    back = y0 + 0.08
+    for key, spec in SINKS.items():
+        g = f'CFG_Sink_{key}'
+        w, d, r, rim, mk, bowls, drainer = spec
+        sx = cx + SINK_SHIFT.get(key, 0); sy = back + d / 2
+        hx0 = min(sx + b[0] - b[2] / 2 for b in bowls) - 0.004; hx1 = max(sx + b[0] + b[2] / 2 for b in bowls) + 0.004
+        hy0 = min(sy + b[1] - b[3] / 2 for b in bowls) - 0.004; hy1 = max(sy + b[1] + b[3] / 2 for b in bowls) + 0.004
+        worktop_piece(f'Top_{key}', mx0, mx1, y0, y1, (max(hx0, mx0 + 0.02), min(hx1, mx1 - 0.02), hy0, hy1), g)
+        sink_model(key, sx, sy, z, g)
+    taps(cx, y0 + 0.048, z)
+
+def cyl_dir(name, a, b, r, material, parent, segs=24, r2=None, bevel=0.0):
+    """Cylinder from point a to point b."""
+    a, b = Vector(a), Vector(b); v = b - a
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r if r2 is None else r2, depth=v.length)
+    q = Vector((0, 0, 1)).rotation_difference(v.normalized())
+    bmesh.ops.transform(bm, matrix=q.to_matrix().to_4x4(), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(a + b) / 2, verts=bm.verts)
+    return finish(bm, name, material, parent, bevel=bevel, segs=2)
+
+def arc(c, r, a0, a1, n=10, axis='X'):
+    """Points on an arc in the y-z plane (axis X) around c."""
+    return [Vector((c[0], c[1] + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), c[2] + r * math.sin(math.radians(a0 + (a1 - a0) * k / n)))) for k in range(n + 1)]
+
+def sweep_rect(name, path, w, h, material, parent):
+    """Rectangular section (w across x, h in the bend plane) swept along a path in the y-z plane."""
+    bm = bmesh.new(); rings = []; X = Vector((1, 0, 0))
+    for i, p in enumerate(path):
+        t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized(); n = X.cross(t).normalized()
+        rings.append([bm.verts.new(p + X * sx * w / 2 + n * sn * h / 2) for sx, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for i in range(len(rings) - 1):
+        for k in range(4): bm.faces.new((rings[i][k], rings[i][(k + 1) % 4], rings[i + 1][(k + 1) % 4], rings[i + 1][k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(bm, name, material, parent, bevel=0.0015, segs=2)
+
+def lathe(name, c, prof, material, parent, segs=40, solid=0.0):
+    """Surface of revolution: prof = [(radius, z), ...] around the vertical axis through c."""
+    bm = bmesh.new(); rings = []
+    for r, z in prof:
+        rings.append([bm.verts.new((c[0] + r * math.cos(2 * math.pi * k / segs), c[1] + r * math.sin(2 * math.pi * k / segs), z)) for k in range(segs)])
+    for i in range(len(rings) - 1):
+        for k in range(segs): bm.faces.new((rings[i][k], rings[i][(k + 1) % segs], rings[i + 1][(k + 1) % segs], rings[i + 1][k]))
+    o = finish(bm, name, material, parent)
+    if solid: s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = solid
+    return o
+
+def taps(tx, ty, z):
+    """The four catalogue kitchen taps on the worktop behind the sink, spouts reaching over the bowl (+y)."""
+    P = lambda dx, dy, dz: Vector((tx + dx, ty + dy, z + dz))
+    # Älmaren: brushed steel, round body, side lever, spout up and over in squared bends
+    g = 'CFG_Tap_Almaren'; st = M['steel']
+    cyl('Alm_Base', P(0, 0, 0.003), 0.027, 0.006, st, g, segs=40, bevel=0.002)
+    cyl('Alm_Body', P(0, 0, 0.095), 0.023, 0.18, st, g, segs=40, bevel=0.003)
+    cyl_dir('Alm_LeverHub', P(0.018, 0, 0.15), P(0.036, 0, 0.15), 0.011, st, g, bevel=0.002)
+    cyl_dir('Alm_Lever', P(0.034, 0, 0.15), P(0.04, 0, 0.215), 0.0055, st, g, r2=0.004, bevel=0.001)
+    path = [P(0, 0, 0.17), P(0, 0, 0.31)] + [p + Vector((0, 0, 0)) for p in arc(P(0, 0.035, 0.31), 0.035, 180, 90)][1:] + \
+           [P(0, 0.185, 0.345)] + arc(P(0, 0.185, 0.31), 0.035, 90, 0)[1:] + [P(0, 0.22, 0.275)]
+    tube('Alm_Spout', path, 0.0105, st, g, segs=16)
+    cyl('Alm_Aerator', P(0, 0.22, 0.272), 0.0115, 0.008, M['black'], g, segs=24)
+    # Alpine BGA 063M: polished chrome, square body, flat paddle lever, square L spout
+    g = 'CFG_Tap_Alpine'; ch = M['chrome']
+    box('Alp_Base', P(-0.026, -0.026, 0), P(0.026, 0.026, 0.006), ch, g, bevel=0.002)
+    box('Alp_Body', P(-0.021, -0.021, 0.006), P(0.021, 0.021, 0.165), ch, g, bevel=0.004)
+    box('Alp_LeverHub', P(0.021, -0.012, 0.115), P(0.03, 0.012, 0.15), ch, g, bevel=0.003)
+    box('Alp_Lever', P(0.028, -0.009, 0.122), P(0.078, 0.009, 0.134), ch, g, bevel=0.003)
+    sweep_rect('Alp_Spout', [P(0, 0, 0.16), P(0, 0, 0.30)] + arc(P(0, 0.02, 0.30), 0.02, 180, 90, n=6)[1:] + [P(0, 0.19, 0.32)] + arc(P(0, 0.19, 0.30), 0.02, 90, 0, n=6)[1:] + [P(0, 0.21, 0.27)],
+               0.022, 0.022, ch, g)
+    box('Alp_Aerator', P(-0.008, 0.202, 0.266), P(0.008, 0.218, 0.27), M['black'], g, bevel=0.001)
+    # Nemezja BEN 262M: matt black, short round body, slim side lever, round gooseneck
+    g = 'CFG_Tap_Nemezja'; bk = M['tapblack']
+    cyl('Nem_Base', P(0, 0, 0.003), 0.027, 0.006, bk, g, segs=40, bevel=0.002)
+    cyl('Nem_Body', P(0, 0, 0.075), 0.024, 0.14, bk, g, segs=40, bevel=0.003)
+    cyl_dir('Nem_LeverHub', P(0.02, 0, 0.11), P(0.034, 0, 0.11), 0.01, bk, g, bevel=0.002)
+    cyl_dir('Nem_Lever', P(0.034, 0, 0.10), P(0.034, 0, 0.175), 0.0055, bk, g, r2=0.0045, bevel=0.001)
+    path = [P(0, 0, 0.14), P(0, 0, 0.25)] + arc(P(0, 0.10, 0.25), 0.10, 180, 0, n=24)[1:] + [P(0, 0.20, 0.225)]
+    tube('Nem_Spout', path, 0.0115, bk, g, segs=16)
+    cyl('Nem_Aerator', P(0, 0.20, 0.222), 0.0105, 0.006, M['drain'], g, segs=24)
+    # Silia BQS B730: black body, brushed-steel pull-out spout with a spray head
+    g = 'CFG_Tap_Silia'
+    cyl('Sil_Base', P(0, 0, 0.003), 0.029, 0.006, bk, g, segs=40, bevel=0.002)
+    cyl('Sil_Body', P(0, 0, 0.11), 0.026, 0.21, bk, g, segs=40, r2=0.022, bevel=0.003)
+    cyl_dir('Sil_LeverHub', P(0.016, 0, 0.19), P(0.034, 0, 0.19), 0.011, bk, g, bevel=0.002)
+    cyl_dir('Sil_Lever', P(0.032, 0, 0.192), P(0.035, 0.0, 0.26), 0.006, bk, g, r2=0.0045, bevel=0.001)
+    path = [P(0, 0, 0.20), P(0, 0, 0.255)] + arc(P(0, 0.05, 0.255), 0.05, 180, 110, n=8)[1:] + [P(0, 0.12, 0.33)]
+    tube('Sil_Spout', path, 0.0125, st, g, segs=16)
+    cyl_dir('Sil_Head', P(0, 0.115, 0.335), P(0, 0.175, 0.30), 0.0165, st, g, r2=0.0155, bevel=0.002)
+    cyl_dir('Sil_HeadTip', P(0, 0.172, 0.302), P(0, 0.19, 0.291), 0.0158, bk, g, bevel=0.002)
+
+def bar_lamps(lx, ly, tag='', G=None):
+    """The four catalogue bar lamps hanging at (lx, ly), one CFG group each, modelled on the photos.
+    tag/G: name prefix and group function when a model has several lamp positions."""
+    G = G or (lambda nm: f'CFG_Lamp_{nm}')
+    # Solin Gold Black: black ceiling bar, three long black stems, slim gold bell shades
+    g = G('Solin')
+    box(f'{tag}Solin_Canopy', (lx - 0.36, ly - 0.02, CEIL - 0.025), (lx + 0.36, ly + 0.02, CEIL), M['lampA'], g, bevel=0.004)
+    for k in (-0.27, 0.0, 0.27):
+        x = lx + k
+        tube(f'{tag}Solin_Cord{k}', [(x, ly, CEIL - 0.025), (x, ly, 1.80)], 0.0035, M['black'], g)
+        cyl(f'{tag}Solin_Holder{k}', (x, ly, 1.775), 0.013, 0.06, M['lampA'], g, segs=24, bevel=0.002)
+        lathe(f'{tag}Solin_Shade{k}', (x, ly), [(0.013, 1.745), (0.018, 1.72), (0.026, 1.67), (0.036, 1.61), (0.047, 1.555), (0.057, 1.51), (0.060, 1.50)], M['gold'], g, solid=0.0015)
+        cyl(f'{tag}Solin_Bulb{k}', (x, ly, 1.53), 0.022, 0.03, M['led'], g, segs=20)
+    # Markslöjd: black LED bar held by two rectangular frames hanging on chains
+    g = G('Markslojd'); zb = 1.56
+    box(f'{tag}Mark_Bar', (lx - 0.42, ly - 0.035, zb), (lx + 0.42, ly + 0.035, zb + 0.035), M['lampA'], g, bevel=0.004)
+    box(f'{tag}Mark_LED', (lx - 0.39, ly - 0.022, zb - 0.002), (lx + 0.39, ly + 0.022, zb + 0.001), M['led'], g, bevel=0)
+    for k in (-0.24, 0.24):
+        x = lx + k; ztop = zb + 0.36
+        for s in (-1, 1):
+            box(f'{tag}Mark_Post{k}{s}', (x - 0.006, ly + s * 0.05 - 0.006, zb - 0.012), (x + 0.006, ly + s * 0.05 + 0.006, ztop), M['lampA'], g, bevel=0.002)
+        box(f'{tag}Mark_Under{k}', (x - 0.006, ly - 0.056, zb - 0.012), (x + 0.006, ly + 0.056, zb), M['lampA'], g, bevel=0.002)
+        box(f'{tag}Mark_Top{k}', (x - 0.006, ly - 0.056, ztop - 0.012), (x + 0.006, ly + 0.056, ztop), M['lampA'], g, bevel=0.002)
+        cyl(f'{tag}Mark_Rose{k}', (x, ly, CEIL - 0.008), 0.03, 0.016, M['lampA'], g, segs=24, bevel=0.002)
+        z = ztop; bm = bmesh.new()
+        while z < CEIL - 0.03:   # chain: alternating oval links (one low-poly mesh per chain)
+            ang = (round((z - ztop) / 0.017) % 2) * math.pi / 2
+            ring = []
+            for j in range(10):
+                t = 2 * math.pi * j / 10; cx_, cz_ = 0.006 * math.cos(t), 0.010 + 0.011 * math.sin(t)
+                ring.append([Vector((x + (cx_ + 0.0017 * math.cos(t) * math.cos(u)) * math.cos(ang), ly + (cx_ + 0.0017 * math.cos(t) * math.cos(u)) * math.sin(ang),
+                                     z + cz_ + 0.0017 * math.sin(t) * math.cos(u))) + Vector((-math.sin(ang), math.cos(ang), 0)) * 0.0017 * math.sin(u)
+                             for u in [2 * math.pi * q / 4 for q in range(4)]])
+            vs = [[bm.verts.new(p) for p in r] for r in ring]
+            for j in range(10):
+                for q in range(4): bm.faces.new((vs[j][q], vs[j][(q + 1) % 4], vs[(j + 1) % 10][(q + 1) % 4], vs[(j + 1) % 10][q]))
+            z += 0.017
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        finish(bm, f'{tag}Mark_Chain{k}', M['lampA'], g)
+    # track spotlights (white or black): rail, adapters, tilted cylinder heads
     for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
-        g = f'CFG_Lamp_{nm}'
-        box(f'{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
+        g = G(nm)
+        box(f'{tag}{nm}_Rail', (lx - 0.45, ly - 0.0175, CEIL - 0.034), (lx + 0.45, ly + 0.0175, CEIL - 0.001), mm, g, bevel=0.003)
+        for e in (-1, 1): box(f'{tag}{nm}_End{e}', (lx + e * 0.45 - 0.008, ly - 0.018, CEIL - 0.035), (lx + e * 0.45 + 0.008, ly + 0.018, CEIL - 0.001), mm, g, bevel=0.003)
         for k in (-0.3, 0.0, 0.3):
-            tube(f'{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
-            cyl(f'{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
-            cyl(f'{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
+            x = lx + k; za = CEIL - 0.034
+            box(f'{tag}{nm}_Adapter{k}', (x - 0.05, ly - 0.02, za - 0.03), (x + 0.03, ly + 0.02, za), mm, g, bevel=0.004)
+            cyl(f'{tag}{nm}_Stem{k}', (x + 0.012, ly, za - 0.045), 0.007, 0.03, mm, g, segs=16)
+            for s in (-1, 1):   # yoke
+                box(f'{tag}{nm}_Yoke{k}{s}', (x + 0.012 + s * 0.047 - 0.003, ly - 0.012, za - 0.10), (x + 0.012 + s * 0.047 + 0.003, ly + 0.012, za - 0.058), mm, g, bevel=0.0015)
+            box(f'{tag}{nm}_YokeTop{k}', (x + 0.012 - 0.05, ly - 0.012, za - 0.064), (x + 0.012 + 0.05, ly + 0.012, za - 0.058), mm, g, bevel=0.0015)
+            pivot = Vector((x + 0.012, ly, za - 0.09)); d = Vector((0, 0.45, -1)).normalized()
+            cyl_dir(f'{tag}{nm}_Head{k}', pivot - d * 0.05, pivot + d * 0.085, 0.043, mm, g, segs=28, bevel=0.003)
+            cyl_dir(f'{tag}{nm}_Face{k}', pivot + d * 0.082, pivot + d * 0.0865, 0.036, M['black'], g, segs=28)
+            cyl_dir(f'{tag}{nm}_LED{k}', pivot + d * 0.078, pivot + d * 0.0862, 0.022, M['led'], g, segs=24)
 
 def porthole(door_x, door_z, y_faces, r=0.15):
     """Round porthole (rim + frosted pane) on both faces of a door leaf in a wall along x."""
@@ -646,26 +899,43 @@ def helm_positions(terrace, inside):
     steering_console(*terrace, 0.0, +1, parent='CFG_Console_Out')
     steering_console(*inside, 0.0, +1, parent='CFG_Console_In')
 
-def skirting_from_segments(json_path, bounds, mat_regex, h=0.06, t=0.012, parent='INT_Skirting', min_len=0.04, obj_regex=r'^420-K'):
-    """Skirting along every wall face found at floor level (segments from b_slice.py at z ≈ 0.03).
+def skirting_from_segments(json_path, bounds, mat_regex, h=0.06, t=0.012, parent='INT_Skirting', min_len=0.16, obj_regex=r'^420-K', cuts_path=None):
+    """Skirting along every wall face found at floor level (segments from slice_plan.py at z ≈ 0.03).
     Each board straddles the face: half sits inside the wall, 6 mm shows in the room, so no
-    need to know which side the room is on. bounds = (x0, x1, y0, y1) of the cabin interior."""
+    need to know which side the room is on. bounds = (x0, x1, y0, y1) of the cabin interior.
+    cuts_path: JSON list of plan rectangles [x0, x1, y0, y1] around windows and glass doors that
+    reach the floor; skirting is cut away there. Pieces shorter than min_len (wall ends at door
+    jambs, frame returns) are left out."""
     import json, re as _re
     rx = _re.compile(mat_regex)
+    cuts = json.load(open(cuts_path)) if cuts_path else []
     x0, x1, y0, y1 = bounds; n = 0
+    def pieces(A, Bv):
+        # parts of A..B outside every cut rectangle (parameter intervals 0..1)
+        keep = [(0.0, 1.0)]
+        for cx0, cx1, cy0, cy1 in cuts:
+            lo, hi = 0.0, 1.0
+            for a0, d0, mn, mx in ((A.x, Bv.x - A.x, cx0, cx1), (A.y, Bv.y - A.y, cy0, cy1)):
+                if abs(d0) < 1e-9:
+                    if not (mn <= a0 <= mx): lo, hi = 1, 0
+                else:
+                    t0, t1 = sorted(((mn - a0) / d0, (mx - a0) / d0)); lo, hi = max(lo, t0), min(hi, t1)
+            if lo >= hi: continue
+            keep = [q for k0, k1 in keep for q in ((k0, min(k1, lo)), (max(k0, hi), k1)) if q[1] - q[0] > 1e-6]
+        return [(A + (Bv - A) * k0, A + (Bv - A) * k1) for k0, k1 in keep]
     for a, b, mname, oname in json.load(open(json_path)):
         if not rx.search(mname) or not _re.search(obj_regex, oname): continue
         if not all(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for p in (a, b)): continue
-        A, Bv = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
-        L = (Bv - A).length
-        if L < min_len: continue
-        d = (Bv - A).normalized(); nrm = Vector((-d.y, d.x, 0))
-        bm = bmesh.new()
-        corners = [A - nrm * t / 2, Bv - nrm * t / 2, Bv + nrm * t / 2, A + nrm * t / 2]
-        vs = [bm.verts.new((c.x, c.y, 0.0)) for c in corners]
-        f = bm.faces.new(vs)
-        ext = bmesh.ops.extrude_face_region(bm, geom=[f])
-        bmesh.ops.translate(bm, vec=(0, 0, h), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        finish(bm, f'Skirt{n}', M['skirt'], parent, smooth=False); n += 1
+        for A, Bv in pieces(Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))):
+            L = (Bv - A).length
+            if L < min_len: continue
+            d = (Bv - A).normalized(); nrm = Vector((-d.y, d.x, 0))
+            bm = bmesh.new()
+            corners = [A - nrm * t / 2, Bv - nrm * t / 2, Bv + nrm * t / 2, A + nrm * t / 2]
+            vs = [bm.verts.new((c.x, c.y, 0.0)) for c in corners]
+            f = bm.faces.new(vs)
+            ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+            bmesh.ops.translate(bm, vec=(0, 0, h), verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            finish(bm, f'Skirt{n}', M['skirt'], parent, smooth=False); n += 1
     return n

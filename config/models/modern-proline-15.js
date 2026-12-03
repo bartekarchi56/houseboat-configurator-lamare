@@ -25,6 +25,11 @@ const TEX = {
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
 };
 // Boat is ~15.3 m long (x ≈ −7.6 … 7.6 after centring), 5.7 m wide incl. terraces
+// Close-ups for the kitchen sink / taps and the bar lamp (CAD points converted with tools/cadcam.js)
+const KIT = {
+  sink: { inside: true, pos: [-0.09, 2.42, -1.3], target: [0.03, 1.87, -2.1] },
+  lamp: { inside: true, pos: [2.17, 2.47, -1.24], target: [3.82, 2.82, 0.01] },
+};
 const VIEW = {
   elevation: { pos: [6, 2.6, 15],     target: [-0.5, 2.0, 0] },
   terrace:   { pos: [14, 7.5, 8],     target: [5.5, 1.0, 0] },
@@ -112,7 +117,7 @@ const model = {
     catalogGroup(CAT, 'skirt', { type: 'variant', siteModel: SITE }),
     catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: 'kitchen', siteModel: SITE, rotation: 90, items: {
       'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
-      'ringhult-light-white': { color: '#f1f1ee', roughness: 0.12 }, 'enkoping': { color: '#f0efea', roughness: 0.55 },
+      'ringhult-light-white': { color: '#f1f1ee', roughness: 0.12 }, 'enkoping': { color: '#f0efea', roughness: 0.55, show: ['CFG_Front_Frame'] },
       'voxtorp-grey-bez-uchwytow': { color: '#55595a', roughness: 0.4, requires: ['handles:none'] },
       'askersund-jesion': { roughness: 0.6 }, 'nickebo': { color: '#3b3d3c', roughness: 0.7 } } }),
     withFirst({ id: 'none', name: 'No handles (handleless Voxtorp fronts)', price: 0, show: ['CFG_Handle_Gola'], none: true },
@@ -135,9 +140,12 @@ const model = {
     catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: 'kitchen', siteModel: SITE, items: {
       'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
       'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
-    catalogGroup(CAT, 'sink', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'sink', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },
+      'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
+    catalogGroup(CAT, 'ktap', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
+      'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
     catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', siteModel: SITE }),
-    catalogGroup(CAT, 'bar', { type: 'variant', camera: 'living', siteModel: SITE, items: {
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: KIT.lamp, siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { type: 'variant', siteModel: SITE }),
@@ -293,7 +301,7 @@ model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'fridge', 'bar',
+const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'bar',
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';

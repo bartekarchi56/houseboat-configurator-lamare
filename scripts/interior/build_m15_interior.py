@@ -13,7 +13,8 @@ L.set_ceiling(2.24)                       # Modern 15: lower ceiling
 C = L.CEIL
 
 # ---------------------------------------------------------------- kitchen (south wall, 3 × 60 cm)
-kitchen_kit(mods=[(153.141, 153.741), (153.741, 154.341), (154.341, 154.941)], front_y=15.481, up_y=15.263, up_z0=1.50,
+kitchen_kit(mods=[(153.141, 153.741), (153.741, 154.341), (154.341, 154.941)], front_y=15.481, up_y=15.281, up_z0=1.526, up_z1=2.339,
+            sink=(153.1406, 153.7406, 14.8832, 15.5032),
             hob=(154.64, 15.18), hob_z=0.945, oven_mod=2, wall=(153.141, 154.941, 14.886, 0.945, 1.50))
 
 # ---------------------------------------------------------------- living (bow): bar lamps, curtains, blinds
@@ -35,7 +36,7 @@ plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)
 plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)
 
 # ---------------------------------------------------------------- skirting, roof, terrace
-print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_walls_z003.json'), (148.35, 159.35, 14.84, 19.70), r'^(Tynk|Beton)'))
+print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_walls_z003.json'), (148.35, 159.35, 14.84, 19.70), r'^(Tynk|Beton)', cuts_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_openings.json')))
 solar_panels(148.26, 15.48, 19.00, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
 solar_panels(148.26, 15.48, 19.00, 2.51, 5, [('CFG_Solar_X', 4, 4)])
 helm_positions((146.50, 15.30), (148.80, 15.45))  # bow terrace, south side / inside the front doors, south corner

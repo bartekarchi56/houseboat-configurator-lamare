@@ -100,10 +100,11 @@ for i, (x, y) in enumerate(((85.7, 15.4), (85.7, 17.4), (86.6, 15.4), (86.6, 17.
 # ================================================================ KITCHEN
 K = 'INT_Kitchen'
 FRONT_Y = 15.461            # base fronts face north at this y
-UP_Y = 15.247               # wall cabinets
+UP_Y = 15.261               # wall cabinet fronts
 mods = [(87.546, 87.907), (87.907, 88.507), (88.507, 89.107)]
 # Hob variants, oven, kitchen wall panel around the window and all handle models (shared kit)
-kitchen_kit(mods=mods, front_y=FRONT_Y, up_y=UP_Y, up_z0=1.50, hob=(88.81, 15.17), hob_z=0.915, oven_mod=2,
+kitchen_kit(mods=mods, front_y=FRONT_Y, up_y=UP_Y, up_z0=1.526, up_z1=2.339, hob=(88.81, 15.17), hob_z=0.915, oven_mod=2,
+            sink=(87.9071, 88.5071, 14.8625, 15.4825),
             wall=(87.546, 89.107, 14.866, 0.915, 1.50, (87.654, 88.854, 0.90, 1.35)))
 # Tall fridge-freezer at the bow end of the kitchen (catalogue upgrade; standard = under-counter, hidden)
 fx0, fx1, fy0, fy1 = 86.96, 87.53, 14.88, 15.50
@@ -287,29 +288,8 @@ for i in range(6):
 
 # ================================================================ CATALOGUE DETAILS
 # Bar lamps over the dining table (one CFG per catalogue lamp)
-def bar_lamps_at(tag, lx, ly):
-    """The four catalogue bar lamps over dining layout `tag`; each sits under its lamp's CFG group."""
-    L = lambda nm: group(f'CFG_Din{tag}_{nm}', f'CFG_Lamp_{nm}').name
-    def cord(name, z, parent): tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
-    g = L('Solin'); cord(f'{tag}Solin_Cord', 1.62, g)
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
-    bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
-    o = finish(bm, f'{tag}Solin_Shade', M['black'], g); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
-    cyl(f'{tag}Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], g, segs=40)
-    cyl(f'{tag}Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], g, segs=20)
-    g = L('Markslojd'); cord(f'{tag}Mark_Cord', 1.70, g)
-    cyl(f'{tag}Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], g, segs=40, r2=0.03)
-    cyl(f'{tag}Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], g, segs=24)
-    for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
-        g = L(nm)
-        box(f'{tag}{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
-        for k in (-0.3, 0.0, 0.3):
-            tube(f'{tag}{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
-            cyl(f'{tag}{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
-            cyl(f'{tag}{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
 for tag, (dt, _) in DINING.items():
-    bar_lamps_at(tag, dt.x, dt.y)
+    bar_lamps(dt.x, dt.y, tag, lambda nm, tag=tag: group(f'CFG_Din{tag}_{nm}', f'CFG_Lamp_{nm}').name)
 
 # Vector Premium Model E doors: three horizontal grooves on both faces of the bathroom door
 for side, yy in (('S', 16.546), ('N', 16.694)):
@@ -326,7 +306,7 @@ plate('Switch_Stern', 89.95, 16.179, 1.05, '-y')
 plate('Switch_Living', 87.268, 16.70, 1.05, '-x', 2)
 
 # Skirting boards (6 cm) along every plastered wall face at floor level
-print('skirting pieces', skirting_from_segments(os.path.join(HERE, 'data', 'm10_walls_z003.json'), (85.05, 91.70, 14.80, 18.06), r'^(Tynk|Beton)'))
+print('skirting pieces', skirting_from_segments(os.path.join(HERE, 'data', 'm10_walls_z003.json'), (85.05, 91.70, 14.80, 18.06), r'^(Tynk|Beton)', cuts_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm10_openings.json')))
 
 # ================================================================ ROOF AND TERRACE
 # Solar panels on the bow half of the roof (the roof terrace is on the stern half):

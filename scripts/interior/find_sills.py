@@ -35,7 +35,7 @@ def spans(m, MAXT=0.6, STEP=0.02):
             p = (a[0] + d[0] * s - n[0] * 0.001, a[1] + d[1] * s - n[1] * 0.001)
             hs = sorted((t, mt) for (q, r, mt, o) in segs if (t := hit(p, n, q, r)) is not None and t < MAXT)
             if not hs: deps.append(-1)
-            elif hs[0][0] > 0.015 and re.search('Czerń krucza|Antracyt', hs[0][1]): deps.append(hs[0][0] + 0.03)
+            elif hs[0][0] > 0.015 and re.search('Czerń krucza|Antracyt', hs[0][1]): deps.append(hs[0][0] + 0.015)
             else: deps.append(None)
         # a doorway with no frame (open passage between two glazed parts) takes its neighbours' depth
         i = 0

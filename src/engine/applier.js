@@ -91,6 +91,9 @@ export function createApplier(root, model, stage) {
       if (g.type === 'material') {
         const opt = cfg.selectedOptions(g.id)[0];
         for (const m of materials.get(normName(g.target)) ?? []) applyMaterial(m, opt, instant);
+        // a finish can also bring its own parts (e.g. the frame-and-panel fronts)
+        g.options.forEach((o) => (o.show ?? []).forEach((n) => all.add(normName(n))));
+        (opt?.show ?? []).forEach((n) => on.add(normName(n)));
       } else {
         g.options.forEach((o) => (o.show ?? []).forEach((n) => all.add(normName(n))));
         cfg.selectedOptions(g.id).forEach((o) => (o.show ?? []).forEach((n) => on.add(normName(n))));

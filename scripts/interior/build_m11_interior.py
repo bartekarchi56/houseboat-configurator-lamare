@@ -10,7 +10,8 @@ from interior_lib import *
 OUT = sys.argv[-1]
 
 # ---------------------------------------------------------------- kitchen (south wall, 2 × 60 cm)
-kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.243, up_z0=1.50,
+kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.261, up_z0=1.526, up_z1=2.099,
+            sink=(86.029, 86.629, 14.8625, 15.4825),
             hob=(86.93, 15.11), hob_z=0.935, oven_mod=1, wall=(86.029, 87.229, 14.866, 0.935, 1.50))
 
 # ---------------------------------------------------------------- bathroom (north, WC part + shower)
@@ -70,7 +71,7 @@ plate('Switch_Bed', 88.232, 16.20, 1.05, '+x')        # beside the bedroom door,
 plate('Socket_Bed', 88.232, 14.95, 0.45, '+x')
 
 # ---------------------------------------------------------------- skirting, roof, terrace
-print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm11_walls_z003.json'), (84.30, 91.70, 14.80, 19.02), r'^(Tynk|Beton)'))
+print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm11_walls_z003.json'), (84.30, 91.70, 14.80, 19.02), r'^(Tynk|Beton)', cuts_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm11_openings.json')))
 solar_panels(84.17, 14.65, 19.07, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
 solar_panels(84.17, 14.65, 19.07, 2.51, 5, [('CFG_Solar_X', 4, 4)])
 helm_positions((82.75, 15.30), (84.65, 15.25))   # bow terrace, south side / inside the front doors, south corner
