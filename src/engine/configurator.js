@@ -23,7 +23,15 @@ export class Configurator {
   }
   /* Selected and its requirements met (e.g. console position only counts with a console) */
   isActive(groupId, optionId) {
-    return this.isSelected(groupId, optionId) && (this.option(groupId, optionId)?.requires ?? []).every((ref) => this.#met(ref));
+    return this.isSelected(groupId, optionId) && this.available(groupId, optionId)
+      && (this.option(groupId, optionId)?.requires ?? []).every((ref) => this.#met(ref));
+  }
+  /* `when` on a group or an option: shown and selectable only while these are chosen
+     (e.g. the steering console groups only with a floating package). Unlike `requires`,
+     picking it never adds anything. */
+  available(groupId, optionId) {
+    const whenMet = (w) => [].concat(w ?? []).every((ref) => this.#met(ref));
+    return whenMet(this.groups.get(groupId)?.when) && (optionId == null || whenMet(this.option(groupId, optionId)?.when));
   }
   selectedOptions(groupId) {
     const g = this.groups.get(groupId), v = this.state.get(groupId);
@@ -34,7 +42,7 @@ export class Configurator {
   select(groupId, optionId, { silent = false } = {}) {
     const g = this.groups.get(groupId);
     const opt = this.option(groupId, optionId);
-    if (!g || !opt) return [];
+    if (!g || !opt || !this.available(groupId, optionId)) return [];
     const notes = [];
     let turnedOn = true;
 
@@ -95,7 +103,14 @@ export class Configurator {
     let changed = true;
     while (changed) {
       changed = false;
+      // Not available any more (`when`): extras are dropped, single choices rest on the first option
       for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
+        if (this.available(g.id, o.id)) continue;
+        if (g.type === 'extras') { this.state.get(g.id).delete(o.id); notes.push(`${o.name} removed`); changed = true; }
+        else if (o.id !== g.options[0].id) { this.state.set(g.id, g.options[0].id); changed = true; }
+      }
+      for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
+        if (!this.available(g.id, o.id)) continue;
         const missing = (o.requires ?? []).find((ref) => !this.#met(ref));
         if (!missing) continue;
         if (g.type === 'extras') {
@@ -122,13 +137,14 @@ export class Configurator {
   /* ---------- Pricing & summary ---------- */
   get total() {
     let sum = this.model.basePrice;
-    for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) sum += o.price || 0;
+    for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) if (this.available(g.id, o.id)) sum += o.price || 0;
     return sum;
   }
   lines() {
     const out = [{ group: 'Model', name: this.model.name, price: this.model.basePrice }];
     for (const g of this.model.groups) {
       const sel = this.selectedOptions(g.id);
+      if (!this.available(g.id)) continue;
       if (g.type === 'extras') sel.forEach((o) => out.push({ group: g.title, name: o.name, price: o.price || 0 }));
       else if (this.isActive(g.id, sel[0].id)) out.push({ group: g.title, name: sel[0].name, price: sel[0].price || 0 });
     }

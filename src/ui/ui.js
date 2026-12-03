@@ -146,6 +146,10 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
   function sync() {
     for (const g of model.groups) {
       const sel = cfg.selectedOptions(g.id);
+      // `when`: groups and options that don't apply to this configuration are left out
+      const sec = panelBody.querySelector(`#g-${g.id}`)?.closest('.group');
+      if (sec) sec.style.display = cfg.available(g.id) ? '' : 'none';
+      panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => { b.style.display = cfg.available(g.id, b.dataset.o) ? '' : 'none'; });
       panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
         const on = g.type === 'extras' ? cfg.isSelected(g.id, b.dataset.o) : cfg.isActive(g.id, b.dataset.o);
         if (g.type === 'extras') b.setAttribute('aria-pressed', String(on));

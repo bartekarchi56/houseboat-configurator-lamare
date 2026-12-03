@@ -165,7 +165,7 @@ const model = {
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow',
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:floating|hybrid|electric',
       desc: 'With a floating package.',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
@@ -173,13 +173,13 @@ const model = {
       ],
     },
     {
-      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:floating|hybrid|electric',
       options: [
-        { id: 'terrace', name: 'Outside', price: 0, requires: ['boat:consolep,package:floating|hybrid|electric'], show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, requires: ['boat:consolep,package:floating|hybrid|electric'], show: ['CFG_Console_In'] },
+        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:floating|hybrid|electric', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
@@ -191,7 +191,7 @@ const model = {
         { id: 'opendeck', code: '14', name: 'Engine construction with opening terrace', price: 1400 },
         { id: 'woodline', code: '15', name: 'Added wood line around the houseboat', price: 1400 },
         { id: 'navsys', code: '16',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
-        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'] },
+        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'], when: 'package:floating|hybrid|electric' },
         { id: 'box', code: '19',      name: 'Box in float (400 l)',         price: 850 },
         { id: 'tanks', code: '10',    name: 'Water and waste tanks 1000 l each', price: 1500 },
       ],

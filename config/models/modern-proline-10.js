@@ -241,22 +241,22 @@ const model = {
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow',
-      desc: 'Aluminium frame design — with a floating package.',
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:victron|electric',
+      desc: 'Aluminium frame design, with a floating package.',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
         { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
     {
-      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:victron|electric',
       options: [
         // the dining set (and its bar lamp) moves aside when the helm stands inside
-        { id: 'terrace', name: 'Outside', price: 0, requires: ['boat:consolep,package:victron|electric'], show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
-        { id: 'inside',  name: 'Inside', price: 0, requires: ['boat:consolep,package:victron|electric'], show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
+        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
+        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:victron|electric', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
 
     /* ---------------- Roof (form items 16 – 20) ---------------- */
@@ -318,8 +318,8 @@ const model = {
         { id: 'bench', code: '8',    name: 'Engine enclosure — bench',     price: 2500 },
         { id: 'bench2', code: 't1.17',   name: 'Additional engine enclosure(s) — bench', price: 1500 },
         { id: 'opendeck', code: '9', name: 'Engine construction with opening terrace', price: 1400 },
-        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'] },
-        { id: 'cover', code: 't1.86',    name: 'Steering console cover',       price: 500 },
+        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'], when: 'package:victron|electric' },
+        { id: 'cover', code: 't1.86',    name: 'Steering console cover',       price: 500, when: 'package:victron|electric' },
         { id: 'fuelf', code: 't1.89',    name: 'Fuel filter with water separator', price: 400 },
         { id: 'fuel100', code: 't1.90',  name: 'Fuel tank 100 l',              price: 250 },
         { id: 'box', code: '12',      name: 'Box in float (400 l)',         price: 850 },
