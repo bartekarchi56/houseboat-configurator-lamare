@@ -58,10 +58,13 @@ for i in range(int((16.28 - 14.88) / 0.06)):
     y = 14.88 + i * 0.06 + 0.01
     box(f'DesignWall_L{i}', (88.222, y, 0.0), (88.244, y + 0.04, 2.40), M['dwall'], 'CFG_Design_Wall', bevel=0.003)
 box('DesignWall_Back', (88.220, 14.87, 0.0), (88.223, 16.28, 2.40), M['dwall'], 'CFG_Design_Wall')
-# oil heaters (option): bedroom north wall
+# oil heaters (option): living room on the bathroom wall beside the radiator, bedroom under the window
 for i in range(6):
-    xa = 89.75 + i * 0.08
-    box(f'OilHeater_C{i}', (xa + 0.006, 17.58 - 0.11, 0.12), (xa + 0.074, 17.58 - 0.02, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
+    ya = 17.75 + i * 0.08
+    box(f'OilHeater_Living_C{i}', (87.29 - 0.11, ya + 0.006, 0.12), (87.29 - 0.02, ya + 0.074, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
+for i in range(6):
+    xa = 89.50 + i * 0.08
+    box(f'OilHeater_Bed_C{i}', (xa + 0.006, 14.87 + 0.02, 0.12), (xa + 0.074, 14.87 + 0.11, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
 
 # ---------------------------------------------------------------- sockets, switches, skirting
 plate('Switch_Bath', 88.25, 17.138, 1.05, '-y')

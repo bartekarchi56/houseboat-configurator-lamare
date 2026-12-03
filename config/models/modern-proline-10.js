@@ -42,9 +42,20 @@ const TEX = {
   marble:     { color: T + 'marble_01_color.jpg', normal: T + 'marble_01_normal.jpg', rough: T + 'marble_01_rough.jpg', size: 1.6, normalScale: 0.4 },
 };
 // Close-ups for the kitchen sink / taps and the bar lamp (CAD points converted with tools/cadcam.js)
+// CAD point (x, y, z in the Archicad model) -> viewer coordinates
+const cad = (p, t) => {
+  const w = ([x, y, z]) => [+(88.29 - x).toFixed(2), +(z + 0.97).toFixed(2), +(y - 16.43).toFixed(2)];
+  return { inside: true, pos: w(p), target: w(t) };
+};
 const KIT = {
   sink: { inside: true, pos: [-0.03, 2.42, -0.43], target: [0.08, 1.87, -1.3] },
   lamp: { inside: true, pos: [0.39, 2.47, 0.17], target: [1.99, 2.82, -0.93] },
+  radiator: { inside: true, pos: [2.69, 2.27, 0.57], target: [1.02, 2.07, 0.87] },   // both radiators sit beside the TV
+  oil: cad([86.1, 16.3, 1.25], [87.2, 17.0, 0.4]),
+  sockets: cad([86.55, 16.45, 1.15], [87.27, 16.72, 0.7]),
+  ceiling: cad([87.4, 16.4, 1.45], [85.9, 16.4, 2.1]),
+  skirt: cad([86.2, 16.0, 0.95], [87.27, 16.5, 0.05]),
+  curtains: cad([87.0, 16.4, 1.6], [85.4, 15.1, 1.5]),
 };
 const VIEW = {
   elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },
@@ -166,7 +177,7 @@ const model = {
     },
     /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */
     catalogGroup(CAT, 'floor', { target: 'MAT_Floor', camera: 'living', siteModel: SITE, roughness: 0.55 }),
-    catalogGroup(CAT, 'skirt', { target: 'MAT_Skirting', camera: 'living', siteModel: SITE, roughness: 0.5, items: {
+    catalogGroup(CAT, 'skirt', { target: 'MAT_Skirting', camera: KIT.skirt, siteModel: SITE, roughness: 0.5, items: {
       'gray-103': { color: '#8f8f8d' }, 'brown-oak-104': { color: '#8a6a4c' }, 'black-102': { color: '#1c1c1e' } } }),
     catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: IN.fronts, siteModel: SITE, rotation: 90, items: {
       'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
@@ -219,19 +230,19 @@ const model = {
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: IN.door, siteModel: SITE, items: {
       'vector-premium-model-e': { show: [] }, 'vector-premium-model-e-z-bulajem': { show: ['CFG_Porthole'] },
       'drzwi-przesuwne-vector': { show: [] } } }),
-    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: IN.door, siteModel: SITE, items: {
+    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: KIT.sockets, siteModel: SITE, items: {
       'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
     withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0, show: ['CFG_Radiator_Std'] },
-      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: 'living', siteModel: SITE, items: {
+      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: KIT.radiator, siteModel: SITE, items: {
         'antracytowy': { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#3a3b3e', roughness: 0.45, metalness: 0.3, map: 'none' }] },
         'czarny':      { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#161618', roughness: 0.45, metalness: 0.3, map: 'none' }] },
         'biay':        { show: ['CFG_Radiator_Design'], price: 490, materials: [{ target: 'MAT_Radiator', color: '#f0f0ee', roughness: 0.4, metalness: 0.1, map: 'none' }] } },
         desc: 'Standard: white wall radiator. Design radiator in the living room (Grzejnik ozdobny) +490 €.' })),
-    catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: 'living', siteModel: SITE, roughness: 0.95, items: {
+    catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: KIT.curtains, siteModel: SITE, roughness: 0.95, items: {
       'szare': { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }),
-    catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: 'living', siteModel: SITE, roughness: 0.9 }),
+    catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: KIT.curtains, siteModel: SITE, roughness: 0.9 }),
     {
-      id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: 'living',
+      id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
       desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
       options: [
         { id: 'matt',        name: 'Matt white',   price: 0,    color: '#f3f2ef', roughness: 0.9,  metalness: 0, map: 'none' },
@@ -370,7 +381,7 @@ const model = {
         { id: 'acceil', code: 't1.25',  name: 'Air-condition hidden in ceiling', price: 1920 },
         { id: 'diesel', code: '44',  name: 'Diesel air heating',            price: 1920 },
         { id: 'floor', code: 't1.27',   name: 'Floor heating, water system (electric / diesel)', price: 3900 },
-        { id: 'oil', code: '15',     name: 'Electric oil wall heaters PURMO, 2 pcs (30% less energy)', price: 1000, show: ['CFG_Oil_Heaters'], camera: 'living' },
+        { id: 'oil', code: '15',     name: 'Electric oil wall heaters PURMO, 2 pcs (30% less energy)', price: 1000, show: ['CFG_Oil_Heaters'], camera: KIT.oil },
         { id: 'winter', code: '13',  name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
       ],
     },
@@ -418,9 +429,9 @@ const model = {
     {
       id: 'shade', title: 'Curtains, blinds & nets', type: 'extras',
       options: [
-        { id: 'curtains', code: '37', name: 'Curtains for all windows and doors, grey', price: 1500, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: 'living' },
-        { id: 'curtfront', code: '38',name: 'Curtain for front doors, grey',   price: 600, show: ['CFG_Curtains_Bow'], camera: 'living' },
-        { id: 'plisse', code: '39',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: 'living' },
+        { id: 'curtains', code: '37', name: 'Curtains for all windows and doors, grey', price: 1500, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: KIT.curtains },
+        { id: 'curtfront', code: '38',name: 'Curtain for front doors, grey',   price: 600, show: ['CFG_Curtains_Bow'], camera: KIT.curtains },
+        { id: 'plisse', code: '39',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: KIT.curtains },
         { id: 'blindw', code: '40',   name: 'External blinds for side windows, wall switch', price: 2600, excludes: ['shade:blindr'] },
         { id: 'blindr', code: 't1.95',   name: 'External blinds for side windows, remote control', price: 3000, excludes: ['shade:blindw'] },
         { id: 'netdoor', code: '41',  name: 'Mosquito net on front and back doors', price: 2200 },

@@ -390,6 +390,7 @@ export function createStage(container) {
   function setInterior(on) {
     interior = on;
     controls.enableZoom = !on; controls.enablePan = !on;
+    controls.maxPolarAngle = on ? Math.PI * 0.85 : Math.PI * 0.48;   // inside you may look up at the ceiling
     controls.minDistance = 0.01;               // relaxed during the flight
     controls.maxDistance = on ? 100 : EXTERIOR.max;
     pendingExteriorLimits = !on;
