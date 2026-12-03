@@ -73,6 +73,9 @@ const model = {
   },
   /* Configurable names for Archicad surfaces (the model file stays as exported) */
   materialAliases: [
+    // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
+    { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
+    { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },      // kitchen fronts and carcass
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },

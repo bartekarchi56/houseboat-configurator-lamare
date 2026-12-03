@@ -421,18 +421,66 @@ async function applyAO(root, url, intensity = 1) {
    so e.g. pine door leaves can become MAT_Door while pine deck beams stay as they are. */
 function aliasMaterials(root, rules) {
   const compiled = rules.map((r) => ({ ...r, re: new RegExp(r.match, 'i'), obj: r.object ? new RegExp(r.object, 'i') : null, clones: new Map() }));
-  root.traverse((o) => {
-    if (!o.isMesh) return;
+  const named = (r, m) => {
+    if (!r.obj && !r.tint) { m.name = r.to; return m; }
+    if (!r.clones.has(m)) {
+      const c = m.clone(); c.name = r.to;
+      if (r.tint) c.color.multiplyScalar(r.tint);   // e.g. 0.7 = a bit darker
+      r.clones.set(m, c);
+    }
+    return r.clones.get(m);
+  };
+  root.updateMatrixWorld(true);
+  const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
     const names = [o.name, o.parent?.name ?? ''];
-    const list = [].concat(o.material).map((m) => {
-      const r = compiled.find((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
-      if (!r) return m;
-      if (!r.obj) { m.name = r.to; return m; }
-      if (!r.clones.has(m)) { const c = m.clone(); c.name = r.to; r.clones.set(m, c); }
-      return r.clones.get(m);
-    });
+    const find = (m) => compiled.find((x) => x.above == null && x.below == null && x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
+    // Height rules (`above` / `below`, model metres) only take the faces in that band
+    const band = compiled.filter((x) => x.above != null || x.below != null);
+    const mats = [].concat(o.material);
+    if (band.length && o.geometry.index && mats.some((m) => band.some((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n)))))) splitByHeight(o, band, names, named);
+    const list = [].concat(o.material).map((m) => { const r = find(m); return r && r.above == null && r.below == null ? named(r, m) : m; });
     o.material = Array.isArray(o.material) ? list : list[0];
-  });
+  }
+}
+
+/* Move the triangles of a matching material whose top lies below `below` (or bottom above `above`)
+   into a new material group, so one CAD surface can be two configurable parts. */
+function splitByHeight(o, rules, names, named) {
+  const g = o.geometry, idx = g.index.array, pos = g.attributes.position, mw = o.matrixWorld;
+  const mats = [].concat(o.material);
+  const groups = g.groups.length ? g.groups : [{ start: 0, count: idx.length, materialIndex: 0 }];
+  const v = new THREE.Vector3(), out = [], newGroups = [], newMats = [...mats];
+  const extra = new Map();   // rule -> material index
+  for (const gr of groups) {
+    const m = mats[gr.materialIndex];
+    const r = rules.find((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
+    const keep = [], moved = [];
+    for (let i = gr.start; i < gr.start + gr.count; i += 3) {
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(mw); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
+      const hit = r && (r.below == null || hi <= r.below + 1e-3) && (r.above == null || lo >= r.above - 1e-3);
+      (hit ? moved : keep).push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    if (keep.length) { newGroups.push({ start: out.length, count: keep.length, materialIndex: gr.materialIndex }); out.push(...keep); }
+    if (moved.length) {
+      if (!extra.has(r)) { extra.set(r, newMats.length); newMats.push(named(r, m)); }
+      newGroups.push({ start: out.length, count: moved.length, materialIndex: extra.get(r) });
+      out.push(...moved);
+    }
+  }
+  if (!extra.size) return;
+  // uvTurn: turn the texture a quarter on the moved faces (deck boards lying along a vertical edge board)
+  const uv = g.attributes.uv;
+  for (const [r, mi] of extra) {
+    if (!r.uvTurn || !uv) continue;
+    const seen = new Set();
+    for (const gr of newGroups) if (gr.materialIndex === mi) for (let i = gr.start; i < gr.start + gr.count; i++) seen.add(out[i]);
+    for (const k of seen) { const u = uv.getX(k), w = uv.getY(k); uv.setXY(k, w, -u); }
+    uv.needsUpdate = true;
+  }
+  g.setIndex(out); g.clearGroups(); newGroups.forEach((x) => g.addGroup(x.start, x.count, x.materialIndex));
+  o.material = newMats;
 }
 
 /* Model check panel — which config names the model satisfies */

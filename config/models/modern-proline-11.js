@@ -41,6 +41,9 @@ const model = {
   parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json'],
   ao: undefined,
   materialAliases: [
+    // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
+    { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
+    { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
