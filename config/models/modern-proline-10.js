@@ -252,8 +252,9 @@ const model = {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
       desc: 'Where the helm stands (shown with a floating package or the steering console pack).',
       options: [
-        { id: 'terrace', name: 'Front terrace (outside)', price: 0, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside, next to the front doors', price: 0, show: ['CFG_Console_In'] },
+        // the dining set (and its bar lamp) moves aside when the helm stands inside
+        { id: 'terrace', name: 'Front terrace (outside)', price: 0, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
+        { id: 'inside',  name: 'Inside, next to the front doors', price: 0, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {

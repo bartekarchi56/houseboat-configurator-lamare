@@ -72,14 +72,18 @@ for p in ro.data.polygons:
         v = ro.data.vertices[ro.data.loops[li].vertex_index].co
         uvl.data[li].uv = ((v.x - 85.42) / 1.56, (v.y - 16.15) / 1.15)
 
-# Dining: round table + two upholstered chairs (near the south window)
-dt = Vector((86.57, 15.50))   # 55 cm in from the bow glass: room for the inside helm
-cyl('Dining_Top', (dt.x, dt.y, 0.735), 0.40, 0.03, M['tabletop'], P, segs=72, bevel=0.006)
-cyl('Dining_Column', (dt.x, dt.y, 0.37), 0.035, 0.70, M['black'], P, segs=24)
-cyl('Dining_Foot', (dt.x, dt.y, 0.012), 0.22, 0.024, M['black'], P, segs=48, r2=0.20, bevel=0.004)
-
-chair('Chair_W', (85.98, 15.50), math.radians(-90))   # west of the table, facing east
-chair('Chair_E', (87.16, 15.50), math.radians(90))    # east of the table, facing west (opposite Chair_W)
+# Dining: round table + two upholstered chairs (near the south window). Two layouts:
+# A (helm on the terrace): chairs west and east of the table, next to the bow glass;
+# B (helm inside by the front doors): table moved aside, chairs north and east of it.
+DINING = {'A': (Vector((86.02, 15.50)), [('W', (85.43, 15.50), -90), ('E', (86.61, 15.50), 90)]),
+          'B': (Vector((86.62, 15.50)), [('N', (86.62, 16.10), 180), ('E', (87.21, 15.50), 90)])}
+for tag, (dt, chairs) in DINING.items():
+    G = f'CFG_Dining_{tag}'
+    cyl(f'Dining{tag}_Top', (dt.x, dt.y, 0.735), 0.40, 0.03, M['tabletop'], G, segs=72, bevel=0.006)
+    cyl(f'Dining{tag}_Column', (dt.x, dt.y, 0.37), 0.035, 0.70, M['black'], G, segs=24)
+    cyl(f'Dining{tag}_Foot', (dt.x, dt.y, 0.012), 0.22, 0.024, M['black'], G, segs=48, r2=0.20, bevel=0.004)
+    for side, c, ang in chairs:
+        chair(f'Chair{tag}_{side}', c, math.radians(ang), G)
 
 # Wall radiator (Thermeco style) on the north wall next to the sofa
 radiator_y('Radiator_Living', 87.03, 87.25, 18.01, 0.15, 0.95, -1, 'CFG_Radiator_Std')
@@ -283,25 +287,29 @@ for i in range(6):
 
 # ================================================================ CATALOGUE DETAILS
 # Bar lamps over the dining table (one CFG per catalogue lamp)
-lx, ly = 86.57, 15.50
-def cord(name, z, parent): tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
-cord('Solin_Cord', 1.62, 'CFG_Lamp_Solin')
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
-bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
-o = finish(bm, 'Solin_Shade', M['black'], 'CFG_Lamp_Solin'); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
-cyl('Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], 'CFG_Lamp_Solin', segs=40)
-cyl('Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], 'CFG_Lamp_Solin', segs=20)
-cord('Mark_Cord', 1.70, 'CFG_Lamp_Markslojd')
-cyl('Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], 'CFG_Lamp_Markslojd', segs=40, r2=0.03)
-cyl('Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], 'CFG_Lamp_Markslojd', segs=24)
-for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
-    g = f'CFG_Lamp_{nm}'
-    box(f'{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
-    for k in (-0.3, 0.0, 0.3):
-        tube(f'{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
-        cyl(f'{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
-        cyl(f'{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
+def bar_lamps_at(tag, lx, ly):
+    """The four catalogue bar lamps over dining layout `tag`; each sits under its lamp's CFG group."""
+    L = lambda nm: group(f'CFG_Din{tag}_{nm}', f'CFG_Lamp_{nm}').name
+    def cord(name, z, parent): tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
+    g = L('Solin'); cord(f'{tag}Solin_Cord', 1.62, g)
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
+    bmesh.ops.translate(bm, vec=(lx, ly, 1.45), verts=bm.verts)
+    o = finish(bm, f'{tag}Solin_Shade', M['black'], g); sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.004
+    cyl(f'{tag}Solin_Inner', (lx, ly, 1.448), 0.165, 0.004, M['gold'], g, segs=40)
+    cyl(f'{tag}Solin_Bulb', (lx, ly, 1.47), 0.03, 0.03, M['led'], g, segs=20)
+    g = L('Markslojd'); cord(f'{tag}Mark_Cord', 1.70, g)
+    cyl(f'{tag}Mark_Shade', (lx, ly, 1.58), 0.11, 0.24, M['lampA'], g, segs=40, r2=0.03)
+    cyl(f'{tag}Mark_Bulb', (lx, ly, 1.47), 0.06, 0.01, M['led'], g, segs=24)
+    for nm, mm in (('SpotsBlack', M['black']), ('SpotsWhite', M['white'])):
+        g = L(nm)
+        box(f'{tag}{nm}_Rail', (lx - 0.45, ly - 0.015, CEIL - 0.03), (lx + 0.45, ly + 0.015, CEIL - 0.002), mm, g, bevel=0.004)
+        for k in (-0.3, 0.0, 0.3):
+            tube(f'{tag}{nm}_Arm{k}', [(lx + k, ly, CEIL - 0.03), (lx + k, ly, CEIL - 0.08)], 0.008, mm, g)
+            cyl(f'{tag}{nm}_Head{k}', (lx + k, ly, CEIL - 0.13), 0.035, 0.11, mm, g, segs=24)
+            cyl(f'{tag}{nm}_LED{k}', (lx + k, ly, CEIL - 0.186), 0.028, 0.003, M['led'], g, segs=20)
+for tag, (dt, _) in DINING.items():
+    bar_lamps_at(tag, dt.x, dt.y)
 
 # Vector Premium Model E doors: three horizontal grooves on both faces of the bathroom door
 for side, yy in (('S', 16.546), ('N', 16.694)):

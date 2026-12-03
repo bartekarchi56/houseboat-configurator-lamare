@@ -186,9 +186,8 @@ def knob(name, c, out, parent):
     ax = 'X' if out[0] else 'Y'
     cyl(name + '_cap', c + o * 0.026, 0.014, 0.014, M['handle'], parent, axis=ax, segs=24, bevel=0.003)
 
-def chair(name, c, facing):
+def chair(name, c, facing, g='INT_Living'):
     """Upholstered shell chair on four black legs. facing = direction it looks (radians)."""
-    g = 'INT_Living'
     cx, cy = c; R = Matrix.Rotation(facing, 4, 'Z')
     def T(x, y, z): v = R @ Vector((x, y, z)); return (cx + v.x, cy + v.y, v.z)
     bm = bmesh.new()
@@ -530,41 +529,87 @@ def solar_panels(x0, y0, y1, z, cols, groups, parent_prefix='CFG_Solar'):
             for yy in (ys + 0.25, ys + rows * (H + gap) - 0.27):
                 box(f'Solar_{ci}_Rail{yy:.2f}', (xa, yy, z), (xa + W, yy + 0.04, z + 0.04), M['solarframe'], g, bevel=0.003)
 
+def _loft(name, sections, material, parent, P, cap_top=True):
+    """Rounded-rectangle sections lofted into a closed body. sections: (z, cu, du, dv, r) with
+    cu = centre offset towards the helmsman, du = depth, dv = width, r = corner radius."""
+    bm = bmesh.new(); rings = []
+    for z, cu, du, dv, r in sections:
+        ring = []
+        for qu, qv, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for k in range(7):
+                a = math.radians(a0 + k * 15)
+                ring.append(bm.verts.new(P(cu + qu * (du / 2 - r) + r * math.cos(a), qv * (dv / 2 - r) + r * math.sin(a), z)))
+        rings.append(ring)
+    n = len(rings[0])
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(n): bm.faces.new((r0[i], r0[(i + 1) % n], r1[(i + 1) % n], r1[i]))
+    bm.faces.new(list(reversed(rings[0])))
+    if cap_top: bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(bm, name, material, parent)
+
 def steering_console(x, y, z, facing, parent='CFG_Console'):
-    """Helm console: pedestal, sloped dash with screen, steering wheel and throttle.
-    facing: +1 = the helmsman stands at +x looking towards -x (the bow)."""
+    """Helm pedestal as fitted by La Mare: tall moulded white column on a base plate, wheel on
+    the front face (5 steel spokes, black rim, chrome hub), engine display panel and switches,
+    service hatch below the wheel, camera monitor on a stalk on top and the throttle box on
+    the right side. facing: +1 = the helmsman stands at +x looking towards -x (the bow)."""
     R = Matrix.Rotation(0 if facing > 0 else math.pi, 4, 'Z')
-    def P(dx, dy, dz): v = R @ Vector((dx, dy, dz)); return (x + v.x, y + v.y, z + v.z)
-    def B(name, a, b, mat, bevel=0.012):
+    def P(du, dv, dz): w = R @ Vector((du, dv, dz)); return (x + w.x, y + w.y, z + w.z)
+    def V(du, dv, dz): return Vector(P(du, dv, dz))
+    def B(name, a, b, mat, bevel=0.004):
         pa, pb = P(*a), P(*b)
         box(name, tuple(min(pa[i], pb[i]) for i in range(3)), tuple(max(pa[i], pb[i]) for i in range(3)), mat, parent, bevel=bevel)
-    B('Console_Body', (-0.22, -0.30, 0.0), (0.22, 0.30, 0.92), M['console'], 0.03)
-    B('Console_Plinth', (-0.20, -0.28, 0.0), (0.20, 0.28, 0.06), M['rubber'], 0.01)
-    # sloped dash: a slab tilted towards the helmsman
+    grey = mat('INT_Grey_Plastic', '#8c8f93', 0.6)
+    # base plate and column: slim lower part, wider head (front face at u = 0.20)
+    _loft('Console_Base', [(0.0, 0.0, 0.34, 0.30, 0.04), (0.025, 0.0, 0.34, 0.30, 0.04)], M['console'], parent, P)
+    _loft('Console_Body', [(0.025, 0.0, 0.26, 0.24, 0.05), (0.50, 0.0, 0.27, 0.26, 0.05), (0.60, 0.02, 0.34, 0.40, 0.06),
+                           (0.97, 0.02, 0.36, 0.42, 0.06), (1.00, 0.02, 0.33, 0.39, 0.05)], M['console'], parent, P)
+    for k, dv in enumerate((-0.10, 0.10)):
+        cyl(f'Console_Bolt{k}', P(0.15, dv, 0.027), 0.008, 0.006, M['steel'], parent, segs=12)
+    # service hatch on the lower front face
+    B('Console_Hatch', (0.130, -0.09, 0.14), (0.137, 0.09, 0.44), M['console'], 0.006)
+    B('Console_HatchGrip', (0.137, -0.03, 0.39), (0.140, 0.03, 0.41), grey, 0.002)
+    # engine display panel (upper left), switch and 12 V socket (upper right)
+    B('Console_Display', (0.200, -0.17, 0.80), (0.208, -0.02, 0.91), grey, 0.008)
+    B('Console_Switch', (0.200, 0.10, 0.80), (0.212, 0.13, 0.85), M['black'], 0.003)
+    a, b = V(0.2, 0.12, 0.90), V(0.215, 0.12, 0.90); tube('Console_Socket', [a, b], 0.016, M['black'], parent)
+    # wheel: hub on the face, axis tilted 25° up towards the helmsman
+    t = math.radians(25)
+    axis = (V(math.cos(t), 0, math.sin(t)) - V(0, 0, 0)).normalized()
+    face = V(0.20, 0.0, 0.68); hub = face + axis * 0.10
+    tube('Wheel_Boss', [face - axis * 0.005, face + axis * 0.035], 0.055, M['black'], parent)
+    tube('Wheel_Hub', [face + axis * 0.035, hub + axis * 0.012], 0.042, M['steel'], parent)
+    tube('Wheel_Cap', [hub + axis * 0.012, hub + axis * 0.016], 0.030, M['black'], parent)
+    up = Vector((0, 0, 1)); u = axis.cross(up).normalized(); v = axis.cross(u).normalized()
+    RIM = 0.19
+    ring = [hub + (u * math.cos(q) + v * math.sin(q)) * RIM for q in [2 * math.pi * k / 64 for k in range(65)]]
+    tube('Wheel_Rim', ring, 0.017, M['wheel'], parent, segs=16)
+    for k in range(5):
+        q = 2 * math.pi * k / 5 + math.pi / 2
+        d = u * math.cos(q) + v * math.sin(q)
+        tube(f'Wheel_Spoke{k}', [hub + d * 0.035, hub + d * 0.13], 0.006, M['steel'], parent)
+        tube(f'Wheel_Grip{k}', [hub + d * 0.13, hub + d * (RIM - 0.012)], 0.010, M['wheel'], parent)
+    # camera monitor on a stalk on top
+    cyl('Monitor_Foot', P(0.05, 0.0, 1.005), 0.05, 0.01, M['black'], parent, segs=24)
+    tube('Monitor_Stalk', [V(0.05, 0.0, 1.0), V(0.05, 0.0, 1.06)], 0.012, M['black'], parent)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-    bmesh.ops.scale(bm, vec=(0.40, 0.58, 0.05), verts=bm.verts)
-    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-28), 3, 'Y'))
-    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=P(0.02, 0, 0.98), verts=bm.verts)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.01, segments=2, affect='EDGES', clamp_overlap=True)
-    finish(bm, 'Console_Dash', M['console'], parent)
+    bmesh.ops.scale(bm, vec=(0.025, 0.25, 0.16), verts=bm.verts)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-12), 3, 'Y'))
+    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=P(0.05, 0.0, 1.14), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.006, segments=2, affect='EDGES', clamp_overlap=True)
+    finish(bm, 'Monitor_Body', M['black'], parent)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-    bmesh.ops.scale(bm, vec=(0.22, 0.30, 0.006), verts=bm.verts)
-    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-28), 3, 'Y'))
-    bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=P(0.0, -0.08, 1.012), verts=bm.verts)
-    finish(bm, 'Console_Screen', M['screen'], parent, smooth=False)
-    # steering wheel on a tilted shaft
-    hub = Vector(P(0.20, 0.12, 1.02)); axis = (R @ Vector((math.cos(math.radians(28)), 0, math.sin(math.radians(28))))).normalized()
-    tube('Console_Shaft', [Vector(P(0.12, 0.12, 0.98)), hub], 0.012, M['black'], parent)
-    u = axis.cross(Vector((0, 0, 1))).normalized(); v = axis.cross(u).normalized()
-    ring = [hub + (u * math.cos(t) + v * math.sin(t)) * 0.17 for t in [2 * math.pi * k / 48 for k in range(49)]]
-    tube('Wheel_Rim', ring, 0.013, M['wheel'], parent)
-    for k in range(3):
-        t = 2 * math.pi * k / 3 + math.pi / 2
-        tube(f'Wheel_Spoke{k}', [hub, hub + (u * math.cos(t) + v * math.sin(t)) * 0.165], 0.008, M['wheel'], parent)
-    cyl('Wheel_Hub', tuple(hub), 0.03, 0.03, M['wheel'], parent, segs=24)
-    # throttle lever
-    tube('Throttle', [Vector(P(0.05, -0.22, 1.0)), Vector(P(0.12, -0.22, 1.14))], 0.007, M['steel'], parent)
-    cyl('Throttle_Knob', P(0.125, -0.22, 1.15), 0.018, 0.03, M['black'], parent, segs=16)
+    bmesh.ops.scale(bm, vec=(0.002, 0.215, 0.115), verts=bm.verts)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-12), 3, 'Y'))
+    bmesh.ops.transform(bm, matrix=R, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=V(0.05, 0.0, 1.15) + (V(math.cos(math.radians(12)), 0, math.sin(math.radians(12))) - V(0, 0, 0)) * 0.0135, verts=bm.verts)
+    finish(bm, 'Monitor_Screen', M['screen'], parent, smooth=False)
+    # throttle box on the right side (helmsman's right = +v) with the lever and grip
+    B('Throttle_Box', (0.04, 0.21, 0.62), (0.17, 0.30, 0.86), M['black'], 0.02)
+    B('Throttle_Plate', (0.06, 0.205, 0.64), (0.15, 0.212, 0.84), grey, 0.004)
+    tube('Throttle_Lever', [V(0.10, 0.27, 0.86), V(0.10, 0.27, 0.93), V(0.08, 0.30, 0.96)], 0.014, M['black'], parent)
+    tube('Throttle_Grip', [V(0.08, 0.27, 0.96), V(0.08, 0.42, 0.96)], 0.022, M['black'], parent)
+    tube('Throttle_Trim', [V(0.12, 0.30, 0.80), V(0.12, 0.31, 0.80)], 0.012, mat('INT_Red', '#c8321f', 0.5), parent)
 
 def helm_positions(terrace, inside):
     """Steering console on the bow terrace (CFG_Console_Out) or inside next to the front doors
