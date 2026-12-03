@@ -164,17 +164,17 @@ const model = {
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:floating',
-      options: [
-        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
-        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
-      ],
-    },
-    {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:floating',
       options: [
         { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
         { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
+      ],
+    },
+    {
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:floating',
+      options: [
+        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
+        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:floating', siteModel: SITE, items: {

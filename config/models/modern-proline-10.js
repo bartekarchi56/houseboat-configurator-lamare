@@ -241,19 +241,19 @@ const model = {
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:victron|electric',
-      desc: 'Aluminium frame design, with a floating package.',
-      options: [
-        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
-        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
-      ],
-    },
-    {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:victron|electric',
       options: [
         // the dining set (and its bar lamp) moves aside when the helm stands inside
         { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
         { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
+      ],
+    },
+    {
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:victron|electric',
+      desc: 'Aluminium frame design, with a floating package.',
+      options: [
+        { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
+        { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:victron|electric', siteModel: SITE, items: {
