@@ -34,6 +34,7 @@ const cad = (p, t) => {
 const KIT = {
   sink: { inside: true, pos: [1.29, 2.42, -0.94], target: [1.41, 1.87, -1.74] },
   lamp: { inside: true, pos: [1.04, 2.52, -0.86], target: [2.69, 2.77, 0.44] },
+  bath: { inside: true, pos: [-0.35, 2.55, 0.6], target: [0.0, 1.95, 1.85] },     // basin and tap
   radiator: cad([86.1, 16.9, 1.3], [87.29, 17.45, 0.8]),
   oil: cad([86.0, 16.6, 1.35], [87.29, 17.95, 0.45]),
   sockets: cad([86.5, 16.7, 1.1], [87.29, 17.2, 0.6]),
@@ -153,10 +154,10 @@ const model = {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', camera: 'bathroom', siteModel: SITE, roughness: 0.3 }),
-    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', siteModel: SITE,
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE,
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
-    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: 'bathroom', siteModel: SITE }),
     catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: DOOR, siteModel: SITE, items: {
       'vector-premium-model-e': { show: [] }, 'vector-premium-model-e-z-bulajem': { show: ['CFG_Porthole'] },

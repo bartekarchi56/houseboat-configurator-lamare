@@ -34,6 +34,7 @@ const cad = (p, t) => {
 const KIT = {
   sink: { inside: true, pos: [-0.09, 2.42, -1.3], target: [0.03, 1.87, -2.1] },
   lamp: { inside: true, pos: [2.17, 2.47, -1.24], target: [3.82, 2.82, 0.01] },
+  bath: { inside: true, pos: [-3.45, 2.65, 1.2], target: [-2.7, 1.95, 1.55] },   // basin, tap and WC
   sockets: cad([153.65, 15.95, 1.35], [153.25, 14.9, 1.05]),
   ceiling: cad([151.4, 17.2, 1.45], [149.9, 17.2, 2.0]),
   skirt: cad([150.6, 17.2, 0.95], [149.6, 19.8, 0.05]),
@@ -157,11 +158,11 @@ const model = {
     catalogGroup(CAT, 'bar', { type: 'variant', camera: KIT.lamp, siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
-    catalogGroup(CAT, 'bathwall', { type: 'variant', siteModel: SITE }),
-    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', siteModel: SITE,
+    catalogGroup(CAT, 'bathwall', { type: 'variant', camera: KIT.bath, siteModel: SITE }),
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE,
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
-    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
     catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', siteModel: SITE }),
     catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: KIT.sockets, siteModel: SITE, items: {
