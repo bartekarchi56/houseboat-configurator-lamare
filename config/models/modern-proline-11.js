@@ -174,10 +174,9 @@ const model = {
     },
     {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
-      desc: 'Where the helm stands (shown with a floating package or the steering console pack).',
       options: [
-        { id: 'terrace', name: 'Front terrace (outside)', price: 0, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside, next to the front doors', price: 0, show: ['CFG_Console_In'] },
+        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {
