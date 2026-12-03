@@ -375,14 +375,41 @@ def plisse(name, a, b, wall, axis, inward, z0, z1, parent):
         (b, wall + inward * 0.02 + 0.015, z1 + 0.03) if axis == 'X' else (wall + inward * 0.02 + 0.015, b, z1 + 0.03), M['black'], parent)
 
 
-def plate(name, x, y, z, facing, n=1):
-    w = 0.085 * n; d = 0.012
-    if facing in ('+y', '-y'):
-        y0 = y if facing == '+y' else y - d
-        box(name, (x - w / 2, y0, z - 0.0425), (x + w / 2, y0 + d, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
-    else:
-        x0 = x if facing == '+x' else x - d
-        box(name, (x0, y - w / 2, z - 0.0425), (x0 + d, y + w / 2, z + 0.0425), M['socket'], 'INT_Electric', bevel=0.004)
+SOCKET_HOLE = mat('INT_Socket_Recess', '#1b1c1e', 0.6)
+SOCKET_PIN = mat('INT_Socket_Contact', '#b8bbbe', 0.3, 1.0)
+SOCKET_PINHOLE = mat('INT_Socket_Pinhole', '#070708', 0.8)
+
+def plate(name, x, y, z, facing, n=1, kind=None):
+    """Wall socket / light switch, n gangs side by side on one frame (85 mm modules).
+    kind: 'socket' or 'switch' (default from the name). The frame and the rockers use
+    MAT_Socket (colour chosen in the configurator); recess, pin holes and contacts are fixed."""
+    kind = kind or ('switch' if 'Switch' in name else 'socket')
+    out = {'+y': (0, 1), '-y': (0, -1), '+x': (1, 0), '-x': (-1, 0)}[facing]
+    along = (-out[1], out[0])
+    ax = 'Y' if out[0] == 0 else 'X'
+    def P(u, v, h):   # local: u along the wall, v out of the wall, h height offset
+        return (x + along[0] * u + out[0] * v, y + along[1] * u + out[1] * v, z + h)
+    def B(nm, u0, u1, v0, v1, h0, h1, m, bev):
+        a, b = P(u0, v0, h0), P(u1, v1, h1)
+        box(nm, tuple(min(a[i], b[i]) for i in range(3)), tuple(max(a[i], b[i]) for i in range(3)), m, 'INT_Electric', bevel=bev)
+    def C(nm, u, v, h, r, t, m, segs=32, bev=0.0):
+        cyl(nm, P(u, v + t / 2, h), r, t, m, 'INT_Electric', axis=ax, segs=segs, bevel=bev)
+    W = 0.085 * n
+    # frame: thin back plate and a slightly smaller raised face, softly rounded
+    B(name + '_Back', -W / 2, W / 2, 0.0, 0.006, -0.0425, 0.0425, M['socket'], 0.0025)
+    B(name + '_Face', -W / 2 + 0.002, W / 2 - 0.002, 0.004, 0.009, -0.0405, 0.0405, M['socket'], 0.003)
+    for g in range(n):
+        u = -W / 2 + 0.0425 + g * 0.085
+        if kind == 'socket':
+            C(f'{name}_Rim{g}', u, 0.009, 0, 0.0225, 0.0015, M['socket'], 48, 0.0006)        # raised ring round the recess
+            C(f'{name}_Recess{g}', u, 0.0098, 0, 0.0195, 0.0012, SOCKET_HOLE, 48)            # dark socket well
+            for e in (-1, 1):
+                C(f'{name}_Pin{g}{e}', u + e * 0.0095, 0.0105, 0, 0.0028, 0.0010, SOCKET_PINHOLE, 16)   # pin holes
+                B(f'{name}_Earth{g}{e}', u - 0.004, u + 0.004, 0.0100, 0.0112, e * 0.0165 - 0.0015, e * 0.0165 + 0.0015, SOCKET_PIN, 0.0003)
+        else:
+            B(f'{name}_Gap{g}', u - 0.0295, u + 0.0295, 0.0085, 0.0095, -0.0295, 0.0295, SOCKET_HOLE, 0.001)   # shadow line
+            B(f'{name}_Rocker{g}', u - 0.0285, u + 0.0285, 0.009, 0.0125, -0.0285, 0.0285, M['socket'], 0.0025)
+            B(f'{name}_Tick{g}', u - 0.006, u + 0.006, 0.0124, 0.0129, 0.021, 0.0222, SOCKET_HOLE, 0.0002)    # small mark on the rocker
 
 def skirt_x(name, x0, x1, y, inward):
     ya, yb = sorted((y, y + inward * 0.012))

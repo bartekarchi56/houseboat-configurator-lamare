@@ -66,7 +66,7 @@ for i in range(6):
 plate('Switch_Bath', 88.25, 17.138, 1.05, '-y')
 plate('Socket_Sofa', 87.29, 17.20, 0.30, '-x', 2)
 plate('Socket_Kitchen', 87.15, 14.872, 1.10, '+y', 2)
-plate('Switch_Bed', 88.232, 16.45, 1.05, '+x')
+plate('Switch_Bed', 88.232, 16.20, 1.05, '+x')        # beside the bedroom door, handle side
 plate('Socket_Bed', 88.232, 14.95, 0.45, '+x')
 
 # ---------------------------------------------------------------- skirting, roof, terrace
