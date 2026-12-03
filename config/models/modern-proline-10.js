@@ -252,8 +252,8 @@ const model = {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
       options: [
         // the dining set (and its bar lamp) moves aside when the helm stands inside
-        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
-        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
+        { id: 'terrace', name: 'Outside', price: 0, requires: ['boat:consolep,package:victron|electric'], show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
+        { id: 'inside',  name: 'Inside', price: 0, requires: ['boat:consolep,package:victron|electric'], show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {

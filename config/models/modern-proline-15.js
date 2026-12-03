@@ -173,8 +173,8 @@ const model = {
     {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
       options: [
-        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
+        { id: 'terrace', name: 'Outside', price: 0, requires: ['boat:consolep,package:floating'], show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside', price: 0, requires: ['boat:consolep,package:floating'], show: ['CFG_Console_In'] },
       ],
     },
     catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {
@@ -189,6 +189,7 @@ const model = {
         { id: 'opendeck', code: '8', name: 'Engine construction with opening terrace', price: 1400 },
         { id: 'woodline', code: '9', name: 'Added wood line around the houseboat', price: 1400 },
         { id: 'navsys', code: '10',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
+        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'] },
         { id: 'box', code: '11',      name: 'Box in float (400 l)',         price: 850 },
       ],
     },

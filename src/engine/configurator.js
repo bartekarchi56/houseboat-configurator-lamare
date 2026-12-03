@@ -21,6 +21,10 @@ export class Configurator {
     const v = this.state.get(groupId);
     return v instanceof Set ? v.has(optionId) : v === optionId;
   }
+  /* Selected and its requirements met (e.g. console position only counts with a console) */
+  isActive(groupId, optionId) {
+    return this.isSelected(groupId, optionId) && (this.option(groupId, optionId)?.requires ?? []).every((ref) => this.#met(ref));
+  }
   selectedOptions(groupId) {
     const g = this.groups.get(groupId), v = this.state.get(groupId);
     return g.options.filter((o) => (v instanceof Set ? v.has(o.id) : v === o.id));
@@ -38,24 +42,25 @@ export class Configurator {
       const set = this.state.get(groupId);
       if (set.has(optionId)) { set.delete(optionId); turnedOn = false; } else set.add(optionId);
     } else {
-      if (this.state.get(groupId) === optionId) return [];
+      // re-selecting still adds what the option needs (it may be selected but not active yet)
+      if (this.state.get(groupId) === optionId && this.isActive(groupId, optionId)) return [];
       this.state.set(groupId, optionId);
     }
 
     if (turnedOn) {
       for (const ref of opt.requires ?? []) {
         if (!this.#met(ref)) {
-          const [rg, alts] = ref.split(':');
-          const ro = alts.split('|')[0];          // pick the first alternative
+          const [rg, alts] = ref.split(',')[0].split(':');
+          const ro = alts.split('|')[0];          // pick the first alternative (of the first group)
           this.#set(rg, ro, true);
-          notes.push(`${this.option(rg, ro).name} added — needed for ${opt.name}`);
+          notes.push(`${this.option(rg, ro).name} added: needed for ${opt.name}`);
         }
       }
       for (const ref of opt.excludes ?? []) {
         const [rg, ro] = ref.split(':');
         if (this.isSelected(rg, ro)) {
           this.#set(rg, ro, false);
-          notes.push(`${this.option(rg, ro).name} removed — not available with ${opt.name}`);
+          notes.push(`${this.option(rg, ro).name} removed: not available with ${opt.name}`);
         }
       }
     }
@@ -64,13 +69,16 @@ export class Configurator {
     return notes;
   }
 
-  /* "group:opt" or "group:optA|optB" (any of the alternatives) */
+  /* "group:opt", "group:optA|optB" (any of the alternatives) or
+     "groupA:opt,groupB:optB|optC" (any of them, across groups) */
   #met(ref) {
-    const [g, alts] = ref.split(':');
-    return alts.split('|').some((o) => this.isSelected(g, o));
+    return ref.split(',').some((part) => {
+      const [g, alts] = part.split(':');
+      return alts.split('|').some((o) => this.isSelected(g, o));
+    });
   }
   #label(ref) {
-    const [g, alts] = ref.split(':');
+    const [g, alts] = ref.split(',')[0].split(':');
     const ids = alts.split('|');
     return ids.length > 1 ? this.groups.get(g).title : this.option(g, ids[0]).name;
   }
@@ -92,14 +100,17 @@ export class Configurator {
         if (!missing) continue;
         if (g.type === 'extras') {
           this.state.get(g.id).delete(o.id);
-          notes.push(`${o.name} removed — requires ${this.#label(missing)}`);
+          notes.push(`${o.name} removed: requires ${this.#label(missing)}`);
           changed = true;
         } else {
           // Single choice: fall back to the first option whose requirements are met
           const ok = g.options.find((x) => (x.requires ?? []).every((ref) => this.#met(ref)));
           if (ok && ok.id !== o.id) {
             this.state.set(g.id, ok.id);
-            notes.push(`${g.title}: back to ${ok.name} — ${o.name} requires ${this.#label(missing)}`);
+            notes.push(`${g.title}: back to ${ok.name}: ${o.name} requires ${this.#label(missing)}`);
+            changed = true;
+          } else if (!ok && o.id !== g.options[0].id) {
+            this.state.set(g.id, g.options[0].id);   // nothing available: rest on the first option, inactive
             changed = true;
           }
         }
@@ -119,7 +130,7 @@ export class Configurator {
     for (const g of this.model.groups) {
       const sel = this.selectedOptions(g.id);
       if (g.type === 'extras') sel.forEach((o) => out.push({ group: g.title, name: o.name, price: o.price || 0 }));
-      else out.push({ group: g.title, name: sel[0].name, price: sel[0].price || 0 });
+      else if (this.isActive(g.id, sel[0].id)) out.push({ group: g.title, name: sel[0].name, price: sel[0].price || 0 });
     }
     return out;
   }

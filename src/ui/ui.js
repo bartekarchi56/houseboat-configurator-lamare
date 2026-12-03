@@ -147,12 +147,13 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
     for (const g of model.groups) {
       const sel = cfg.selectedOptions(g.id);
       panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
-        const on = cfg.isSelected(g.id, b.dataset.o);
+        const on = g.type === 'extras' ? cfg.isSelected(g.id, b.dataset.o) : cfg.isActive(g.id, b.dataset.o);
         if (g.type === 'extras') b.setAttribute('aria-pressed', String(on));
         else { b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
       });
       const v = panelBody.querySelector(`[data-value="${g.id}"]`);
       if (g.type === 'extras') v.textContent = sel.length ? `${sel.length} selected` : 'None';
+      else if (!cfg.isActive(g.id, sel[0].id)) v.textContent = 'None';
       else v.textContent = `${sel[0].name}${sel[0].price ? ' · ' + delta(sel[0].price, brand) : ''}`;
     }
   }
