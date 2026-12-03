@@ -165,14 +165,22 @@ const model = {
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: VIEW.stern,
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow',
       desc: 'With a floating package.',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
         { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: VIEW.stern, siteModel: SITE, items: {
+    {
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow',
+      desc: 'Where the helm stands (shown with a floating package or the steering console pack).',
+      options: [
+        { id: 'terrace', name: 'Front terrace (outside)', price: 0, show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside, next to the front doors', price: 0, show: ['CFG_Console_In'] },
+      ],
+    },
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,

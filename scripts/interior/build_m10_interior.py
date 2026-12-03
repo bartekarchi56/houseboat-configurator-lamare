@@ -73,13 +73,13 @@ for p in ro.data.polygons:
         uvl.data[li].uv = ((v.x - 85.42) / 1.56, (v.y - 16.15) / 1.15)
 
 # Dining: round table + two upholstered chairs (near the south window)
-dt = Vector((86.02, 15.50))
+dt = Vector((86.57, 15.50))   # 55 cm in from the bow glass: room for the inside helm
 cyl('Dining_Top', (dt.x, dt.y, 0.735), 0.40, 0.03, M['tabletop'], P, segs=72, bevel=0.006)
 cyl('Dining_Column', (dt.x, dt.y, 0.37), 0.035, 0.70, M['black'], P, segs=24)
 cyl('Dining_Foot', (dt.x, dt.y, 0.012), 0.22, 0.024, M['black'], P, segs=48, r2=0.20, bevel=0.004)
 
-chair('Chair_W', (85.43, 15.50), math.radians(-90))   # west of the table, facing east
-chair('Chair_E', (86.61, 15.50), math.radians(90))    # east of the table, facing west (opposite Chair_W)
+chair('Chair_W', (85.98, 15.50), math.radians(-90))   # west of the table, facing east
+chair('Chair_E', (87.16, 15.50), math.radians(90))    # east of the table, facing west (opposite Chair_W)
 
 # Wall radiator (Thermeco style) on the north wall next to the sofa
 radiator_y('Radiator_Living', 87.03, 87.25, 18.01, 0.15, 0.95, -1, 'CFG_Radiator_Std')
@@ -283,7 +283,7 @@ for i in range(6):
 
 # ================================================================ CATALOGUE DETAILS
 # Bar lamps over the dining table (one CFG per catalogue lamp)
-lx, ly = 86.02, 15.50
+lx, ly = 86.57, 15.50
 def cord(name, z, parent): tube(name, [(lx, ly, CEIL), (lx, ly, z)], 0.003, M['black'], parent); cyl(name + '_Rose', (lx, ly, CEIL - 0.01), 0.04, 0.02, M['lampA'], parent, segs=24)
 cord('Solin_Cord', 1.62, 'CFG_Lamp_Solin')
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=0.17)
@@ -326,6 +326,6 @@ print('skirting pieces', skirting_from_segments(os.path.join(HERE, 'data', 'm10_
 solar_panels(85.08, 14.66, 18.23, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
 solar_panels(85.08, 14.66, 18.23, 2.51, 5, [('CFG_Solar_X', 4, 4)])
 # Steering console on the stern terrace, north corner (outboard in the middle, stairs south)
-steering_console(92.45, 17.85, 0.0, +1)
+helm_positions((83.75, 15.25), (85.40, 15.18))   # bow terrace, south side / inside the front doors, south corner
 
 export(OUT)

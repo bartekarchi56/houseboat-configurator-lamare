@@ -73,6 +73,6 @@ plate('Socket_Bed', 88.232, 14.95, 0.45, '+x')
 print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm11_walls_z003.json'), (84.30, 91.70, 14.80, 19.02), r'^(Tynk|Beton)'))
 solar_panels(84.17, 14.65, 19.07, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
 solar_panels(84.17, 14.65, 19.07, 2.51, 5, [('CFG_Solar_X', 4, 4)])
-steering_console(92.45, 15.05, 0.0, +1)       # south stern corner (roof stairs are on the north side)
+helm_positions((82.75, 15.30), (84.65, 15.25))   # bow terrace, south side / inside the front doors, south corner
 
 export(OUT)

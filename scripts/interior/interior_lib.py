@@ -531,8 +531,8 @@ def solar_panels(x0, y0, y1, z, cols, groups, parent_prefix='CFG_Solar'):
                 box(f'Solar_{ci}_Rail{yy:.2f}', (xa, yy, z), (xa + W, yy + 0.04, z + 0.04), M['solarframe'], g, bevel=0.003)
 
 def steering_console(x, y, z, facing, parent='CFG_Console'):
-    """Helm console on the stern terrace: pedestal, sloped dash with screen, steering wheel
-    and throttle. facing: +1 = the helmsman stands at +x looking towards -x (the bow)."""
+    """Helm console: pedestal, sloped dash with screen, steering wheel and throttle.
+    facing: +1 = the helmsman stands at +x looking towards -x (the bow)."""
     R = Matrix.Rotation(0 if facing > 0 else math.pi, 4, 'Z')
     def P(dx, dy, dz): v = R @ Vector((dx, dy, dz)); return (x + v.x, y + v.y, z + v.z)
     def B(name, a, b, mat, bevel=0.012):
@@ -565,6 +565,14 @@ def steering_console(x, y, z, facing, parent='CFG_Console'):
     # throttle lever
     tube('Throttle', [Vector(P(0.05, -0.22, 1.0)), Vector(P(0.12, -0.22, 1.14))], 0.007, M['steel'], parent)
     cyl('Throttle_Knob', P(0.125, -0.22, 1.15), 0.018, 0.03, M['black'], parent, segs=16)
+
+def helm_positions(terrace, inside):
+    """Steering console on the bow terrace (CFG_Console_Out) or inside next to the front doors
+    (CFG_Console_In). Both sit under CFG_Console, so the package / console pack shows the
+    console and the position choice picks where: visible only when both are on."""
+    group('CFG_Console_Out', 'CFG_Console'); group('CFG_Console_In', 'CFG_Console')
+    steering_console(*terrace, 0.0, +1, parent='CFG_Console_Out')
+    steering_console(*inside, 0.0, +1, parent='CFG_Console_In')
 
 def skirting_from_segments(json_path, bounds, mat_regex, h=0.06, t=0.012, parent='INT_Skirting', min_len=0.04, obj_regex=r'^420-K'):
     """Skirting along every wall face found at floor level (segments from b_slice.py at z ≈ 0.03).
