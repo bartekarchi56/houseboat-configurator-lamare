@@ -10,7 +10,7 @@
 import m10 from './modern-proline-10.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
-import { catalogGroup, applySitePrices } from '../catalog-helpers.js';
+import { catalogGroup, applySitePrices, orderByRoom, venetianGroup } from '../catalog-helpers.js';
 
 const SITE = 'modern-11-proline';          // this model's id on lamare.pl (prices, catalogue)
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
@@ -45,6 +45,7 @@ const KIT = {
   ceiling: cad([86.8, 16.9, 1.45], [85.3, 16.9, 2.1]),
   skirt: cad([86.0, 16.4, 0.95], [87.29, 16.9, 0.05]),
   curtains: cad([86.5, 16.9, 1.6], [84.7, 15.3, 1.5]),
+  venetian: cad([85.75, 17.05, 1.2], [85.2, 18.95, 1.75]),   // the north living-room window, clear of the bar lamps
 };
 const VIEW = { elevation: m10View('elevation'), terrace: m10View('terrace'), floats: m10View('floats'), stern: m10View('package'), roof: m10View('roofterrace') };
 const TERRACE = 'roofterrace:stairs|straight';
@@ -177,6 +178,7 @@ const model = {
     catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: KIT.curtains, siteModel: SITE, roughness: 0.95, items: {
       'szare': { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }),
     catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: KIT.curtains, siteModel: SITE, roughness: 0.9 }),
+    venetianGroup(KIT.venetian),
 
     /* ---------------- Drive (items 3 – 8) ---------------- */
     {
@@ -300,7 +302,8 @@ const model = {
       options: [
         { id: 'curtains', code: '41',  name: 'Curtains for all windows and doors, grey', price: 1500, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: KIT.curtains },
         { id: 'curtfront', code: '42', name: 'Curtain for front doors, grey',   price: 600, show: ['CFG_Curtains_Bow'], camera: KIT.curtains },
-        { id: 'plisse', code: '43',    name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: KIT.curtains },
+        { id: 'plisse', code: '43',    name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: KIT.curtains, excludes: ['shade:venetian'] },
+        { id: 'venetian', name: 'Wooden venetian blinds 50 mm for side windows', priceLabel: 'On request', show: ['CFG_Venetian'], camera: KIT.venetian, excludes: ['shade:plisse'] },
         { id: 'blinds', code: '44',    name: 'External blinds for side windows, wall switch', price: 2600 },
         { id: 'netdoor', code: '45',   name: 'Mosquito net on front and back doors', price: 2200 },
         { id: 'netwin', code: '46',    name: 'Mosquito nets for windows, 2 pcs', price: 1100 },
@@ -315,9 +318,10 @@ const model = {
 };
 
 const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'bar',
-  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
+  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step = INTERIOR.has(g.id) ? 'interior' : 'exterior';
+orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
 applySitePrices(model, PRICES.models[SITE]);

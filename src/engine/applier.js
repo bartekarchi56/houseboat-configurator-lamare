@@ -101,9 +101,9 @@ export function createApplier(root, model, stage) {
     }
     for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
     /* Linked materials: an option may also set materials, e.g. a handle model that
-       shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }] */
+       shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }].
+       A colour choice can carry them too (venetian blind slats → their tapes and cords). */
     for (const g of model.groups) {
-      if (g.type === 'material') continue;
       for (const o of cfg.selectedOptions(g.id)) {
         for (const x of o.materials ?? []) for (const m of materials.get(normName(x.target)) ?? []) applyMaterial(m, x, instant);
       }

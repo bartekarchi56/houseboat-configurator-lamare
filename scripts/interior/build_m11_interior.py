@@ -34,15 +34,20 @@ box('TV_Screen', (87.252, 17.668, 1.038), (87.256, 18.592, 1.562), M['screen'], 
 # curtains (bow glass + side windows) and plissé blinds
 curtain('Curtain_BowS', 15.02, 15.37, 84.50, 'Y', 'CFG_Curtains_Bow')
 curtain('Curtain_BowN', 18.36, 18.71, 84.50, 'Y', 'CFG_Curtains_Bow')
-box('Curtain_TrackBow', (84.47, 14.95, 2.385), (84.52, 18.80, 2.405), M['black'], 'CFG_Curtains_Bow')
+curtain_track('Curtain_TrackBow', 14.95, 18.80, 84.495, 'Y', 2.385, 'CFG_Curtains_Bow')
 curtain('Curtain_SideS', 85.62, 85.94, 14.84, 'X', 'CFG_Curtains_Side')
 curtain('Curtain_SideN', 85.62, 85.94, 18.89, 'X', 'CFG_Curtains_Side')
-box('Curtain_TrackS', (84.45, 14.81, 2.385), (85.97, 14.86, 2.405), M['black'], 'CFG_Curtains_Side')
-box('Curtain_TrackN', (84.45, 18.86, 2.385), (85.97, 18.91, 2.405), M['black'], 'CFG_Curtains_Side')
+curtain_track('Curtain_TrackS', 84.45, 85.97, 14.835, 'X', 2.385, 'CFG_Curtains_Side')
+curtain_track('Curtain_TrackN', 84.45, 85.97, 18.885, 'X', 2.385, 'CFG_Curtains_Side')
 plisse('Plisse_LivingS', 84.45, 85.92, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
 plisse('Plisse_LivingN', 84.45, 85.92, 18.955, 'X', -1, 1.55, 2.35, 'CFG_Plisse')
 plisse('Plisse_Bed', 88.47, 89.15, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
 plisse('Plisse_BedE', 90.35, 90.66, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
+# wooden venetian blinds (option) on the same windows
+venetian('Venetian_LivingS', 84.45, 85.92, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian', cords='left')
+venetian('Venetian_LivingN', 84.45, 85.92, 18.955, 'X', -1, 2.395, 1.25, 'CFG_Venetian', cords='left')
+venetian('Venetian_Bed', 88.47, 89.15, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian')
+venetian('Venetian_BedE', 90.35, 90.66, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian')
 
 # ---------------------------------------------------------------- bedroom (south-east, bed head on the west wall)
 for nm, y in (('A', 15.05), ('B', 16.05)):

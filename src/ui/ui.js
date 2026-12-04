@@ -56,8 +56,16 @@ export function segmented(container, items, current, onPick, label) {
 /* ---------- Option panel ---------- */
 export function renderPanel(panelBody, cfg, brand, handlers) {
   const model = cfg.model;
+  let lastRoom = null; const firstOfStep = new Set();
   panelBody.innerHTML = model.groups.map((g) => {
     let inner = '';
+    // Room name once above the first group of each room (interior)
+    let roomHead = '';
+    if (g.room && g.room !== lastRoom) {
+      const first = !firstOfStep.has(g.step); firstOfStep.add(g.step);
+      roomHead = `<h2 class="room-head${first ? ' room-first' : ''}"${g.step ? ` data-step="${esc(g.step)}"` : ''}>${esc(g.room)}</h2>`;
+    }
+    lastRoom = g.room ?? lastRoom;
     if (g.type === 'variant' && g.display === 'swatches') {
       // Variant shown as round picture icons: o.icon = image URL, o.none = crossed circle
       inner = `<div class="swatches" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
@@ -95,7 +103,7 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
         <div class="options more" id="more-${g.id}" hidden>${rest.map(extra).join('')}</div>
         <button type="button" class="btn btn-glass more-btn" data-action="more" data-target="more-${g.id}" aria-expanded="false" aria-controls="more-${g.id}">Show all ${g.options.length}</button>` : '');
     }
-    return `<section class="group" aria-labelledby="g-${g.id}"${g.step ? ` data-step="${esc(g.step)}"` : ''}>
+    return `${roomHead}<section class="group" aria-labelledby="g-${g.id}"${g.step ? ` data-step="${esc(g.step)}"` : ''}>
       <div class="group-head"><h3 class="group-title" id="g-${g.id}">${esc(g.title)}</h3><span class="group-value" data-value="${g.id}"></span></div>
       <p class="group-needs" data-needs="${g.id}" hidden></p>
       ${g.desc ? `<p class="group-desc">${esc(g.desc)}</p>` : ''}

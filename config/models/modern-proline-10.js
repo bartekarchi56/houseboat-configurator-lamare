@@ -12,7 +12,7 @@
 
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
-import { catalogGroup, applySitePrices } from '../catalog-helpers.js';
+import { catalogGroup, applySitePrices, orderByRoom, venetianGroup } from '../catalog-helpers.js';
 
 const NONE = { map: 'none' };
 const SITE = 'modern-10-proline';
@@ -61,6 +61,7 @@ const KIT = {
   ceiling: cad([87.4, 16.4, 1.45], [85.9, 16.4, 2.1]),
   skirt: cad([86.2, 16.0, 0.95], [87.27, 16.5, 0.05]),
   curtains: cad([87.0, 16.4, 1.6], [85.4, 15.1, 1.5]),
+  venetian: cad([86.5, 16.2, 1.2], [85.95, 18.1, 1.75]),   // the north living-room window, clear of the bar lamps
 };
 const VIEW = {
   elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },
@@ -246,6 +247,7 @@ const model = {
     catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: KIT.curtains, siteModel: SITE, roughness: 0.95, items: {
       'szare': { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }),
     catalogGroup(CAT, 'blinds', { target: 'MAT_Plisse', camera: KIT.curtains, siteModel: SITE, roughness: 0.9 }),
+    venetianGroup(KIT.venetian),
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
       desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
@@ -436,7 +438,8 @@ const model = {
       options: [
         { id: 'curtains', code: '37', name: 'Curtains for all windows and doors, grey', price: 1500, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: KIT.curtains },
         { id: 'curtfront', code: '38',name: 'Curtain for front doors, grey',   price: 600, show: ['CFG_Curtains_Bow'], camera: KIT.curtains },
-        { id: 'plisse', code: '39',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: KIT.curtains },
+        { id: 'plisse', code: '39',   name: 'Plissés for side windows, windows and back door', price: 2000, show: ['CFG_Plisse'], camera: KIT.curtains, excludes: ['shade:venetian'] },
+        { id: 'venetian', name: 'Wooden venetian blinds 50 mm for side windows', priceLabel: 'On request', show: ['CFG_Venetian'], camera: KIT.venetian, excludes: ['shade:plisse'] },
         { id: 'blindw', code: '40',   name: 'External blinds for side windows, wall switch', price: 2600, excludes: ['shade:blindr'] },
         { id: 'blindr', code: 't1.95',   name: 'External blinds for side windows, remote control', price: 3000, excludes: ['shade:blindw'] },
         { id: 'netdoor', code: '41',  name: 'Mosquito net on front and back doors', price: 2200 },
@@ -469,9 +472,10 @@ model.steps = [
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
 const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'bar',
-  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds',
+  'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'blinds', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+orderByRoom(model);
 
 // Wooden elevation (order form, not in the catalogue) after the catalogue panel colours
 model.groups.find((g) => g.id === 'elevation').options.push({ id: 'wood', code: 't1.6',  name: 'Wooden elevation',      price: 1200, color: '#ffffff', metalness: 0, textures: TEX.woodBoards });

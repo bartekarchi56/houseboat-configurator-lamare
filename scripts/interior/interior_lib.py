@@ -369,22 +369,160 @@ def bunk(name, x0, x1, y0, y1, ladder_x, ladder_side, parent):
         box(f'{name}_LadderStep{k}', (ladder_x - 0.17, ly - 0.03 if ladder_side < 0 else ly, zz), (ladder_x + 0.17, ly if ladder_side < 0 else ly + 0.03, zz + 0.03), M['bunk'], parent, bevel=0.004)
 
 
-def curtain(name, a, b, x_or_y, axis, parent, folds=None):
-    """Gathered curtain hanging from the ceiling track between a and b along `axis` ('Y' = along y)."""
-    n = folds or max(6, int(abs(b - a) / 0.03))
-    bm = bmesh.new(); rows = []
-    for zi, z in enumerate((0.02, CEIL - 0.04)):
+def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015):
+    """Wave-fold curtain drawn open: a stack hanging from the ceiling track between a and b
+    along `axis` ('Y' = along y), at x_or_y. Even S-waves held by carriers at the top, each fold
+    a little different and flaring slightly towards the weighted hem, as heavy fabric hangs."""
+    top = CEIL - 0.04 if top is None else top
+    rnd = random.Random(name)
+    width = abs(b - a); lo, hi = min(a, b), max(a, b)
+    nw = folds or max(3, round(width / 0.062))          # waves in the stack
+    per = 14                                             # vertices per wave (smooth folds)
+    n = nw * per
+    amp = [0.040 * rnd.uniform(0.85, 1.15) for _ in range(nw)]
+    ph = [rnd.uniform(-0.25, 0.25) for _ in range(nw)]
+    rows = 30
+    bm = bmesh.new(); grid = []
+    for r in range(rows + 1):
+        t = r / rows                                     # 0 = hem, 1 = heading
+        z = hem + (top - hem) * t
+        flare = 1.0 + 0.12 * (1 - t) ** 1.6              # folds open up towards the hem
         row = []
         for i in range(n + 1):
-            t = a + (b - a) * i / n
-            off = 0.035 * math.sin(i * math.pi / 2)
-            row.append(bm.verts.new((x_or_y + off, t, z) if axis == 'Y' else (t, x_or_y + off, z)))
-        rows.append(row)
-    for i in range(n): bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
-    o = finish(bm, name, M['curtain'], parent)
-    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.004
-    sub = o.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+            w = min(i // per, nw - 1); f = (i - w * per) / per if i < n else 1.0
+            ang = 2 * math.pi * (f + (ph[w] * (1 - t) if i < n and i > 0 else 0))
+            depth = amp[w] * flare * (0.5 - 0.5 * math.cos(ang)) * (1.0 if 0 < i < n else 0.6)
+            # heading: crisp regular waves; lower down a soft random sway
+            sway = 0.006 * math.sin(t * 5.0 + w * 1.7) * (1 - t)
+            u = lo + width * i / n
+            u = (lo + hi) / 2 + (u - (lo + hi) / 2) * (1.0 + 0.05 * (1 - t))
+            v = depth + sway
+            row.append(bm.verts.new((x_or_y + v, u, z) if axis == 'Y' else (u, x_or_y + v, z)))
+        grid.append(row)
+    for r in range(rows):
+        for i in range(n): bm.faces.new((grid[r][i], grid[r][i + 1], grid[r + 1][i + 1], grid[r + 1][i]))
+    o = finish(bm, name, M['curtain'], parent, smooth=True)
+    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.003; sol.offset = 0
+    # Carriers on the track at every wave (small runners between the heading and the track)
+    for w in range(nw + 1):
+        u = lo + width * w / nw
+        c = (x_or_y + 0.001, u, top + 0.008) if axis == 'Y' else (u, x_or_y + 0.001, top + 0.008)
+        cyl(f'{name}_Carrier{w}', c, 0.005, 0.018, M['black'], parent, segs=12)
+    # Weighted hem: a slightly thicker band along the bottom
     return o
+
+
+def curtain_track(name, a, b, x_or_y, axis, z, parent):
+    """Ceiling track: slim profile with end stops."""
+    lo, hi = min(a, b), max(a, b)
+    if axis == 'Y':
+        box(f'{name}', (x_or_y - 0.012, lo, z), (x_or_y + 0.012, hi, z + 0.02), M['black'], parent, bevel=0.002)
+        box(f'{name}_Slot', (x_or_y - 0.003, lo + 0.01, z - 0.0005), (x_or_y + 0.003, hi - 0.01, z + 0.002), M['rubber'], parent, bevel=0.0)
+        for k, u in enumerate((lo - 0.008, hi)):
+            box(f'{name}_End{k}', (x_or_y - 0.014, u, z - 0.002), (x_or_y + 0.014, u + 0.008, z + 0.02), M['black'], parent, bevel=0.002)
+    else:
+        box(f'{name}', (lo, x_or_y - 0.012, z), (hi, x_or_y + 0.012, z + 0.02), M['black'], parent, bevel=0.002)
+        box(f'{name}_Slot', (lo + 0.01, x_or_y - 0.003, z - 0.0005), (hi - 0.01, x_or_y + 0.003, z + 0.002), M['rubber'], parent, bevel=0.0)
+        for k, u in enumerate((lo - 0.008, hi)):
+            box(f'{name}_End{k}', (u, x_or_y - 0.014, z - 0.002), (u + 0.008, x_or_y + 0.014, z + 0.02), M['black'], parent, bevel=0.002)
+
+
+# ---------------------------------------------------------------- wooden venetian blinds
+M['venetian'] = mat('MAT_Venetian', '#17171a', 0.55)            # slats, head rail, cornice, bottom rail
+M['vtape'] = mat('MAT_Venetian_Tape', '#141416', 0.92)          # ladder tapes, cords, tassels
+
+def _prism(bm, prof, u0, u1, P):
+    """Closed profile [(v, z)] extruded along the wall from u0 to u1, with end caps."""
+    A = [bm.verts.new(P(u0, v, z)) for v, z in prof]; B = [bm.verts.new(P(u1, v, z)) for v, z in prof]
+    n = len(prof)
+    for k in range(n): bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]))
+    bm.faces.new(A[::-1]); bm.faces.new(B)
+
+def _slat_profile(w, t, crown, tilt, vc, zc):
+    """Crowned wooden slat section with rounded edges, tilted (front edge down) by `tilt` degrees."""
+    r = t / 2; pts = []
+    for k in range(9):                                   # top face, back to front
+        s = -w / 2 + r + (w - 2 * r) * k / 8
+        pts.append((s, r + crown * (1 - (2 * s / w) ** 2)))
+    for k in range(1, 4):                                # rounded front edge
+        a = math.pi / 2 - math.pi * k / 4
+        pts.append((w / 2 - r + r * math.cos(a), r * math.sin(a)))
+    for k in range(9):                                   # bottom face, front to back
+        s = w / 2 - r - (w - 2 * r) * k / 8
+        pts.append((s, -r + crown * (1 - (2 * s / w) ** 2)))
+    for k in range(1, 4):                                # rounded back edge
+        a = -math.pi / 2 - math.pi * k / 4
+        pts.append((-w / 2 + r + r * math.cos(a), r * math.sin(a)))
+    ca, sa = math.cos(math.radians(-tilt)), math.sin(math.radians(-tilt))
+    return [(vc + v * ca - z * sa, zc + v * sa + z * ca) for v, z in pts]
+
+def venetian(name, a, b, wall, axis, inward, z_top, z_bottom, parent, tilt=14, overlap=0.04, cords='right'):
+    """Wooden venetian blind, 50 mm slats on 38 mm ladder tapes (as the client's photo):
+    head rail behind a rounded cornice, lowered to z_bottom, slats tilted half open,
+    lift and tilt cords with tassels on one side. Face-fixed on the wall over the window
+    from a to b (along `axis`, wall at `wall`, room side = `inward`)."""
+    P = (lambda u, v, z: (u, wall + inward * v, z)) if axis == 'X' else (lambda u, v, z: (wall + inward * v, u, z))
+    u0, u1 = min(a, b) - overlap, max(a, b) + overlap
+    W = u1 - u0
+    sw, st, vc = 0.050, 0.0028, 0.050                   # slat width, thickness, centre from the wall
+    pitch = 0.044
+    zr = z_top - 0.072                                   # under the head rail
+    # Cornice (rounded valance) over the head rail, full width plus returns
+    bm = bmesh.new(); R = 0.036
+    prof = [(0.012, z_top), (0.072, z_top)]
+    prof += [(0.072 + R * 0.62 * math.cos(math.radians(a_)), z_top - R + R * math.sin(math.radians(a_))) for a_ in range(80, -91, -17)]
+    prof += [(0.068, z_top - 2 * R), (0.012, z_top - 2 * R)]
+    _prism(bm, prof, u0 - 0.012, u1 + 0.012, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    finish(bm, f'{name}_Cornice', M['venetian'], parent, smooth=True)
+    # Head rail inside (dark steel channel), visible from below
+    bm = bmesh.new(); _prism(bm, [(0.018, z_top - 0.02), (0.07, z_top - 0.02), (0.07, z_top - 0.07), (0.018, z_top - 0.07)], u0 + 0.01, u1 - 0.01, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_HeadRail', M['black'], parent, smooth=False)
+    # Slats
+    bm = bmesh.new(); k = 0; z = zr - 0.03
+    while z > z_bottom + 0.03:
+        _slat_profile_pts = _slat_profile(sw, st, 0.0016, tilt, vc, z)
+        _prism(bm, _slat_profile_pts, u0, u1, P); z -= pitch; k += 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    finish(bm, f'{name}_Slats', M['venetian'], parent, smooth=True)
+    # Bottom rail: a deeper slat, level
+    bm = bmesh.new(); _prism(bm, _slat_profile(sw + 0.002, 0.011, 0.001, 0, vc, z_bottom + 0.0055), u0, u1, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_BottomRail', M['venetian'], parent, smooth=True)
+    # Ladder tapes (front and back strips, 38 mm), lift cords between them
+    nt = max(2, math.ceil((W - 0.2) / 0.6) + 1)
+    us = [u0 + 0.11 + (W - 0.22) * i / (nt - 1) for i in range(nt)]
+    half = sw / 2 * math.cos(math.radians(tilt))
+    bm = bmesh.new()
+    for i, u in enumerate(us):
+        for side in (-1, 1):
+            v = vc + side * (half + 0.0012)
+            _prism(bm, [(v - 0.0004, z_bottom - 0.004), (v + 0.0004, z_bottom - 0.004), (v + 0.0004, z_top - 0.068), (v - 0.0004, z_top - 0.068)],
+                   u - 0.019, u + 0.019, P)
+        # cross rungs under every slat
+        zz = zr - 0.03
+        while zz > z_bottom + 0.03:
+            dz = -half * math.tan(math.radians(tilt))
+            _prism(bm, [(vc - half, zz - 0.0035 - dz), (vc + half, zz - 0.0035 + dz), (vc + half, zz - 0.0045 + dz), (vc - half, zz - 0.0045 - dz)],
+                   u - 0.006, u - 0.004, P)
+            _prism(bm, [(vc - half, zz - 0.0035 - dz), (vc + half, zz - 0.0035 + dz), (vc + half, zz - 0.0045 + dz), (vc - half, zz - 0.0045 - dz)],
+                   u + 0.004, u + 0.006, P)
+            zz -= pitch
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    finish(bm, f'{name}_Tapes', M['vtape'], parent, smooth=False)
+    for i, u in enumerate(us):
+        cyl(f'{name}_Lift{i}', P(u, vc, (z_top - 0.07 + z_bottom) / 2), 0.0009, z_top - 0.07 - z_bottom, M['vtape'], parent, segs=6)
+    # Cords and tassels on one side: lift cord (two strands, one tassel) and the tilt cord pair
+    uc = u1 - 0.035 if cords == 'right' else u0 + 0.035
+    du = -1 if cords == 'right' else 1
+    zc = z_top - 0.07
+    for j, (off, vv, drop) in enumerate(((0.0, 0.092, 0.98), (0.006 * du, 0.092, 0.98), (0.03 * du, 0.088, 0.72), (0.038 * du, 0.088, 0.80))):
+        zb = max(zc - drop, 0.35)
+        x, y, _ = P(uc + off, vv, 0)
+        cyl(f'{name}_Cord{j}', (x, y, (zc + zb) / 2), 0.0011, zc - zb, M['vtape'], parent, segs=6)
+        if j == 1: continue                              # the two lift strands share one tassel
+        xo, yo, _ = P(uc + off - (0.003 * du if j == 0 else 0), vv, 0)
+        lathe(f'{name}_Tassel{j}', (xo, yo), [(0.0001, zb + 0.006), (0.0028, zb + 0.004), (0.0058, zb - 0.012), (0.0062, zb - 0.04),
+                                             (0.0050, zb - 0.056), (0.0001, zb - 0.058)], M['vtape'], parent, segs=16)
 
 
 def plisse(name, a, b, wall, axis, inward, z0, z1, parent):

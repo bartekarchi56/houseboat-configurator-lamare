@@ -54,8 +54,9 @@ replaced without redoing the names.
 | MAT_Sofa, MAT_Chair, MAT_Bunk | living room and bunk beds |
 | MAT_Bath_Fitting, MAT_Bath_Tiles | bathroom set and wall tiles |
 | MAT_Curtain, MAT_Plisse, MAT_Design_Wall | textiles and design walls |
+| MAT_Venetian, MAT_Venetian_Tape | wooden venetian blinds: slats and cornice; ladder tapes and cords |
 | CFG_Handle_Gola / _Bar / _Knob | kitchen handle styles |
-| CFG_Curtains_Bow / _Side, CFG_Plisse, CFG_TV, CFG_Microwave | options |
+| CFG_Curtains_Bow / _Side, CFG_Plisse, CFG_Venetian, CFG_TV, CFG_Microwave | options |
 | CFG_Porthole, CFG_Night_Lights, CFG_Design_Wall, CFG_Oil_Heaters | options |
 
 ## Preview

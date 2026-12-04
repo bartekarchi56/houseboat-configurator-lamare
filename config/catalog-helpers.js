@@ -53,3 +53,44 @@ export function applySitePrices(model, sitePrices) {
   if (missing.length) console.warn('[prices] not in the website price list:', missing.join(', '));
   return model;
 }
+
+/* Interior groups in the order of the rooms, so the list does not jump between the living room,
+   the bathroom and back. Each interior group gets `room` (the panel shows the room name once
+   above its first group); groups not listed keep their place at the end of the interior. */
+export const ROOMS = [
+  ['Living room', ['bar', 'radiator', 'shade', 'curtains', 'blinds', 'venetian', 'media']],
+  ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'kitchen']],
+  ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],
+  ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'living', 'service']],
+];
+export function orderByRoom(model) {
+  const rank = new Map(), room = new Map();
+  ROOMS.forEach(([name, ids], r) => ids.forEach((id, i) => { rank.set(id, r * 100 + i); room.set(id, name); }));
+  const inside = model.groups.filter((g) => g.step === 'interior');
+  inside.forEach((g, i) => { g.room ??= room.get(g.id); g._rank = rank.get(g.id) ?? 1e4 + i; });
+  inside.sort((a, b) => a._rank - b._rank);
+  let k = 0;
+  model.groups = model.groups.map((g) => (g.step === 'interior' ? inside[k++] : g));
+}
+
+/* Wooden venetian blinds (50 mm slats on ladder tapes, rounded cornice, cords with tassels):
+   the slat finish, shown once the blinds are chosen in "Curtains, blinds & nets".
+   The tapes and cords follow the slat colour. */
+const T = 'assets/textures/';
+const tape = (color) => [{ target: 'MAT_Venetian_Tape', color, roughness: 0.92, metalness: 0, map: 'none' }];
+export function venetianGroup(camera) {
+  return {
+    id: 'venetian', title: 'Venetian blinds finish', type: 'material', target: 'MAT_Venetian', camera,
+    when: 'shade:venetian',
+    desc: 'Wooden slats 50 mm on 38 mm ladder tapes, with a rounded cornice and cord control.',
+    options: [
+      { id: 'black',  name: 'Black wood',   price: 0, color: '#1b1b1e', roughness: 0.5, metalness: 0, map: 'none', materials: tape('#151517') },
+      { id: 'white',  name: 'White wood',   price: 0, color: '#f0efea', roughness: 0.45, metalness: 0, map: 'none', materials: tape('#e9e8e2') },
+      { id: 'grey',   name: 'Grey wood',    price: 0, color: '#77797b', roughness: 0.5, metalness: 0, map: 'none', materials: tape('#6d6f71') },
+      { id: 'oak',    name: 'Natural oak',  price: 0, color: '#f1e9df', roughness: 0.55, metalness: 0,
+        textures: { color: T + 'synthetic_wood_light_color.jpg', normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 0.9, rotation: 90, normalScale: 0.4 }, materials: tape('#cbb595') },
+      { id: 'walnut', name: 'Walnut',       price: 0, color: '#c9ae94', roughness: 0.55, metalness: 0,
+        textures: { color: T + 'walnut_veneer_02_color.jpg', normal: T + 'walnut_veneer_02_normal.jpg', rough: T + 'walnut_veneer_02_rough.jpg', size: 0.9, rotation: 90, normalScale: 0.4 }, materials: tape('#4a372a') },
+    ],
+  };
+}

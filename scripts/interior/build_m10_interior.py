@@ -248,11 +248,11 @@ C = 'CFG_Curtains'
 CB, CS = 'CFG_Curtains_Bow', 'CFG_Curtains_Side'
 curtain('Curtain_BowS', 14.90, 15.25, 85.25, 'Y', CB)
 curtain('Curtain_BowN', 17.62, 17.98, 85.25, 'Y', CB)
-box('Curtain_TrackBow', (85.22, 14.88, 2.385), (85.27, 18.0, 2.405), M['black'], CB)
+curtain_track('Curtain_TrackBow', 14.88, 18.0, 85.245, 'Y', 2.385, CB)
 curtain('Curtain_SideS', 86.40, 86.72, 14.96, 'X', CS)
 curtain('Curtain_SideN', 86.40, 86.72, 17.93, 'X', CS)
-box('Curtain_TrackS', (85.20, 14.93, 2.385), (86.75, 14.98, 2.405), M['black'], CS)
-box('Curtain_TrackN', (85.20, 17.91, 2.385), (86.75, 17.96, 2.405), M['black'], CS)
+curtain_track('Curtain_TrackS', 85.20, 86.75, 14.955, 'X', 2.385, CS)
+curtain_track('Curtain_TrackN', 85.20, 86.75, 17.935, 'X', 2.385, CS)
 
 # Plissé blinds (option): side windows of the living room and the bunk-room windows, half lowered
 PL = 'CFG_Plisse'
@@ -260,6 +260,13 @@ plisse('Plisse_LivingS', 85.20, 86.68, 14.775, 'X', +1, 1.55, 2.35, PL)
 plisse('Plisse_LivingN', 85.20, 86.68, 18.105, 'X', -1, 1.55, 2.35, PL)
 plisse('Plisse_BunkN', 90.02, 90.35, 18.105, 'X', -1, 1.55, 2.35, PL)
 plisse('Plisse_BunkS', 90.02, 90.35, 14.775, 'X', +1, 1.55, 2.35, PL)
+
+# Wooden venetian blinds (option): same windows, 50 mm slats on ladder tapes, lowered and half open
+VB = 'CFG_Venetian'
+venetian('Venetian_LivingS', 85.20, 86.68, 14.775, 'X', +1, 2.395, 1.25, VB, cords='left')
+venetian('Venetian_LivingN', 85.20, 86.68, 18.105, 'X', -1, 2.395, 1.25, VB, cords='left')
+venetian('Venetian_BunkN', 90.02, 90.35, 18.105, 'X', -1, 2.395, 1.25, VB)
+venetian('Venetian_BunkS', 90.02, 90.35, 14.775, 'X', +1, 2.395, 1.25, VB)
 
 # Smart TV 42" (option) on the living-room side of the bathroom wall, facing the sofa
 TVc = Vector((87.268, 17.30, 1.30))
