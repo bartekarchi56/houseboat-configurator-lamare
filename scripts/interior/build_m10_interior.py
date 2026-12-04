@@ -174,20 +174,21 @@ WCC = 'CFG_WC_Cinderella'
 box('WCC_Body', (wx - 0.20, by1 - 0.60, 0.0), (wx + 0.20, by1 - 0.01, 0.52), M['ceramic'], WCC, bevel=0.04, segs=4)
 rounded_rect_slab('WCC_Seat', wx, by1 - 0.33, 0.52, 0.36, 0.44, 0.03, 0.14, M['black'], WCC)
 box('WCC_Panel', (wx - 0.12, by1 - 0.605, 0.40), (wx + 0.12, by1 - 0.595, 0.47), M['screen'], WCC, bevel=0.003)
-# Vanity: black steel open frame 50 x 50 with La Mare logo plate, white basin on top, round mirror
-vy0, vy1 = 16.86, 17.36
-VX = bx0 + 0.45
+# Vanity: compact black steel open frame 40 x 32 with La Mare logo plate, white basin on top,
+# round mirror; kept 27 cm clear of the door so the door can open
+vy0, vy1 = 16.96, 17.36
+VX = bx0 + 0.32
 for yy in (vy0 + 0.012, vy1 - 0.012):
     tube(f'Vanity_FrameF{yy}', [(VX, yy, 0.0), (VX, yy, 0.80)], 0.012, M['black'], B)
     tube(f'Vanity_FrameB{yy}', [(bx0 + 0.015, yy, 0.30), (VX, yy, 0.30)], 0.012, M['black'], B)
     tube(f'Vanity_FrameT{yy}', [(bx0 + 0.015, yy, 0.80), (VX, yy, 0.80)], 0.012, M['black'], B)
 box('Vanity_Shelf', (bx0 + 0.01, vy0 + 0.02, 0.29), (VX, vy1 - 0.02, 0.31), M['black'], B, bevel=0.003)
 box('Vanity_Logo', (VX - 0.002, (vy0 + vy1) / 2 - 0.08, 0.74), (VX + 0.004, (vy0 + vy1) / 2 + 0.08, 0.78), M['bathfit'], B, bevel=0.001)
-rounded_rect_slab('Basin', bx0 + 0.24, (vy0 + vy1) / 2, 0.80, 0.46, 0.50, 0.12, 0.03, M['ceramic'], B)
-rounded_rect_slab('Basin_Bowl', bx0 + 0.25, (vy0 + vy1) / 2, 0.885, 0.36, 0.40, 0.036, 0.05, mat('INT_Basin_In', '#e9e9e7', 0.15), B)
-tube('Basin_Tap', [(bx0 + 0.04, (vy0 + vy1) / 2, 0.92), (bx0 + 0.04, (vy0 + vy1) / 2, 1.14), (bx0 + 0.19, (vy0 + vy1) / 2, 1.14), (bx0 + 0.19, (vy0 + vy1) / 2, 1.09)], 0.011, M['bathfit'], B)
-cyl('Mirror', (bx0 + 0.012, (vy0 + vy1) / 2, 1.55), 0.27, 0.012, M['mirror'], B, axis='X', segs=64)
-cyl('Mirror_Rim', (bx0 + 0.009, (vy0 + vy1) / 2, 1.55), 0.285, 0.012, M['black'], B, axis='X', segs=64)
+rounded_rect_slab('Basin', bx0 + 0.17, (vy0 + vy1) / 2, 0.80, 0.33, 0.40, 0.12, 0.03, M['ceramic'], B)
+rounded_rect_slab('Basin_Bowl', bx0 + 0.18, (vy0 + vy1) / 2, 0.885, 0.24, 0.30, 0.036, 0.05, mat('INT_Basin_In', '#e9e9e7', 0.15), B)
+tube('Basin_Tap', [(bx0 + 0.04, (vy0 + vy1) / 2, 0.92), (bx0 + 0.04, (vy0 + vy1) / 2, 1.14), (bx0 + 0.15, (vy0 + vy1) / 2, 1.14), (bx0 + 0.15, (vy0 + vy1) / 2, 1.09)], 0.011, M['bathfit'], B)
+cyl('Mirror', (bx0 + 0.012, (vy0 + vy1) / 2, 1.55), 0.22, 0.012, M['mirror'], B, axis='X', segs=64)
+cyl('Mirror_Rim', (bx0 + 0.009, (vy0 + vy1) / 2, 1.55), 0.235, 0.012, M['black'], B, axis='X', segs=64)
 # Towel ladder heater on the east wall, by the door
 for k, yy in enumerate((16.74, 17.12)):
     tube(f'Towel_Rail{k}', [(bx1 - 0.04, yy, 0.25), (bx1 - 0.04, yy, 1.55)], 0.013, M['bathfit'], B)
@@ -291,10 +292,6 @@ for i in range(6):
 for tag, (dt, _) in DINING.items():
     bar_lamps(dt.x, dt.y, tag, lambda nm, tag=tag: group(f'CFG_Din{tag}_{nm}', f'CFG_Lamp_{nm}').name)
 
-# Vector Premium Model E doors: three horizontal grooves on both faces of the bathroom door
-for side, yy in (('S', 16.546), ('N', 16.694)):
-    for z in (0.52, 1.02, 1.86):
-        box(f'DoorGroove_{side}{z}', (87.52, yy - 0.002, z), (88.09, yy + 0.002, z + 0.006), M['rubber'], 'INT_Doors')
 
 # Sockets and switches (anthracite or white)
 plate('Switch_Bath', 88.30, 16.569, 1.05, '-y')          # outside the bathroom door
