@@ -369,7 +369,7 @@ def bunk(name, x0, x1, y0, y1, ladder_x, ladder_side, parent):
         box(f'{name}_LadderStep{k}', (ladder_x - 0.17, ly - 0.03 if ladder_side < 0 else ly, zz), (ladder_x + 0.17, ly if ladder_side < 0 else ly + 0.03, zz + 0.03), M['bunk'], parent, bevel=0.004)
 
 
-def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015):
+def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015, rings=None):
     """Wave-fold curtain drawn open: a stack hanging from the ceiling track between a and b
     along `axis` ('Y' = along y), at x_or_y. Even S-waves held by carriers at the top, each fold
     a little different and flaring slightly towards the weighted hem, as heavy fabric hangs."""
@@ -406,6 +406,13 @@ def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015):
     # Carriers on the track at every wave (small runners between the heading and the track)
     for w in range(nw + 1):
         u = lo + width * w / nw
+        if rings:   # rings round a rod (line, z) with a small hook down to the heading
+            line, rz = rings
+            c = (line, u, rz) if axis == 'Y' else (u, line, rz)
+            ring = cyl(f'{name}_Ring{w}', c, 0.016, 0.006, M['steel'], parent, axis=axis, segs=20)
+            h = (x_or_y + 0.001, u, (top + rz - 0.016) / 2) if axis == 'Y' else (u, x_or_y + 0.001, (top + rz - 0.016) / 2)
+            cyl(f'{name}_Hook{w}', h, 0.0015, max(rz - 0.016 - top, 0.004), M['steel'], parent, segs=8)
+            continue
         c = (x_or_y + 0.001, u, top + 0.008) if axis == 'Y' else (u, x_or_y + 0.001, top + 0.008)
         cyl(f'{name}_Carrier{w}', c, 0.005, 0.018, M['black'], parent, segs=12)
     # Weighted hem: a slightly thicker band along the bottom
@@ -426,6 +433,33 @@ def curtain_track(name, a, b, x_or_y, axis, z, parent):
         for k, u in enumerate((lo - 0.008, hi)):
             box(f'{name}_End{k}', (u, x_or_y - 0.014, z - 0.002), (u + 0.008, x_or_y + 0.014, z + 0.02), M['black'], parent, bevel=0.002)
 
+
+def window_curtains(name, a, b, wall, axis, inward, parent, rod_z=None, out=0.11):
+    """Curtains on a stainless-steel rod fixed to the wall above a side window (a..b along
+    `axis`, wall at `wall`, room side `inward`): a stack drawn open at each side of the
+    window, rings on the rod, wall brackets and end finials."""
+    rod_z = (CEIL - 0.07) if rod_z is None else rod_z
+    lo, hi = min(a, b), max(a, b); W = hi - lo
+    stack = 0.28 if W > 0.8 else 0.15
+    inset = 0.03 if W > 0.8 else -0.09                  # wide windows: stacks over the frame edge
+    spans = [(lo + inset, lo + inset + stack), (hi - inset - stack, hi - inset)]
+    line = wall + inward * out                           # rod axis, out from the wall
+    P = (lambda u, v, z: (u, wall + inward * v, z)) if axis == 'X' else (lambda u, v, z: (wall + inward * v, u, z))
+    r0, r1 = spans[0][0] - 0.06, spans[1][1] + 0.06
+    # rod and finials
+    L = r1 - r0
+    cyl(f'{name}_Rod', P((r0 + r1) / 2, out, rod_z), 0.0095, L, M['steel'], parent, axis=axis, segs=20)
+    for k, u in enumerate((r0, r1)):
+        cyl(f'{name}_Finial{k}', P(u + (-0.012 if k == 0 else 0.012), out, rod_z), 0.013, 0.024, M['steel'], parent, axis=axis, segs=20, bevel=0.004)
+    # wall brackets: a round plate on the wall and an arm out to the rod
+    for k, u in enumerate((r0 + 0.04, (r0 + r1) / 2, r1 - 0.04) if L > 1.2 else (r0 + 0.04, r1 - 0.04)):
+        x, y, z = P(u, 0.004, rod_z)
+        cyl(f'{name}_Plate{k}', (x, y, z), 0.022, 0.008, M['steel'], parent, axis='Y' if axis == 'X' else 'X', segs=20, bevel=0.002)
+        x, y, z = P(u, out / 2, rod_z)
+        cyl(f'{name}_Arm{k}', (x, y, z), 0.006, out, M['steel'], parent, axis='Y' if axis == 'X' else 'X', segs=12)
+    # the curtains: their wave line centred on the rod, hanging from rings
+    for k, (u0, u1) in enumerate(spans):
+        curtain(f'{name}_C{k}', u0, u1, line - 0.02, axis, parent, top=rod_z - 0.04, rings=(line, rod_z))
 
 # ---------------------------------------------------------------- wooden venetian blinds
 M['venetian'] = mat('MAT_Venetian', '#17171a', 0.55)            # slats, head rail, cornice, bottom rail

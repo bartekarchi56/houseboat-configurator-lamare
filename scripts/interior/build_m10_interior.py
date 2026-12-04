@@ -249,10 +249,11 @@ CB, CS = 'CFG_Curtains_Bow', 'CFG_Curtains_Side'
 curtain('Curtain_BowS', 14.90, 15.25, 85.25, 'Y', CB)
 curtain('Curtain_BowN', 17.62, 17.98, 85.25, 'Y', CB)
 curtain_track('Curtain_TrackBow', 14.88, 18.0, 85.245, 'Y', 2.385, CB)
-curtain('Curtain_SideS', 86.40, 86.72, 14.96, 'X', CS)
-curtain('Curtain_SideN', 86.40, 86.72, 17.93, 'X', CS)
-curtain_track('Curtain_TrackS', 85.20, 86.75, 14.955, 'X', 2.385, CS)
-curtain_track('Curtain_TrackN', 85.20, 86.75, 17.935, 'X', 2.385, CS)
+# side windows: curtains on a steel rod fixed to the wall, drawn open at both sides of each window
+window_curtains('Curtain_LivingS', 85.20, 86.68, 14.775, 'X', +1, CS)
+window_curtains('Curtain_LivingN', 85.20, 86.68, 18.105, 'X', -1, CS)
+window_curtains('Curtain_BunkN', 90.02, 90.35, 18.105, 'X', -1, CS)
+window_curtains('Curtain_BunkS', 90.02, 90.35, 14.775, 'X', +1, CS)
 
 # Plissé blinds (option): side windows of the living room and the bunk-room windows, half lowered
 PL = 'CFG_Plisse'

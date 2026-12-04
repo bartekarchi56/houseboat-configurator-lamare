@@ -128,7 +128,8 @@ const model = {
     { match: '^Drewno - Orzech poziomo', color: '#ece2d6', roughness: 0.6, metalness: 0, textures: TEX.oakParquet },
     { match: '^Drewno - (Mahoń|Orzech pionowo)', color: '#dcc6b1', roughness: 0.7, metalness: 0, textures: TEX.walnut },
     { match: '^Kamień', color: '#ffffff', roughness: 0.35, metalness: 0, textures: TEX.marble },
-    { match: '^Tynk szlachetny|^Beton|Królewski błękit', color: '#efede9', roughness: 0.92, metalness: 0, map: 'none' },
+    // interior walls (420-K Ściany): Scandinavian Grey, as the La Mare wallpaper colour
+    { match: '^Tynk szlachetny|^Beton|Królewski błękit', color: '#bcb8b2', roughness: 0.92, metalness: 0, map: 'none' },
     { match: '^Tkanina', color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
     { match: '^Farba - Cynober|^Plastik - Laminat', color: '#e7e5e0', roughness: 0.55, metalness: 0, map: 'none' },
     { match: '^INT_Door_Leaf', color: '#f1f0ec', roughness: 0.45, metalness: 0, map: 'none' },
@@ -248,10 +249,10 @@ const model = {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
       desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
       options: [
-        { id: 'matt',        name: 'Matt white',   price: 0,    color: '#f3f2ef', roughness: 0.9,  metalness: 0, map: 'none' },
-        { id: 'glossy',      name: 'Glossy white', price: 0,    color: '#f5f4f1', roughness: 0.06, metalness: 0, map: 'none' },
+        { id: 'matt',        name: 'Matt white',   price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, map: 'none' },
+        { id: 'glossy',      name: 'Glossy white', price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, map: 'none' },
         { id: 'mattblack', code: '24',   name: 'Matt black',   price: 1700, color: '#16161a', roughness: 0.85, metalness: 0, map: 'none' },
-        { id: 'glossyblack', code: '24', name: 'Glossy black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, map: 'none' },
+        { id: 'glossyblack', code: '24', name: 'Glossy black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, mirror: 1, map: 'none' },
       ],
     },
     /* ---------------- Drive (form items 3 – 5) ---------------- */

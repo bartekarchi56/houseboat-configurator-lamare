@@ -280,7 +280,8 @@ export function createStage(container) {
   const renderBase = () => composer.render(0);
   // Hide the stage helpers the path tracer must not see; returns a restore function
   function hideHelpers() {
-    const list = [water, floor, blob].map((m) => [m, m.visible]);
+    const extra = []; scene.traverse((o) => { if (o.userData.rasterOnly) extra.push(o); });   // e.g. ceiling reflections
+    const list = [water, floor, blob, ...extra].map((m) => [m, m.visible]);
     list.forEach(([m]) => (m.visible = false));
     return () => list.forEach(([m, v]) => (m.visible = v));
   }

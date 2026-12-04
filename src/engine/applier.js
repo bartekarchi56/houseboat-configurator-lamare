@@ -5,6 +5,7 @@
      materials MAT_...
    ========================================================================= */
 import * as THREE from 'three';
+import { createMirrors } from './mirror.js';
 
 /* Name normalisation, tolerant of what exporters do to names:
      "CFG_Roof_Solar.001"  (Blender duplicate)      → cfg_roof_solar
@@ -18,6 +19,7 @@ export function createApplier(root, model, stage) {
   const materials = new Map();   // normalised name → [material]
   const objects = new Map();     // normalised name → [Object3D]
   const rawNames = { materials: new Set(), objects: new Set() };
+  let mirrors = null;
 
   root.traverse((o) => {
     if (/^cfg_/i.test(o.name ?? '')) {
@@ -91,6 +93,8 @@ export function createApplier(root, model, stage) {
       if (g.type === 'material') {
         const opt = cfg.selectedOptions(g.id)[0];
         for (const m of materials.get(normName(g.target)) ?? []) applyMaterial(m, opt, instant);
+        // glossy finishes that reflect the room (option mirror: strength)
+        if (g.options.some((o) => o.mirror)) (mirrors ??= createMirrors(root, stage)).set(g.target, opt?.mirror ?? 0);
         // a finish can also bring its own parts (e.g. the frame-and-panel fronts)
         g.options.forEach((o) => (o.show ?? []).forEach((n) => all.add(normName(n))));
         (opt?.show ?? []).forEach((n) => on.add(normName(n)));

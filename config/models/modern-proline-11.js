@@ -114,8 +114,8 @@ const model = {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
       desc: 'White matt or glossy as standard; stretch ceiling as an option (item 29).',
       options: [
-        { id: 'matt',   name: 'Matt white',              price: 0,    color: '#f3f2ef', roughness: 0.9,  metalness: 0, ...NONE },
-        { id: 'glossy', name: 'Glossy white',            price: 0,    color: '#f5f4f1', roughness: 0.06, metalness: 0, ...NONE },
+        { id: 'matt',   name: 'Matt white',              price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, ...NONE },
+        { id: 'glossy', name: 'Glossy white',            price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, ...NONE },
         { id: 'black', code: '29',  name: 'Stretch ceiling · black', price: 2300, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
         { id: 'swhite', code: '29', name: 'Stretch ceiling · white', price: 2300, color: '#f4f3f0', roughness: 0.3,  metalness: 0, ...NONE },
         { id: 'beige', code: '29',  name: 'Stretch ceiling · beige', price: 2300, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
