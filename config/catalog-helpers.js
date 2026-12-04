@@ -58,7 +58,7 @@ export function applySitePrices(model, sitePrices) {
    the bathroom and back. Each interior group gets `room` (the panel shows the room name once
    above its first group); groups not listed keep their place at the end of the interior. */
 export const ROOMS = [
-  ['Living room', ['bar', 'radiator', 'shade', 'curtains', 'blinds', 'venetian', 'media']],
+  ['Living room', ['bar', 'radiator', 'curtains', 'blinds', 'plissecol', 'venetian', 'shade', 'media']],
   ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'kitchen']],
   ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],
   ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'living', 'service']],
@@ -93,4 +93,44 @@ export function venetianGroup(camera) {
         textures: { color: T + 'walnut_veneer_02_color.jpg', normal: T + 'walnut_veneer_02_normal.jpg', rough: T + 'walnut_veneer_02_rough.jpg', size: 0.9, rotation: 90, normalScale: 0.4 }, materials: tape('#4a372a') },
     ],
   };
+}
+
+/* Windows, one clear choice each (standard = without):
+     Curtains:      Without · Grey or Grey blackout, for all windows and doors or the front doors only
+     Window blinds: Without · Pleated blinds (then their colour) · Wooden venetian blinds (then their finish)
+   Built from the order-form items in "Curtains, blinds & nets" (codes and prices stay the same),
+   which then keeps only the external blinds and the mosquito nets. Call before applySitePrices. */
+export function windowCoverings(model, cat, { siteModel, camera, venCamera }) {
+  const shade = model.groups.find((g) => g.id === 'shade');
+  const take = (id) => { const o = shade.options.find((x) => x.id === id); shade.options = shade.options.filter((x) => x !== o); return o; };   // order-form items move to the window groups
+  const all = take('curtains'), front = take('curtfront'), plisse = take('plisse');
+  shade.title = 'External blinds & mosquito nets';
+  const fabric = cat.groups.curtains.items;              // Szare, Szare zaciemniające (blackout)
+  const colour = { szare: '#8f8e8b', 'szare-zaciemniajace-blackout': '#55554f' };
+  const curtainOpts = [];
+  for (const [where, o, show] of [['all windows and doors', all, ['CFG_Curtains_Bow', 'CFG_Curtains_Side']], ['front doors only', front, ['CFG_Curtains_Bow']]]) {
+    for (const it of fabric) curtainOpts.push({
+      id: `${o.id === 'curtains' ? 'all' : 'front'}-${it.key}`, name: `${it.name} · ${where}`, code: o.code, price: o.price,
+      namePl: it.namePl, catalog: `curtains:${it.namePl}`, show,
+      materials: [{ target: 'MAT_Curtain', color: colour[it.key] ?? it.color, roughness: 0.95, metalness: 0, map: 'none' }],
+    });
+  }
+  const groups = [
+    { id: 'curtains', title: 'Curtains', type: 'variant', camera, step: 'interior',
+      options: [{ id: 'none', name: 'Without curtains', price: 0, show: [] }, ...curtainOpts] },
+    { id: 'blinds', title: 'Window blinds', type: 'variant', camera: (cfg) => (cfg.selectedOptions('blinds')[0]?.id === 'venetian' ? venCamera : camera), step: 'interior',
+      desc: 'For the side windows. Choose the colour or finish below once a type is chosen.',
+      options: [
+        { id: 'none', name: 'Without blinds', price: 0, show: [] },
+        { ...plisse, id: 'plisse', name: 'Pleated blinds (plissé) · side windows, windows and back door', excludes: undefined, camera },
+        { id: 'venetian', name: 'Wooden venetian blinds 50 mm · side windows', priceLabel: 'On request', show: ['CFG_Venetian'], camera: venCamera },
+      ] },
+    catalogGroup(cat, 'blinds', { id: 'plissecol', target: 'MAT_Plisse', camera, siteModel, roughness: 0.9, when: 'blinds:plisse', step: 'interior', followUp: true }),
+    { ...venetianGroup(venCamera), when: 'blinds:venetian', step: 'interior', followUp: true },
+  ];
+  groups[2].title = 'Pleated blinds colour';
+  // replace the old colour groups (curtains, blinds, venetian) where the first of them stood
+  const at = model.groups.findIndex((g) => ['curtains', 'blinds', 'venetian'].includes(g.id));
+  model.groups = model.groups.filter((g) => !['curtains', 'blinds', 'venetian'].includes(g.id));
+  model.groups.splice(at < 0 ? model.groups.length : at, 0, ...groups);
 }

@@ -381,3 +381,4 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
 .room-head { margin: var(--s-6) 0 0; padding: var(--s-2) 0 0; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); border-top: 1px solid var(--hairline); }
 .room-head.room-first { margin-top: var(--s-2); border-top: 0; padding-top: 0; }
 .room-head + .group { border-top: 0; padding-top: var(--s-3); }
+.group.is-off { display: none; }

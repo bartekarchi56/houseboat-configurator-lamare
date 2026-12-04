@@ -168,6 +168,8 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       const sec = panelBody.querySelector(`#g-${g.id}`)?.closest('.group');
       const gNeeds = cfg.needs(g.id);
       sec?.classList.toggle('is-locked', !!gNeeds);
+      // a follow-up choice (e.g. the colour of the chosen blinds) only appears once it applies
+      sec?.classList.toggle('is-off', !!gNeeds && !!g.followUp);
       const needsEl = panelBody.querySelector(`[data-needs="${g.id}"]`);
       if (needsEl) { needsEl.hidden = !gNeeds; needsEl.textContent = gNeeds ? `Available with ${cfg.describe(gNeeds)}` : ''; }
       panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
