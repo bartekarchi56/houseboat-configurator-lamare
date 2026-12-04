@@ -33,6 +33,28 @@ export class Configurator {
     const whenMet = (w) => [].concat(w ?? []).every((ref) => this.#met(ref));
     return whenMet(this.groups.get(groupId)?.when) && (optionId == null || whenMet(this.option(groupId, optionId)?.when));
   }
+  /* What a greyed-out group or option is waiting for: the first unmet `when` ref, or null */
+  needs(groupId, optionId) {
+    const refs = [...[].concat(this.groups.get(groupId)?.when ?? []),
+      ...(optionId == null ? [] : [].concat(this.option(groupId, optionId)?.when ?? []))];
+    return refs.find((ref) => !this.#met(ref)) ?? null;
+  }
+  /* "Drive package: Victron or Electric" */
+  describe(ref) {
+    const parts = ref.split(',').map((part) => {
+      const [g, alts] = part.split(':');
+      const names = alts.split('|').map((o) => (this.option(g, o)?.name ?? o).split(' · ')[0]);   // short names
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
+      return `${this.groups.get(g)?.title ?? g}: ${list}`;
+    });
+    return parts.join(' or ');
+  }
+  /* The choice that satisfies a ref (its first alternative), as [groupId, optionId, name] */
+  fix(ref) {
+    const [g, alts] = ref.split(',')[0].split(':');
+    const o = alts.split('|')[0];
+    return [g, o, (this.option(g, o)?.name ?? o).split(' · ')[0]];
+  }
   selectedOptions(groupId) {
     const g = this.groups.get(groupId), v = this.state.get(groupId);
     return g.options.filter((o) => (v instanceof Set ? v.has(o.id) : v === o.id));

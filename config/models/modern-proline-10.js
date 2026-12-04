@@ -47,10 +47,14 @@ const cad = (p, t) => {
   const w = ([x, y, z]) => [+(88.29 - x).toFixed(2), +(z + 0.97).toFixed(2), +(y - 16.43).toFixed(2)];
   return { inside: true, pos: w(p), target: w(t) };
 };
+// Steering console: outside on the bow terrace or inside the cabin (option helm)
+const HELM = { out: { pos: [9.2, 3.0, -3.6], target: [4.4, 1.6, -1.1] }, in: { inside: true, pos: [1.4, 2.5, -0.2], target: [2.75, 1.65, -1.15] } };
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
 const KIT = {
   sink: { inside: true, pos: [-0.03, 2.42, -0.43], target: [0.08, 1.87, -1.3] },
   lamp: { inside: true, pos: [0.15, 2.45, -0.1], target: [1.97, 2.85, -0.93] },   // clear of the bathroom wall
   bath: { inside: true, pos: [-0.4, 2.5, 0.5], target: [0.75, 1.95, 0.68] },      // basin, tap and mirror
+  wc: { inside: true, pos: [-0.3, 2.5, 0.45], target: [0.57, 1.35, 1.3] },      // toilet and flush plate
   radiator: { inside: true, pos: [2.69, 2.27, 0.57], target: [1.02, 2.07, 0.87] },   // both radiators sit beside the TV
   oil: cad([86.1, 16.3, 1.25], [87.2, 17.0, 0.4]),
   sockets: cad([86.55, 16.45, 1.15], [87.27, 16.72, 0.7]),
@@ -61,7 +65,7 @@ const KIT = {
 const VIEW = {
   elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },
   terrace:   { pos: [10, 6.5, 6],     target: [3.2, 1.0, 0] },
-  floats:    { pos: [5, 1.4, 10.5],   target: [0, 0.5, 0] },
+  floats:    { pos: [7.5, 0.6, 8.5],  target: [1.5, 0.25, 0] },   // low, along the hull
   stern:     { pos: [-10.5, 2.6, 5.5], target: [-4.4, 0.8, 0] },
   roof:      { pos: [8, 10, 9],       target: [-0.5, 3.0, 0] },
 };
@@ -224,7 +228,7 @@ const model = {
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'], items: {
       'zestaw-czarny-lugano-slim-rea-kabina-i-kolumna': { color: '#161618', roughness: 0.35, metalness: 0.7 },
       'zestaw-zoty-lugano-slim-rea-kabina-i-kolumna': { color: '#c9a15a', roughness: 0.25, metalness: 1 } } }),
-    catalogGroup(CAT, 'toilet', { type: 'variant', camera: 'bathroom', siteModel: SITE, items: {
+    catalogGroup(CAT, 'toilet', { type: 'variant', camera: KIT.wc, siteModel: SITE, items: {
       'toaleta-24v-230v': { show: ['CFG_WC_Electric'] }, 'toaleta-podwieszana': { show: ['CFG_WC_Wall'] },
       'cinderella-standard': { show: ['CFG_WC_Cinderella'] }, 'cinderella-comfort': { show: ['CFG_WC_Cinderella'] } } }),
     catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
@@ -264,22 +268,22 @@ const model = {
       ],
     },
     {
-      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:victron|electric',
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:victron|electric',
       options: [
         // the dining set (and its bar lamp) moves aside when the helm stands inside
-        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
-        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
+        { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out', 'CFG_Dining_A', 'CFG_DinA_Solin', 'CFG_DinA_Markslojd', 'CFG_DinA_SpotsBlack', 'CFG_DinA_SpotsWhite'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In', 'CFG_Dining_B', 'CFG_DinB_Solin', 'CFG_DinB_Markslojd', 'CFG_DinB_SpotsBlack', 'CFG_DinB_SpotsWhite'] },
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:victron|electric',
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: helmCam, when: 'package:victron|electric',
       desc: 'Aluminium frame design, with a floating package.',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
         { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:victron|electric', siteModel: SITE, items: {
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: helmCam, when: 'package:victron|electric', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
 
     /* ---------------- Roof (form items 16 – 20) ---------------- */

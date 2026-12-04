@@ -161,6 +161,16 @@ async function boot() {
     for (const sel of ['#panel-body', '#cams']) { const el = $(sel); el.replaceWith(el.cloneNode(false)); }
     panel = renderPanel($('#panel-body'), cfg, brand, {
       onSelect: (g, o) => { cfg.select(g, o); focusCamera(m, g, o); },
+      // greyed-out choice: say what it needs and offer to choose that
+      onLocked: (g, o) => {
+        const ref = cfg.needs(g, o); if (!ref) return;
+        const name = o ? cfg.option(g, o)?.name : cfg.groups.get(g)?.title;
+        const [fg, fo, fname] = cfg.fix(ref);
+        toast(`To choose ${name}, first choose ${cfg.describe(ref)}`, 6000, {
+          label: `Choose ${fname}`,
+          run: () => { cfg.select(fg, fo); if (cfg.available(g, o)) { cfg.select(g, o); focusCamera(m, g, o); } else focusCamera(m, fg, fo); },
+        });
+      },
       onInterior: showInterior,
     });
     cfg.onChange((c, notes) => {
@@ -281,11 +291,13 @@ async function boot() {
   }
 
   /* Camera per option group (Twikit-style): picking an option shows the part it changes.
-     config: group.camera / option.camera = preset id ('exterior') or { pos, target }. */
+     config: group.camera / option.camera = preset id ('exterior'), { pos, target }
+     or (cfg) => one of those, e.g. the steering console inside or outside. */
   function focusCamera(m, groupId, optionId) {
     if (panoView) return;            // interior shown as 360° renders: no 3D flights
     const g = m.groups.find((x) => x.id === groupId);
-    const view = g?.options.find((o) => o.id === optionId)?.camera ?? g?.camera;
+    let view = g?.options.find((o) => o.id === optionId)?.camera ?? g?.camera;
+    if (typeof view === 'function') view = view(cfg);   // a view that depends on other choices
     if (!view) return;
     const preset = typeof view === 'string' ? m.cameras[view] : view;
     if (!preset) { console.warn(`[configurator] unknown camera "${view}" in group ${groupId}`); return; }

@@ -31,10 +31,14 @@ const cad = (p, t) => {
   const w = ([x, y, z]) => [+(87.74 - x).toFixed(2), +(z + 0.97).toFixed(2), +(y - 16.86).toFixed(2)];
   return { inside: true, pos: w(p), target: w(t) };
 };
+// Steering console: outside on the bow terrace or inside the cabin (option helm)
+const HELM = { out: { pos: [9.7, 3.0, -3.9], target: [4.9, 1.6, -1.45] }, in: { inside: true, pos: [1.6, 2.5, -0.5], target: [2.95, 1.65, -1.5] } };
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
 const KIT = {
   sink: { inside: true, pos: [1.29, 2.42, -0.94], target: [1.41, 1.87, -1.74] },
   lamp: { inside: true, pos: [1.04, 2.52, -0.86], target: [2.69, 2.77, 0.44] },
   bath: { inside: true, pos: [-0.35, 2.55, 0.6], target: [0.0, 1.95, 1.85] },     // basin and tap
+  wc: { inside: true, pos: [0.1, 2.5, 1.3], target: [-0.84, 1.25, 0.6] },
   radiator: cad([86.1, 16.9, 1.3], [87.29, 17.45, 0.8]),
   oil: cad([86.0, 16.6, 1.35], [87.29, 17.95, 0.45]),
   sockets: cad([86.5, 16.7, 1.1], [87.29, 17.2, 0.6]),
@@ -149,7 +153,7 @@ const model = {
       'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
       'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
-    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE }),
     catalogGroup(CAT, 'bar', { type: 'variant', camera: KIT.lamp, siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
@@ -157,8 +161,8 @@ const model = {
     catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE,
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
-    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: 'bathroom', siteModel: SITE }),
-    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: KIT.wc, siteModel: SITE }),
+    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: DOOR, siteModel: SITE, items: {
       'vector-premium-model-e': { show: [] }, 'vector-premium-model-e-z-bulajem': { show: ['CFG_Porthole'] },
       'drzwi-przesuwne-vector': { show: [] } } }),
@@ -188,21 +192,21 @@ const model = {
       ],
     },
     {
-      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:floating|hybrid|electric',
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:floating|hybrid|electric',
       options: [
-        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
+        { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'] },
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:floating|hybrid|electric',
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: helmCam, when: 'package:floating|hybrid|electric',
       desc: 'With a floating package.',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
         { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:floating|hybrid|electric', siteModel: SITE, items: {
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: helmCam, when: 'package:floating|hybrid|electric', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
@@ -275,7 +279,7 @@ const model = {
       ],
     },
     {
-      id: 'kitchen', title: 'Kitchen', type: 'extras',
+      id: 'kitchen', title: 'Kitchen', type: 'extras', camera: 'kitchen',
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [ { id: 'micro', code: '31', name: 'Microwave', price: 600 }, { id: 'dish', code: '32', name: 'Dishwasher', price: 950 } ],
     },

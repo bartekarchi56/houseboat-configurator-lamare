@@ -31,6 +31,9 @@ const cad = (p, t) => {
   const w = ([x, y, z]) => [+(153.47 - x).toFixed(2), +(z + 0.97).toFixed(2), +(y - 17.24).toFixed(2)];
   return { inside: true, pos: w(p), target: w(t) };
 };
+// Steering console: outside on the bow terrace or inside the cabin (option helm)
+const HELM = { out: { pos: [11.7, 3.0, -4.3], target: [6.86, 1.6, -1.83] }, in: { inside: true, pos: [3.2, 2.5, -0.6], target: [4.55, 1.65, -1.7] } };
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
 const KIT = {
   sink: { inside: true, pos: [-0.09, 2.42, -1.3], target: [0.03, 1.87, -2.1] },
   lamp: { inside: true, pos: [2.17, 2.47, -1.24], target: [3.82, 2.82, 0.01] },
@@ -43,7 +46,7 @@ const KIT = {
 const VIEW = {
   elevation: { pos: [6, 2.6, 15],     target: [-0.5, 2.0, 0] },
   terrace:   { pos: [14, 7.5, 8],     target: [5.5, 1.0, 0] },
-  floats:    { pos: [7, 1.4, 14],     target: [0, 0.4, 0] },
+  floats:    { pos: [10, 0.6, 11],    target: [2, 0.25, 0] },     // low, along the hull
   stern:     { pos: [-15, 3, 7],      target: [-6.5, 0.8, 0] },
   roof:      { pos: [11, 13, 12],     target: [0, 3.0, 0] },
 };
@@ -154,7 +157,7 @@ const model = {
       'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
       'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
-    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE }),
     catalogGroup(CAT, 'bar', { type: 'variant', camera: KIT.lamp, siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
@@ -163,12 +166,12 @@ const model = {
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
     catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
-    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', siteModel: SITE }),
+    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', siteModel: SITE }),
     catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: KIT.sockets, siteModel: SITE, items: {
       'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
     withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0 },
-      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', siteModel: SITE, items: {
+      catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: 'living', siteModel: SITE, items: {
         'antracytowy': { code: 't1.8' }, 'czarny': { code: 't1.8' }, 'biay': { code: 't1.8' } },
         desc: 'Standard: white wall radiator. Design radiator (Grzejnik ozdobny).' })),
     catalogGroup(CAT, 'curtains', { target: 'MAT_Curtain', camera: KIT.curtains, siteModel: SITE, roughness: 0.95, items: {
@@ -185,20 +188,20 @@ const model = {
       ],
     },
     {
-      id: 'helm', title: 'Steering console position', type: 'variant', camera: 'bow', when: 'package:floating',
+      id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:floating',
       options: [
-        { id: 'terrace', name: 'Outside', price: 0, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, show: ['CFG_Console_In'] },
+        { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'] },
       ],
     },
     {
-      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: 'bow', when: 'package:floating',
+      id: 'console', title: 'Steering console', type: 'material', target: 'MAT_Console', camera: helmCam, when: 'package:floating',
       options: [
         { id: 'grey',  name: 'Grey',  price: 0, color: '#7d8084', roughness: 0.45, metalness: 0.1, map: 'none' },
         { id: 'white', name: 'White', price: 0, color: '#eeeeeb', roughness: 0.4, metalness: 0, map: 'none' },
       ],
     },
-    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: 'bow', when: 'package:floating', siteModel: SITE, items: {
+    catalogGroup(CAT, 'wheel', { target: 'MAT_Wheel', camera: helmCam, when: 'package:floating', siteModel: SITE, items: {
       'czarne': { color: '#151517', roughness: 0.5 }, 'biae': { color: '#f1f1ef', roughness: 0.45 } } }),
     {
       id: 'boat', title: 'Engine & boat', type: 'extras', camera: VIEW.stern,
@@ -251,7 +254,7 @@ const model = {
       ],
     },
     {
-      id: 'living', title: 'Interior & comfort', type: 'extras',
+      id: 'living', title: 'Interior & comfort', type: 'extras', camera: 'living',
       options: [
         { id: 'bedroom', code: '21',  name: 'Additional bedroom',                  price: 2750 },
         { id: 'walls', code: '22',    name: 'Design walls in bedrooms (white lamels / textile / HPL)', price: 1200 },
@@ -261,7 +264,7 @@ const model = {
       ],
     },
     {
-      id: 'climate', title: 'Heating & climate', type: 'extras',
+      id: 'climate', title: 'Heating & climate', type: 'extras', camera: 'living',
       options: [
         { id: 'oil', code: '14',    name: 'Electric oil wall heaters PURMO, 3 pcs (30% less energy)', price: 1500 },
         { id: 'diesel', code: '42', name: 'Diesel air heating',                  price: 3700 },
@@ -269,7 +272,7 @@ const model = {
       ],
     },
     {
-      id: 'kitchen', title: 'Kitchen', type: 'extras',
+      id: 'kitchen', title: 'Kitchen', type: 'extras', camera: 'kitchen',
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [
         { id: 'micro', code: '25', name: 'Microwave',  price: 600 },
@@ -277,7 +280,7 @@ const model = {
       ],
     },
     {
-      id: 'media', title: 'Lights & media', type: 'extras',
+      id: 'media', title: 'Lights & media', type: 'extras', camera: 'living',
       options: [
         { id: 'night', code: '27',    name: 'Sleeping lights in bedroom, 2 pcs',       price: 400, excludes: ['media:nightusb'] },
         { id: 'nightusb', code: '28', name: 'Sleeping lights with USB in bedroom, 4 pcs', price: 1100, excludes: ['media:night'] },

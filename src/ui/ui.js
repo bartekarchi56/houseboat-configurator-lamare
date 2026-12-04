@@ -14,12 +14,19 @@ const optPrice = (o, brand, zero) => (!o.price && o.priceLabel ? o.priceLabel : 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- Toasts (status / completion / warning feedback) ---------- */
-export function toast(msg, ms = 2600) {
+export function toast(msg, ms = 2600, action = null) {
   const host = document.querySelector('.toasts');
   const el = document.createElement('div');
-  el.className = 'toast glass-heavy'; el.setAttribute('role', 'status'); el.textContent = msg;
+  el.className = 'toast glass-heavy'; el.setAttribute('role', 'status');
+  const close = () => { if (el.classList.contains('out')) return; el.classList.add('out'); el.addEventListener('animationend', () => el.remove(), { once: true }); };
+  if (action) {
+    // message with one button, e.g. "Choose Victron"
+    el.classList.add('toast-action');
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn toast-btn">${esc(action.label)}</button>`;
+    el.querySelector('button').addEventListener('click', () => { close(); action.run(); });
+  } else el.textContent = msg;
   host.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); el.addEventListener('animationend', () => el.remove(), { once: true }); }, ms);
+  setTimeout(close, ms);
 }
 
 /* ---------- Segmented control with sliding thumb ---------- */
@@ -90,6 +97,7 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
     }
     return `<section class="group" aria-labelledby="g-${g.id}"${g.step ? ` data-step="${esc(g.step)}"` : ''}>
       <div class="group-head"><h3 class="group-title" id="g-${g.id}">${esc(g.title)}</h3><span class="group-value" data-value="${g.id}"></span></div>
+      <p class="group-needs" data-needs="${g.id}" hidden></p>
       ${g.desc ? `<p class="group-desc">${esc(g.desc)}</p>` : ''}
       ${inner}
     </section>`;
@@ -131,6 +139,7 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       b.textContent = open ? 'Show fewer' : `Show all ${box.parentElement.querySelectorAll('.opt').length}`;
       return;
     }
+    if (b.dataset.g && b.getAttribute('aria-disabled') === 'true') return handlers.onLocked?.(b.dataset.g, b.dataset.o);
     if (b.dataset.g) handlers.onSelect(b.dataset.g, b.dataset.o);
   });
 
@@ -146,17 +155,32 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
   function sync() {
     for (const g of model.groups) {
       const sel = cfg.selectedOptions(g.id);
-      // `when`: groups and options that don't apply to this configuration are left out
+      // `when`: groups and options that don't apply to this configuration stay visible but greyed,
+      // with what to choose first (a click explains it and offers to make that choice)
       const sec = panelBody.querySelector(`#g-${g.id}`)?.closest('.group');
-      if (sec) sec.style.display = cfg.available(g.id) ? '' : 'none';
-      panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => { b.style.display = cfg.available(g.id, b.dataset.o) ? '' : 'none'; });
+      const gNeeds = cfg.needs(g.id);
+      sec?.classList.toggle('is-locked', !!gNeeds);
+      const needsEl = panelBody.querySelector(`[data-needs="${g.id}"]`);
+      if (needsEl) { needsEl.hidden = !gNeeds; needsEl.textContent = gNeeds ? `Available with ${cfg.describe(gNeeds)}` : ''; }
       panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
-        const on = g.type === 'extras' ? cfg.isSelected(g.id, b.dataset.o) : cfg.isActive(g.id, b.dataset.o);
+        const need = cfg.needs(g.id, b.dataset.o);
+        b.setAttribute('aria-disabled', String(!!need));
+        b.classList.toggle('is-locked', !!need);
+        if (need) b.dataset.need = `Available with ${cfg.describe(need)}`; else delete b.dataset.need;
+        const t = b.querySelector('.opt-lock');
+        if (need && !gNeeds && b.classList.contains('opt')) {
+          if (!t) b.insertAdjacentHTML('beforeend', `<span class="opt-lock"></span>`);
+          b.querySelector('.opt-lock').textContent = b.dataset.need;
+        } else t?.remove();
+      });
+      panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
+        const on = !gNeeds && (g.type === 'extras' ? cfg.isSelected(g.id, b.dataset.o) : cfg.isActive(g.id, b.dataset.o));
         if (g.type === 'extras') b.setAttribute('aria-pressed', String(on));
         else { b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
       });
       const v = panelBody.querySelector(`[data-value="${g.id}"]`);
-      if (g.type === 'extras') v.textContent = sel.length ? `${sel.length} selected` : 'None';
+      if (gNeeds) v.textContent = '';
+      else if (g.type === 'extras') v.textContent = sel.filter((o) => cfg.available(g.id, o.id)).length ? `${sel.filter((o) => cfg.available(g.id, o.id)).length} selected` : 'None';
       else if (!cfg.isActive(g.id, sel[0].id)) v.textContent = 'None';
       else v.textContent = `${sel[0].name}${sel[0].price ? ' · ' + delta(sel[0].price, brand) : ''}`;
     }

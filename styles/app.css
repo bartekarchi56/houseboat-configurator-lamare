@@ -216,6 +216,9 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
   animation: toast-in var(--dur-base) var(--ease-out) both;
   max-width: min(92vw, 520px); text-align: center;
 }
+/* Toast with a button (e.g. "Choose Victron" for a greyed-out option) */
+.toast-action { display: flex; align-items: center; gap: var(--s-3); text-align: left; pointer-events: auto; border-radius: var(--r-lg, 18px); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5); }
+.toast-btn { flex: none; padding: 6px 14px; border-radius: var(--r-pill); background: var(--text); color: var(--bg, #fff); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .toast.out { animation: toast-out var(--dur-fast) var(--ease-in) both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-12px) scale(.96); filter: blur(6px); } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(-8px) scale(.97); filter: blur(4px); } }
@@ -366,3 +369,10 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
   .print-sheet td:last-child { text-align: right; }
   .print-sheet .total td { font-weight: 700; font-size: 13pt; border-bottom: 0; padding-top: 10pt; }
 }
+
+/* Choices that need another choice first (`when`): greyed, still clickable to explain */
+.group.is-locked .group-title, .group.is-locked .group-desc { opacity: .55; }
+.group-needs { margin: 2px 0 var(--s-2); font-size: var(--fs-micro); font-weight: 600; color: var(--accent); }
+.opt.is-locked, .swatch.is-locked { opacity: .42; filter: grayscale(1); cursor: help; box-shadow: none; }
+.opt.is-locked:hover, .swatch.is-locked:hover { opacity: .6; }
+.opt-lock { grid-column: 1 / -1; font-size: var(--fs-micro); font-weight: 600; color: var(--accent); }
