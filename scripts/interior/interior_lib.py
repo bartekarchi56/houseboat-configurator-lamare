@@ -434,13 +434,13 @@ def curtain_track(name, a, b, x_or_y, axis, z, parent):
             box(f'{name}_End{k}', (u, x_or_y - 0.014, z - 0.002), (u + 0.008, x_or_y + 0.014, z + 0.02), M['black'], parent, bevel=0.002)
 
 
-def window_curtains(name, a, b, wall, axis, inward, parent, rod_z=None, out=0.11):
+def window_curtains(name, a, b, wall, axis, inward, parent, rod_z=None, out=0.11, stack=None):
     """Curtains on a stainless-steel rod fixed to the wall above a side window (a..b along
     `axis`, wall at `wall`, room side `inward`): a stack drawn open at each side of the
     window, rings on the rod, wall brackets and end finials."""
     rod_z = (CEIL - 0.07) if rod_z is None else rod_z
     lo, hi = min(a, b), max(a, b); W = hi - lo
-    stack = 0.28 if W > 0.8 else 0.15
+    stack = stack or (0.28 if W > 0.8 else 0.15)
     inset = 0.03 if W > 0.8 else -0.09                  # wide windows: stacks over the frame edge
     spans = [(lo + inset, lo + inset + stack), (hi - inset - stack, hi - inset)]
     line = wall + inward * out                           # rod axis, out from the wall

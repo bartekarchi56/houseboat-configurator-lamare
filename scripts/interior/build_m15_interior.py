@@ -19,9 +19,8 @@ kitchen_kit(mods=[(153.141, 153.741), (153.741, 154.341), (154.341, 154.941)], f
 
 # ---------------------------------------------------------------- living (bow): bar lamps, curtains, blinds
 bar_lamps(149.65, 17.25)
-curtain('Curtain_BowS', 14.98, 15.33, 148.56, 'Y', 'CFG_Curtains_Bow')
-curtain('Curtain_BowN', 19.20, 19.55, 148.56, 'Y', 'CFG_Curtains_Bow')
-curtain_track('Curtain_TrackBow', 14.92, 19.60, 148.555, 'Y', C - 0.025, 'CFG_Curtains_Bow')
+# bow glass: the same steel wall rod as the side windows, a stack drawn open at each end
+window_curtains('Curtain_Bow', 14.95, 19.58, 148.49, 'Y', +1, 'CFG_Curtains_Bow', out=0.09, stack=0.34)
 # side windows: curtains on a steel rod fixed to the wall, drawn open at both sides
 window_curtains('Curtain_LivingS', 148.51, 150.79, 14.675, 'X', +1, 'CFG_Curtains_Side')
 window_curtains('Curtain_LivingN', 148.51, 150.79, 19.845, 'X', -1, 'CFG_Curtains_Side')

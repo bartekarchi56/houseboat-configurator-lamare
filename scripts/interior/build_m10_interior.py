@@ -246,9 +246,8 @@ for nm, (xa, xb), yw, side in (('N', (89.95, 91.55), 16.279, +1), ('S', (89.85, 
 # Curtains (option): grey, gathered open at both ends of the bow glass and beside the side windows
 C = 'CFG_Curtains'
 CB, CS = 'CFG_Curtains_Bow', 'CFG_Curtains_Side'
-curtain('Curtain_BowS', 14.90, 15.25, 85.25, 'Y', CB)
-curtain('Curtain_BowN', 17.62, 17.98, 85.25, 'Y', CB)
-curtain_track('Curtain_TrackBow', 14.88, 18.0, 85.245, 'Y', 2.385, CB)
+# bow glass: the same steel wall rod as the side windows, a stack drawn open at each end
+window_curtains('Curtain_Bow', 14.87, 18.01, 85.18, 'Y', +1, CB, out=0.09, stack=0.34)
 # side windows: curtains on a steel rod fixed to the wall, drawn open at both sides of each window
 window_curtains('Curtain_LivingS', 85.20, 86.68, 14.775, 'X', +1, CS)
 window_curtains('Curtain_LivingN', 85.20, 86.68, 18.105, 'X', -1, CS)

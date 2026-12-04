@@ -58,7 +58,7 @@ export function applySitePrices(model, sitePrices) {
    the bathroom and back. Each interior group gets `room` (the panel shows the room name once
    above its first group); groups not listed keep their place at the end of the interior. */
 export const ROOMS = [
-  ['Living room', ['bar', 'radiator', 'curtains', 'plissecol', 'venetian', 'shade', 'media']],
+  ['Living room', ['bar', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian', 'shade', 'media']],
   ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'kitchen']],
   ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],
   ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'living', 'service']],
@@ -96,9 +96,9 @@ export function venetianGroup(camera) {
 }
 
 /* Windows: one choice, curtains OR blinds (standard = without):
-     Without · Grey curtains · Grey blackout curtains · Pleated blinds · Wooden venetian blinds
-   then the colour of the chosen blinds. Curtains hang at the bow glass (ceiling track) and on
-   steel rods at both sides of each side window. Built from the order-form items in
+     Without · Curtains · Pleated blinds · Wooden venetian blinds
+   then the fabric or colour of that type. Curtains hang on steel rods fixed to the wall,
+   drawn open at both sides of the bow glass and of each side window. Built from the order-form items in
    "Curtains, blinds & nets" (codes and prices stay), which then keeps only the external
    blinds and the mosquito nets. Call before applySitePrices. */
 export function windowCoverings(model, cat, { siteModel, camera, venCamera }) {
@@ -106,22 +106,19 @@ export function windowCoverings(model, cat, { siteModel, camera, venCamera }) {
   const take = (id) => { const o = shade.options.find((x) => x.id === id); shade.options = shade.options.filter((x) => x !== o); return o; };   // order-form items move here
   const all = take('curtains'), plisse = take('plisse'); take('curtfront');
   shade.title = 'External blinds & mosquito nets';
-  const colour = { szare: '#8f8e8b', 'szare-zaciemniajace-blackout': '#55554f' };
-  const curtains = cat.groups.curtains.items.map((it) => ({
-    id: `curtains-${it.key}`, name: `${it.name} curtains · all windows and doors`, code: all.code, price: all.price,
-    namePl: it.namePl, catalog: `curtains:${it.namePl}`, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: venCamera,
-    materials: [{ target: 'MAT_Curtain', color: colour[it.key] ?? it.color, roughness: 0.95, metalness: 0, map: 'none' }],
-  }));
   const groups = [
     { id: 'curtains', title: 'Curtains or blinds', type: 'variant', step: 'interior',
       camera: (cfg) => (cfg.selectedOptions('curtains')[0]?.id === 'plisse' ? camera : venCamera),
-      desc: 'One for the windows: curtains or blinds. The colour of the blinds is chosen below.',
+      desc: 'First the type, then its fabric or colour below.',
       options: [
         { id: 'none', name: 'Without curtains or blinds', price: 0, show: [] },
-        ...curtains,
+        { id: 'curtains', name: 'Curtains · all windows and doors', code: all.code, price: all.price, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: venCamera },
         { ...plisse, id: 'plisse', name: 'Pleated blinds (plissé) · side windows, windows and back door', excludes: undefined, camera },
         { id: 'venetian', name: 'Wooden venetian blinds 50 mm · side windows', priceLabel: 'On request', show: ['CFG_Venetian'], camera: venCamera },
       ] },
+    // then the fabric or colour of the chosen type
+    { ...catalogGroup(cat, 'curtains', { id: 'curtainfabric', target: 'MAT_Curtain', camera: venCamera, siteModel, roughness: 0.95, when: 'curtains:curtains', step: 'interior', followUp: true,
+      items: { szare: { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }), title: 'Curtain fabric' },
     { ...catalogGroup(cat, 'blinds', { id: 'plissecol', target: 'MAT_Plisse', camera, siteModel, roughness: 0.9, when: 'curtains:plisse', step: 'interior', followUp: true }), title: 'Pleated blinds colour' },
     { ...venetianGroup(venCamera), when: 'curtains:venetian', step: 'interior', followUp: true },
   ];

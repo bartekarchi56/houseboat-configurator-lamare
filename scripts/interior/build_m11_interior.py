@@ -32,9 +32,8 @@ design_radiator_x(87.29, 17.33, -1)
 box('TV_Panel', (87.255, 17.66, 1.03), (87.285, 18.60, 1.57), M['black'], 'CFG_TV', bevel=0.004)
 box('TV_Screen', (87.252, 17.668, 1.038), (87.256, 18.592, 1.562), M['screen'], 'CFG_TV')
 # curtains (bow glass + side windows) and plissé blinds
-curtain('Curtain_BowS', 15.02, 15.37, 84.50, 'Y', 'CFG_Curtains_Bow')
-curtain('Curtain_BowN', 18.36, 18.71, 84.50, 'Y', 'CFG_Curtains_Bow')
-curtain_track('Curtain_TrackBow', 14.95, 18.80, 84.495, 'Y', 2.385, 'CFG_Curtains_Bow')
+# bow glass: the same steel wall rod as the side windows, a stack drawn open at each end
+window_curtains('Curtain_Bow', 14.99, 18.74, 84.43, 'Y', +1, 'CFG_Curtains_Bow', out=0.09, stack=0.34)
 # side windows: curtains on a steel rod fixed to the wall, drawn open at both sides
 window_curtains('Curtain_LivingS', 84.45, 85.92, 14.775, 'X', +1, 'CFG_Curtains_Side')
 window_curtains('Curtain_LivingN', 84.45, 85.92, 18.955, 'X', -1, 'CFG_Curtains_Side')
