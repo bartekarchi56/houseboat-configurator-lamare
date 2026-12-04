@@ -377,11 +377,11 @@ def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015, r
     rnd = random.Random(name)
     width = abs(b - a); lo, hi = min(a, b), max(a, b)
     nw = folds or max(3, round(width / 0.062))          # waves in the stack
-    per = 14                                             # vertices per wave (smooth folds)
+    per = 8                                              # vertices per wave (smooth shading does the rest)
     n = nw * per
     amp = [0.040 * rnd.uniform(0.85, 1.15) for _ in range(nw)]
     ph = [rnd.uniform(-0.25, 0.25) for _ in range(nw)]
-    rows = 30
+    rows = 14
     bm = bmesh.new(); grid = []
     for r in range(rows + 1):
         t = r / rows                                     # 0 = hem, 1 = heading
@@ -409,9 +409,9 @@ def curtain(name, a, b, x_or_y, axis, parent, folds=None, top=None, hem=0.015, r
         if rings:   # rings round a rod (line, z) with a small hook down to the heading
             line, rz = rings
             c = (line, u, rz) if axis == 'Y' else (u, line, rz)
-            ring = cyl(f'{name}_Ring{w}', c, 0.016, 0.006, M['steel'], parent, axis=axis, segs=20)
+            ring = cyl(f'{name}_Ring{w}', c, 0.016, 0.006, M['steel'], parent, axis=axis, segs=12)
             h = (x_or_y + 0.001, u, (top + rz - 0.016) / 2) if axis == 'Y' else (u, x_or_y + 0.001, (top + rz - 0.016) / 2)
-            cyl(f'{name}_Hook{w}', h, 0.0015, max(rz - 0.016 - top, 0.004), M['steel'], parent, segs=8)
+            cyl(f'{name}_Hook{w}', h, 0.0015, max(rz - 0.016 - top, 0.004), M['steel'], parent, segs=5)
             continue
         c = (x_or_y + 0.001, u, top + 0.008) if axis == 'Y' else (u, x_or_y + 0.001, top + 0.008)
         cyl(f'{name}_Carrier{w}', c, 0.005, 0.018, M['black'], parent, segs=12)
@@ -532,15 +532,6 @@ def venetian(name, a, b, wall, axis, inward, z_top, z_bottom, parent, tilt=14, o
             v = vc + side * (half + 0.0012)
             _prism(bm, [(v - 0.0004, z_bottom - 0.004), (v + 0.0004, z_bottom - 0.004), (v + 0.0004, z_top - 0.068), (v - 0.0004, z_top - 0.068)],
                    u - 0.019, u + 0.019, P)
-        # cross rungs under every slat
-        zz = zr - 0.03
-        while zz > z_bottom + 0.03:
-            dz = -half * math.tan(math.radians(tilt))
-            _prism(bm, [(vc - half, zz - 0.0035 - dz), (vc + half, zz - 0.0035 + dz), (vc + half, zz - 0.0045 + dz), (vc - half, zz - 0.0045 - dz)],
-                   u - 0.006, u - 0.004, P)
-            _prism(bm, [(vc - half, zz - 0.0035 - dz), (vc + half, zz - 0.0035 + dz), (vc + half, zz - 0.0045 + dz), (vc - half, zz - 0.0045 - dz)],
-                   u + 0.004, u + 0.006, P)
-            zz -= pitch
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     finish(bm, f'{name}_Tapes', M['vtape'], parent, smooth=False)
     for i, u in enumerate(us):
