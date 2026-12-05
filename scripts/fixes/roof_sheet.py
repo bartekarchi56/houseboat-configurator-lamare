@@ -11,6 +11,7 @@ The sheet is one 3 cm plate per slat footprint, top flush with the slats, materi
 so it follows the frame colour.
 
 Run once per model:  python3 roof_sheet.py models/modern-proline-10.gltf.json
+then merge_buffers.py on the same file (the page loads a single embedded buffer).
 """
 import json, sys, base64, struct, collections
 
