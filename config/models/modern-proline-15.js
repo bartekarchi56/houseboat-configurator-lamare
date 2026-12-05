@@ -72,7 +72,7 @@ const model = {
   ],
   scene: 'studio',
   transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
-  entry: { outside: [7.5, 2.5, 0.0], inside: [4.6, 2.49, 0.05], land: { inside: true, pos: [4.3, 2.5, 0.1], target: [0.3, 1.95, -0.3] } },
+  entry: { outside: [7.5, 2.5, 0.0], inside: [4.6, 2.47, 0.45], land: { inside: true, pos: [4.3, 2.45, 0.55], target: [0.3, 1.95, 0.0] } },
   cameras: {
     exterior: { label: 'Exterior', pos: [17, 7, 18], target: [0, 1.8, 0] },
     side:     { label: 'Side',     pos: [0, 2.6, 20],  target: [0, 1.8, 0] },

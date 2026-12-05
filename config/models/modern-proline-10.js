@@ -108,7 +108,7 @@ const model = {
   transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
   // Walk between the exterior and interior steps through the bow doors (viewer coordinates):
   // outside = on the bow deck in front of the doors, inside = just past them, land = first interior view
-  entry: { outside: [5.6, 2.5, 0.0], inside: [2.8, 2.49, 0.05], land: { inside: true, pos: [2.5, 2.5, 0.1], target: [-1.5, 1.95, -0.3] } },
+  entry: { outside: [5.6, 2.5, 0.0], inside: [2.8, 2.49, 0.05], land: { inside: true, pos: [2.75, 2.55, 0.3], target: [-1.5, 1.9, -1.4] } },
   cameras: {
     exterior: { label: 'Exterior', pos: [11, 5.2, 11], target: [0, 2.0, 0] },
     side:     { label: 'Side',     pos: [0, 2.6, 15],  target: [0, 2.0, 0] },
