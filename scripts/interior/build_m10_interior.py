@@ -315,8 +315,8 @@ print('skirting pieces', skirting_from_segments(os.path.join(HERE, 'data', 'm10_
 # ================================================================ ROOF AND TERRACE
 # Solar panels on the bow half of the roof (the roof terrace is on the stern half):
 # A = 4 panels (packages ≥1600 W), B = +2 (≥2400 W), C = +2 (≥3200 W), X = 2 extra panels option
-solar_panels(85.08, 14.66, 18.23, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
-solar_panels(85.08, 14.66, 18.23, 2.51, 5, [('CFG_Solar_X', 4, 4)])
+solar_panels(85.14, 14.66, 18.23, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
+solar_panels(85.14, 14.66, 18.23, 2.51, 5, [('CFG_Solar_X', 4, 4)])
 # Steering console on the stern terrace, north corner (outboard in the middle, stairs south)
 helm_positions((83.75, 15.25), (85.40, 15.18))   # bow terrace, south side / inside the front doors, south corner
 

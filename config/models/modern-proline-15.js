@@ -245,7 +245,7 @@ const model = {
     {
       id: 'energy', title: 'Energy', type: 'extras',
       options: [
-        { id: 'solar10', code: '1', name: 'Solar Package Victron 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], requires: ['package:static'], note: 'Static houseboats',
+        { id: 'solar10', code: '1', name: 'Solar Package Victron 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], when: 'package:static', requires: ['package:static'], note: 'Static houseboats',
           desc: 'Solar ≥2400 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen, meter, navigation lamps.' },
         { id: 'land', code: '2', name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
         { id: 'posts', code: '30', name: '2 sockets on front corner posts', price: 400 },

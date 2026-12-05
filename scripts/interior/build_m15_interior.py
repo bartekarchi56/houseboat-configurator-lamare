@@ -42,8 +42,8 @@ plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)
 
 # ---------------------------------------------------------------- skirting, roof, terrace
 print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_walls_z003.json'), (148.35, 159.35, 14.84, 19.70), r'^(Tynk|Beton)', cuts_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_openings.json')))
-solar_panels(148.26, 15.48, 19.00, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
-solar_panels(148.26, 15.48, 19.00, 2.51, 5, [('CFG_Solar_X', 4, 4)])
+solar_panels(148.32, 15.48, 19.00, 2.51, 4, [('CFG_Solar_A', 0, 1), ('CFG_Solar_B', 2, 2), ('CFG_Solar_C', 3, 3)])
+solar_panels(148.32, 15.48, 19.00, 2.51, 5, [('CFG_Solar_X', 4, 4)])
 helm_positions((146.50, 15.30), (148.80, 15.45))  # bow terrace, south side / inside the front doors, south corner
 
 export(OUT)

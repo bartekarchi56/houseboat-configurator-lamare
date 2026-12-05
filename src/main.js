@@ -165,6 +165,14 @@ async function boot() {
       onLocked: (g, o) => {
         const ref = cfg.needs(g, o); if (!ref) return;
         const name = o ? cfg.option(g, o)?.name : cfg.groups.get(g)?.title;
+        if (ref.startsWith('!')) {
+          const names = cfg.blockers(ref).map(([, , n]) => n).join(' and ');
+          toast(`${name} is not available with ${names}`, 6000, {
+            label: `Remove ${names}`,
+            run: () => { cfg.clear(ref); if (cfg.available(g, o)) cfg.select(g, o); else cfg.emit(); focusCamera(m, g, o); },
+          });
+          return;
+        }
         const [fg, fo, fname] = cfg.fix(ref);
         toast(`To choose ${name}, first choose ${cfg.describe(ref)}`, 6000, {
           label: `Choose ${fname}`,

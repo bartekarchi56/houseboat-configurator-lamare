@@ -171,12 +171,12 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       // a follow-up choice (e.g. the colour of the chosen blinds) only appears once it applies
       sec?.classList.toggle('is-off', !!gNeeds && !!g.followUp);
       const needsEl = panelBody.querySelector(`[data-needs="${g.id}"]`);
-      if (needsEl) { needsEl.hidden = !gNeeds; needsEl.textContent = gNeeds ? `Available with ${cfg.describe(gNeeds)}` : ''; }
+      if (needsEl) { needsEl.hidden = !gNeeds; needsEl.textContent = gNeeds ? cfg.explain(gNeeds) : ''; }
       panelBody.querySelectorAll(`[data-g="${g.id}"]`).forEach((b) => {
         const need = cfg.needs(g.id, b.dataset.o);
         b.setAttribute('aria-disabled', String(!!need));
         b.classList.toggle('is-locked', !!need);
-        if (need) b.dataset.need = `Available with ${cfg.describe(need)}`; else delete b.dataset.need;
+        if (need) b.dataset.need = cfg.explain(need); else delete b.dataset.need;
         const t = b.querySelector('.opt-lock');
         if (need && !gNeeds && b.classList.contains('opt')) {
           if (!t) b.insertAdjacentHTML('beforeend', `<span class="opt-lock"></span>`);

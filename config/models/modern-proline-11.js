@@ -185,7 +185,7 @@ const model = {
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel, solar panels, Victron inverter and storage.' },
         { id: 'hybrid', code: '5', name: 'Hybrid Victron Floating package · Hidea 30 Hp + electric 15 kW', price: 35500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '1 outboard with 40 Ah starter battery and 70 l tank, 1 electric outboard 15 kW, 72 V 200 Ah LiFePO4 battery.' },
-        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
+        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, when: 'roofterrace:none', show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
           desc: '2 electric outboards 15 kW, 2 × 72 V 200 Ah LiFePO4 batteries, solar ≥3200 W, Victron inverter.' },
       ],
     },
@@ -227,8 +227,8 @@ const model = {
       id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
       options: [
         { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },
-        { id: 'stairs', code: '22',   name: 'Roof terrace 4.5 × 4.5 m · folding 304 rails, comfortable stairs', price: 12000, show: ['CFG_Roof_Terrace'] },
-        { id: 'straight', code: '23', name: 'Roof terrace 7 × 4.5 m · folding 304 rails, straight stairs from the front', price: 12000, show: ['CFG_Roof_Terrace'] },
+        { id: 'stairs', code: '22',   name: 'Roof terrace 4.5 × 4.5 m · folding 304 rails, comfortable stairs', price: 12000, show: ['CFG_Roof_Terrace'], when: '!package:electric' },
+        { id: 'straight', code: '23', name: 'Roof terrace 7 × 4.5 m · folding 304 rails, straight stairs from the front', price: 12000, show: ['CFG_Roof_Terrace'], when: '!package:electric' },
       ],
     },
     {
@@ -249,9 +249,9 @@ const model = {
     {
       id: 'energy', title: 'Energy', type: 'extras',
       options: [
-        { id: 'solar5', code: '1a',  name: 'Victron Solar Package 5 kWh (static)',  price: 10900, camera: VIEW.roof, show: ['CFG_Solar_A'], requires: ['package:static'], excludes: ['energy:solar10'], note: 'Static houseboats',
+        { id: 'solar5', code: '1a',  name: 'Victron Solar Package 5 kWh (static)',  price: 10900, camera: VIEW.roof, show: ['CFG_Solar_A'], when: 'package:static', requires: ['package:static'], excludes: ['energy:solar10'], note: 'Static houseboats',
           desc: 'Solar panels ≥1600 W, Victron inverter, 5 kWh storage.' },
-        { id: 'solar10', code: '1b', name: 'Victron Solar Package 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], requires: ['package:static'], excludes: ['energy:solar5'], note: 'Static houseboats',
+        { id: 'solar10', code: '1b', name: 'Victron Solar Package 10 kWh (static)', price: 13100, camera: VIEW.roof, show: ['CFG_Solar_A', 'CFG_Solar_B'], when: 'package:static', requires: ['package:static'], excludes: ['energy:solar5'], note: 'Static houseboats',
           desc: 'Solar panels ≥2400 W, Victron 5 kW inverter, 10 kWh storage.' },
         { id: 'land', code: '2',  name: 'Added land socket 16 A 230 V or 32 A 380 V', price: 550 },
         { id: 'posts', code: '36', name: '2 sockets on front corner posts', price: 400 },

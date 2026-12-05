@@ -39,6 +39,29 @@ export class Configurator {
       ...(optionId == null ? [] : [].concat(this.option(groupId, optionId)?.when ?? []))];
     return refs.find((ref) => !this.#met(ref)) ?? null;
   }
+  /* Why a greyed-out choice is locked: "Available with Drive package: Victron" or, for a
+     '!group:a|b' ref, "Not available with Electric Floating package" */
+  explain(ref) {
+    if (!ref.startsWith('!')) return `Available with ${this.describe(ref)}`;
+    return `Not available with ${this.blockers(ref).map(([, , n]) => n).join(' or ')}`;
+  }
+  /* The chosen options a '!group:a|b' ref is waiting to be rid of, as [groupId, optionId, name] */
+  blockers(ref) {
+    const [g, alts] = ref.slice(1).split(':');
+    return alts.split('|').filter((o) => this.isSelected(g, o)).map((o) => [g, o, (this.option(g, o)?.name ?? o).split(' · ')[0]]);
+  }
+  /* Remove what a '!' ref objects to: extras are switched off, a single choice goes back to its first allowed option */
+  clear(ref) {
+    for (const [g, o] of this.blockers(ref)) {
+      const grp = this.groups.get(g);
+      if (grp.type === 'extras') this.select(g, o, { silent: true });
+      else {
+        const alts = ref.slice(1).split(':')[1].split('|');
+        const ok = grp.options.find((x) => !alts.includes(x.id) && this.available(g, x.id));
+        if (ok) this.select(g, ok.id, { silent: true });
+      }
+    }
+  }
   /* "Drive package: Victron or Electric" */
   describe(ref) {
     const parts = ref.split(',').map((part) => {
@@ -102,6 +125,8 @@ export class Configurator {
   /* "group:opt", "group:optA|optB" (any of the alternatives) or
      "groupA:opt,groupB:optB|optC" (any of them, across groups) */
   #met(ref) {
+    /* '!group:a|b' (a `when` ref) is met while none of those is chosen */
+    if (ref.startsWith('!')) return !this.#met(ref.slice(1));
     return ref.split(',').some((part) => {
       const [g, alts] = part.split(':');
       return alts.split('|').some((o) => this.isSelected(g, o));
