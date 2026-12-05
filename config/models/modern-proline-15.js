@@ -98,9 +98,8 @@ const model = {
     withFirst({ id: 'none', name: 'Without', price: 0, show: [], none: true },
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
-    catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
-      'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+    catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
@@ -219,9 +218,9 @@ const model = {
     /* ---------------- Roof (items 15 – 19) ---------------- */
     {
       id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
-      desc: 'Standard: fixed black steel roof slats above the bow and aft terraces (partial shade, not watertight).',
+      desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
-        { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },   // closed roof + full slats
+        { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },   // closed roof
         { id: 'stairs', code: '16',   name: 'Roof terrace 8 × 4.5 m · folding 304 rails, comfortable stairs', price: 18000, show: ['CFG_Roof_Terrace'] },
         { id: 'straight', code: '17', name: 'Roof terrace 11 × 4.5 m · folding 304 rails, straight stairs from the front', price: 18000, show: ['CFG_Roof_Terrace'] },
       ],
@@ -237,7 +236,7 @@ const model = {
     {
       id: 'roofx', title: 'Roof extras', type: 'extras', camera: VIEW.roof,
       options: [
-        { id: 'slats', code: '18', name: 'Electric watertight roof slats (bow & aft)', price: 3000 },
+        { id: 'slats', code: '18', name: 'Electric watertight roof slats above the bow deck', price: 3000, show: ['CFG_Roof_Slats_Bow'], hide: ['CFG_Roof_Sheet_Bow'] },
       ],
     },
 

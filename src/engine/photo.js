@@ -4,14 +4,15 @@
    studio render stays underneath (gradient, floor shadow, contact shadow)
    and the path-traced boat fades in over it, getting cleaner each frame.
    Any movement or change cancels it instantly. Saved images and the PDF
-   use the same path tracer (capture()).
+   use the same path tracer (capture()). The live refinement is off unless
+   the brand sets photorealLive: true (createPhotoMode(stage, { live })).
    Desktop + studio scene only; the library loads on first use.
    ========================================================================= */
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 export function createPhotoMode(stage, opts = {}) {
-  const o = { idleMs: 650, minSamples: 4, fadeMs: 500, maxSamples: 360, captureSamples: 96, captureSamplesInterior: 220, ...opts };
+  const o = { live: true, idleMs: 650, minSamples: 4, fadeMs: 500, maxSamples: 360, captureSamples: 96, captureSamplesInterior: 220, ...opts };
   const { renderer, scene, camera } = stage;
   let pt = null, loading = null, failed = false;
   // Edge-aware denoise between the tracer and the overlay (library DenoiseMaterial)
@@ -114,7 +115,7 @@ export function createPhotoMode(stage, opts = {}) {
   /* Called by the stage loop on frames where nothing else changes.
      Returns true if it drew to the canvas. */
   function frame(now) {
-    if (!usable()) return false;
+    if (!o.live || !usable()) return false;      // live: false → only saved images and the PDF
     if (!active) {
       if (starting || now - idleSince < o.idleMs) return false;
       starting = true;

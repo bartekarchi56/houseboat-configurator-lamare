@@ -39,7 +39,7 @@ export function createApplier(root, model, stage) {
   for (const g of model.groups) {
     if (g.type === 'material') expected.materials.add(g.target);
     for (const o of g.options) {
-      (o.show ?? []).forEach((n) => expected.objects.add(n));
+      [...(o.show ?? []), ...(o.hide ?? [])].forEach((n) => expected.objects.add(n));
       (o.materials ?? []).forEach((x) => expected.materials.add(x.target));
     }
   }
@@ -89,6 +89,13 @@ export function createApplier(root, model, stage) {
     /* Objects: visible when any selected option in any group shows them (e.g. roof solar
        panels shown by both a drive package and an energy option). */
     const all = new Set(), on = new Set();
+    /* hide: parts shown as standard until an option replaces them (the flat roof sheet that
+       the roof slats option takes the place of). */
+    const hideAll = new Set(), off = new Set();
+    for (const g of model.groups) {
+      g.options.forEach((o) => (o.hide ?? []).forEach((n) => hideAll.add(normName(n))));
+      cfg.selectedOptions(g.id).forEach((o) => (o.hide ?? []).forEach((n) => off.add(normName(n))));
+    }
     for (const g of model.groups) {
       if (g.type === 'material') {
         const opt = cfg.selectedOptions(g.id)[0];
@@ -103,7 +110,9 @@ export function createApplier(root, model, stage) {
         cfg.selectedOptions(g.id).forEach((o) => (o.show ?? []).forEach((n) => on.add(normName(n))));
       }
     }
-    for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
+    for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name) && !off.has(name);
+    for (const name of hideAll) if (!all.has(name)) for (const obj of objects.get(name) ?? []) obj.visible = !off.has(name);
+    for (const name of hideAll) all.add(name);
     /* Optional parts no option of this model controls (e.g. a fifth roof panel only another
        model's order form sells) stay hidden, unless something inside them is controlled. */
     for (const [name, objs] of objects) {

@@ -66,8 +66,9 @@ async function boot() {
   /* Stage */
   const stage = createStage($('#stage'));
   stage.setEnvironment(brand.environment);   // studio HDRI for lighting and reflections
-  // Photoreal stills: the view refines by path tracing whenever the camera rests (desktop, studio scene)
-  const photo = brand.photoreal === false ? null : createPhotoMode(stage);
+  // Photoreal stills by path tracing for "Save image" and the PDF. brand.photorealLive: the view
+  // also refines in place whenever the camera rests (off: the live view stays the normal render).
+  const photo = brand.photoreal === false ? null : createPhotoMode(stage, { live: brand.photorealLive === true });
   if (photo) stage.setPhoto(photo);
   const takePicture = async (width) => {
     if (!photo) return stage.snapshot(width);

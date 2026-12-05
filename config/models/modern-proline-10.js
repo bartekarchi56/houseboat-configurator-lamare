@@ -86,7 +86,7 @@ const model = {
   basePrice: 107900,
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
-  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json'],
+  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json', 'models/modern-proline-10-emotor.gltf.json'],
   // Baked ambient occlusion per file (scripts/interior/add_uv2.py + bake_ao.py)
   ao: {
     'models/modern-proline-10.gltf.json': 'models/modern-proline-10_ao.jpg',
@@ -161,16 +161,15 @@ const model = {
     withFirst({ id: 'none', name: 'Without', price: 0, show: [], none: true },
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
-    catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
-      'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+    catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
       desc: 'Catamaran, galvanised steel float construction, 8 × 1.2 m floats per side.',
       options: [
         { id: 'pe',  name: 'Polyethylene', price: 0,     color: '#202124', roughness: 0.72, metalness: 0, ...NONE },
-        { id: 'alu', code: 't1.12', name: 'Aluminium',    price: 20000, color: '#dfe3e7', swatch: '#c6cacd', metalness: 1, roughness: 0.45, textures: TEX.aluPlate },
+        { id: 'alu', code: 't1.12', name: 'Aluminium',    price: 20000, color: '#dfe3e7', swatch: '#c6cacd', photo: 'assets/swatches/brushed-metal.jpg', metalness: 1, roughness: 0.45, textures: TEX.aluPlate },
       ],
     },
     {
@@ -262,7 +261,7 @@ const model = {
         { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
         { id: 'victron', code: '3', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: 'Outboard, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
-        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, when: 'roofterrace:none', show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
+        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, when: 'roofterrace:none', show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
           desc: '15 kW electric outboard + 72 V 200 Ah LiFePO4; solar ≥3200 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
       ],
     },
@@ -288,7 +287,7 @@ const model = {
     /* ---------------- Roof (form items 16 – 20) ---------------- */
     {
       id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
-      desc: 'Standard: fixed roof slats above the bow and aft terraces (partial shade, not watertight).',
+      desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
         { id: 'none',   name: 'No roof terrace', price: 0, show: [] },
         { id: 'ladder', code: '17', name: 'Roof terrace 3.5 × 3.5 m · folding rails, ladder', price: 7000, show: ['CFG_Roof_Terrace'], when: ['!package:electric', '!energy:solar10|panels'] },
@@ -306,7 +305,7 @@ const model = {
     {
       id: 'roofx', title: 'Roof extras', type: 'extras', camera: VIEW.roof,
       options: [
-        { id: 'slats', code: '19',     name: 'Electric watertight roof slats (bow & aft)', price: 2500 },
+        { id: 'slats', code: '19', name: 'Electric watertight roof slats above the bow deck', price: 2500, show: ['CFG_Roof_Slats_Bow'], hide: ['CFG_Roof_Sheet_Bow'] },
         { id: 'roofing', code: 't1.50',   name: 'Roof terrace roofing',              price: 3000, requires: [TERRACE], note: 'Requires a roof terrace' },
         { id: 'steel316r', code: 't1.82', name: 'Steel 316 for roof railings & stairs', price: 0, priceLabel: '+50%', requires: [TERRACE], note: 'Requires a roof terrace' },
         { id: 'strong1', code: 't1.48',   name: 'Stronger roof above the living room', price: 1650, excludes: ['roofx:strong2'] },

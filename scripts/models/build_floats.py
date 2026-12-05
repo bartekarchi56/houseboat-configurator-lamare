@@ -1,0 +1,123 @@
+"""Detailed polyethylene floats in place of the simple float boxes of the CAD export.
+
+Source: the Archicad FBX with the float library object (Pływaki_.fbx, layer '320-W Umeblowanie',
+material GDLM18_model_material_1). One row of it is cut into its three kinds of piece:
+the domed bow nose, a middle segment (repeated every 0.745 m) and the stern end. For each model
+the pieces are lined up again over the length of each old float row, centred on it, top under
+the deck frame. Material MAT_Hull_Paint, so the Floats option (polyethylene / aluminium)
+colours them as before; the old boxes are removed from the main model by strip_old_floats.py.
+
+Run:  bvenv/bin/python build_floats.py -- <Pływaki.fbx> <m10|m11|m15> <out.gltf>
+"""
+import sys, os, math
+import bpy, bmesh
+from mathutils import Vector, Matrix
+
+FBX, MODEL, OUT = sys.argv[-3:]
+
+# Old float rows (CAD metres, from the main models): x from..to, y centre. Top of the floats
+# stays where the old boxes started, just under the deck frame.
+ROWS = {
+    'm10': [(83.54, 92.52, 15.256), (83.54, 92.51, 17.553)],
+    'm11': [(82.98, 91.68, 15.590), (82.98, 92.05, 18.172)],
+    'm15': [(147.07, 159.74, 15.619), (147.07, 159.74, 19.125)],
+}[MODEL]
+TOP = -0.172
+NOSE_FACES = 4000          # the nose is a 21 500-face dome: decimated, it looks the same
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=FBX)
+src = bpy.data.objects['320-W Umeblowanie']
+mi = next(i for i, m in enumerate(src.data.materials) if m.name.startswith('GDLM18_model_material'))
+
+# --- cut one row (x 138.6..148.8, y 14.8..15.8) into connected pieces ---------------------------
+bm = bmesh.new(); bm.from_mesh(src.data); bm.transform(src.matrix_world)
+keep = [f for f in bm.faces if f.material_index == mi and 138.5 < f.calc_center_median().x < 148.8 and 14.8 < f.calc_center_median().y < 15.8]
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in set(keep)], context='FACES')
+for f in bm.faces: f.tag = False
+pieces = []
+for f in bm.faces:
+    if f.tag: continue
+    stack, comp = [f], []; f.tag = True
+    while stack:
+        g = stack.pop(); comp.append(g)
+        for e in g.edges:
+            for h in e.link_faces:
+                if not h.tag: h.tag = True; stack.append(h)
+    xs = [v.co.x for g in comp for v in g.verts]
+    pieces.append((min(xs), max(xs), comp))
+pieces.sort(key=lambda p: p[0])
+nose, middles, end = pieces[0], pieces[1:-1], pieces[-1]
+assert len(middles) >= 3, len(pieces)
+y_c = (min(v.co.y for v in bm.verts) + max(v.co.y for v in bm.verts)) / 2
+z_top = max(v.co.z for v in bm.verts)
+pitch = (middles[-1][0] - middles[1][0]) / (len(middles) - 2)
+first_mid = middles[0][0] - nose[0]                 # nose start → first middle start
+end_off = end[0] - middles[-1][0]                    # last middle start → end start
+end_len = end[1] - end[0]
+print(f'pieces: nose {nose[1]-nose[0]:.3f}  {len(middles)} middles, pitch {pitch:.4f}  end {end_len:.3f}')
+
+def template(name, piece, x0):
+    """Mesh of one piece, local origin at its start x, row centre y, top z."""
+    b2 = bmesh.new(); vmap = {}
+    for f in piece[2]:
+        vs = []
+        for v in f.verts:
+            if v not in vmap: vmap[v] = b2.verts.new((v.co.x - x0, v.co.y - y_c, v.co.z - z_top))
+            vs.append(vmap[v])
+        try: b2.faces.new(vs)
+        except ValueError: pass
+    bmesh.ops.remove_doubles(b2, verts=b2.verts, dist=1e-5)
+    me = bpy.data.meshes.new(name); b2.to_mesh(me); b2.free()
+    return me
+
+T_NOSE = template('nose', nose, nose[0])
+T_MID = template('mid', middles[1], middles[1][0])     # an inner one: both joints are lugs
+T_END = template('end', end, end[0])
+bm.free()
+
+# Decimate the nose dome
+o = bpy.data.objects.new('tmp', T_NOSE); bpy.context.scene.collection.objects.link(o)
+d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, NOSE_FACES / max(1, len(T_NOSE.polygons)))
+T_NOSE = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+bpy.data.objects.remove(o)
+
+# --- assemble the rows for this model -------------------------------------------------------------
+HULL = bpy.data.materials.new('MAT_Hull_Paint'); HULL.use_nodes = True
+b = HULL.node_tree.nodes['Principled BSDF']
+b.inputs['Base Color'].default_value = (0.016, 0.017, 0.019, 1); b.inputs['Roughness'].default_value = 0.72
+
+out = bmesh.new()
+def place(me, x, y):
+    tmp = bmesh.new(); tmp.from_mesh(me)
+    bmesh.ops.translate(tmp, vec=Vector((x, y, TOP)), verts=tmp.verts)
+    tmp2 = bpy.data.meshes.new('t'); tmp.to_mesh(tmp2); tmp.free()
+    out.from_mesh(tmp2); bpy.data.meshes.remove(tmp2)
+
+def length(k): return first_mid + (k - 1) * pitch + end_off + end_len
+for x0, x1, yc in ROWS:
+    L = x1 - x0
+    k = max(1, round((L - first_mid - end_off - end_len) / pitch + 1))
+    start = (x0 + x1) / 2 - length(k) / 2
+    place(T_NOSE, start, yc)
+    for i in range(k): place(T_MID, start + first_mid + i * pitch, yc)
+    place(T_END, start + first_mid + (k - 1) * pitch + end_off, yc)
+    print(f'row y {yc}: old {x0:.2f}..{x1:.2f} ({L:.2f} m) → {k} segments, {start:.2f}..{start + length(k):.2f} ({length(k):.2f} m)')
+
+# Box-projected UVs in metres (the aluminium option uses a plate texture)
+uv = out.loops.layers.uv.verify()
+for f in out.faces:
+    n = f.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+    for l in f.loops:
+        c = l.vert.co
+        l[uv].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
+
+me = bpy.data.meshes.new('EXT_Floats'); out.to_mesh(me); out.free()
+me.materials.append(HULL)
+me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(35))   # round tube, crisp joints
+root = bpy.data.objects.new('EXT_Floats', None); bpy.context.scene.collection.objects.link(root)
+ob = bpy.data.objects.new('EXT_Floats_PE', me); bpy.context.scene.collection.objects.link(ob); ob.parent = root
+for o in list(bpy.context.scene.objects):
+    if o not in (root, ob): bpy.data.objects.remove(o)
+print('faces', len(me.polygons))
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLTF_SEPARATE', export_yup=True, export_apply=True, export_materials='EXPORT')

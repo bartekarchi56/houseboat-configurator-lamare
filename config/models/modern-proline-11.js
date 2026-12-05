@@ -60,7 +60,7 @@ const model = {
   basePrice: 132000,
   glb: 'models/modern-proline-11.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m11_interior.py)
-  parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json'],
+  parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json'],
   ao: undefined,
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
@@ -92,9 +92,8 @@ const model = {
     withFirst({ id: 'none', name: 'Without', price: 0, show: [], none: true },
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
-    catalogGroup(CAT, 'deck', { id: 'terrace', target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'thermory-thermo-drewno': { color: '#c79f7c', roughness: 0.75, textures: TEX.deckBoards, map: undefined },
-      'pcv-antracite-dove-grey': { color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+    catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
@@ -185,7 +184,7 @@ const model = {
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel, solar panels, Victron inverter and storage.' },
         { id: 'hybrid', code: '5', name: 'Hybrid Victron Floating package · Hidea 30 Hp + electric 15 kW', price: 35500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '1 outboard with 40 Ah starter battery and 70 l tank, 1 electric outboard 15 kW, 72 V 200 Ah LiFePO4 battery.' },
-        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, when: 'roofterrace:none', show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
+        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, when: 'roofterrace:none', show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
           desc: '2 electric outboards 15 kW, 2 × 72 V 200 Ah LiFePO4 batteries, solar ≥3200 W, Victron inverter.' },
       ],
     },
@@ -225,6 +224,7 @@ const model = {
     /* ---------------- Roof (items 22 – 26) ---------------- */
     {
       id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
+      desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
         { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },
         { id: 'stairs', code: '22',   name: 'Roof terrace 4.5 × 4.5 m · folding 304 rails, comfortable stairs', price: 12000, show: ['CFG_Roof_Terrace'], when: '!package:electric' },
@@ -242,7 +242,7 @@ const model = {
     },
     {
       id: 'roofx', title: 'Roof extras', type: 'extras', camera: VIEW.roof,
-      options: [ { id: 'slats', code: '24', name: 'Electric watertight roof slats above the bow deck', price: 2500 } ],
+      options: [ { id: 'slats', code: '24', name: 'Electric watertight roof slats above the bow deck', price: 2500, show: ['CFG_Roof_Slats_Bow'], hide: ['CFG_Roof_Sheet_Bow'] } ],
     },
 
     /* ---------------- Optional equipment ---------------- */
