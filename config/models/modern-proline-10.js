@@ -261,8 +261,8 @@ const model = {
         { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
         { id: 'victron', code: '3', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: 'Outboard, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
-        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, when: 'roofterrace:none', show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
-          desc: '15 kW electric outboard + 72 V 200 Ah LiFePO4; solar ≥3200 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
+        { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
+          desc: '15 kW electric outboard + 72 V 200 Ah LiFePO4; solar ≥3200 W (fewer panels with a roof terrace), Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
       ],
     },
     {
@@ -290,8 +290,8 @@ const model = {
       desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
         { id: 'none',   name: 'No roof terrace', price: 0, show: ['CFG_Roof_Sheet_Hatch'] },
-        { id: 'ladder', code: '17', name: 'Roof terrace 3.5 × 3.5 m · folding rails, ladder', price: 7000, show: ['CFG_Roof_Terrace'], when: ['!package:electric', '!energy:solar10|panels'] },
-        { id: 'stairs', code: '18', name: 'Roof terrace 3.5 × 3.5 m · folding rails, comfortable stairs', price: 10000, show: ['CFG_Roof_Terrace'], when: ['!package:electric', '!energy:solar10|panels'] },
+        { id: 'ladder', code: '17', name: 'Roof terrace 3.5 × 3.5 m · folding rails, ladder', price: 7000, show: ['CFG_Roof_Terrace'], hide: ['CFG_Solar_B', 'CFG_Solar_C'], when: '!energy:solar10|panels' },
+        { id: 'stairs', code: '18', name: 'Roof terrace 3.5 × 3.5 m · folding rails, comfortable stairs', price: 10000, show: ['CFG_Roof_Terrace'], hide: ['CFG_Solar_B', 'CFG_Solar_C'], when: '!energy:solar10|panels' },
       ],
     },
     {

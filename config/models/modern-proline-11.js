@@ -184,8 +184,8 @@ const model = {
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel, solar panels, Victron inverter and storage.' },
         { id: 'hybrid', code: '5', name: 'Hybrid Victron Floating package · Hidea 30 Hp + electric 15 kW', price: 35500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '1 outboard with 40 Ah starter battery and 70 l tank, 1 electric outboard 15 kW, 72 V 200 Ah LiFePO4 battery.' },
-        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, when: 'roofterrace:none', show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
-          desc: '2 electric outboards 15 kW, 2 × 72 V 200 Ah LiFePO4 batteries, solar ≥3200 W, Victron inverter.' },
+        { id: 'electric', code: '7', name: 'Electric Floating package · 2 × electric 15 kW', price: 39500, show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],
+          desc: '2 electric outboards 15 kW, 2 × 72 V 200 Ah LiFePO4 batteries, solar ≥3200 W (fewer panels with a roof terrace), Victron inverter.' },
       ],
     },
     {
@@ -227,8 +227,8 @@ const model = {
       desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
         { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed', 'CFG_Roof_Sheet_Hatch'] },
-        { id: 'stairs', code: '22',   name: 'Roof terrace 4.5 × 4.5 m · folding 304 rails, comfortable stairs', price: 12000, show: ['CFG_Roof_Terrace'], when: '!package:electric' },
-        { id: 'straight', code: '23', name: 'Roof terrace 7 × 4.5 m · folding 304 rails, straight stairs from the front', price: 12000, show: ['CFG_Roof_Terrace'], when: '!package:electric' },
+        { id: 'stairs', code: '22',   name: 'Roof terrace 4.5 × 4.5 m · folding 304 rails, comfortable stairs', price: 12000, show: ['CFG_Roof_Terrace'], hide: ['CFG_Solar_C'] },
+        { id: 'straight', code: '23', name: 'Roof terrace 7 × 4.5 m · folding 304 rails, straight stairs from the front', price: 12000, show: ['CFG_Roof_Terrace'], hide: ['CFG_Solar_B', 'CFG_Solar_C'] },
       ],
     },
     {
