@@ -60,7 +60,7 @@ const model = {
   basePrice: 132000,
   glb: 'models/modern-proline-11.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m11_interior.py)
-  parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json'],
+  parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json', 'models/modern-proline-11-floats.gltf.json'],
   ao: undefined,
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
