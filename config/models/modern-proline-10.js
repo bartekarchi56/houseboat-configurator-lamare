@@ -28,9 +28,9 @@ const TEX = {
   // across the boat, parallel to the cabin front, like the reference render. ~14 cm continuous planks (no butt joints).
   deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
   deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
-  // Horizontal anthracite siding (wood-grain embossed boards with a groove between them):
-  // relief + roughness of synthetic_wood turned 90°, plain anthracite colour, ~37 cm boards
-  siding:     { normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 9.0, rotation: 90, normalScale: 1.8 },
+  // Horizontal facade siding: smooth 25 cm boards with a dark shadow groove (scripts/make_siding_tex.py);
+  // the colour map is near white, so the option colour tints it
+  siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.png', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
   aluPlate:   { normal: T + 'blue_metal_plate_normal.jpg', rough: T + 'blue_metal_plate_rough.jpg', size: 2, normalScale: 0.5 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
   // interior (matches the reference renders)
