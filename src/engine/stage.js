@@ -413,9 +413,37 @@ export function createStage(container) {
   }
 
   /* ---------- Snapshot (PNG) ---------- */
-  function snapshot(width = 2400) {
+  /* Where the visible boat falls in the capture frame, in pixels: [x0, y0, x1, y1] */
+  const _v = new THREE.Vector3(), _b = new THREE.Box3();
+  function visibleBounds(width, height) {
+    camera.updateMatrixWorld(); boatRoot.updateMatrixWorld(true);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    boatRoot.traverse((m) => {
+      if (!m.isMesh || !m.geometry || !shown(m) || m.userData.rasterOnly) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      _b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+      for (let i = 0; i < 8; i++) {
+        _v.set(i & 1 ? _b.max.x : _b.min.x, i & 2 ? _b.max.y : _b.min.y, i & 4 ? _b.max.z : _b.min.z).project(camera);
+        if (_v.z > 1) continue;                  // behind the camera
+        const x = (_v.x + 1) / 2 * width, y = (1 - _v.y) / 2 * height;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    });
+    return x1 > x0 ? [x0, y0, x1, y1] : null;
+  }
+
+  /* fit: centre the boat and let it fill this share of the frame (e.g. 0.8), same viewpoint */
+  function snapshot(width = 2400, { fit = 0 } = {}) {
     const prev = { pr: renderer.getPixelRatio() };
     const height = frameForCapture(width);   // landscape photo framing
+    const r = fit && !interior ? visibleBounds(width, height) : null;
+    if (r) {
+      const cw = r[2] - r[0], ch = r[3] - r[1], aspect = width / height;
+      const w = Math.max(cw / fit, (ch / fit) * aspect), h = w / aspect;
+      camera.setViewOffset(width, height, (r[0] + r[2]) / 2 - w / 2, (r[1] + r[3]) / 2 - h / 2, w, h);
+      camera.updateProjectionMatrix();
+    }
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);

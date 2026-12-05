@@ -92,7 +92,7 @@ async function capture(stage, list, onStep) {
     for (const [i, v] of list.entries()) {
       stage.flyTo(v.preset, { instant: true }); ctl.update();
       stage.invalidate(4); await frame();
-      shots[v.id] = await toJpeg(stage.snapshot(1800), 0.88);
+      shots[v.id] = await toJpeg(stage.snapshot(1800, { fit: v.preset.inside ? 0 : 0.84 }), 0.88);
       onStep?.(i + 1, list.length);
     }
   } finally {
@@ -158,7 +158,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   let y = 63;
   if (v.hero) y += image(shots.exterior, M, y, CW) + 10;
   // key facts
-  const facts = [['Total price', price(cfg.total), brand.vatNote], ['Configuration', ref, 'Reference for your enquiry'], ['Date', date, 'Prices valid at this date']];
+  const facts = [['Approximate price', price(cfg.total), `Net of VAT. Final price confirmed by the ${brand.name} team`], ['Configuration', ref, 'Reference for your enquiry'], ['Date', date, 'Prices valid at this date']];
   const fw = CW / 3;
   facts.forEach(([k, val, sub], i) => {
     const x = M + i * fw;
@@ -269,15 +269,15 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   // total
   if (y > A4.h - 62) { doc.addPage(); y = 26; }
   y += 4;
-  doc.setFillColor(...SOFT); doc.rect(M, y, CW, 22, 'F');
-  doc.setFillColor(...accent); doc.rect(M, y, 1.2, 22, 'F');
-  font('InterSemi', 11); doc.text('Total price', M + 7, y + 9.5);
-  font('Inter', 8, MUTED); doc.text(brand.vatNote, M + 7, y + 15.5);
-  font('InterSemi', 19); doc.text(price(cfg.total), A4.w - M - 6, y + 13.8, { align: 'right' });
-  y += 31;
+  doc.setFillColor(...SOFT); doc.rect(M, y, CW, 25, 'F');
+  doc.setFillColor(...accent); doc.rect(M, y, 1.2, 25, 'F');
+  font('InterSemi', 11); doc.text('Approximate total price', M + 7, y + 9.5);
+  font('Inter', 8, MUTED); doc.text(`${brand.vatNote}. The ${brand.name} team will review your configuration and confirm the final price.`, M + 7, y + 15.5, { maxWidth: 118 });
+  font('InterSemi', 19); doc.text(price(cfg.total), A4.w - M - 6, y + 15, { align: 'right' });
+  y += 34;
   font('Inter', 7.8, MUTED);
   const note = `This document summarises configuration ${ref}, made in the ${brand.name} online configurator on ${date}. `
-    + `Prices are indicative until confirmed by ${brand.name}. The images are visualisations of the 3D model; `
+    + `All prices are approximate: the ${brand.name} team reviews every configuration and confirms the final price. The images are visualisations of the 3D model; `
     + 'materials, colours and details of the finished houseboat may differ slightly.';
   doc.text(doc.splitTextToSize(note, CW), M, y, { lineHeightFactor: 1.5 });
 
