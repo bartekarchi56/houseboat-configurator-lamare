@@ -289,7 +289,7 @@ const model = {
       id: 'roofterrace', title: 'Roof terrace', type: 'variant', camera: VIEW.roof,
       desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
-        { id: 'none',   name: 'No roof terrace', price: 0, show: [] },
+        { id: 'none',   name: 'No roof terrace', price: 0, show: ['CFG_Roof_Sheet_Hatch'] },
         { id: 'ladder', code: '17', name: 'Roof terrace 3.5 × 3.5 m · folding rails, ladder', price: 7000, show: ['CFG_Roof_Terrace'], when: ['!package:electric', '!energy:solar10|panels'] },
         { id: 'stairs', code: '18', name: 'Roof terrace 3.5 × 3.5 m · folding rails, comfortable stairs', price: 10000, show: ['CFG_Roof_Terrace'], when: ['!package:electric', '!energy:solar10|panels'] },
       ],
