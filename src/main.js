@@ -35,7 +35,7 @@ function bestPano(room, files, cfg, priority) {
   }
   return best;
 }
-import { renderPanel, segmented, toast, priceTicker, openQuote, printSpec } from './ui/ui.js';
+import { renderPanel, segmented, toast, priceTicker, openQuote } from './ui/ui.js';
 import { makeSheet } from './ui/sheet.js';
 import { openPanorama } from './ui/panorama.js';
 import { icons, abitLogo } from './ui/icons.js';
@@ -384,9 +384,24 @@ async function boot() {
       toast('Image saved');
     } finally { busyPicture = false; }
   });
+  /* PDF of the configuration: exterior and interior views from the 3D model + specification */
   $('#spec-btn').addEventListener('click', async () => {
     if (busyPicture) return; busyPicture = true;
-    try { printSpec(cfg, brand, await takePicture(1800), shareUrl()); } finally { busyPicture = false; }
+    const veil = document.createElement('div');
+    veil.className = 'pdf-busy';
+    veil.innerHTML = '<div class="pdf-card glass-heavy" role="status"><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>';
+    document.body.appendChild(veil);
+    const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
+    try {
+      const { makeConfigurationPdf } = await import('./ui/pdf.js');
+      const { blob, filename } = await makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProgress: set });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast('PDF saved');
+    } catch (err) {
+      console.error(err); toast('Sorry, the PDF could not be created');
+    } finally { veil.remove(); busyPicture = false; }
   });
   $('#quote-btn').addEventListener('click', () => openQuote(cfg, brand, { shareUrl }));
 

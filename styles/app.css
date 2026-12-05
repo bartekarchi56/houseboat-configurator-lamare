@@ -354,21 +354,14 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
   .seg-thumb { transition-duration: 0ms; }
 }
 
-/* ---------- Print: spec sheet ---------- */
-.print-sheet { display: none; }
-@media print {
-  @page { margin: 16mm; }
-  body { overflow: visible; background: #fff; color: #000; }
-  body > *:not(.print-sheet) { display: none !important; }
-  .print-sheet { display: block; font: 11pt/1.45 var(--font); }
-  .print-sheet h1 { font: 700 24pt/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0 0 4pt; }
-  .print-sheet .muted { color: #666; }
-  .print-sheet img { width: 100%; border-radius: 8pt; margin: 12pt 0; }
-  .print-sheet table { width: 100%; border-collapse: collapse; }
-  .print-sheet td { padding: 6pt 0; border-bottom: 0.5pt solid #ddd; }
-  .print-sheet td:last-child { text-align: right; }
-  .print-sheet .total td { font-weight: 700; font-size: 13pt; border-bottom: 0; padding-top: 10pt; }
-}
+/* ---------- PDF export ---------- */
+.btn-pdf { padding: 0 var(--s-4); }
+.btn-pdf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pdf-busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--bg, #eceae6); }
+.pdf-card { display: grid; gap: var(--s-2); width: min(320px, calc(100vw - 32px)); padding: var(--s-5); border-radius: 18px; text-align: center; }
+.pdf-card span { font-size: var(--fs-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pdf-card i { display: block; height: 4px; margin-top: var(--s-2); border-radius: 2px; background: var(--hairline); overflow: hidden; }
+.pdf-card b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease-out); }
 
 /* Choices that need another choice first (`when`): greyed, still clickable to explain */
 .group.is-locked .group-title, .group.is-locked .group-desc { opacity: .55; }

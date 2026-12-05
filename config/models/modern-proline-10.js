@@ -117,7 +117,7 @@ const model = {
     kitchen:  { label: 'Kitchen',  inside: true, pos: [2.29, 2.52, 0.82],  target: [-0.01, 2.02, -1.33] },
     bathroom: { label: 'Bathroom', inside: true, pos: [0.49, 2.59, 0.19], target: [0.24, 2.02, 1.57] },
     bunks:    { label: 'Bunk room', inside: true, pos: [-1.21, 2.57, -0.01], target: [-2.81, 1.77, 1.12] },
-    cabin:    { label: 'Stern cabin', inside: true, pos: [-1.11, 2.57, -0.43], target: [-3.01, 1.72, -1.18] },
+    cabin:    { label: 'Stern cabin', pdf: false, inside: true, pos: [-1.11, 2.57, -0.43], target: [-3.01, 1.72, -1.18] },
   },
   /* Interior look from the reference renders: light oak parquet, walnut kitchen and
      bunks, white marble worktop, white walls, grey fabric sofa, white tall cabinet. */

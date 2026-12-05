@@ -33,6 +33,8 @@ export default {
     currency: 'EUR',
     locale: 'pl-PL',
     vatNote: 'Net price EUR, VAT not included',
+    refPrefix: 'LM',            // PDF configuration number, e.g. LM-261205-7F3A
+    docLocale: 'en-GB',         // dates in the PDF
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
     environment: 'assets/env/studio_small_09_1k.hdr.json',   // packed HDR (scripts/pack-web.mjs)
     // Quote requests: set an HTTPS endpoint (form service / CRM webhook) to POST JSON.

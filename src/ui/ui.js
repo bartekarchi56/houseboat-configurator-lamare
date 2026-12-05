@@ -291,20 +291,3 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
     }
   });
 }
-
-/* ---------- Printable spec sheet (Save as PDF from the print dialog) ---------- */
-export function printSpec(cfg, brand, imgUrl, shareUrl) {
-  const el = document.querySelector('.print-sheet');
-  el.innerHTML = `
-    <div class="muted">${esc(brand.name)} · Configuration</div>
-    <h1>${esc(cfg.model.name)}</h1>
-    <div class="muted">${esc(cfg.model.tagline)}</div>
-    <img src="${imgUrl}" alt="">
-    <table>
-      ${cfg.lines().map((l) => `<tr><td>${esc(l.group)}</td><td>${esc(l.name)}</td><td>${formatPrice(l.price, brand)}</td></tr>`).join('')}
-      <tr class="total"><td>Total</td><td></td><td>${formatPrice(cfg.total, brand)}</td></tr>
-    </table>
-    <p class="muted">${esc(brand.vatNote)} · ${new Date().toLocaleDateString(brand.locale)}<br>${esc(shareUrl)}</p>`;
-  const img = el.querySelector('img');
-  (img.complete ? Promise.resolve() : new Promise((r) => (img.onload = r))).then(() => print());
-}
