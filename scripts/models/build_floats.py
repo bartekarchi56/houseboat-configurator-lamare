@@ -49,8 +49,10 @@ for f in bm.faces:
 pieces.sort(key=lambda p: p[0])
 nose, middles, end = pieces[0], pieces[1:-1], pieces[-1]
 assert len(middles) >= 3, len(pieces)
-y_c = (min(v.co.y for v in bm.verts) + max(v.co.y for v in bm.verts)) / 2
-z_top = max(v.co.z for v in bm.verts)
+row_verts = {v for p in pieces for f in p[2] for v in f.verts}       # only the kept row
+y_c = (min(v.co.y for v in row_verts) + max(v.co.y for v in row_verts)) / 2
+z_top = max(v.co.z for v in row_verts)
+print(f'row centre y {y_c:.3f}, top z {z_top:.3f}')
 pitch = (middles[-1][0] - middles[1][0]) / (len(middles) - 2)
 first_mid = middles[0][0] - nose[0]                 # nose start → first middle start
 end_off = end[0] - middles[-1][0]                    # last middle start → end start
