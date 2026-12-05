@@ -36,6 +36,7 @@ export function createStage(container) {
   // Frames still to draw; see "render on demand" below
   let dirty = 3;
   let interior = false, pendingExteriorLimits = false;   // interior camera mode (see setInterior)
+  let exposureWant = 1.0, walk = null;                    // walk: scripted path through the front door
   const invalidate = (frames = 2) => { dirty = Math.max(dirty, frames); };
 
   const scene = new THREE.Scene();
@@ -162,7 +163,7 @@ export function createStage(container) {
   // Interruptible: grabbing the scene stops a flight where it is. A flight INTO an
   // interior is the exception: it completes instantly, so the visitor never ends up
   // half-way outside with interior controls (no zoom, orbit around a mid-point).
-  controls.addEventListener('start', () => (interior ? camSpring.finish() : camSpring.stop()));
+  controls.addEventListener('start', () => { if (walk) { endWalk(); return; } interior ? camSpring.finish() : camSpring.stop(); });
 
   /* ---------- Model root ---------- */
   const boatRoot = new THREE.Group();
@@ -184,7 +185,8 @@ export function createStage(container) {
     hemi.intensity = hdriLoaded ? (dark ? 0.15 : 0.3) : (dark ? 0.45 : 0.9);
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
-    renderer.toneMappingExposure = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1);
+    exposureWant = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1);
+    if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.();
   }
@@ -239,10 +241,18 @@ export function createStage(container) {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     const t = clock.elapsedTime;
     camSpring.update(dt);
+    if (walk) stepWalk(dt);
+    if (doors.length && Math.abs(doorT - doorWant) > 1e-4) {
+      doorT += Math.sign(doorWant - doorT) * Math.min(Math.abs(doorWant - doorT), dt / DOOR_TIME);
+      placeDoors(); invalidate();
+    }
+    if (Math.abs(renderer.toneMappingExposure - exposureWant) > 1e-3) {
+      renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); invalidate();
+    }
     // Lens eases between exterior and interior; exterior distance limits return after landing
     const wantFov = lensFor(camera.aspect);
     if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); invalidate(); }
-    if (pendingExteriorLimits && !camSpring.active) { controls.minDistance = EXTERIOR.min; pendingExteriorLimits = false; }
+    if (pendingExteriorLimits && !camSpring.active && !walk) { controls.minDistance = EXTERIOR.min; pendingExteriorLimits = false; }
     const moved = controls.update();
     const water = !reducedMotion() && sceneKind === 'water';
     if (water) {
@@ -260,7 +270,7 @@ export function createStage(container) {
     const visibleMove = moved && (camera.position.distanceToSquared(lastCamPos) > 1e-8
       || camera.quaternion.angleTo(lastCamQuat) > 2e-5);
     lastCamPos.copy(camera.position); lastCamQuat.copy(camera.quaternion);
-    const animating = water || visibleMove || busy || camSpring.active;
+    const animating = water || visibleMove || busy || camSpring.active || !!walk;
     if (animating || dirty > 0) {
       photo?.cancel(now);                // any change drops the photoreal view
       composer.render(dt);
@@ -381,6 +391,12 @@ export function createStage(container) {
     const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     blob.scale.set(s.x * 1.25, s.z * 1.6, 1);
     blob.position.set(c.x, 0.004, c.z);
+    // Sliding doors (extras.slide on the node: offset of the open position, parent space)
+    doors = []; doorT = doorWant = 0; object3d.traverse((o) => {
+      const v = o.userData?.slide;
+      if (Array.isArray(v)) doors.push({ o, base: o.position.clone(), slide: new THREE.Vector3(...v) });
+    });
+    placeDoors();
     invalidate(4); photo?.changed('geometry');
   }
 
@@ -398,7 +414,63 @@ export function createStage(container) {
     setTheme(themeNow);                        // exposure differs inside
   }
 
+  /* ---------- Front doors and the walk through them ---------- */
+  const DOOR_TIME = 1.3;                        // s, closed → open
+  let doors = [], doorT = 0, doorWant = 0;
+  const ease = (t) => t * t * (3 - 2 * t);
+  function placeDoors() { const e = ease(doorT); for (const d of doors) d.o.position.copy(d.base).addScaledVector(d.slide, e); }
+  function setDoors(open, { instant = false } = {}) {
+    doorWant = open ? 1 : 0;
+    if (instant || reducedMotion()) { doorT = doorWant; placeDoors(); invalidate(); }
+  }
+  /* Walk in or out through the front door. entry: { outside: [x,y,z], inside: [x,y,z] } in
+     viewer coordinates (in front of the door on the deck, just past it in the room).
+     preset: where it ends (an interior camera going in, an exterior one going out). */
+  function walkThrough(entry, preset, { inward = true } = {}) {
+    camSpring.stop();
+    if (reducedMotion()) { setDoors(inward, { instant: true }); flyTo(preset, { instant: true }); return; }
+    const V = (a) => new THREE.Vector3(...a);
+    const out = V(entry.outside), inn = V(entry.inside), end = V(preset.pos), endT = V(preset.target);
+    const p0 = camera.position.clone();
+    const into = inn.clone().sub(out).normalize();          // looking through the doorway
+    const room = inn.clone().addScaledVector(into, 3);      // a point in the room
+    // In: aim at the doorway all the way, then into the room. Out: step back through the
+    // doorway still facing the room (the doors close in front of you), then rise to the view.
+    const look0 = inward ? controls.target.clone() : p0.clone().add(controls.target.clone().sub(p0).normalize().multiplyScalar(3));
+    const pts = inward ? [p0, out, inn, end] : [p0, inn, out, end];
+    const tgs = inward
+      ? [look0, out.clone().add(inn).multiplyScalar(0.5), room, endT]
+      : [look0, room, inn.clone(), endT];
+    const path = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    const aim = new THREE.CatmullRomCurve3(tgs, false, 'centripetal');
+    const len = path.getLength();
+    // arc fraction of the door (the middle of the two door points)
+    const lens = path.getLengths(200), mid = out.clone().add(inn).multiplyScalar(0.5);
+    let best = 0, bd = Infinity;
+    for (let i = 0; i <= 200; i++) { const d = path.getPoint(i / 200).distanceTo(mid); if (d < bd) { bd = d; best = lens[i] / len; } }
+    const dur = Math.min(6.5, Math.max(3.6, 2 + len * 0.22));
+    controls.minDistance = 0.01; controls.maxPolarAngle = Math.PI * 0.85;
+    setDoors(true);
+    walk = { path, aim, t: 0, dur, door: best, inward, preset, switched: false };
+  }
+  function stepWalk(dt) {
+    const w = walk; w.t = Math.min(1, w.t + dt / w.dur);
+    const u = w.t < 0.5 ? 4 * w.t ** 3 : 1 - (-2 * w.t + 2) ** 3 / 2;      // ease in-out
+    camera.position.copy(w.path.getPointAt(u));
+    controls.target.copy(w.aim.getPointAt(u));
+    if (!w.switched && u >= w.door) { w.switched = true; setInterior(w.inward); controls.minDistance = 0.01; if (!w.inward) setDoors(false); }
+    if (w.t >= 1) endWalk();
+  }
+  function endWalk() {
+    const w = walk; if (!w) return;
+    walk = null;
+    if (!w.switched) { setInterior(w.inward); if (!w.inward) setDoors(false); }
+    flyTo(w.preset, { instant: true });
+  }
+  const isWalking = () => !!walk;
+
   function flyTo(preset, { instant = false } = {}) {
+    walk = null;
     const pos = new THREE.Vector3(...preset.pos);
     let target = new THREE.Vector3(...preset.target);
     if (!!preset.inside !== interior) setInterior(!!preset.inside);
@@ -461,7 +533,7 @@ export function createStage(container) {
 
   return {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, setModel, normalize, loadGLB, flyTo,
-    snapshot, tickers, setInsets, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
+    snapshot, tickers, setInsets, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
     setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,

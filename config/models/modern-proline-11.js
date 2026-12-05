@@ -71,6 +71,7 @@ const model = {
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
   ],
+  entry: { outside: [5.8, 2.5, 0.0], inside: [3.0, 2.49, 0.05], land: { inside: true, pos: [2.7, 2.5, 0.1], target: [-1.3, 1.95, -0.3] } },
   cameras: {
     ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
     living:   { label: 'Living', inside: true, pos: [0.74, 2.47, -0.26], target: [3.14, 1.87, 0.44] },

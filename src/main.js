@@ -270,7 +270,15 @@ async function boot() {
       } else {
         exitPano();
       }
-      if (fly) stage.flyTo(m.cameras[s.camera]);
+      if (fly) {
+        // Between outside and inside: walk through the front door (the doors slide open)
+        const to = m.cameras[s.camera];
+        if (m.entry && !!to.inside !== stage.isInterior()) {
+          const land = to.inside && m.entry.land ? m.entry.land : to;
+          stage.walkThrough(m.entry, land, { inward: !!to.inside });
+          if (land !== to) cams?.set(null);
+        } else stage.flyTo(to);
+      }
       $('#panel-body').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     { const host = $('#step-switch'); host.replaceWith(host.cloneNode(false)); }
