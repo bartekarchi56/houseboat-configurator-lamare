@@ -104,6 +104,19 @@ export function createApplier(root, model, stage) {
       }
     }
     for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name);
+    /* Optional parts no option of this model controls (e.g. a fifth roof panel only another
+       model's order form sells) stay hidden, unless something inside them is controlled. */
+    for (const [name, objs] of objects) {
+      if (all.has(name)) continue;
+      for (const obj of objs) {
+        let ctl = false;
+        for (let a = obj.parent; a && !ctl; a = a.parent) if (all.has(normName(a.name ?? ''))) ctl = true;
+        if (ctl) continue;
+        let inner = false;
+        obj.traverse((c) => { if (c !== obj && all.has(normName(c.name ?? ''))) inner = true; });
+        if (!inner) obj.visible = false;
+      }
+    }
     /* Linked materials: an option may also set materials, e.g. a handle model that
        shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }].
        A colour choice can carry them too (venetian blind slats → their tapes and cords). */
