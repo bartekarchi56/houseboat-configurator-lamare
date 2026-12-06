@@ -151,18 +151,31 @@ def toilet_electric(P, parent):
 
 
 def toilet_cinderella(P, parent, ceiling=2.41):
-    """Cinderella incinerating toilet: white moulded body 39 x 60 cm, 53 cm seat height,
-    black seat and lid, control panel on the top front, 110 mm black flue up to the ceiling."""
+    """Cinderella incinerating toilet (Standard / Comfort, as the catalogue photo): square white
+    moulded body 39 x 60 cm that narrows towards a thin black base, flat square white lid with a
+    shadow gap, control strip with blue LEDs across the top at the back, 110 mm black flue."""
+    W, D, H = 0.39, 0.60, 0.505
+    _slab('WCC_Plinth', P, [(0.0, 0.30, 0.50, 0.35, 0.09), (0.022, 0.30, 0.50, 0.35, 0.09)], M['black'], parent)
     _slab('WCC_Body', P, [
-        (0.0, 0.30, 0.58, 0.38, 0.06),
-        (0.02, 0.30, 0.60, 0.39, 0.07),
-        (0.47, 0.30, 0.60, 0.39, 0.08),
-        (0.515, 0.30, 0.58, 0.375, 0.07)], M['ceramic'], parent)
-    _slab('WCC_Plinth', P, [(0.0, 0.31, 0.54, 0.35, 0.05), (0.02, 0.31, 0.54, 0.35, 0.05)], M['black'], parent)
-    _seat_and_lid('WCC', P, 0.07, 0.515, 0.44, 0.34, parent, seat=M['black'])
-    _box('WCC_Panel', P, 0.585, 0.602, -0.12, 0.12, 0.40, 0.47, M['screen'], parent, bevel=0.004)
-    for k, vv in enumerate((-0.06, 0.0, 0.06)):
-        cyl(f'WCC_Led{k}', tuple(P(0.603, vv, 0.445)), 0.005, 0.002, M['led'] if 'led' in M else M['steel'], parent,
-            axis='Y' if abs(P(1, 0, 0).y - P(0, 0, 0).y) > 0.5 else 'X', segs=12)
-    cyl('WCC_Flue', tuple(P(0.06, 0.12, (0.50 + ceiling) / 2)), 0.055, ceiling - 0.50, M['black'], parent, segs=32)
-    cyl('WCC_FlueCollar', tuple(P(0.06, 0.12, ceiling - 0.02)), 0.07, 0.04, M['black'], parent, segs=32)
+        (0.022, 0.29, 0.48, 0.345, 0.09),
+        (0.12, 0.29, 0.48, 0.35, 0.085),
+        (0.24, 0.295, 0.50, 0.36, 0.07),     # the waist: the front swells out towards the top
+        (0.33, 0.30, 0.56, 0.38, 0.045),
+        (0.38, 0.30, D, W, 0.03),
+        (H - 0.004, 0.30, D, W, 0.025),
+        (H, 0.30, D - 0.006, W - 0.006, 0.022)], M['ceramic'], parent)
+    # flat square lid with a dark shadow gap under it, hinged behind at the control strip
+    _slab('WCC_Gap', P, [(H - 0.001, 0.36, 0.47, W - 0.02, 0.02), (H + 0.004, 0.36, 0.47, W - 0.02, 0.02)], M['drain'], parent)
+    _slab('WCC_Lid', P, [(H + 0.004, 0.36, 0.475, W - 0.008, 0.022), (H + 0.026, 0.36, 0.475, W - 0.008, 0.022),
+                          (H + 0.032, 0.355, 0.46, W - 0.02, 0.016)], M['ceramic'], parent)
+    _box('WCC_LidGrip', P, 0.585, 0.598, -0.06, 0.06, H + 0.006, H + 0.014, M['drain'], parent, bevel=0.002)
+    # control strip at the back of the top: dark glass with buttons and blue status LEDs
+    _box('WCC_Strip', P, 0.035, 0.115, -W / 2 + 0.03, 0.07, H, H + 0.016, M['screen'], parent, bevel=0.003)
+    for k, vv in enumerate((-0.13, -0.10, -0.07, -0.04)):
+        cyl(f'WCC_Led{k}', tuple(P(0.08, vv, H + 0.0165)), 0.0045, 0.0015, M['acdisp'], parent, axis='Z', segs=12)
+    for k, vv in enumerate((0.0, 0.035)):
+        cyl(f'WCC_Button{k}', tuple(P(0.075, vv, H + 0.017)), 0.009, 0.003, M['steel'], parent, axis='Z', segs=20)
+    # flue out of the back corner and straight up to the ceiling
+    cyl('WCC_Flue', tuple(P(0.06, 0.13, (H + ceiling) / 2)), 0.055, ceiling - H, M['black'], parent, segs=32)
+    cyl('WCC_FlueBoot', tuple(P(0.06, 0.13, H + 0.03)), 0.065, 0.06, M['black'], parent, segs=32)
+    cyl('WCC_FlueCollar', tuple(P(0.06, 0.13, ceiling - 0.02)), 0.07, 0.04, M['black'], parent, segs=32)
