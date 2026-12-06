@@ -82,6 +82,28 @@ function views(model) {
   };
 }
 
+/* Close-ups of the chosen options: the view the panel flies to when an option is picked
+   (option.camera or group.camera given as { pos, target } or a function of the choices),
+   for every choice that changes the 3D model. Shared views are rendered once. */
+function details(cfg, items) {
+  const seen = new Map(), out = [];
+  for (const it of items) {
+    const g = it.group, o = it.option;
+    const visual = (o.show?.length > 0) || o.materials || g.type === 'material' || (g.type !== 'extras' && (o.color || o.textures));
+    if (!visual || (Array.isArray(o.show) && !o.show.length && !o.materials && !o.color && !o.textures)) continue;   // e.g. "No roof terrace"
+    let view = o.camera ?? g.camera;
+    if (typeof view === 'function') view = view(cfg);
+    if (!view || typeof view === 'string' || !view.pos) continue;   // named presets are already rendered
+    const key = [...view.pos, ...view.target].map((n) => n.toFixed(2)).join(',');
+    const name = o.name.split(' · ')[0];
+    if (seen.has(key)) { seen.get(key).more.push(name); continue; }
+    const d = { id: `detail${out.length}`, label: g.title, name, more: [], preset: view };
+    seen.set(key, d); out.push(d);
+    if (out.length >= 18) break;
+  }
+  return out;
+}
+
 /* Render every view from the live model. Restores camera, interior mode and theme. */
 async function capture(stage, list, onStep) {
   const cam = stage.camera, ctl = stage.controls;
@@ -120,10 +142,11 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   const [regular, medium, semi] = await Promise.all(['Inter-Regular.ttf', 'Inter-Medium.ttf', 'Inter-SemiBold.ttf'].map(fontB64));
 
   const model = cfg.model, v = views(model);
-  const list = [v.hero, ...v.exterior, ...v.interior].filter(Boolean);
-  const shots = await capture(stage, list, (i, n) => onProgress(`Rendering views ${i} of ${n}…`, 0.05 + 0.75 * (i / n)));
-  onProgress('Laying out the pages…', 0.85);
   const items = chosen(cfg);
+  const det = details(cfg, items);
+  const list = [v.hero, ...v.exterior, ...v.interior, ...det].filter(Boolean);
+  const shots = await capture(stage, list, (i, n) => onProgress(`Rendering view ${i} of ${n}`, 0.05 + 0.8 * (i / n)));
+  onProgress('Laying out the pages', 0.88);
   const sw = await swatches(items);
 
   const { jsPDF } = window.jspdf;
@@ -225,8 +248,21 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     });
   }
 
-  /* ---------- 4 · Specification ---------- */
-  doc.addPage(); y = pageTitle('03', 'Specification', 'Your configuration');
+  /* ---------- 4 · Your choices up close ---------- */
+  if (det.length) {
+    const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
+    det.forEach((s, i) => {
+      if (i % 6 === 0) { doc.addPage(); y = pageTitle('03', 'Details', i ? 'Your choices up close (continued)' : 'Your choices up close'); }
+      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 15);
+      const h = image(shots[s.id], x, yy, w2);
+      caption(s.label, x, yy + h + 4.5);
+      const names = [s.name, ...s.more].join('  ·  ');
+      font('Inter', 8.5); doc.text(doc.splitTextToSize(names, w2)[0], x, yy + h + 9);
+    });
+  }
+
+  /* ---------- 5 · Specification ---------- */
+  doc.addPage(); y = pageTitle(det.length ? '04' : '03', 'Specification', 'Your configuration');
   const COL = { group: M, choice: M + 52, code: M + 136, price: A4.w - M };
   const head = () => {
     font('InterMedium', 7.5, MUTED);

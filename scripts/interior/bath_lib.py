@@ -153,7 +153,8 @@ def toilet_electric(P, parent):
 def toilet_cinderella(P, parent, ceiling=2.41):
     """Cinderella incinerating toilet (Standard / Comfort, as the catalogue photo): square white
     moulded body 39 x 60 cm that narrows towards a thin black base, flat square white lid with a
-    shadow gap, control strip with blue LEDs across the top at the back, 110 mm black flue."""
+    shadow gap, control strip with blue LEDs across the top at the back. (The flue is left out: it runs
+    hidden in the wall in the configurator view.)"""
     W, D, H = 0.39, 0.60, 0.505
     _slab('WCC_Plinth', P, [(0.0, 0.30, 0.50, 0.35, 0.09), (0.022, 0.30, 0.50, 0.35, 0.09)], M['black'], parent)
     _slab('WCC_Body', P, [
@@ -175,7 +176,3 @@ def toilet_cinderella(P, parent, ceiling=2.41):
         cyl(f'WCC_Led{k}', tuple(P(0.08, vv, H + 0.0165)), 0.0045, 0.0015, M['acdisp'], parent, axis='Z', segs=12)
     for k, vv in enumerate((0.0, 0.035)):
         cyl(f'WCC_Button{k}', tuple(P(0.075, vv, H + 0.017)), 0.009, 0.003, M['steel'], parent, axis='Z', segs=20)
-    # flue out of the back corner and straight up to the ceiling
-    cyl('WCC_Flue', tuple(P(0.06, 0.13, (H + ceiling) / 2)), 0.055, ceiling - H, M['black'], parent, segs=32)
-    cyl('WCC_FlueBoot', tuple(P(0.06, 0.13, H + 0.03)), 0.065, 0.06, M['black'], parent, segs=32)
-    cyl('WCC_FlueCollar', tuple(P(0.06, 0.13, ceiling - 0.02)), 0.07, 0.04, M['black'], parent, segs=32)

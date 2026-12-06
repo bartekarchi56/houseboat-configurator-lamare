@@ -398,7 +398,11 @@ async function boot() {
     if (busyPicture) return; busyPicture = true;
     const veil = document.createElement('div');
     veil.className = 'pdf-busy';
-    veil.innerHTML = '<div class="pdf-card glass-heavy" role="status"><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>';
+    // the wordmark split into one small SVG per letter part, so the browser can animate them on
+    // the compositor while the main thread is busy rendering the 3D views
+    const logoParts = (abitLogo.match(/<(path|rect|ellipse|circle)[^>]*\/>/g) ?? [])
+      .map((el, i) => `<svg viewBox="460 785 1012 362" style="--i:${i}">${el}</svg>`).join('');
+    veil.innerHTML = `<div class="pdf-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${logoParts}</div><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>`;
     document.body.appendChild(veil);
     const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
     try {
