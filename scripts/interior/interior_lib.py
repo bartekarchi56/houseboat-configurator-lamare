@@ -1102,3 +1102,65 @@ def skirting_from_segments(json_path, bounds, mat_regex, h=0.06, t=0.012, parent
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             finish(bm, f'Skirt{n}', M['skirt'], parent, smooth=False); n += 1
     return n
+
+# ---------------------------------------------------------------- wall-mounted split air conditioner
+M['acbody'] = mat('INT_AC_Body', '#f3f3f1', 0.32)
+M['acpanel'] = mat('INT_AC_Panel', '#fafaf8', 0.18)
+M['acdisp'] = mat('INT_AC_Display', '#7fd6ff', 0.4, 0, emit='#59c8ff')
+
+def ac_split(name, u0, u1, wall, axis, inward, z0, parent, depth=0.205, height=0.285):
+    """Indoor unit of a split air conditioner (2.5 kW class), face-fixed high on a wall:
+    rounded white body, gloss front panel with a shadow gap, intake grille on top, outlet
+    with vertical vanes and an angled flap below, small display and logo plate."""
+    P = (lambda u, v, z: (u, wall + inward * v, z)) if axis == 'X' else (lambda u, v, z: (wall + inward * v, u, z))
+    D, H = depth, height
+    def rr(pts):  # list of (v, z) relative to the unit, to absolute
+        return [(v, z0 + z) for v, z in pts]
+    # Body shell: flat back, rounded top front, bottom curving back to the outlet
+    prof = [(0.006, 0.035), (0.006, H - 0.004)]
+    prof += [(D - 0.05 + 0.045 * math.sin(math.radians(a)), H - 0.045 + 0.045 * math.cos(math.radians(a))) for a in range(0, 91, 15)]
+    prof += [(D - 0.004, 0.11), (D - 0.012, 0.07), (D - 0.035, 0.045), (0.14, 0.028), (0.05, 0.012), (0.012, 0.018)]
+    bm = bmesh.new(); _prism(bm, rr(prof), u0 + 0.004, u1 - 0.004, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Body', M['acbody'], parent, bevel=0.004, segs=2)
+    # Front panel: slightly bowed gloss slab, proud of the body with a dark gap line round it
+    fp = [(D - 0.004, H - 0.05), (D + 0.004, H - 0.06), (D + 0.010, H * 0.6), (D + 0.010, 0.15), (D + 0.004, 0.115),
+          (D - 0.002, 0.112), (D + 0.002, 0.15), (D + 0.002, H * 0.6), (D - 0.004, H - 0.058)]
+    bm = bmesh.new(); _prism(bm, rr(fp), u0 + 0.012, u1 - 0.012, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Panel', M['acpanel'], parent, bevel=0.002, segs=2)
+    bm = bmesh.new(); _prism(bm, rr([(D - 0.006, 0.105), (D + 0.001, 0.105), (D + 0.001, 0.111), (D - 0.006, 0.111)]), u0 + 0.014, u1 - 0.014, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Gap', M['rubber'], parent, smooth=False)
+    # Intake grille on top: thin dark slots across the width
+    for k in range(9):
+        v = 0.03 + k * 0.016
+        bm = bmesh.new(); _prism(bm, rr([(v, H - 0.0035), (v + 0.008, H - 0.0035), (v + 0.008, H + 0.0006), (v, H + 0.0006)]), u0 + 0.05, u1 - 0.05, P)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Grille{k}', M['rubber'], parent, smooth=False)
+    # Outlet: dark throat under the panel, vertical vanes, and the louvre flap angled down
+    bm = bmesh.new(); _prism(bm, rr([(0.06, 0.016), (D - 0.03, 0.040), (D - 0.03, 0.062), (0.06, 0.045)]), u0 + 0.05, u1 - 0.05, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Outlet', M['drain'], parent, smooth=False)
+    n = int((u1 - u0 - 0.12) / 0.035)
+    for k in range(n + 1):
+        u = u0 + 0.06 + k * (u1 - u0 - 0.12) / n
+        bm = bmesh.new(); _prism(bm, rr([(0.09, 0.024), (D - 0.045, 0.040), (D - 0.045, 0.052), (0.09, 0.040)]), u - 0.0012, u + 0.0012, P)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Vane{k}', M['acbody'], parent, smooth=False)
+    # Louvre flap: a gently curved blade hinged at the front lip, opened 30° down
+    piv = (D - 0.016, 0.046); L = 0.095; ang = math.radians(-150)
+    top = [(L * t, 0.010 * math.sin(math.pi * t)) for t in (i / 8 for i in range(9))]
+    blade = top + [(x, y - 0.005) for x, y in reversed(top)]
+    ca, sa = math.cos(ang), math.sin(ang)
+    fl = [(piv[0] + x * ca - y * sa, piv[1] + x * sa + y * ca) for x, y in blade]
+    bm = bmesh.new(); _prism(bm, rr(fl), u0 + 0.045, u1 - 0.045, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Flap', M['acpanel'], parent, smooth=True)
+    # Display window (temperature digits) and power LED at the right, logo plate at the left
+    um = u1 - 0.11
+    bm = bmesh.new(); _prism(bm, rr([(D + 0.0105, 0.135), (D + 0.012, 0.135), (D + 0.012, 0.160), (D + 0.0105, 0.160)]), um - 0.032, um + 0.032, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Screen', M['screen'], parent, smooth=False)
+    for k, du in enumerate((-0.012, -0.004, 0.006, 0.014)):
+        bm = bmesh.new(); _prism(bm, rr([(D + 0.0122, 0.140), (D + 0.0128, 0.140), (D + 0.0128, 0.155), (D + 0.0122, 0.155)]), um + du - 0.003, um + du + 0.003, P)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Digit{k}', M['acdisp'], parent, smooth=False)
+    bm = bmesh.new(); _prism(bm, rr([(D + 0.0105, 0.124), (D + 0.0125, 0.124), (D + 0.0125, 0.128), (D + 0.0105, 0.128)]), um + 0.024, um + 0.030, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_PowerLED', M['acdisp'], parent, smooth=False)
+    bm = bmesh.new(); _prism(bm, rr([(D + 0.0102, 0.212), (D + 0.0118, 0.212), (D + 0.0118, 0.222), (D + 0.0102, 0.222)]), u0 + 0.06, u0 + 0.14, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Logo', M['steel'], parent, smooth=False)
+    # Mounting plate edge visible behind (a thin dark line where it meets the wall)
+    bm = bmesh.new(); _prism(bm, rr([(0.0, 0.03), (0.007, 0.03), (0.007, H - 0.01), (0.0, H - 0.01)]), u0 + 0.02, u1 - 0.02, P)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); finish(bm, f'{name}_Plate', M['rubber'], parent, smooth=False)

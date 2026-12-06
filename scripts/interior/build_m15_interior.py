@@ -31,10 +31,10 @@ plisse('Plisse_LivingN', 148.51, 150.79, 19.845, 'X', -1, 1.45, C - 0.06, 'CFG_P
 plisse('Plisse_S2', 151.64, 152.34, 14.685, 'X', +1, 1.45, C - 0.06, 'CFG_Plisse')
 plisse('Plisse_N2', 151.64, 152.34, 19.835, 'X', -1, 1.45, C - 0.06, 'CFG_Plisse')
 # wooden venetian blinds (option) on the same windows
-venetian('Venetian_LivingS', 148.51, 150.79, 14.675, 'X', +1, C - 0.015, 1.15, 'CFG_Venetian', cords='left')
-venetian('Venetian_LivingN', 148.51, 150.79, 19.845, 'X', -1, C - 0.015, 1.15, 'CFG_Venetian', cords='left')
-venetian('Venetian_S2', 151.64, 152.34, 14.685, 'X', +1, C - 0.015, 1.15, 'CFG_Venetian')
-venetian('Venetian_N2', 151.64, 152.34, 19.835, 'X', -1, C - 0.015, 1.15, 'CFG_Venetian')
+venetian('Venetian_LivingS', 148.51, 150.79, 14.883, 'X', +1, 2.28, 1.15, 'CFG_Venetian', cords='left')
+venetian('Venetian_LivingN', 148.51, 150.79, 19.636, 'X', -1, 2.28, 1.15, 'CFG_Venetian', cords='left')
+venetian('Venetian_S2', 151.64, 152.34, 14.883, 'X', +1, 2.28, 1.15, 'CFG_Venetian')
+venetian('Venetian_N2', 151.64, 152.34, 19.636, 'X', -1, 2.28, 1.15, 'CFG_Venetian')
 
 # ---------------------------------------------------------------- sockets and switches
 plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)

@@ -383,6 +383,7 @@ export function createStage(container) {
     boatRoot.add(object3d);
     // Fit shadow camera to the model
     const box = new THREE.Box3().setFromObject(object3d);
+    boatBox.copy(box);
     const size = box.getSize(new THREE.Vector3()).length();
     const half = Math.max(8, size * 0.7);
     Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
@@ -417,6 +418,7 @@ export function createStage(container) {
   /* ---------- Front doors and the walk through them ---------- */
   const DOOR_TIME = 1.3;                        // s, closed → open
   let doors = [], doorT = 0, doorWant = 0;
+  const boatBox = new THREE.Box3();
   const ease = (t) => t * t * (3 - 2 * t);
   function placeDoors() { const e = ease(doorT); for (const d of doors) d.o.position.copy(d.base).addScaledVector(d.slide, e); }
   function setDoors(open, { instant = false } = {}) {
@@ -434,36 +436,70 @@ export function createStage(container) {
     const p0 = camera.position.clone();
     const into = inn.clone().sub(out).normalize();          // looking through the doorway
     const room = inn.clone().addScaledVector(into, 3);      // a point in the room
-    // In: aim at the doorway all the way, then into the room. Out: step back through the
-    // doorway still facing the room (the doors close in front of you), then rise to the view.
+    const mid = out.clone().add(inn).multiplyScalar(0.5);   // the doorway
     const look0 = inward ? controls.target.clone() : p0.clone().add(controls.target.clone().sub(p0).normalize().multiplyScalar(3));
-    const pts = inward ? [p0, out, inn, end] : [p0, inn, out, end];
-    const tgs = inward
-      ? [look0, out.clone().add(inn).multiplyScalar(0.5), room, endT]
-      : [look0, room, inn.clone(), endT];
+    // Going in from anywhere around the boat: first circle round it (looking at the boat) to a
+    // point straight in front of the bow doors, then walk up to them while they open.
+    const pts = [p0], tgs = [look0];
+    if (inward) {
+      const c = boatBox.isEmpty() ? new THREE.Vector3() : boatBox.getCenter(new THREE.Vector3());
+      const hx = boatBox.isEmpty() ? 6 : (boatBox.max.x - boatBox.min.x) / 2, hz = boatBox.isEmpty() ? 3 : (boatBox.max.z - boatBox.min.z) / 2;
+      const rx = hx + 5.5, rz = hz + 5.5;
+      const ang = (p) => Math.atan2((p.z - c.z) / rz, (p.x - c.x) / rx);
+      const s0 = Math.max(1, Math.hypot((p0.x - c.x) / rx, (p0.z - c.z) / rz));
+      const a0 = ang(p0), a1 = ang(out);
+      let d = a1 - a0; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+      const front = out.clone().addScaledVector(into, -3.2); front.y = out.y + 0.35;   // in front of the doors
+      const centre = new THREE.Vector3(c.x, Math.max(1.2, c.y), c.z);
+      if (Math.abs(d) > 0.5 || p0.distanceTo(front) > 6) {
+        const n = Math.max(1, Math.ceil(Math.abs(d) / (Math.PI / 6)));
+        const h0 = Math.min(6, Math.max(2.6, p0.y));
+        for (let k = 1; k < n; k++) {
+          const f = k / n, a = a0 + d * f, s = s0 + (1 - s0) * f;
+          pts.push(new THREE.Vector3(c.x + Math.cos(a) * rx * s, h0 + (front.y - h0) * f, c.z + Math.sin(a) * rz * s));
+          tgs.push(centre);
+        }
+        pts.push(front); tgs.push(mid);
+      }
+      pts.push(out, inn, end); tgs.push(mid, room, endT);
+    } else {
+      // Out: step back through the doorway still facing the room (the doors close in front of
+      // you), then rise to the view.
+      pts.push(inn, out, end); tgs.push(room, inn.clone(), endT);
+    }
     const path = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    const aim = new THREE.CatmullRomCurve3(tgs, false, 'centripetal');
-    const len = path.getLength();
-    // arc fraction of the door (the middle of the two door points)
-    const lens = path.getLengths(200), mid = out.clone().add(inn).multiplyScalar(0.5);
-    let best = 0, bd = Infinity;
-    for (let i = 0; i <= 200; i++) { const d = path.getPoint(i / 200).distanceTo(mid); if (d < bd) { bd = d; best = lens[i] / len; } }
-    const dur = Math.min(6.5, Math.max(3.6, 2 + len * 0.22));
+    const len = path.getLength(), lens = path.getLengths(400);
+    // arc fraction of each control point (the aim is keyed to them) and of the doorway
+    const near = (q) => { let best = 0, bd = Infinity; for (let i = 0; i <= 400; i++) { const dd = path.getPoint(i / 400).distanceTo(q); if (dd < bd) { bd = dd; best = lens[i] / len; } } return best; };
+    const keys = pts.map((q, i) => (i === 0 ? 0 : i === pts.length - 1 ? 1 : near(q)));
+    for (let i = 1; i < keys.length; i++) keys[i] = Math.max(keys[i], keys[i - 1] + 1e-4);
+    const door = near(mid);
+    const openAt = inward ? Math.max(0, near(out) - 0.12) : 0;
+    const dur = Math.min(9, Math.max(3.6, 2 + len * 0.2));
     controls.minDistance = 0.01; controls.maxPolarAngle = Math.PI * 0.85;
-    setDoors(true);
-    walk = { path, aim, t: 0, dur, door: best, inward, preset, switched: false };
+    if (openAt === 0) setDoors(true);
+    walk = { path, keys, tgs, t: 0, dur, door, openAt, opened: openAt === 0, inward, preset, switched: false };
+  }
+  const _aim = new THREE.Vector3();
+  function aimAt(w, u) {
+    const k = w.keys; let i = 0;
+    while (i < k.length - 2 && u > k[i + 1]) i++;
+    const f = Math.min(1, Math.max(0, (u - k[i]) / (k[i + 1] - k[i])));
+    return _aim.copy(w.tgs[i]).lerp(w.tgs[i + 1], f * f * (3 - 2 * f));
   }
   function stepWalk(dt) {
     const w = walk; w.t = Math.min(1, w.t + dt / w.dur);
     const u = w.t < 0.5 ? 4 * w.t ** 3 : 1 - (-2 * w.t + 2) ** 3 / 2;      // ease in-out
     camera.position.copy(w.path.getPointAt(u));
-    controls.target.copy(w.aim.getPointAt(u));
+    controls.target.copy(aimAt(w, u));
+    if (!w.opened && u >= w.openAt) { w.opened = true; setDoors(true); }
     if (!w.switched && u >= w.door) { w.switched = true; setInterior(w.inward); controls.minDistance = 0.01; if (!w.inward) setDoors(false); }
     if (w.t >= 1) endWalk();
   }
   function endWalk() {
     const w = walk; if (!w) return;
     walk = null;
+    if (!w.opened) setDoors(true, { instant: true });
     if (!w.switched) { setInterior(w.inward); if (!w.inward) setDoors(false); }
     flyTo(w.preset, { instant: true });
   }

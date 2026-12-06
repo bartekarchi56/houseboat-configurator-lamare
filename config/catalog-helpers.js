@@ -58,10 +58,10 @@ export function applySitePrices(model, sitePrices) {
    the bathroom and back. Each interior group gets `room` (the panel shows the room name once
    above its first group); groups not listed keep their place at the end of the interior. */
 export const ROOMS = [
-  ['Living room', ['bar', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian', 'shade', 'media']],
+  ['Living room', ['bar', 'radiator', 'shade', 'curtains', 'curtainfabric', 'plissecol', 'venetian']],
+  ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'media', 'living', 'service']],
   ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'kitchen']],
   ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],
-  ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'living', 'service']],
 ];
 export function orderByRoom(model) {
   const rank = new Map(), room = new Map();

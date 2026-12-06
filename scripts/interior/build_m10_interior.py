@@ -147,46 +147,18 @@ tube('Shower_Arm', [(bx1, (sy0 + by1) / 2, 2.12), (bx1 - 0.35, (sy0 + by1) / 2, 
 tube('Shower_Riser', [(bx1 - 0.01, (sy0 + by1) / 2, 1.0), (bx1 - 0.01, (sy0 + by1) / 2, 2.12)], 0.011, M['bathfit'], B)
 rounded_rect_slab('Shower_Head', bx1 - 0.38, (sy0 + by1) / 2, 2.09, 0.25, 0.25, 0.012, 0.02, M['bathfit'], B)
 box('Shower_Mixer', (bx1 - 0.05, (sy0 + by1) / 2 - 0.08, 1.02), (bx1 - 0.005, (sy0 + by1) / 2 + 0.08, 1.10), M['bathfit'], B, bevel=0.008)
-# Toilets (catalogue): electric 24V/230V standard, wall-hung and Cinderella as upgrades
-wx = 87.72
-WCW = 'CFG_WC_Wall'
-box('WC_Frame', (wx - 0.22, by1 - 0.14, 0.0), (wx + 0.22, by1, 1.12), M['whitem'], WCW, bevel=0.004)
-box('WC_Plate', (wx - 0.12, by1 - 0.148, 0.98), (wx + 0.12, by1 - 0.14, 1.12), M['bathfit'], WCW, bevel=0.002)
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1)
-bmesh.ops.scale(bm, vec=(0.18, 0.27, 0.16), verts=bm.verts)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.06], context='VERTS')
-bmesh.ops.translate(bm, vec=(wx, by1 - 0.14 - 0.25, 0.40), verts=bm.verts)
-finish(bm, 'WC_Bowl', M['ceramic'], WCW)
-rounded_rect_slab('WC_Seat', wx, by1 - 0.14 - 0.26, 0.40, 0.36, 0.50, 0.03, 0.15, M['ceramic'], WCW)
-# Electric marine toilet (floor standing, compact) with wall switch
-WCE = 'CFG_WC_Electric'
-rounded_rect_slab('WCE_Base', wx, by1 - 0.30, 0.0, 0.30, 0.38, 0.30, 0.10, M['ceramic'], WCE)
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1)
-bmesh.ops.scale(bm, vec=(0.19, 0.25, 0.14), verts=bm.verts)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.04], context='VERTS')
-bmesh.ops.translate(bm, vec=(wx, by1 - 0.33, 0.40), verts=bm.verts)
-finish(bm, 'WCE_Bowl', M['ceramic'], WCE)
-rounded_rect_slab('WCE_Seat', wx, by1 - 0.34, 0.40, 0.37, 0.47, 0.025, 0.15, M['ceramic'], WCE)
-rounded_rect_slab('WCE_Lid', wx, by1 - 0.08, 0.42, 0.37, 0.05, 0.40, 0.02, M['ceramic'], WCE)
-box('WCE_Switch', (wx + 0.26, by1 - 0.012, 0.95), (wx + 0.34, by1, 1.05), M['socket'], WCE, bevel=0.004)
-# Cinderella incinerating toilet: tall box with seat on top
-WCC = 'CFG_WC_Cinderella'
-box('WCC_Body', (wx - 0.20, by1 - 0.60, 0.0), (wx + 0.20, by1 - 0.01, 0.52), M['ceramic'], WCC, bevel=0.04, segs=4)
-rounded_rect_slab('WCC_Seat', wx, by1 - 0.33, 0.52, 0.36, 0.44, 0.03, 0.14, M['black'], WCC)
-box('WCC_Panel', (wx - 0.12, by1 - 0.605, 0.40), (wx + 0.12, by1 - 0.595, 0.47), M['screen'], WCC, bevel=0.003)
-# Vanity: compact black steel open frame 40 x 32 with La Mare logo plate, white basin on top,
-# round mirror; kept 27 cm clear of the door so the door can open
-vy0, vy1 = 16.96, 17.36
-VX = bx0 + 0.32
-for yy in (vy0 + 0.012, vy1 - 0.012):
-    tube(f'Vanity_FrameF{yy}', [(VX, yy, 0.0), (VX, yy, 0.80)], 0.012, M['black'], B)
-    tube(f'Vanity_FrameB{yy}', [(bx0 + 0.015, yy, 0.30), (VX, yy, 0.30)], 0.012, M['black'], B)
-    tube(f'Vanity_FrameT{yy}', [(bx0 + 0.015, yy, 0.80), (VX, yy, 0.80)], 0.012, M['black'], B)
-box('Vanity_Shelf', (bx0 + 0.01, vy0 + 0.02, 0.29), (VX, vy1 - 0.02, 0.31), M['black'], B, bevel=0.003)
-box('Vanity_Logo', (VX - 0.002, (vy0 + vy1) / 2 - 0.08, 0.74), (VX + 0.004, (vy0 + vy1) / 2 + 0.08, 0.78), M['bathfit'], B, bevel=0.001)
-rounded_rect_slab('Basin', bx0 + 0.17, (vy0 + vy1) / 2, 0.80, 0.33, 0.40, 0.12, 0.03, M['ceramic'], B)
-rounded_rect_slab('Basin_Bowl', bx0 + 0.18, (vy0 + vy1) / 2, 0.885, 0.24, 0.30, 0.036, 0.05, mat('INT_Basin_In', '#e9e9e7', 0.15), B)
-tube('Basin_Tap', [(bx0 + 0.04, (vy0 + vy1) / 2, 0.92), (bx0 + 0.04, (vy0 + vy1) / 2, 1.14), (bx0 + 0.15, (vy0 + vy1) / 2, 1.14), (bx0 + 0.15, (vy0 + vy1) / 2, 1.09)], 0.011, M['bathfit'], B)
+# Toilets (catalogue): electric 24V/230V standard, wall-hung and Cinderella as upgrades.
+# Against the north wall between the washstand and the shower, clear of both (scripts/interior/bath_lib.py)
+from bath_lib import frame, washstand, toilet_wall_hung, toilet_electric, toilet_cinderella
+wx = 87.89
+PW = frame(wall_y=by1, along=wx, out=-1)
+toilet_wall_hung(PW, 'CFG_WC_Wall', prewall_w=0.42)
+toilet_electric(PW, 'CFG_WC_Electric')
+toilet_cinderella(PW, 'CFG_WC_Cinderella', ceiling=CEIL)
+# Washstand: black steel stand 32 x 32 with a solid-surface basin and a slim mixer, round
+# mirror; kept clear of the door (south) and of the toilet (north)
+vy0, vy1 = 16.96, 17.28
+washstand(frame(wall_x=bx0, along=(vy0 + vy1) / 2, out=+1), 0.32, vy1 - vy0, B)
 cyl('Mirror', (bx0 + 0.012, (vy0 + vy1) / 2, 1.55), 0.22, 0.012, M['mirror'], B, axis='X', segs=64)
 cyl('Mirror_Rim', (bx0 + 0.009, (vy0 + vy1) / 2, 1.55), 0.235, 0.012, M['black'], B, axis='X', segs=64)
 # Towel ladder heater on the east wall, by the door
@@ -263,10 +235,12 @@ plisse('Plisse_BunkS', 90.02, 90.35, 14.775, 'X', +1, 1.55, 2.35, PL)
 
 # Wooden venetian blinds (option): same windows, 50 mm slats on ladder tapes, lowered and half open
 VB = 'CFG_Venetian'
-venetian('Venetian_LivingS', 85.20, 86.68, 14.775, 'X', +1, 2.395, 1.25, VB, cords='left')
-venetian('Venetian_LivingN', 85.20, 86.68, 18.105, 'X', -1, 2.395, 1.25, VB, cords='left')
-venetian('Venetian_BunkN', 90.02, 90.35, 18.105, 'X', -1, 2.395, 1.25, VB)
-venetian('Venetian_BunkS', 90.02, 90.35, 14.775, 'X', +1, 2.395, 1.25, VB)
+# Face-fixed on the room side of the wall, cornice just above the window head (S head 2.143,
+# wall face y 14.863; N head 2.193, wall face y 18.011), so no rail is buried in the wall
+venetian('Venetian_LivingS', 85.20, 86.68, 14.863, 'X', +1, 2.27, 1.25, VB, cords='left', overlap=0.06)
+venetian('Venetian_LivingN', 85.20, 86.68, 18.011, 'X', -1, 2.32, 1.25, VB, cords='left', overlap=0.06)
+venetian('Venetian_BunkN', 90.02, 90.35, 18.011, 'X', -1, 2.32, 1.25, VB, overlap=0.06)
+venetian('Venetian_BunkS', 90.02, 90.35, 14.866, 'X', +1, 2.27, 1.25, VB, overlap=0.06)
 
 # Smart TV 42" (option) on the living-room side of the bathroom wall, facing the sofa
 TVc = Vector((87.268, 17.30, 1.30))
@@ -293,6 +267,10 @@ oil_heater('OilHeater_Bunk', 90.2, 90.7, 16.179, -1, 'CFG_Oil_Heaters') if False
 for i in range(6):
     xa = 89.85 + i * 0.08
     box(f'OilHeater_Stern_C{i}', (xa + 0.006, 16.179 - 0.11, 0.12), (xa + 0.074, 16.179 - 0.02, 0.70), M['white'], 'CFG_Oil_Heaters', bevel=0.03, segs=3)
+
+# Split air conditioner 2.5 kW (option, also with heating = air-condition): high on the south
+# living wall between the window (blind cornice to x 86.75) and the kitchen wall cabinets (x 87.546)
+ac_split('AC_Living', 86.77, 87.51, 14.863, 'X', +1, 2.045, 'CFG_AC_Living')
 
 # ================================================================ CATALOGUE DETAILS
 # Bar lamps over the dining table (one CFG per catalogue lamp)

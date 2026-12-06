@@ -44,10 +44,10 @@ plisse('Plisse_LivingN', 84.45, 85.92, 18.955, 'X', -1, 1.55, 2.35, 'CFG_Plisse'
 plisse('Plisse_Bed', 88.47, 89.15, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
 plisse('Plisse_BedE', 90.35, 90.66, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
 # wooden venetian blinds (option) on the same windows
-venetian('Venetian_LivingS', 84.45, 85.92, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian', cords='left')
-venetian('Venetian_LivingN', 84.45, 85.92, 18.955, 'X', -1, 2.395, 1.25, 'CFG_Venetian', cords='left')
-venetian('Venetian_Bed', 88.47, 89.15, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian')
-venetian('Venetian_BedE', 90.35, 90.66, 14.775, 'X', +1, 2.395, 1.25, 'CFG_Venetian')
+venetian('Venetian_LivingS', 84.45, 85.92, 14.863, 'X', +1, 2.23, 1.25, 'CFG_Venetian', cords='left')
+venetian('Venetian_LivingN', 84.45, 85.92, 18.863, 'X', -1, 2.23, 1.25, 'CFG_Venetian', cords='left')
+venetian('Venetian_Bed', 88.47, 89.15, 14.863, 'X', +1, 2.23, 1.25, 'CFG_Venetian')
+venetian('Venetian_BedE', 90.35, 90.66, 14.863, 'X', +1, 2.23, 1.25, 'CFG_Venetian')
 
 # ---------------------------------------------------------------- bedroom (south-east, bed head on the west wall)
 for nm, y in (('A', 15.05), ('B', 16.05)):

@@ -54,7 +54,8 @@ const KIT = {
   sink: { inside: true, pos: [-0.03, 2.42, -0.43], target: [0.08, 1.87, -1.3] },
   lamp: { inside: true, pos: [0.15, 2.45, -0.1], target: [1.97, 2.85, -0.93] },   // clear of the bathroom wall
   bath: { inside: true, pos: [-0.4, 2.5, 0.5], target: [0.75, 1.95, 0.68] },      // basin, tap and mirror
-  wc: { inside: true, pos: [-0.3, 2.5, 0.45], target: [0.57, 1.35, 1.3] },      // toilet and flush plate
+  wc: cad([88.0, 16.72, 1.65], [87.88, 17.85, 0.5]),     // from the bathroom door: toilet, clear of the shower glass
+  ac: cad([85.55, 16.95, 1.45], [87.14, 14.95, 2.15]),    // split unit high on the south living wall
   radiator: { inside: true, pos: [2.69, 2.27, 0.57], target: [1.02, 2.07, 0.87] },   // both radiators sit beside the TV
   oil: cad([86.1, 16.3, 1.25], [87.2, 17.0, 0.4]),
   sockets: cad([86.55, 16.45, 1.15], [87.27, 16.72, 0.7]),
@@ -74,7 +75,7 @@ const TERRACE = 'roofterrace:ladder|stairs';
 // Interior close-ups (inside: true = stand in the room)
 const IN = {
   fronts: { inside: true, pos: [0.34, 2.22, 0.02],  target: [-0.06, 1.77, -1.03] },
-  door:   { inside: true, pos: [1.29, 2.47, -0.53], target: [0.47, 2.37, 0.17] },
+  door:   cad([86.55, 15.80, 1.55], [87.82, 16.55, 1.25]),   // bathroom door face on, porthole height
   tv:     { inside: true, pos: [2.69, 2.27, 0.57],  target: [1.02, 2.27, 0.87] },
   dining: { inside: true, pos: [1.6, 2.4, 0.6],     target: [2.27, 1.6, -0.93] },
 };   // either roof-terrace version
@@ -185,7 +186,7 @@ const model = {
       id: 'heating', title: 'Heating', type: 'variant',
       desc: 'Wall radiators with WiFi control and a bathroom ladder heater. One to choose.',
       options: [
-        { id: 'ac',       name: 'Air-condition', price: 0 },
+        { id: 'ac',       name: 'Air-condition', price: 0, show: ['CFG_AC_Living'], camera: KIT.ac },
         { id: 'gas',      name: 'Gas',           price: 0 },
         { id: 'electric', name: 'Electric',      price: 0 },
       ],
@@ -386,7 +387,7 @@ const model = {
     {
       id: 'climate', title: 'Heating & climate', type: 'extras',
       options: [
-        { id: 'ac25', code: 't1.21',    name: 'Air-condition 2.5 kW for living room', price: 3000, requires: ['heating:gas'], note: 'Only with gas heating' },
+        { id: 'ac25', code: 't1.21',    name: 'Air-condition 2.5 kW for living room', price: 3000, requires: ['heating:gas'], note: 'Only with gas heating', show: ['CFG_AC_Living'], camera: KIT.ac },
         { id: 'canal', code: 't1.22',   name: 'Canal air-condition',           price: 3000 },
         { id: 'pump', code: 't1.23',    name: 'Heat pump Ferroli 3.2 + 100 l warm-water tank', price: 5900 },
         { id: 'acbed', code: 't1.24',   name: 'Added air-condition in bedroom', price: 1920 },
