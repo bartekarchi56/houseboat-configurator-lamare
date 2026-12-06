@@ -1,0 +1,177 @@
+{
+ "fovY": 46.11438475790596,
+ "aspect": 1.5,
+ "models": {
+  "modern-proline-10": {
+   "waterY": 0.4,
+   "views": {
+    "exterior": {
+     "file": "assets/plates/modern-proline-10/exterior.jpg",
+     "pos": [
+      11,
+      5.2,
+      11
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    },
+    "side": {
+     "file": "assets/plates/modern-proline-10/side.jpg",
+     "pos": [
+      0,
+      2.6,
+      15
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    },
+    "bow": {
+     "file": "assets/plates/modern-proline-10/bow.jpg",
+     "pos": [
+      12,
+      3.5,
+      -4
+     ],
+     "target": [
+      0.5,
+      1.9,
+      0
+     ]
+    },
+    "stern": {
+     "file": "assets/plates/modern-proline-10/stern.jpg",
+     "pos": [
+      -11,
+      5.2,
+      -11
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  "modern-proline-11": {
+   "waterY": 0.4,
+   "views": {
+    "exterior": {
+     "file": "assets/plates/modern-proline-11/exterior.jpg",
+     "pos": [
+      11,
+      5.2,
+      11
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    },
+    "side": {
+     "file": "assets/plates/modern-proline-11/side.jpg",
+     "pos": [
+      0,
+      2.6,
+      15
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    },
+    "bow": {
+     "file": "assets/plates/modern-proline-11/bow.jpg",
+     "pos": [
+      12,
+      3.5,
+      -4
+     ],
+     "target": [
+      0.5,
+      1.9,
+      0
+     ]
+    },
+    "stern": {
+     "file": "assets/plates/modern-proline-11/stern.jpg",
+     "pos": [
+      -11,
+      5.2,
+      -11
+     ],
+     "target": [
+      0,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  "modern-proline-15": {
+   "waterY": 0.4,
+   "views": {
+    "exterior": {
+     "file": "assets/plates/modern-proline-15/exterior.jpg",
+     "pos": [
+      17,
+      7,
+      18
+     ],
+     "target": [
+      0,
+      1.8,
+      0
+     ]
+    },
+    "side": {
+     "file": "assets/plates/modern-proline-15/side.jpg",
+     "pos": [
+      0,
+      2.6,
+      20
+     ],
+     "target": [
+      0,
+      1.8,
+      0
+     ]
+    },
+    "bow": {
+     "file": "assets/plates/modern-proline-15/bow.jpg",
+     "pos": [
+      16,
+      4,
+      -5
+     ],
+     "target": [
+      1,
+      1.7,
+      0
+     ]
+    },
+    "stern": {
+     "file": "assets/plates/modern-proline-15/stern.jpg",
+     "pos": [
+      -17,
+      7,
+      -18
+     ],
+     "target": [
+      0,
+      1.8,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

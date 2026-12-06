@@ -542,25 +542,135 @@ export function createStage(container) {
   }
 
   /* fit: centre the boat and let it fill this share of the frame (e.g. 0.8), same viewpoint */
-  function snapshot(width = 2400, { fit = 0 } = {}) {
+  /* plate: { img, waterY, margin } = a water-and-sky photo rendered in Blender from this same
+     camera position (scripts/plates), its frame `margin` times wider than the capture lens. The
+     boat is drawn on it: the plate is the background, a water plane at the waterline hides
+     what is under water and shows the plate plus the boat's rippled reflection. */
+  function snapshot(width = 2400, { fit = 0, plate = null } = {}) {
     const prev = { pr: renderer.getPixelRatio() };
     const height = frameForCapture(width);   // landscape photo framing
     const r = fit && !interior ? visibleBounds(width, height) : null;
+    let win = [0, 0, width, height];
     if (r) {
       const cw = r[2] - r[0], ch = r[3] - r[1], aspect = width / height;
       const w = Math.max(cw / fit, (ch / fit) * aspect), h = w / aspect;
-      camera.setViewOffset(width, height, (r[0] + r[2]) / 2 - w / 2, (r[1] + r[3]) / 2 - h / 2, w, h);
+      win = [(r[0] + r[2]) / 2 - w / 2, (r[1] + r[3]) / 2 - h / 2, w, h];
+      camera.setViewOffset(width, height, ...win);
       camera.updateProjectionMatrix();
     }
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);
     composer.setSize(width, height);
+    const undo = plate && !interior ? platePrepare(plate, width, height, win) : null;
     composer.render(0);                      // same AO + anti-aliasing as on screen
     const url = renderer.domElement.toDataURL('image/png');
+    undo?.();
     renderer.setPixelRatio(prev.pr);
     resize();
     return url;
+  }
+
+  // The plate crop for this exact frame, as linear values that the output tone mapping (ACES
+  // filmic + sRGB) turns back into the plate's own pixels
+  function plateTexture(img, margin, width, height, win) {
+    const c = document.createElement('canvas'); c.width = width; c.height = height;
+    const g = c.getContext('2d'), W = img.naturalWidth, H = img.naturalHeight;
+    const fw = W / margin, fh = H / margin, x0 = (W - fw) / 2, y0 = (H - fh) / 2;
+    g.drawImage(img, x0 + win[0] / width * fw, y0 + win[1] / height * fh, win[2] / width * fw, win[3] / height * fh, 0, 0, width, height);
+    const src = g.getImageData(0, 0, width, height).data, out = new Float32Array(width * height * 4);
+    const e = renderer.toneMappingExposure;
+    const lin = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    const fitInv = (y) => {                  // solve RRTAndODTFit(v) = y
+      y = Math.min(y, 0.995);
+      const a = 0.983729 * y - 1, b = 0.432951 * y - 0.0245786, cc = 0.238081 * y + 0.000090537;
+      return Math.max(0, (-b - Math.sqrt(Math.max(0, b * b - 4 * a * cc))) / (2 * a));
+    };
+    // inverse of ACESOutputMat and of ACESInputMat (three.js tonemapping_pars_fragment)
+    const OI = [0.643038, 0.311187, 0.045775, 0.059269, 0.931436, 0.009295, 0.005962, 0.063929, 0.930118];
+    const II = [1.764741, -0.675778, -0.088963, -0.147028, 1.160252, -0.013224, -0.036337, -0.162436, 1.198773];
+    for (let y = 0; y < height; y++) {
+      const ro = (height - 1 - y) * width * 4;   // DataTexture rows start at the bottom
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4, o = ro + x * 4;
+        const r0 = lin[src[i]], g0 = lin[src[i + 1]], b0 = lin[src[i + 2]];
+        const r1 = fitInv(OI[0] * r0 + OI[1] * g0 + OI[2] * b0), g1 = fitInv(OI[3] * r0 + OI[4] * g0 + OI[5] * b0), b1 = fitInv(OI[6] * r0 + OI[7] * g0 + OI[8] * b0);
+        const k = 0.6 / e;
+        out[o] = Math.max(0, II[0] * r1 + II[1] * g1 + II[2] * b1) * k;
+        out[o + 1] = Math.max(0, II[3] * r1 + II[4] * g1 + II[5] * b1) * k;
+        out[o + 2] = Math.max(0, II[6] * r1 + II[7] * g1 + II[8] * b1) * k;
+        out[o + 3] = 1;
+      }
+    }
+    const t = new THREE.DataTexture(out, width, height, THREE.RGBAFormat, THREE.FloatType);
+    t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
+    return t;
+  }
+  let plateWater = null;
+  function platePrepare(plate, width, height, win) {
+    const bgTex = plateTexture(plate.img, plate.margin, width, height, win);
+    const wy = plate.waterY ?? 0.4;
+    // 1. The boat seen from a camera mirrored in the waterline (as a reflection is), only what
+    //    is above water, into a target; the water samples it at each point's mirrored projection
+    const refl = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
+    const hidden = hideHelpers();
+    const keep = { bg: scene.background, fog: scene.fog, clear: renderer.getClearAlpha() };
+    scene.background = null; scene.fog = null;
+    const mirror = (v) => new THREE.Vector3(v.x, 2 * wy - v.y, v.z);
+    camera.updateMatrixWorld();
+    const look = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);
+    const vcam = camera.clone();
+    vcam.position.copy(mirror(camera.position)); vcam.up.set(0, -1, 0); vcam.lookAt(mirror(look));
+    vcam.projectionMatrix.copy(camera.projectionMatrix); vcam.updateMatrixWorld();
+    const texMat = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+      .multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
+    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -wy)];   // only what is above water
+    // Under the deck there is only light reflected off the water: dim the studio light that
+    // comes from below (environment and hemisphere ground), or the deck underside glows
+    const dim = []; boatRoot.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && 'envMapIntensity' in m) dim.push([m, m.envMapIntensity]); });
+    // glass seen from below mirrors the water, not the bright studio: much darker still
+    dim.forEach(([m, v]) => (m.envMapIntensity = v * (m.transmission > 0 || /szk|glass|glaz/i.test(m.name) ? 0.06 : 0.2)));
+    const hemiKeep = [hemi.intensity, hemi.groundColor.getHex()]; hemi.groundColor.set(0x0c1418);
+    renderer.setRenderTarget(refl); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, vcam);
+    dim.forEach(([m, v]) => (m.envMapIntensity = v)); hemi.intensity = hemiKeep[0]; hemi.groundColor.setHex(hemiKeep[1]);
+    renderer.setRenderTarget(null); renderer.setClearAlpha(keep.clear); renderer.clippingPlanes = [];
+    // 2. Plate behind everything; the water plane hides the hull under water and shows the plate
+    //    with the reflection on it (Fresnel for calm water, ripples from the water normal map)
+    scene.background = bgTex;
+    if (!plateWater) {
+      plateWater = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
+        uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() } },
+        vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: `
+          uniform sampler2D tBg, tRefl, tN; uniform vec2 res; uniform mat4 texMat; varying vec3 vW;
+          void main() {
+            vec2 uv = gl_FragCoord.xy / res;
+            vec3 base = texture2D(tBg, uv).rgb;
+            vec3 V = normalize(cameraPosition - vW);
+            float dist = length(cameraPosition - vW);
+            vec2 n = texture2D(tN, vW.xz * 0.22).rg * 2.0 - 1.0;
+            n += (texture2D(tN, vW.xz * 0.9 + 0.37).rg * 2.0 - 1.0) * 0.5;
+            vec2 d = vec2(n.x * 0.5, n.y) * 0.014 * clamp(8.0 / dist, 0.3, 1.0);
+            vec4 r = vec4(0.0);
+            vec4 pr = texMat * vec4(vW, 1.0); vec2 ruv = pr.xy / pr.w;
+            for (int i = -2; i <= 2; i++) r += texture2D(tRefl, ruv + d + vec2(0.0, float(i) * 0.0022));   // calm-water streaks
+            r /= 5.0;
+            float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
+            float k = clamp(F * 1.7 + 0.06, 0.0, 0.85) * r.a;
+            vec3 rc = r.a > 0.0 ? r.rgb / max(r.a, 1e-3) : vec3(0.0);
+            gl_FragColor = vec4(mix(base, rc * 0.92 + base * 0.08, k), 1.0);
+          }`,
+        fog: false,
+      }));
+      plateWater.rotation.x = -Math.PI / 2; plateWater.name = 'SYS_PlateWater';
+    }
+    const mat = plateWater.material;
+    mat.uniforms.tBg.value = bgTex; mat.uniforms.tRefl.value = refl.texture; mat.uniforms.res.value.set(width, height); mat.uniforms.texMat.value.copy(texMat);
+    plateWater.position.y = wy; scene.add(plateWater);
+    return () => {
+      scene.remove(plateWater); hidden(); scene.background = keep.bg; scene.fog = keep.fog;
+      bgTex.dispose(); refl.dispose();
+    };
   }
 
   // Scene content changed (option applied, model swapped, texture arrived): tell photo mode

@@ -104,8 +104,25 @@ function details(cfg, items) {
   return out;
 }
 
+/* Water plates (scripts/plates): a lake and sky rendered in Blender from each exterior PDF
+   camera. Used only while the view's camera still matches the one the plate was made from. */
+async function loadPlates(model) {
+  try {
+    const idx = await (await fetch(BASE + 'assets/plates/plates.json')).json();
+    const m = idx.models?.[model.id]; if (!m) return {};
+    const margin = Math.tan(idx.fovY * Math.PI / 360) / Math.tan(35 * Math.PI / 360);
+    const out = {};
+    await Promise.all(Object.entries(m.views).map(async ([id, p]) => {
+      const img = new Image(); img.src = BASE + p.file;
+      try { await img.decode(); out[id] = { img, margin, waterY: m.waterY, pos: p.pos, target: p.target }; } catch { /* no plate */ }
+    }));
+    return out;
+  } catch { return {}; }
+}
+const same = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) < 1e-3);
+
 /* Render every view from the live model. Restores camera, interior mode and theme. */
-async function capture(stage, list, onStep) {
+async function capture(stage, list, onStep, plates = {}) {
   const cam = stage.camera, ctl = stage.controls;
   const keep = { pos: cam.position.toArray(), target: ctl.target.toArray(), inside: stage.isInterior(), theme: document.documentElement.dataset.theme };
   stage.setTheme('light');                                   // printed pages: always the light studio
@@ -114,7 +131,8 @@ async function capture(stage, list, onStep) {
     for (const [i, v] of list.entries()) {
       stage.flyTo(v.preset, { instant: true }); ctl.update();
       stage.invalidate(4); await frame();
-      shots[v.id] = await toJpeg(stage.snapshot(1800, { fit: v.preset.inside ? 0 : 0.84 }), 0.88);
+      const pl = plates[v.id], plate = pl && !v.preset.inside && same(pl.pos, v.preset.pos) && same(pl.target, v.preset.target) ? pl : null;
+      shots[v.id] = await toJpeg(stage.snapshot(1800, { fit: v.preset.inside ? 0 : 0.84, plate }), 0.88);
       onStep?.(i + 1, list.length);
     }
   } finally {
@@ -145,7 +163,8 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   const items = chosen(cfg);
   const det = details(cfg, items);
   const list = [v.hero, ...v.exterior, ...v.interior, ...det].filter(Boolean);
-  const shots = await capture(stage, list, (i, n) => onProgress(`Rendering view ${i} of ${n}`, 0.05 + 0.8 * (i / n)));
+  const plates = await loadPlates(model);
+  const shots = await capture(stage, list, (i, n) => onProgress(`Rendering view ${i} of ${n}`, 0.05 + 0.8 * (i / n)), plates);
   onProgress('Laying out the pages', 0.88);
   const sw = await swatches(items);
 
