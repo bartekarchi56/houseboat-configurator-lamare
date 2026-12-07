@@ -1,7 +1,7 @@
 /* Water plates for the PDF: writes the Blender jobs for every model's exterior PDF views
    (the same views as src/ui/pdf.js: exterior, side, bow and the mirrored stern view), runs
    render_plates.py, and writes assets/plates/plates.json, which the page reads.
-   node scripts/plates/plates.mjs [blender-python] [--samples 48] [--width 3000] [--skip 1] [--only modern-proline-10]
+   node scripts/plates/plates.mjs [blender-python] [--samples 48] [--width 3000] [--skip 1] [--only modern-proline-10 | pano]
    The page uses a plate only while the view's camera still matches it, so re-run this after
    changing a model's exterior cameras or its waterline. */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -36,6 +36,11 @@ for (const id of MODELS) {
     if (!only || only === id) jobs.push({ name: `${id}/${v.id}`, pos: v.pos, target: v.target, fovY, aspect: ASPECT, waterY });
   }
 }
+// One 360° lake for the interior shots (seen through the windows), shared by all models: the
+// water level is the same and the eye height inside is about 2.1 m above it
+const PANO = { pos: [0.5, 2.5, 0], waterY: 0.4 };
+index.pano = { file: 'assets/plates/pano.jpg', pos: PANO.pos, waterY: PANO.waterY };
+if (!only || only === 'pano') jobs.push({ name: 'pano', pano: true, pos: PANO.pos, target: PANO.pos, waterY: PANO.waterY });
 const out = path.join(ROOT, 'assets/plates');
 mkdirSync(out, { recursive: true });
 const jobFile = path.join(out, '.jobs.json');

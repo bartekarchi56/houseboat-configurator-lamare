@@ -6,6 +6,8 @@ Run (Blender 4.2+ or the bpy module):
   python render_plates.py -- jobs.json out_dir [--samples 48] [--width 3000] [--skip 1] [--only name]
 jobs.json: [{ "name": "modern-proline-10/exterior", "pos": [x,y,z], "target": [x,y,z],
              "fovY": deg (whole plate), "aspect": 1.5, "waterY": 0.40 }]  (viewer coordinates, y up)
+  A job with "pano": true is a 360° equirectangular view from "pos" (the interior shots'
+  view through the windows); its width is --pano-width (default 6144).
 Written by scripts/plates/plates.mjs, which also writes the plates.json the page reads.
 """
 import bpy, sys, os, json, math, random
@@ -145,9 +147,18 @@ for j in jobs:
     if built != j['waterY']: build(j['waterY']); built = j['waterY']
     p, t = V(j['pos']), V(j['target'])
     cam.location = p
-    cam.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler()
-    cam.data.angle_y = math.radians(j['fovY'])
-    sc.render.resolution_x = WIDTH; sc.render.resolution_y = round(WIDTH / j['aspect']); sc.render.resolution_percentage = 100
+    if j.get('pano'):
+        # 360° view for the interior shots: image centre = viewer -Z, right = +X, top = up
+        cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'
+        cam.rotation_euler = (math.pi / 2, 0, 0)
+        w = int(opt.get('--pano-width', 6144))
+        sc.render.resolution_x = w; sc.render.resolution_y = w // 2
+    else:
+        cam.data.type = 'PERSP'
+        cam.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler()
+        cam.data.angle_y = math.radians(j['fovY'])
+        sc.render.resolution_x = WIDTH; sc.render.resolution_y = round(WIDTH / j['aspect'])
+    sc.render.resolution_percentage = 100
     path = os.path.join(OUT, j['name'] + '.jpg'); os.makedirs(os.path.dirname(path), exist_ok=True)
     if opt.get('--skip') and os.path.exists(path): print('plate (kept)', path, flush=True); continue
     sc.render.filepath = path

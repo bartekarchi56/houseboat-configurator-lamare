@@ -562,7 +562,7 @@ export function createStage(container) {
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);
     composer.setSize(width, height);
-    const undo = plate && !interior ? platePrepare(plate, width, height, win) : null;
+    const undo = plate && (plate.pano || !interior) ? platePrepare(plate, width, height, win) : null;
     composer.render(0);                      // same AO + anti-aliasing as on screen
     const url = renderer.domElement.toDataURL('image/png');
     undo?.();
@@ -606,9 +606,70 @@ export function createStage(container) {
     t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
     return t;
   }
-  let plateWater = null;
+  /* Inverse of the output tone mapping on the GPU (for the 360° interior plate): a photo pixel,
+     decoded to linear sRGB, back to the scene value that ACES filmic at exposure `ex` turns into it */
+  const PHOTO_GLSL = `
+    uniform float ex;
+    float fitInv(float y) {
+      y = min(y, 0.995);
+      float a = 0.983729 * y - 1.0, b = 0.432951 * y - 0.0245786, c = 0.238081 * y + 0.000090537;
+      return max(0.0, (-b - sqrt(max(0.0, b * b - 4.0 * a * c))) / (2.0 * a));
+    }
+    vec3 fromPhoto(vec3 c) {
+      mat3 OI = mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118);
+      mat3 II = mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773);
+      vec3 v = OI * c; v = vec3(fitInv(v.r), fitInv(v.g), fitInv(v.b));
+      return max(II * v, 0.0) * (0.6 / ex);
+    }
+    uniform sampler2D tPano;
+    vec3 pano(vec3 d) {      // render_plates.py: image centre = -Z, right = +X, top = up
+      vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, 0.5 + asin(clamp(d.y, -1.0, 1.0)) / 3.1415927);
+      return fromPhoto(texture2D(tPano, uv).rgb);
+    }`;
+  const panoTex = new Map();
+  function panoTexture(img) {
+    if (!panoTex.has(img)) {
+      const t = new THREE.Texture(img);
+      t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false;   // no mip seam where atan wraps
+      t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+      panoTex.set(img, t);
+    }
+    return panoTex.get(img);
+  }
+  let plateWater = null, panoWater = null, panoSky = null;
+  const WATER_FRAG = (screen) => `
+    uniform sampler2D tBg, tRefl, tN; uniform vec2 res; uniform mat4 texMat; varying vec3 vW;
+    ${screen ? '' : PHOTO_GLSL}
+    void main() {
+      vec3 V = normalize(cameraPosition - vW);
+      vec3 base = ${screen ? 'texture2D(tBg, gl_FragCoord.xy / res).rgb' : 'pano(-V)'};
+      float dist = length(cameraPosition - vW);
+      vec2 n = texture2D(tN, vW.xz * 0.22).rg * 2.0 - 1.0;
+      n += (texture2D(tN, vW.xz * 0.9 + 0.37).rg * 2.0 - 1.0) * 0.5;
+      vec2 d = vec2(n.x * 0.5, n.y) * 0.014 * clamp(8.0 / dist, 0.3, 1.0);
+      vec4 r = vec4(0.0);
+      vec4 pr = texMat * vec4(vW, 1.0); vec2 ruv = pr.xy / pr.w;
+      for (int i = -2; i <= 2; i++) r += texture2D(tRefl, ruv + d + vec2(0.0, float(i) * 0.0022));   // calm-water streaks
+      r /= 5.0;
+      float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
+      float k = clamp(F * 1.7 + 0.06, 0.0, 0.85) * r.a;
+      vec3 rc = r.a > 0.0 ? r.rgb / max(r.a, 1e-3) : vec3(0.0);
+      gl_FragColor = vec4(mix(base, rc * 0.92 + base * 0.08, k), 1.0);
+    }`;
+  const WORLD_VERT = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
+  function waterMesh(screen) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
+      uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() }, tPano: { value: null }, ex: { value: 1 } },
+      vertexShader: WORLD_VERT, fragmentShader: WATER_FRAG(screen), fog: false,
+    }));
+    m.rotation.x = -Math.PI / 2; m.name = 'SYS_PlateWater';
+    return m;
+  }
+  /* plate.img: a photo from this exact camera (exterior views); plate.pano: a 360° photo
+     (interior views, seen through the windows) */
   function platePrepare(plate, width, height, win) {
-    const bgTex = plateTexture(plate.img, plate.margin, width, height, win);
+    const isPano = !!plate.pano;
+    const bgTex = isPano ? null : plateTexture(plate.img, plate.margin, width, height, win);
     const wy = plate.waterY ?? 0.4;
     // 1. The boat seen from a camera mirrored in the waterline (as a reflection is), only what
     //    is above water, into a target; the water samples it at each point's mirrored projection
@@ -636,40 +697,37 @@ export function createStage(container) {
     renderer.setRenderTarget(null); renderer.setClearAlpha(keep.clear); renderer.clippingPlanes = [];
     // 2. Plate behind everything; the water plane hides the hull under water and shows the plate
     //    with the reflection on it (Fresnel for calm water, ripples from the water normal map)
-    scene.background = bgTex;
-    if (!plateWater) {
-      plateWater = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
-        uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() } },
-        vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-        fragmentShader: `
-          uniform sampler2D tBg, tRefl, tN; uniform vec2 res; uniform mat4 texMat; varying vec3 vW;
-          void main() {
-            vec2 uv = gl_FragCoord.xy / res;
-            vec3 base = texture2D(tBg, uv).rgb;
-            vec3 V = normalize(cameraPosition - vW);
-            float dist = length(cameraPosition - vW);
-            vec2 n = texture2D(tN, vW.xz * 0.22).rg * 2.0 - 1.0;
-            n += (texture2D(tN, vW.xz * 0.9 + 0.37).rg * 2.0 - 1.0) * 0.5;
-            vec2 d = vec2(n.x * 0.5, n.y) * 0.014 * clamp(8.0 / dist, 0.3, 1.0);
-            vec4 r = vec4(0.0);
-            vec4 pr = texMat * vec4(vW, 1.0); vec2 ruv = pr.xy / pr.w;
-            for (int i = -2; i <= 2; i++) r += texture2D(tRefl, ruv + d + vec2(0.0, float(i) * 0.0022));   // calm-water streaks
-            r /= 5.0;
-            float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
-            float k = clamp(F * 1.7 + 0.06, 0.0, 0.85) * r.a;
-            vec3 rc = r.a > 0.0 ? r.rgb / max(r.a, 1e-3) : vec3(0.0);
-            gl_FragColor = vec4(mix(base, rc * 0.92 + base * 0.08, k), 1.0);
-          }`,
-        fog: false,
-      }));
-      plateWater.rotation.x = -Math.PI / 2; plateWater.name = 'SYS_PlateWater';
+    const added = [];
+    let water;
+    if (isPano) {
+      // Inside, the view out is lit for the room's longer exposure: undo only the outdoor one,
+      // so the lake looks bright through the windows, as in a photo taken indoors
+      const ex = renderer.toneMappingExposure / (interior ? 1.6 : 1);
+      const tex = panoTexture(plate.pano);
+      if (!panoSky) {
+        panoSky = new THREE.Mesh(new THREE.SphereGeometry(500, 64, 32), new THREE.ShaderMaterial({
+          uniforms: { tPano: { value: null }, ex: { value: 1 } }, side: THREE.BackSide, depthWrite: false, fog: false,
+          vertexShader: WORLD_VERT,
+          fragmentShader: PHOTO_GLSL + '\n varying vec3 vW; void main() { gl_FragColor = vec4(pano(normalize(vW - cameraPosition)), 1.0); }',
+        }));
+        panoSky.renderOrder = -10; panoSky.frustumCulled = false; panoSky.name = 'SYS_PanoSky';
+        panoWater = waterMesh(false);
+      }
+      panoSky.material.uniforms.tPano.value = tex; panoSky.material.uniforms.ex.value = ex;
+      panoSky.position.copy(camera.position);
+      water = panoWater; water.material.uniforms.tPano.value = tex; water.material.uniforms.ex.value = ex;
+      scene.add(panoSky); added.push(panoSky);
+    } else {
+      scene.background = bgTex;
+      water = plateWater ??= waterMesh(true);
+      water.material.uniforms.tBg.value = bgTex;
     }
-    const mat = plateWater.material;
-    mat.uniforms.tBg.value = bgTex; mat.uniforms.tRefl.value = refl.texture; mat.uniforms.res.value.set(width, height); mat.uniforms.texMat.value.copy(texMat);
-    plateWater.position.y = wy; scene.add(plateWater);
+    const mat = water.material;
+    mat.uniforms.tRefl.value = refl.texture; mat.uniforms.res.value.set(width, height); mat.uniforms.texMat.value.copy(texMat);
+    water.position.y = wy; scene.add(water); added.push(water);
     return () => {
-      scene.remove(plateWater); hidden(); scene.background = keep.bg; scene.fog = keep.fog;
-      bgTex.dispose(); refl.dispose();
+      added.forEach((o) => scene.remove(o)); hidden(); scene.background = keep.bg; scene.fog = keep.fog;
+      bgTex?.dispose(); refl.dispose();
     };
   }
 

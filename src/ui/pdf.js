@@ -109,13 +109,19 @@ function details(cfg, items) {
 async function loadPlates(model) {
   try {
     const idx = await (await fetch(BASE + 'assets/plates/plates.json')).json();
-    const m = idx.models?.[model.id]; if (!m) return {};
-    const margin = Math.tan(idx.fovY * Math.PI / 360) / Math.tan(35 * Math.PI / 360);
     const out = {};
+    if (idx.pano) {                          // 360° lake for the interior views (through the windows)
+      const img = new Image(); img.src = BASE + idx.pano.file;
+      out.pano = img.decode().then(() => ({ pano: img, waterY: idx.pano.waterY })).catch(() => null);
+    }
+    const m = idx.models?.[model.id];
+    if (!m) { out.pano = await out.pano; return out; }
+    const margin = Math.tan(idx.fovY * Math.PI / 360) / Math.tan(35 * Math.PI / 360);
     await Promise.all(Object.entries(m.views).map(async ([id, p]) => {
       const img = new Image(); img.src = BASE + p.file;
       try { await img.decode(); out[id] = { img, margin, waterY: m.waterY, pos: p.pos, target: p.target }; } catch { /* no plate */ }
     }));
+    out.pano = await out.pano;
     return out;
   } catch { return {}; }
 }
@@ -131,7 +137,7 @@ async function capture(stage, list, onStep, plates = {}) {
     for (const [i, v] of list.entries()) {
       stage.flyTo(v.preset, { instant: true }); ctl.update();
       stage.invalidate(4); await frame();
-      const pl = plates[v.id], plate = pl && !v.preset.inside && same(pl.pos, v.preset.pos) && same(pl.target, v.preset.target) ? pl : null;
+      const pl = plates[v.id], plate = v.preset.inside ? plates.pano ?? null : pl && same(pl.pos, v.preset.pos) && same(pl.target, v.preset.target) ? pl : null;
       shots[v.id] = await toJpeg(stage.snapshot(1800, { fit: v.preset.inside ? 0 : 0.84, plate }), 0.88);
       onStep?.(i + 1, list.length);
     }
