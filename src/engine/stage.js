@@ -157,6 +157,16 @@ export function createStage(container) {
   controls.target.set(0, 1.6, 0);
   controls.enablePan = true;
   controls.screenSpacePanning = true;
+  // Gentler wheel zoom: trackpad flicks (with inertia) and some app webviews send
+  // long or large scroll deltas, which raced the camera in. Half speed, and any
+  // single event larger than a mouse notch counts as one notch.
+  const ZOOM_SPEED = 0.5;
+  controls.zoomSpeed = ZOOM_SPEED;
+  window.addEventListener('wheel', (e) => {
+    if (e.target !== renderer.domElement) return;
+    const px = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1);
+    controls.zoomSpeed = ZOOM_SPEED * Math.min(1, 120 / Math.max(px, 1));
+  }, { capture: true, passive: true });
 
   const camSpring = new CameraSpring(camera, controls);
   // Interruptible: the moment the user grabs the scene, the flight yields.
