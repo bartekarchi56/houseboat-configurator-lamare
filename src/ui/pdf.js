@@ -1,6 +1,7 @@
 /* =========================================================================
-   Configuration PDF: cover with the exterior, exterior views, interior rooms
-   and the full specification with order codes and prices (A4, vector text).
+   Configuration PDF: cover with the exterior, then the full specification with
+   order codes and prices, then the renders: exterior views, interior rooms and
+   close-ups of the choices (A4, vector text).
    Images come from the live 3D model (same renderer as "Save image"), so the
    PDF always shows the visitor's own choices.
    Libraries are self-hosted in assets/vendor (jsPDF 2.5.1, qrcode-generator
@@ -235,59 +236,8 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   font('InterMedium', 9); doc.text('Open this configuration online', qx - 5, qy + 9, { align: 'right' });
   font('Inter', 8, MUTED); doc.text(['Scan the code to continue designing,', 'or to share it with family and friends.'], qx - 5, qy + 14, { align: 'right', lineHeightFactor: 1.45 });
 
-  /* ---------- 2 · Exterior ---------- */
-  if (v.exterior.length) {
-    doc.addPage(); y = pageTitle('01', 'Your houseboat', 'Exterior');
-    const [first, ...rest] = v.exterior;
-    y += image(shots[first.id], M, y, CW) + 4.5; caption(first.label, M, y); y += 7;
-    const w2 = (CW - 6) / 2;
-    let h2 = 0;
-    rest.slice(0, 2).forEach((s, i) => { h2 = image(shots[s.id], M + i * (w2 + 6), y, w2); caption(s.label, M + i * (w2 + 6), y + h2 + 4.5); });
-    y += h2 + 10;
-    // the chosen exterior finishes as swatches
-    const fin = items.filter((it) => it.section === 'Exterior' && it.group.type !== 'extras' && (it.option.photo ? sw.get(it.option.photo) : hex(it.option.swatch ?? it.option.color))).slice(0, 6);
-    if (fin.length && y < A4.h - 45) {
-      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y, A4.w - M, y); y += 6;
-      font('InterMedium', 7.5, MUTED); doc.text('FINISHES', M, y, { charSpace: 0.5 }); y += 4;
-      const cw = CW / 6;
-      fin.forEach((it, i) => {
-        const x = M + i * cw, o = it.option, img = o.photo && sw.get(o.photo);
-        if (img) doc.addImage(img.url, 'JPEG', x, y, 11, 11, undefined, 'FAST');
-        else { doc.setFillColor(...hex(o.swatch ?? o.color)); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, y, 11, 11, 'FD'); }
-        font('InterMedium', 6.8, MUTED); doc.text(doc.splitTextToSize(it.group.title.toUpperCase(), cw - 3)[0], x, y + 15, { charSpace: 0.2 });
-        font('Inter', 8); doc.text(doc.splitTextToSize(o.name.split(' · ')[0], cw - 3).slice(0, 2), x, y + 19, { lineHeightFactor: 1.3 });
-      });
-    }
-  }
-
-  /* ---------- 3 · Interior ---------- */
-  if (v.interior.length) {
-    const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
-    v.interior.forEach((s, i) => {
-      if (i % 6 === 0) { doc.addPage(); y = pageTitle('02', 'Inside', i ? 'Interior (continued)' : 'Interior'); }
-      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 12);
-      // one room alone on its row spans the full width
-      const alone = k % 2 === 0 && i === v.interior.length - 1 && k < 4;
-      const h = image(shots[s.id], x, yy, alone ? CW : w2);
-      caption(s.label, x, yy + h + 4.5);
-    });
-  }
-
-  /* ---------- 4 · Your choices up close ---------- */
-  if (det.length) {
-    const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
-    det.forEach((s, i) => {
-      if (i % 6 === 0) { doc.addPage(); y = pageTitle('03', 'Details', i ? 'Your choices up close (continued)' : 'Your choices up close'); }
-      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 15);
-      const h = image(shots[s.id], x, yy, w2);
-      caption(s.label, x, yy + h + 4.5);
-      const names = [s.name, ...s.more].join('  ·  ');
-      font('Inter', 8.5); doc.text(doc.splitTextToSize(names, w2)[0], x, yy + h + 9);
-    });
-  }
-
-  /* ---------- 5 · Specification ---------- */
-  doc.addPage(); y = pageTitle(det.length ? '04' : '03', 'Specification', 'Your configuration');
+  /* ---------- 2 · Specification (the configuration first, the renders after it) ---------- */
+  doc.addPage(); y = pageTitle('01', 'Specification', 'Your configuration');
   const COL = { group: M, choice: M + 52, code: M + 136, price: A4.w - M };
   const head = () => {
     font('InterMedium', 7.5, MUTED);
@@ -341,6 +291,58 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     + `All prices are approximate: the ${brand.name} team reviews every configuration and confirms the final price. The images are visualisations of the 3D model; `
     + 'materials, colours and details of the finished houseboat may differ slightly.';
   doc.text(doc.splitTextToSize(note, CW), M, y, { lineHeightFactor: 1.5 });
+
+
+  /* ---------- 3 · Exterior ---------- */
+  if (v.exterior.length) {
+    doc.addPage(); y = pageTitle('02', 'Your houseboat', 'Exterior');
+    const [first, ...rest] = v.exterior;
+    y += image(shots[first.id], M, y, CW) + 4.5; caption(first.label, M, y); y += 7;
+    const w2 = (CW - 6) / 2;
+    let h2 = 0;
+    rest.slice(0, 2).forEach((s, i) => { h2 = image(shots[s.id], M + i * (w2 + 6), y, w2); caption(s.label, M + i * (w2 + 6), y + h2 + 4.5); });
+    y += h2 + 10;
+    // the chosen exterior finishes as swatches
+    const fin = items.filter((it) => it.section === 'Exterior' && it.group.type !== 'extras' && (it.option.photo ? sw.get(it.option.photo) : hex(it.option.swatch ?? it.option.color))).slice(0, 6);
+    if (fin.length && y < A4.h - 45) {
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y, A4.w - M, y); y += 6;
+      font('InterMedium', 7.5, MUTED); doc.text('FINISHES', M, y, { charSpace: 0.5 }); y += 4;
+      const cw = CW / 6;
+      fin.forEach((it, i) => {
+        const x = M + i * cw, o = it.option, img = o.photo && sw.get(o.photo);
+        if (img) doc.addImage(img.url, 'JPEG', x, y, 11, 11, undefined, 'FAST');
+        else { doc.setFillColor(...hex(o.swatch ?? o.color)); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, y, 11, 11, 'FD'); }
+        font('InterMedium', 6.8, MUTED); doc.text(doc.splitTextToSize(it.group.title.toUpperCase(), cw - 3)[0], x, y + 15, { charSpace: 0.2 });
+        font('Inter', 8); doc.text(doc.splitTextToSize(o.name.split(' · ')[0], cw - 3).slice(0, 2), x, y + 19, { lineHeightFactor: 1.3 });
+      });
+    }
+  }
+
+  /* ---------- 4 · Interior ---------- */
+  if (v.interior.length) {
+    const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
+    v.interior.forEach((s, i) => {
+      if (i % 6 === 0) { doc.addPage(); y = pageTitle('03', 'Inside', i ? 'Interior (continued)' : 'Interior'); }
+      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 12);
+      // one room alone on its row spans the full width
+      const alone = k % 2 === 0 && i === v.interior.length - 1 && k < 4;
+      const h = image(shots[s.id], x, yy, alone ? CW : w2);
+      caption(s.label, x, yy + h + 4.5);
+    });
+  }
+
+  /* ---------- 5 · Your choices up close ---------- */
+  if (det.length) {
+    const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
+    det.forEach((s, i) => {
+      if (i % 6 === 0) { doc.addPage(); y = pageTitle('04', 'Details', i ? 'Your choices up close (continued)' : 'Your choices up close'); }
+      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 15);
+      const h = image(shots[s.id], x, yy, w2);
+      caption(s.label, x, yy + h + 4.5);
+      const names = [s.name, ...s.more].join('  ·  ');
+      font('Inter', 8.5); doc.text(doc.splitTextToSize(names, w2)[0], x, yy + h + 9);
+    });
+  }
 
   /* ---------- Header and footer on every page ---------- */
   const pages = doc.getNumberOfPages();
