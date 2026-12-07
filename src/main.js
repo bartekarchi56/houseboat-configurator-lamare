@@ -347,15 +347,15 @@ async function boot() {
     });
   }
 
-  /* Switching model: a small card over the 3D view with the animated abit. wordmark while the
-     new model loads (the page stays as it is underneath). */
+  /* Switching model: a small card over the 3D view with the La Mare sun rising and setting behind
+     the water lines while the new model loads (the page stays as it is underneath). */
   let switching = 0;
   async function switchModel(m) {
     const token = ++switching;
     document.querySelector('.model-busy')?.remove();
     const veil = document.createElement('div');
     veil.className = 'model-busy';
-    veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${abitLogoParts()}</div><span>Loading ${m.name}</span></div>`;
+    veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>Loading ${m.name}</span></div>`;
     document.body.appendChild(veil);
     requestAnimationFrame(() => veil.classList.add('on'));
     const started = performance.now();
