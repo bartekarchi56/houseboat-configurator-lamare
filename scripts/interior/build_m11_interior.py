@@ -22,6 +22,13 @@ box('Tiles_N', (87.39, 18.86 - TT, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles']
 box('Tiles_E', (89.64 - TT, 17.68, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
 box('Tiles_S', (88.04, 17.24, 0.0), (88.78, 17.24 + TT, CEIL - 0.01), M['tiles'], B, bevel=0)
 porthole(87.72, 1.45, (('S', 17.138), ('N', 17.262)))
+# The CAD basin (70 × 44 cm, on the north wall, underside at 0.865 m) gets the black steel vanity
+# from the catalogue under it and the Lugano Slim mixer in the bathroom-set finish (the CAD chrome
+# tap is removed from the model by scripts/fixes/strip_cad_basin_taps.py)
+from bath_lib import frame, vanity_stand, slim_mixer
+PB = frame(wall_y=18.863, along=87.754, out=-1)
+vanity_stand(PB, 0.40, 0.66, 0.865, B)
+slim_mixer('Wash_Tap', PB, 0.045, 0, 1.0, reach=0.16, parent=B, h=0.19)
 
 # ---------------------------------------------------------------- living (bow)
 bar_lamps(85.05, 17.30)

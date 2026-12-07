@@ -36,6 +36,15 @@ venetian('Venetian_LivingN', 148.51, 150.79, 19.636, 'X', -1, 2.28, 1.15, 'CFG_V
 venetian('Venetian_S2', 151.64, 152.34, 14.883, 'X', +1, 2.28, 1.15, 'CFG_Venetian')
 venetian('Venetian_N2', 151.64, 152.34, 19.636, 'X', -1, 2.28, 1.15, 'CFG_Venetian')
 
+# ---------------------------------------------------------------- bathrooms: vanity and tap
+# Both CAD basins (50 × 30 cm, underside at 0.865 m) get the black steel vanity from the catalogue
+# under them and the Lugano Slim mixer in the bathroom-set finish (the CAD chrome taps are removed
+# from the model by scripts/fixes/strip_cad_basin_taps.py)
+from bath_lib import frame, vanity_stand, slim_mixer
+for k, PB in enumerate((frame(wall_y=18.174, along=156.862, out=-1), frame(wall_x=156.040, along=18.734, out=+1))):
+    vanity_stand(PB, 0.27, 0.46, 0.865, 'INT_Bathroom', name=f'Wash{k}')
+    slim_mixer(f'Wash{k}_Tap', PB, 0.04, 0, 1.0, reach=0.13, parent='INT_Bathroom', h=0.18)
+
 # ---------------------------------------------------------------- sockets and switches
 plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)
 plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)

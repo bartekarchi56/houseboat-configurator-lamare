@@ -169,9 +169,11 @@ const model = {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { type: 'variant', camera: KIT.bath, siteModel: SITE }),
-    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE,
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'material', target: 'MAT_Bath_Fitting', camera: KIT.bath, siteModel: SITE,
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
-      skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'] }),
+      skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'], items: {
+      'zestaw-czarny-lugano-slim-rea-kabina-i-kolumna': { color: '#161618', roughness: 0.35, metalness: 0.7 },
+      'zestaw-zoty-lugano-slim-rea-kabina-i-kolumna': { color: '#c9a15a', roughness: 0.25, metalness: 1 } } }),
     catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
     catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', siteModel: SITE }),

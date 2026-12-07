@@ -36,28 +36,11 @@ def _tube(name, P, pts, r, material, parent):
 def washstand(P, depth, width, parent, logo=True):
     """Black steel stand (4 square legs, top frame, shelf tray with a lip), white solid-surface
     basin 12 cm thick with a soft rectangular bowl and a deck for the tap, slim mixer, waste."""
-    black, top_z, leg = M['black'], 0.80, 0.018
-    us, vs = (0.015, depth - 0.015), (-width / 2 + 0.015, width / 2 - 0.015)
-    for i, u in enumerate(us):
-        for j, v in enumerate(vs):
-            _box(f'Wash_Leg{i}{j}', P, u - leg / 2, u + leg / 2, v - leg / 2, v + leg / 2, 0.0, top_z, black, parent, bevel=0.002)
-            cyl(f'Wash_Foot{i}{j}', tuple(P(u, v, 0.004)), 0.012, 0.008, M['black'], parent, segs=16)
-    for k, z in enumerate((top_z - 0.03, 0.30)):          # rails under the basin and round the shelf
-        _box(f'Wash_RailF{k}', P, depth - 0.015 - leg / 2, depth - 0.015 + leg / 2, vs[0], vs[1], z, z + 0.022, black, parent, bevel=0.002)
-        _box(f'Wash_RailB{k}', P, 0.015 - leg / 2, 0.015 + leg / 2, vs[0], vs[1], z, z + 0.022, black, parent, bevel=0.002)
-        for j, v in enumerate(vs):
-            _box(f'Wash_RailS{k}{j}', P, us[0], us[1], v - leg / 2, v + leg / 2, z, z + 0.022, black, parent, bevel=0.002)
-    # shelf tray: plate with an upstand on all four sides
-    _box('Wash_Shelf', P, 0.024, depth - 0.024, vs[0] + 0.009, vs[1] - 0.009, 0.30, 0.31, black, parent, bevel=0.002)
-    # towel bar across the front, under the basin
-    _tube('Wash_TowelBar', P, [(depth - 0.015, vs[0] + 0.02, top_z - 0.10), (depth + 0.035, vs[0] + 0.03, top_z - 0.10),
-                               (depth + 0.035, vs[1] - 0.03, top_z - 0.10), (depth - 0.015, vs[1] - 0.02, top_z - 0.10)], 0.006, M['bathfit'], parent)
-    if logo:   # small La Mare plate on the front rail, in the stand's black with a fine rim
-        _box('Wash_Logo', P, depth - 0.006, depth + 0.003, -0.05, 0.05, top_z - 0.028, top_z - 0.012, M['bathfit'], parent, bevel=0.001)
+    top_z = 0.80
+    vanity_stand(P, depth, width, top_z, parent, logo=logo)
     # basin: solid surface, rounded corners, bowl carved in front of a 7 cm deck
-    from interior_lib import carve, rprism
+    from interior_lib import carve
     bz0, bz1 = top_z, top_z + 0.12
-    c = P(depth / 2, 0, 0)
     o = finish(_bm_rr(P, depth / 2, 0, depth + 0.02, width + 0.02, 0.035, bz0, bz1), 'Wash_Basin', M['ceramic'], parent)
     bowl_u = 0.07 + (depth - 0.07) / 2 + 0.005
     cut = _bm_rr(P, bowl_u, 0, depth - 0.07 - 0.03, width - 0.05, 0.06, bz1 - 0.085, bz1 + 0.05, bevel_bottom=0.03)
@@ -65,6 +48,30 @@ def washstand(P, depth, width, parent, logo=True):
     cyl('Wash_Waste', tuple(P(bowl_u, 0, bz1 - 0.084)), 0.019, 0.003, M['steel'], parent, segs=24)
     slim_mixer('Wash_Tap', P, 0.035, 0, bz1, reach=bowl_u - 0.035, parent=parent)
     return bz1
+
+
+def vanity_stand(P, depth, width, top_z, parent, logo=True, name='Wash'):
+    """The black steel vanity under a basin: 4 square legs on round feet, a frame just under the
+    basin (top_z = basin underside), a second frame round a shelf tray 30 cm up, a towel bar in
+    the bathroom-set finish across the front and the small La Mare plate on the front rail."""
+    black, leg = M['black'], 0.018
+    us, vs = (0.015, depth - 0.015), (-width / 2 + 0.015, width / 2 - 0.015)
+    for i, u in enumerate(us):
+        for j, v in enumerate(vs):
+            _box(f'{name}_Leg{i}{j}', P, u - leg / 2, u + leg / 2, v - leg / 2, v + leg / 2, 0.0, top_z, black, parent, bevel=0.002)
+            cyl(f'{name}_Foot{i}{j}', tuple(P(u, v, 0.004)), 0.012, 0.008, M['black'], parent, segs=16)
+    for k, z in enumerate((top_z - 0.03, 0.30)):          # rails under the basin and round the shelf
+        _box(f'{name}_RailF{k}', P, depth - 0.015 - leg / 2, depth - 0.015 + leg / 2, vs[0], vs[1], z, z + 0.022, black, parent, bevel=0.002)
+        _box(f'{name}_RailB{k}', P, 0.015 - leg / 2, 0.015 + leg / 2, vs[0], vs[1], z, z + 0.022, black, parent, bevel=0.002)
+        for j, v in enumerate(vs):
+            _box(f'{name}_RailS{k}{j}', P, us[0], us[1], v - leg / 2, v + leg / 2, z, z + 0.022, black, parent, bevel=0.002)
+    # shelf tray: plate with an upstand on all four sides
+    _box(f'{name}_Shelf', P, 0.024, depth - 0.024, vs[0] + 0.009, vs[1] - 0.009, 0.30, 0.31, black, parent, bevel=0.002)
+    # towel bar across the front, under the basin
+    _tube(f'{name}_TowelBar', P, [(depth - 0.015, vs[0] + 0.02, top_z - 0.10), (depth + 0.035, vs[0] + 0.03, top_z - 0.10),
+                               (depth + 0.035, vs[1] - 0.03, top_z - 0.10), (depth - 0.015, vs[1] - 0.02, top_z - 0.10)], 0.006, M['bathfit'], parent)
+    if logo:   # small La Mare plate on the front rail, in the stand's black with a fine rim
+        _box(f'{name}_Logo', P, depth - 0.006, depth + 0.003, -0.05, 0.05, top_z - 0.028, top_z - 0.012, M['bathfit'], parent, bevel=0.001)
 
 
 def _bm_rr(P, cu, cv, du, dv, r, z0, z1, bevel_bottom=0.0):
