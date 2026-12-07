@@ -75,7 +75,7 @@ for p in ro.data.polygons:
 # Dining: round table + two upholstered chairs (near the south window). Two layouts:
 # A (helm on the terrace): chairs west and east of the table, next to the bow glass;
 # B (helm inside by the front doors): table moved aside, chairs north and east of it.
-DINING = {'A': (Vector((86.02, 15.50)), [('W', (85.43, 15.50), -90), ('E', (86.61, 15.50), 90)]),
+DINING = {'A': (Vector((86.14, 15.50)), [('W', (85.55, 15.50), -90), ('E', (86.73, 15.50), 90)]),
           'B': (Vector((86.62, 15.50)), [('N', (86.62, 16.10), 180), ('E', (87.21, 15.50), 90)])}
 for tag, (dt, chairs) in DINING.items():
     G = f'CFG_Dining_{tag}'
