@@ -53,7 +53,12 @@ const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
-const progress = (p) => { $('.loader-bar i').style.width = `${Math.round(p * 100)}%`; };
+const progress = (p) => {
+  $('.loader-bar i').style.width = `${Math.round(p * 100)}%`;
+  // model switch: the La Mare sun rises with the loading, fully up when the model is ready
+  const sun = document.querySelector('.model-busy .sun-loader i');
+  if (sun) sun.style.transform = `translateY(${((1 - Math.min(1, Math.max(0, p))) * 88).toFixed(1)}%)`;
+};
 
 async function boot() {
   const params = new URLSearchParams(location.search);
@@ -136,15 +141,18 @@ async function boot() {
     if (hashParams.get('m') === m.id) cfg.decode(location.hash.slice(1));
     let root = null;
     if (m.glb) {
-      try { root = await stage.loadGLB(m.glb, (p) => progress(0.3 + p * 0.5)); }
+      // download share: main model 0.05 to 0.5, the separately modelled parts 0.5 to 0.9
+      try { root = await stage.loadGLB(m.glb, (p) => progress(0.05 + p * (m.parts?.length ? 0.45 : 0.85))); }
       catch (err) { console.error(err); toast(`Couldn’t load ${m.glb} — showing placeholder`); }
       if (root) await applyAO(root, m.ao?.[m.glb], m.ao?.intensity);
     }
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
     if (root && m.parts?.length) {
-      const parts = await Promise.allSettled(m.parts.map(async (url) => {
-        const part = await stage.loadGLB(url);
+      const got = m.parts.map(() => 0);
+      const partsProgress = () => progress(0.5 + 0.4 * got.reduce((a, b) => a + b, 0) / got.length);
+      const parts = await Promise.allSettled(m.parts.map(async (url, i) => {
+        const part = await stage.loadGLB(url, (p) => { got[i] = p; partsProgress(); });
         await applyAO(part, m.ao?.[url], m.ao?.intensity);
         return part;
       }));
@@ -347,8 +355,8 @@ async function boot() {
     });
   }
 
-  /* Switching model: a small card over the 3D view with the La Mare sun rising and setting behind
-     the water lines while the new model loads (the page stays as it is underneath). */
+  /* Switching model: a small card over the 3D view with the La Mare sun rising behind the water
+     lines as the new model loads (progress() moves it) (the page stays as it is underneath). */
   let switching = 0;
   async function switchModel(m) {
     const token = ++switching;
@@ -358,12 +366,14 @@ async function boot() {
     veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>Loading ${m.name}</span></div>`;
     document.body.appendChild(veil);
     requestAnimationFrame(() => veil.classList.add('on'));
-    const started = performance.now();
+    progress(0);                                   // the sun starts under the water
     try { await loadModel(m); }
     finally {
-      await new Promise((r) => setTimeout(r, Math.max(0, 600 - (performance.now() - started))));   // no flash
-      if (token === switching) { veil.classList.remove('on'); setTimeout(() => veil.remove(), 350); }
-      else veil.remove();
+      if (token === switching) {
+        progress(1);                               // fully risen when the model is there
+        await new Promise((r) => setTimeout(r, 450));
+        veil.classList.remove('on'); setTimeout(() => veil.remove(), 350);
+      } else veil.remove();
     }
   }
 

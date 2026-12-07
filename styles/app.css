@@ -367,15 +367,13 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
   opacity: 0; transition: opacity .3s var(--ease-out); }
 .model-busy.on { opacity: 1; }
 .model-busy-card { display: grid; justify-items: center; gap: 2px; padding: var(--s-4) var(--s-5) var(--s-3); border-radius: 18px; }
-/* La Mare sun (the favicon): an orange disc that slowly sets into the water (the frame bottom) and rises,
-   behind the water lines.
-   The lines are a fixed mask on the frame; only the disc moves (transform), so it stays smooth. */
+/* La Mare sun (the favicon) rising out of the water as the model loads: progress() in main.js
+   moves the disc from under the frame bottom (the horizon) to fully up at 100 %. The water lines
+   are a fixed mask on the frame; only the disc moves (transform). */
 .sun-loader { position: relative; width: 58px; height: 58px; margin: 6px auto 8px; overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 0%, #000 38.28%, transparent 38.28%, transparent 40.16%, #000 40.16%, #000 43.75%, transparent 43.75%, transparent 46.25%, #000 46.25%, #000 50.00%, transparent 50.00%, transparent 53.12%, #000 53.12%, #000 57.19%, transparent 57.19%, transparent 60.94%, #000 60.94%, #000 65.62%, transparent 65.62%, transparent 70.00%, #000 70.00%, #000 75.00%, transparent 75.00%, transparent 80.31%, #000 80.31%, #000 100%); mask-image: linear-gradient(#000 0%, #000 38.28%, transparent 38.28%, transparent 40.16%, #000 40.16%, #000 43.75%, transparent 43.75%, transparent 46.25%, #000 46.25%, #000 50.00%, transparent 50.00%, transparent 53.12%, #000 53.12%, #000 57.19%, transparent 57.19%, transparent 60.94%, #000 60.94%, #000 65.62%, transparent 65.62%, transparent 70.00%, #000 70.00%, #000 75.00%, transparent 75.00%, transparent 80.31%, #000 80.31%, #000 100%); }
 .sun-loader i { position: absolute; inset: 2px; border-radius: 50%; background: linear-gradient(#FFB43A, #FF8540);
-  will-change: transform; animation: sun-rise 2.4s cubic-bezier(.45,0,.35,1) infinite alternate both; }
-@keyframes sun-rise { from { transform: translateY(34%); } to { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .sun-loader i { animation: abit-fade 1.6s ease-in-out infinite both; } }
+  transform: translateY(88%); transition: transform .45s cubic-bezier(.3,.7,.3,1); will-change: transform; }
 .model-busy-card span { font-size: var(--fs-caption); color: var(--text-2); }
 /* PDF loader: the abit. wordmark in solid black, letter parts rising in a wave, the full stop
    bouncing. Each part is its own <svg> layer (transform + opacity only), so the animation keeps

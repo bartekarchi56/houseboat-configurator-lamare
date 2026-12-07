@@ -319,14 +319,35 @@ export function createStage(container) {
   const draco = new DRACOLoader().setDecoderPath(new URL('../../assets/draco/', import.meta.url).href);
   const gltfLoader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
 
+  // fetch + JSON with download progress (0..1). The size comes from Content-Length when the
+  // response is not compressed; otherwise it is estimated and the fraction creeps towards 1.
+  async function fetchJson(url, onProgress) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    const enc = res.headers.get('content-encoding');
+    const total = !enc || enc === 'identity' ? +res.headers.get('content-length') || 0 : 0;
+    if (!res.body || !onProgress) return res.json();
+    const reader = res.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      onProgress(total ? Math.min(1, got / total) : 1 - Math.exp(-got / 8e6));
+    }
+    onProgress(1);
+    const buf = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { buf.set(c, o); o += c.length; }
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
   async function loadGLB(url, onProgress) {
     let gltf;
     if (/\.json$/i.test(url)) {
       // Packed glTF (scripts/pack-web.mjs): unpack the embedded geometry ourselves and parse
       // it as an in-memory GLB, so the browser never fetches data:/blob: URLs. Textures are
       // ordinary image files next to the model.
-      const json = await (await fetch(url)).json();
-      onProgress?.(0.6);
+      const json = await fetchJson(url, (f) => onProgress?.(f * 0.85));   // download: most of the wait
+      onProgress?.(0.9);
       let bin = null;
       const uri = json.buffers?.[0]?.uri;
       if (uri?.startsWith('data:')) { bin = base64ToBytes(uri.slice(uri.indexOf(',') + 1)); delete json.buffers[0].uri; }
