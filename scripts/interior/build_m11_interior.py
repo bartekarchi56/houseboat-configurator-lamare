@@ -18,7 +18,11 @@ kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.2
 B = 'INT_Bathroom'
 TT = 0.008
 box('Tiles_W', (87.39, 17.24, 0.0), (87.39 + TT, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
-box('Tiles_N', (87.39, 18.86 - TT, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+# north wall: left free round the full-height window (frame x 88.118 to 88.568, up to 2.10 m)
+WIN = (88.118, 88.568, 2.10)
+box('Tiles_N1', (87.39, 18.86 - TT, 0.0), (WIN[0], 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+box('Tiles_N2', (WIN[1], 18.86 - TT, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
+box('Tiles_N3', (WIN[0], 18.86 - TT, WIN[2]), (WIN[1], 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
 box('Tiles_E', (89.64 - TT, 17.68, 0.0), (89.64, 18.86, CEIL - 0.01), M['tiles'], B, bevel=0)
 box('Tiles_S', (88.04, 17.24, 0.0), (88.78, 17.24 + TT, CEIL - 0.01), M['tiles'], B, bevel=0)
 porthole(87.72, 1.45, (('S', 17.138), ('N', 17.262)))
