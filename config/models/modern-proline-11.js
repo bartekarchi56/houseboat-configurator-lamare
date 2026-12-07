@@ -124,7 +124,6 @@ const model = {
         { id: 'glossy', name: 'Glossy white',            price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, ...NONE },
         { id: 'black', code: '29',  name: 'Stretch ceiling · black', price: 2300, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
         { id: 'swhite', code: '29', name: 'Stretch ceiling · white', price: 2300, color: '#f4f3f0', roughness: 0.3,  metalness: 0, ...NONE },
-        { id: 'beige', code: '29',  name: 'Stretch ceiling · beige', price: 2300, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
       ],
     },
     /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */
