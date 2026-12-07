@@ -43,7 +43,8 @@ M = {
     'handle':  mat('MAT_Handle', '#1c1c1e', 0.4, 0.6),
     'top':     mat('MAT_Worktop', '#f2f0ec', 0.3),
     'sofa':    mat('MAT_Sofa', '#8f8a83', 0.95),
-    'chair':   mat('MAT_Chair', '#a39584', 0.9),
+    'chair':   mat('MAT_Chair', '#cdc5b8', 0.95),        # beige woven fabric
+    'oak':     mat('INT_Oak_Legs', '#a97d48', 0.55),
     'bunk':    mat('MAT_Bunk', '#5a3d2b', 0.6),
     'bathfit': mat('MAT_Bath_Fitting', '#161618', 0.35, 0.7),
     'curtain': mat('MAT_Curtain', '#9a9894', 0.95),
@@ -192,32 +193,51 @@ def knob(name, c, out, parent):
     cyl(name + '_cap', c + o * 0.026, 0.014, 0.014, M['handle'], parent, axis=ax, segs=24, bevel=0.003)
 
 def chair(name, c, facing, g='INT_Living'):
-    """Upholstered shell chair on four black legs. facing = direction it looks (radians)."""
+    """Upholstered dining chair with oak-look round legs (the catalogue chair): a soft seat
+    cushion on an oak apron, a curved upholstered band that wraps from one side round the back
+    to the other, the front legs rising through the sides of the seat to carry the band ends,
+    the back legs stopping under the seat. facing = direction it looks (radians)."""
     cx, cy = c; R = Matrix.Rotation(facing, 4, 'Z')
     def T(x, y, z): v = R @ Vector((x, y, z)); return (cx + v.x, cy + v.y, v.z)
+    fab, oak = M['chair'], M['oak']
+    # seat cushion: 47 x 45 cm, 6.5 cm thick, soft rounded edges
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(0.46, 0.44, 0.07), verts=bm.verts)
-    bmesh.ops.translate(bm, vec=(0, 0, 0.465), verts=bm.verts)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.03, segments=4, affect='EDGES', clamp_overlap=True)
+    bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(0.47, 0.45, 0.065), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0, 0.0, 0.4575), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.028, segments=5, profile=0.55, affect='EDGES', clamp_overlap=True)
     bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=(cx, cy, 0), verts=bm.verts)
-    finish(bm, name + '_Seat', M['chair'], g)
-    # curved back shell
-    bm = bmesh.new(); segs = 14; prof = []
+    finish(bm, name + '_Seat', fab, g)
+    # oak apron under the cushion (the wooden strip seen under the seat)
+    for k, (x0, y0, x1, y1) in enumerate(((-0.205, 0.17, 0.205, 0.19), (-0.205, -0.19, 0.205, -0.17),
+                                          (-0.215, -0.19, -0.195, 0.19), (0.195, -0.19, 0.215, 0.19))):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, 0.035), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, 0.4075), verts=bm.verts)
+        bmesh.ops.transform(bm, matrix=R, verts=bm.verts); bmesh.ops.translate(bm, vec=(cx, cy, 0), verts=bm.verts)
+        finish(bm, f'{name}_Apron{k}', oak, g, bevel=0.003)
+    # backrest band: horseshoe in plan, ends at the sides of the seat, leaning back a little
+    yc, a_, b_ = -0.03, 0.262, 0.245
+    z0, z1, lean = 0.60, 0.80, 0.07
+    bm = bmesh.new(); segs = 28; low, high = [], []
     for i in range(segs + 1):
-        a = math.radians(-70 + 140 * i / segs)
-        prof.append((0.25 * math.sin(a), -0.20 + 0.10 * (1 - math.cos(a)) * 1.0))
-    top, bot = [], []
-    for (x, y) in prof:
-        bot.append(bm.verts.new(T(x * 0.95, y - 0.0, 0.48)))
-        top.append(bm.verts.new(T(x, y - 0.05, 0.80)))
-    for i in range(segs): bm.faces.new((bot[i], bot[i + 1], top[i + 1], top[i]))
+        th = math.radians(-90 + 180 * i / segs)
+        x, y = a_ * math.sin(th), yc - b_ * math.cos(th)
+        nx, ny = math.sin(th), -math.cos(th)                 # outward in plan
+        low.append(bm.verts.new(T(x, y, z0)))
+        high.append(bm.verts.new(T(x + nx * lean * abs(ny), y + ny * lean, z1)))
+    for i in range(segs): bm.faces.new((low[i], low[i + 1], high[i + 1], high[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me_o = finish(bm, name + '_Back', M['chair'], g)
-    sol = me_o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.05; sol.offset = 0
-    sub = me_o.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
-    for sxy in ((-0.18, -0.16), (0.18, -0.16), (-0.18, 0.16), (0.18, 0.16)):
-        a = T(sxy[0] * 0.9, sxy[1] * 0.9, 0.44); b = T(sxy[0] * 1.15, sxy[1] * 1.15, 0.0)
-        tube(f'{name}_Leg{sxy}', [a, b], 0.011, M['black'], g)
+    band = finish(bm, name + '_Back', fab, g)
+    sol = band.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.048; sol.offset = 0
+    sub = band.modifiers.new('sub', 'SUBSURF'); sub.levels = 2; sub.render_levels = 2
+    # legs: 28 mm round oak; front pair from the floor up past the seat to the band ends,
+    # back pair from the floor to the apron
+    r = 0.014
+    for s in (-1, 1):
+        tube(f'{name}_LegF{s}', [T(s * 0.245, 0.235, 0.0), T(s * 0.25, yc + 0.01, z0 + 0.09)], r, oak, g)
+        tube(f'{name}_LegB{s}', [T(s * 0.215, -0.245, 0.0), T(s * 0.205, -0.17, 0.425)], r, oak, g)
+        for (x, y) in ((s * 0.245, 0.235), (s * 0.215, -0.245)):           # black floor glides
+            cyl(f'{name}_Glide{s}{y:+.2f}', T(x, y, 0.004), r * 0.95, 0.008, M['rubber'], g, segs=16)
 
 
 def radiator_y(name, x0, x1, ywall, z0, z1, side, parent):
