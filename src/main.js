@@ -40,6 +40,11 @@ import { makeSheet } from './ui/sheet.js';
 import { openPanorama } from './ui/panorama.js';
 import { icons, abitLogo } from './ui/icons.js';
 
+/* The abit. wordmark split into one small SVG per letter part, so the browser can animate them on
+   the compositor while the main thread is busy (PDF renders, model loading). styles: .pdf-logo */
+const abitLogoParts = () => (abitLogo.match(/<(path|rect|ellipse|circle)[^>]*\/>/g) ?? [])
+  .map((el, i) => `<svg viewBox="460 785 1012 362" style="--i:${i}">${el}</svg>`).join('');
+
 // Engine mark — inject once, before anything can fail, so the loader always shows it
 document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` ${abitLogo}`));
 
@@ -342,13 +347,33 @@ async function boot() {
     });
   }
 
+  /* Switching model: a small card over the 3D view with the animated abit. wordmark while the
+     new model loads (the page stays as it is underneath). */
+  let switching = 0;
+  async function switchModel(m) {
+    const token = ++switching;
+    document.querySelector('.model-busy')?.remove();
+    const veil = document.createElement('div');
+    veil.className = 'model-busy';
+    veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${abitLogoParts()}</div><span>Loading ${m.name}</span></div>`;
+    document.body.appendChild(veil);
+    requestAnimationFrame(() => veil.classList.add('on'));
+    const started = performance.now();
+    try { await loadModel(m); }
+    finally {
+      await new Promise((r) => setTimeout(r, Math.max(0, 600 - (performance.now() - started))));   // no flash
+      if (token === switching) { veil.classList.remove('on'); setTimeout(() => veil.remove(), 350); }
+      else veil.remove();
+    }
+  }
+
   /* Model switcher (only shown with 2+ models) */
   if (config.models.length > 1) {
     const host = $('#model-switch'); host.hidden = false;
     segmented(host, config.models.map((m) => ({ id: m.id, label: m.name })), model.id, (id) => {
       const m = config.models.find((x) => x.id === id);
       history.replaceState(null, '', '#');
-      loadModel(m);
+      switchModel(m);
     }, 'Model');
   }
 
@@ -398,11 +423,7 @@ async function boot() {
     if (busyPicture) return; busyPicture = true;
     const veil = document.createElement('div');
     veil.className = 'pdf-busy';
-    // the wordmark split into one small SVG per letter part, so the browser can animate them on
-    // the compositor while the main thread is busy rendering the 3D views
-    const logoParts = (abitLogo.match(/<(path|rect|ellipse|circle)[^>]*\/>/g) ?? [])
-      .map((el, i) => `<svg viewBox="460 785 1012 362" style="--i:${i}">${el}</svg>`).join('');
-    veil.innerHTML = `<div class="pdf-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${logoParts}</div><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>`;
+    veil.innerHTML = `<div class="pdf-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${abitLogoParts()}</div><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>`;
     document.body.appendChild(veil);
     const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
     try {

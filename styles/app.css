@@ -362,6 +362,13 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
 .pdf-card span { font-size: var(--fs-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .pdf-card i { display: block; height: 4px; margin-top: var(--s-2); border-radius: 2px; background: var(--hairline); overflow: hidden; }
 .pdf-card b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease-out); }
+/* Model switch: a small card with the animated wordmark over the 3D view */
+.model-busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--bg, #eceae6) 45%, transparent);
+  opacity: 0; transition: opacity .3s var(--ease-out); }
+.model-busy.on { opacity: 1; }
+.model-busy-card { display: grid; justify-items: center; gap: 2px; padding: var(--s-4) var(--s-5) var(--s-3); border-radius: 18px; }
+.model-busy-card .pdf-logo { width: 92px; height: 33px; margin: 8px auto 6px; }
+.model-busy-card span { font-size: var(--fs-caption); color: var(--text-2); }
 /* PDF loader: the abit. wordmark in solid black, letter parts rising in a wave, the full stop
    bouncing. Each part is its own <svg> layer (transform + opacity only), so the animation keeps
    running on the compositor while the 3D views are rendered. */
