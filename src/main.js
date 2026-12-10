@@ -101,7 +101,7 @@ async function boot() {
 
   /* Model */
   const hashParams = new URLSearchParams(location.hash.slice(1));
-  let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models[0];
+  let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0];
   let cfg, applier, panel, cams;
   let panoView = null;              // interior 360° view, when the model has D5 panoramas
   const setPrice = priceTicker($('#price-total'), brand);

@@ -16,6 +16,8 @@ MODEL = re.search(r'modern-proline-(\d+)\.gltf', PATH).group(1)
 # track: CAD x range of the sliding leaves; leaves: CAD y range of each leaf as drawn,
 # shift: CAD y move to the closed position, open: CAD y move from closed to fully open
 DOORS = {
+    # Modern 9: one sliding leaf (north), it slides south over the fixed pane
+    '9': dict(track=(162.722, 162.766), leaves={'R': ((16.278, 17.70), 0.0, -1.30)}),
     '10': dict(track=(85.136, 85.182), leaves={'L': ((15.62, 16.433), 0.0, -0.67), 'R': ((16.433, 17.245), 0.0, 0.67)}),
     '11': dict(track=(84.373, 84.418), leaves={'L': ((15.345, 16.367), 0.5, -0.86), 'R': ((17.345, 18.367), -0.5, 0.86)}),
     '15': dict(track=(148.45, 148.496), leaves={'L': ((15.64, 16.775), 0.5, -1.05), 'R': ((17.75, 18.885), -0.5, 1.05)}),

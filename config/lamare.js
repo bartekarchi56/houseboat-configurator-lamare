@@ -20,6 +20,7 @@
      A choice whose requirement disappears is removed (extras) or reset to the
      first allowed option (single choices), with a message to the visitor.
    ========================================================================= */
+import modernProLine9 from './models/modern-proline-9.js';
 import modernProLine10 from './models/modern-proline-10.js';
 import modernProLine11 from './models/modern-proline-11.js';
 import modernProLine15 from './models/modern-proline-15.js';
@@ -43,7 +44,9 @@ export default {
     quoteEmail: 'sales@example.com',
   },
 
+  defaultModel: 'modern-proline-10',   // opened when the address names no model
   models: [
+    modernProLine9,
     modernProLine10,
     modernProLine11,
     modernProLine15,

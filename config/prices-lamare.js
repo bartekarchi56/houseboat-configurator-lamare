@@ -3,6 +3,464 @@
 export default {
  "version": "2026.10",
  "models": {
+  "modern-9-proline": {
+   "name": "Modern 9 ProLine",
+   "base": 86750,
+   "items": {
+    "1a": {
+     "price": 10900,
+     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…"
+    },
+    "1b": {
+     "price": 13100,
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+    },
+    "2": {
+     "price": 550,
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+    },
+    "30": {
+     "price": 400,
+     "pl": "2 gniazda na słupach narożnych"
+    },
+    "33": {
+     "price": 100,
+     "pl": "1 x Gniazdo TV"
+    },
+    "t1.28": {
+     "price": 100,
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+    },
+    "t1.29": {
+     "price": 250,
+     "pl": "Gniazdo 230V zewnętrzne"
+    },
+    "t1.38": {
+     "price": 550,
+     "pl": "2 dodatkowe panele fotowoltaiczne"
+    },
+    "t1.39": {
+     "price": 1900,
+     "pl": "Dodatkowy magazyn energii 5 kWh"
+    },
+    "t1.40": {
+     "price": 350,
+     "pl": "Licznik energii elektrycznej"
+    },
+    "3": {
+     "price": 26900,
+     "pl": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…"
+    },
+    "4": {
+     "price": 2200,
+     "pl": "Zmień na silnik: Honda 20 kM or Merkury 15kM or HIDEA 30kM"
+    },
+    "5": {
+     "price": 26900,
+     "pl": "Pakiet pływający elektryczny: silnik elektryczny, pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 48…"
+    },
+    "6": {
+     "price": 8140,
+     "pl": "Ster strumieniowy"
+    },
+    "7": {
+     "price": 500,
+     "pl": "Dodatkowa obudowa silnika stalowa"
+    },
+    "8": {
+     "price": 2500,
+     "pl": "Zabudowa silnika typu - ławka"
+    },
+    "9": {
+     "price": 1400,
+     "pl": "Belka silnikowa z otwieranym tarasem"
+    },
+    "11": {
+     "price": 5900,
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+    },
+    "12": {
+     "price": 850,
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+    },
+    "t1.12": {
+     "price": 20000,
+     "pl": "Pływaki aluminiowe"
+    },
+    "t1.15": {
+     "price": 2800,
+     "pl": "Trimaran"
+    },
+    "t1.17": {
+     "price": 1500,
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
+    },
+    "t1.18": {
+     "price": 6000,
+     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
+    },
+    "t1.36": {
+     "price": 500,
+     "pl": "Lampy nawigacyjne"
+    },
+    "t1.37": {
+     "price": 1000,
+     "pl": "Lampy nawigacyjne z homologajcą BSH"
+    },
+    "t1.86": {
+     "price": 500,
+     "pl": "Pokrowiec na sterówkę"
+    },
+    "t1.89": {
+     "price": 400,
+     "pl": "Filtr paliwa z separatorem wody"
+    },
+    "t1.90": {
+     "price": 250,
+     "pl": "Zbiornik paliwa 100l"
+    },
+    "10": {
+     "price": 1500,
+     "pl": "Dodatkowa listwa maskująca drewniana"
+    },
+    "17": {
+     "price": 7000,
+     "pl": "Okna 3 szybowe"
+    },
+    "t1.6": {
+     "price": 1200,
+     "pl": "Elewacja drewniana"
+    },
+    "t1.41": {
+     "price": 750,
+     "pl": "Zamek elektroniczny w drzwiach"
+    },
+    "t1.52": {
+     "price": 1375,
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+    },
+    "t1.88": {
+     "price": 200,
+     "pl": "Logo jak La Mare x 2"
+    },
+    "t1.94": {
+     "price": 10000,
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+    },
+    "13": {
+     "price": 3400,
+     "pl": "Ściany, pianka izolacyjna cm"
+    },
+    "23": {
+     "price": 700,
+     "pl": "Ściany materiałowe w sypialni"
+    },
+    "24": {
+     "price": 1500,
+     "pl": "Sufit napinany"
+    },
+    "t1.97": {
+     "price": 3000,
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+    },
+    "t1.98": {
+     "price": 500,
+     "pl": "Podłoga ułożona w jodełkę"
+    },
+    "14": {
+     "price": 1000,
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+    },
+    "15": {
+     "price": 1500,
+     "pl": "Pakiet zimowy: dodatkowa izolacja rur wodnych w ścianach, kable grzewcze w zbiornikach i na wyjściu złącza wody i ściek…"
+    },
+    "16": {
+     "price": 1000,
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+    },
+    "42": {
+     "price": 1920,
+     "pl": "Ogrzewanie powietrzne Diesel"
+    },
+    "t1.8": {
+     "price": 490,
+     "pl": "Grzejnik ozdobny"
+    },
+    "t1.21": {
+     "price": 3000,
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+    },
+    "t1.22": {
+     "price": 3000,
+     "pl": "Klimatyzacja kanałowa"
+    },
+    "t1.23": {
+     "price": 5900,
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+    },
+    "t1.24": {
+     "price": 1920,
+     "pl": "Dodatkowa klimatyzacja w sypialni"
+    },
+    "t1.25": {
+     "price": 1920,
+     "pl": "Klimatyzacja ukryta w suficie"
+    },
+    "t1.27": {
+     "price": 3900,
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+    },
+    "t1.58": {
+     "price": 450,
+     "pl": "Boiler 80l"
+    },
+    "t1.59": {
+     "price": 450,
+     "pl": "Boiler 50l WIFi"
+    },
+    "t1.80": {
+     "price": 450,
+     "pl": "Przełącznik do butli gazowych"
+    },
+    "t1.87": {
+     "price": 800,
+     "pl": "Skrzynia na butle laminowana"
+    },
+    "t1.92": {
+     "price": 400,
+     "pl": "Boiler 50l WIFi"
+    },
+    "18": {
+     "price": 6000,
+     "pl": "Taras na dachu, składane relingi dachowe, drabina"
+    },
+    "19": {
+     "price": 9000,
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+    },
+    "20": {
+     "price": 2500,
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+    },
+    "21": {
+     "price": 2000,
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+    },
+    "22": {
+     "price": 1000,
+     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+    },
+    "41": {
+     "price": 7700,
+     "pl": "Sauna 2 osobowa"
+    },
+    "t1.11": {
+     "price": 1200.0,
+     "pl": "Aluminiowe legary pod tarasy"
+    },
+    "t1.43": {
+     "price": 2000,
+     "pl": "Schody okrągłe"
+    },
+    "t1.44": {
+     "price": 850,
+     "pl": "Schody na przednim tarasie"
+    },
+    "t1.46": {
+     "price": 600,
+     "pl": "Uchwyt na huśtawkę"
+    },
+    "t1.48": {
+     "price": 1650,
+     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+    },
+    "t1.49": {
+     "price": 3100,
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+    },
+    "t1.50": {
+     "price": 3000,
+     "pl": "Zadaczenie nad górnym tarasem"
+    },
+    "t1.51": {
+     "price": 2400,
+     "pl": "Dach przedni dłuższy o 1m z podporami"
+    },
+    "t1.81": {
+     "price": 1400,
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+    },
+    "t1.82": {
+     "price": 0,
+     "pl": "Stal 316 na barierki górne i schody"
+    },
+    "t1.83": {
+     "price": 1000,
+     "pl": "Stal 316 dla dolnych barierek"
+    },
+    "t1.91": {
+     "price": 1000,
+     "pl": "System rynnowy"
+    },
+    "25": {
+     "price": 1000,
+     "pl": "Umeblowanie sypialni; podwójne łóżko"
+    },
+    "t1.3": {
+     "price": 2750,
+     "pl": "Dodatkowa sypialnia"
+    },
+    "t1.84": {
+     "price": 550,
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+    },
+    "t1.85": {
+     "price": 450,
+     "pl": "Drzwi 70cm wewnetrzne"
+    },
+    "26": {
+     "price": 600,
+     "pl": "Mikrofalówka"
+    },
+    "t1.62": {
+     "price": 1000,
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+    },
+    "t1.68": {
+     "price": 2100,
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+    },
+    "t1.69": {
+     "price": 490,
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+    },
+    "27": {
+     "price": 400,
+     "pl": "Lampki nocne"
+    },
+    "28": {
+     "price": 550,
+     "pl": "Lampki nocne z USB"
+    },
+    "29": {
+     "price": 350,
+     "pl": "Zciemniacz w salonie"
+    },
+    "31": {
+     "price": 800,
+     "pl": "Radio z 2 głośnikami"
+    },
+    "32": {
+     "price": 250,
+     "pl": "1 x gniazdo TV + antena TV DVBT"
+    },
+    "34": {
+     "price": 1200,
+     "pl": "Telewizor Smart  z uchwytem"
+    },
+    "t1.30": {
+     "price": 600,
+     "pl": "2 głośniki zewnętrzne ( czarne)"
+    },
+    "t1.31": {
+     "price": 1400,
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+    },
+    "t1.32": {
+     "price": 350,
+     "pl": "Antena TV Glomex"
+    },
+    "t1.33": {
+     "price": 400,
+     "pl": "Czujnik dymu"
+    },
+    "t1.34": {
+     "price": 400,
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+    },
+    "t1.35": {
+     "price": 250,
+     "pl": "Switch hotel by card"
+    },
+    "t1.42": {
+     "price": 2100,
+     "pl": "System wysuwanego tv + szafka ( bez tv)"
+    },
+    "t1.79": {
+     "price": 300,
+     "pl": "Instalacja głosnikowa"
+    },
+    "35": {
+     "price": 1500,
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+    },
+    "36": {
+     "price": 600,
+     "pl": "Zasłony na drzwiach przednich- kolor:"
+    },
+    "37": {
+     "price": 1700,
+     "pl": "Żaluzje wewnętrzne do witryn okiennych - kolor:"
+    },
+    "38": {
+     "price": 2600,
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+    },
+    "39": {
+     "price": 2200,
+     "pl": "Moskitiera na drzwiach przednich i tylnych"
+    },
+    "40": {
+     "price": 1100,
+     "pl": "Moskitiery na okna"
+    },
+    "t1.95": {
+     "price": 3000,
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+    },
+    "43": {
+     "price": 6000,
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+    },
+    "t1.1": {
+     "price": 450,
+     "pl": "Nie standardowe materiały"
+    },
+    "t1.2": {
+     "price": 600,
+     "pl": "Późna zmiana"
+    },
+    "t1.93": {
+     "price": 400,
+     "pl": "Rejestracja w Polsce"
+    },
+    "t1.57": {
+     "price": 700,
+     "pl": "Większe WC - ścienne"
+    },
+    "t1.60": {
+     "price": 350,
+     "pl": "Bateria termostatyczna"
+    },
+    "t1.61": {
+     "price": 18000,
+     "pl": "Oczyszczalnia ścieków dla 4 osób"
+    },
+    "t1.63": {
+     "price": 5900,
+     "pl": "Toaleta Cindirella model Classic electric"
+    },
+    "t1.64": {
+     "price": 6400,
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+    },
+    "t1.78": {
+     "price": 850,
+     "pl": "Prysznic pod tarasem"
+    }
+   }
+  },
   "modern-10-proline": {
    "name": "Modern 10 ProLine",
    "base": 107900,

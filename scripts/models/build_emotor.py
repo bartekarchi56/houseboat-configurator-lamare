@@ -8,7 +8,7 @@ clamp bracket with tilt tube.
 Built in CAD coordinates (metres, z up) at each outboard position of the model, so it takes
 the place of the petrol outboard (CFG_Drive_Outboard) exactly. One root CFG_Drive_Electric.
 
-Run:  bvenv/bin/python build_emotor.py -- <m10|m11> <out.gltf>
+Run:  bvenv/bin/python build_emotor.py -- <m9|m10|m11> <out.gltf>
 then: python3 tools/pack_gltf.py <out.gltf> models modern-proline-XX-emotor
 """
 import sys, math
@@ -18,6 +18,7 @@ from mathutils import Vector, Matrix
 MODEL, OUT = sys.argv[-2:]
 # Transom clamp point of each petrol outboard (CAD x of the bracket face, y centre, z of its top)
 MOUNTS = {
+    'm9':  [(168.898, 16.297, -0.03)],
     'm10': [(92.585, 16.495, -0.03)],
     'm11': [(92.585, 16.874, -0.03)],
 }[MODEL]

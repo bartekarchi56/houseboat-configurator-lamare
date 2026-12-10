@@ -1,0 +1,136 @@
+/* =========================================================================
+   Modern 9 ProLine — order form sheet "Modern 9 ProLine" (price list 2026.10, EUR net).
+   Same equipment logic as Modern 10 (one outboard or one electric outboard); the order codes
+   from 13 on are numbered differently, so they are remapped to this sheet below and every
+   price is then taken from the website price list (config/prices-lamare.js).
+   3D: models/modern-proline-9.gltf.json from the Archicad FBX (scripts/models/prepare_m9.py),
+   interior details from scripts/interior/build_m9_interior.py.
+   ========================================================================= */
+import m10 from './modern-proline-10.js';
+import CAT from '../catalog-lamare.js';
+import PRICES from '../prices-lamare.js';
+import { applySitePrices } from '../catalog-helpers.js';
+
+const SITE = 'modern-9-proline';
+// Modern 10 order code -> Modern 9 order code (same item text on both sheets)
+const CODE = {
+  13: '14', 14: 't1.57', 15: '16', 16: '17', 17: '18', 18: '19', 19: '20', 20: '21', 21: '22', 22: 't1.3',
+  27: '26', 29: '27', 30: '28', 31: '29', 32: '30', 33: '31', 34: '32', 35: '33', 36: '34', 37: '35', 38: '36',
+  39: '37', 40: '38', 41: '39', 42: '40', 43: '41', 44: '42', 45: '43', 't1.59': 't1.92',
+};
+const DROP = new Set(['26', '28']);          // dishwasher: not on the Modern 9 sheet
+
+// CAD point (x, y, z in the Archicad model) -> viewer coordinates
+const OX = 165.254, OZ = 16.291, OY = 1.072;      // measured in the viewer (boat auto-centred and grounded)
+const w = ([x, y, z]) => [+(OX - x).toFixed(2), +(z + OY).toFixed(2), +(y - OZ).toFixed(2)];
+const cad = (p, t) => ({ inside: true, pos: w(p), target: w(t) });
+
+const KIT = {
+  sink: cad([164.95, 16.10, 1.45], [164.95, 15.05, 0.85]),
+  lamp: cad([164.30, 15.60, 1.40], [163.75, 16.25, 1.85]),
+  bath: cad([165.45, 16.60, 1.55], [165.31, 17.60, 0.95]),
+  wc: cad([165.40, 17.40, 1.55], [166.05, 16.70, 0.40]),
+  radiator: cad([163.50, 16.40, 1.25], [164.91, 16.60, 0.55]),
+  oil: cad([163.60, 16.60, 1.20], [164.91, 17.20, 0.40]),
+  sockets: cad([164.20, 16.50, 1.00], [164.91, 16.85, 0.35]),
+  ceiling: cad([164.50, 16.20, 1.45], [163.20, 16.20, 2.15]),
+  skirt: cad([163.80, 15.80, 0.95], [164.91, 16.40, 0.05]),
+  curtains: cad([164.60, 16.30, 1.60], [162.80, 15.20, 1.40]),
+  venetian: cad([164.30, 16.20, 1.30], [163.40, 17.80, 1.60]),
+  fronts: cad([164.95, 16.55, 1.55], [164.95, 15.10, 0.80]),
+  tv: cad([163.20, 16.90, 1.40], [164.91, 17.05, 1.30]),
+  door: cad([165.40, 15.30, 1.55], [165.42, 16.36, 1.30]),
+  bedroom: cad([167.75, 15.15, 1.60], [166.70, 17.30, 0.90]),
+};
+const HELM = { out: { pos: w([156.55, 12.75, 2.0]), target: w([161.34, 15.21, 0.6]) }, in: cad([164.64, 16.21, 1.53], [163.29, 15.21, 0.68]) };
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
+
+// Cameras of the Modern 10 options that point at Modern 10 rooms -> this boat's rooms
+const CAM = { 'heating:ac': null, 'climate:ac25': null, 'living:walls': KIT.bedroom, 'media:night': KIT.bedroom, 'media:nightusb': KIT.bedroom,
+  'media:tv': KIT.tv, 'kitchen:micro': 'kitchen' };
+const GROUP_CAM = { sink: KIT.sink, ktap: KIT.sink, bar: KIT.lamp, bathset: KIT.bath, toilet: KIT.wc, radiator: KIT.radiator,
+  sockets: KIT.sockets, ceiling: KIT.ceiling, skirt: KIT.skirt, doors: KIT.door, fronts: KIT.fronts, handles: KIT.fronts,
+  worktop: KIT.fronts, hob: KIT.fronts, oven: KIT.fronts, helm: helmCam, console: helmCam, wheel: helmCam,
+  curtainfabric: KIT.venetian, plissecol: KIT.curtains, venetian: KIT.venetian };
+// Modern 10 parts that this boat does not have (dining sets, tall fridge, split AC, separate WC models)
+const NOT_HERE = /^CFG_(Dining_|DinA_|DinB_|Fridge_Tall|AC_Living|WC_|Microwave)/;
+
+// deep copy that keeps functions (camera pickers) as they are
+const copy = (v) => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
+const groups = copy(m10.groups);
+for (const g of groups) {
+  if (GROUP_CAM[g.id]) g.camera = GROUP_CAM[g.id];
+  g.options = g.options.filter((o) => !DROP.has(String(o.code)));
+  for (const o of g.options) {
+    if (o.code !== undefined && CODE[o.code]) o.code = CODE[o.code];
+    if (o.show) o.show = o.show.filter((n) => !NOT_HERE.test(n));
+    const key = `${g.id}:${o.id}`;
+    if (key in CAM) { if (CAM[key]) o.camera = CAM[key]; else delete o.camera; }
+    else if (o.camera?.inside) o.camera = GROUP_CAM[g.id] ?? KIT.curtains;
+    // catalogue prices for this model
+    if (o.catalog) {
+      const [gid, namePl] = o.catalog.split(':');
+      const it = CAT.groups[gid]?.items.find((x) => x.namePl === namePl);
+      if (it?.prices) o.price = it.prices[SITE] ?? 0;
+    }
+  }
+}
+const byId = (id) => groups.find((g) => g.id === id);
+// helm: Modern 10 shows its dining set with the console position; here only the console moves
+byId('helm').options = [
+  { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
+  { id: 'inside', name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'] },
+];
+// fridge: under-counter only (no tall fridge in this kitchen)
+byId('fridge').options = byId('fridge').options.filter((o) => o.id !== 'duza-lodowka-z-zamrazarka');
+// toilet: the Archicad WC stays; the choice changes the order only
+for (const o of byId('toilet').options) o.show = [];
+// heating: the split unit is part of the Archicad model
+for (const o of byId('heating').options) o.show = [];
+// insulation upgrade and the larger winter pack are only on the Modern 9 sheet
+byId('climate').options.push(
+  { id: 'winter2', code: '15', name: 'Winter pack: extra pipe insulation in the walls, heat cables in tanks and connections', price: 1500 },
+  { id: 'foam', code: '13', name: 'Walls: thicker insulation foam', price: 3400 },
+);
+// 2 extra solar panels: the shorter roof is full with 4 columns, the choice changes the order only
+byId('energy').options.find((o) => o.id === 'panels').show = [];
+for (const o of byId('roofterrace').options) o.name = o.name.replace(' 3.5 × 3.5 m', '');
+byId('roofcover').options.splice(1, 0, { id: 'vinyl', code: '21', name: 'Marine vinyl flooring · brown', price: 2000, color: '#6b4a32', roughness: 0.6, metalness: 0, map: 'none',
+  requires: ['roofterrace:ladder|stairs'] });
+byId('package').options.find((o) => o.id === 'victron').name = 'Victron Floating package · outboard';
+
+const model = {
+  ...m10,
+  id: 'modern-proline-9',
+  name: 'Modern 9 ProLine',
+  tagline: '8.80 × 3.75 m · house 5.60 × 3.40 m (19 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
+  basePrice: 86750,
+  glb: 'models/modern-proline-9.gltf.json',
+  parts: ['models/modern-proline-9-interior.gltf.json', 'models/modern-proline-9-sills.gltf.json', 'models/modern-proline-9-emotor.gltf.json', 'models/modern-proline-9-floats.gltf.json'],
+  ao: undefined,
+  materialAliases: [
+    { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
+    { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },
+    { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
+    { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
+    { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
+    { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
+  ],
+  entry: { outside: w([160.46, 16.29, 1.43]), inside: w([163.26, 16.24, 1.42]), land: cad([163.50, 16.35, 1.43], [167.50, 15.95, 0.88]) },
+  cameras: {
+    ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
+    living:   { label: 'Living', inside: true, ...cad([164.55, 15.75, 1.55], [162.80, 16.90, 0.95]) },
+    kitchen:  { label: 'Kitchen', inside: true, ...cad([164.45, 16.70, 1.55], [165.10, 15.10, 0.95]) },
+    bathroom: { label: 'Bathroom', inside: true, ...cad([165.42, 16.55, 1.60], [165.80, 17.50, 0.90]) },
+    bedroom:  { label: 'Bedroom', inside: true, ...cad([167.75, 15.15, 1.60], [166.70, 17.20, 0.70]) },
+  },
+  fixedMaterials: [
+    ...m10.fixedMaterials,
+    { match: '^Farba - Ciemnoszary', color: '#6f6b66', roughness: 0.95, metalness: 0, map: 'none' },     // sofa fabric
+  ],
+  groups,
+};
+model.steps = m10.steps;
+applySitePrices(model, PRICES.models[SITE]);
+
+export default model;
