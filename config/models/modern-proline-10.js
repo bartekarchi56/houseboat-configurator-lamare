@@ -268,7 +268,7 @@ const model = {
     {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
       options: [
-        { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
+        { id: 'static', name: 'Static houseboat', price: 0, show: ['CFG_Deck_Infill'], desc: 'No engine, for marinas and fixed moorings. The stern deck is closed where the outboard would sit.' },
         { id: 'victron', code: '3', name: 'Victron Floating package · Yamaha 9.9 Hp', price: 26900, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: 'Outboard, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW inverter, 5 kWh storage; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
         { id: 'electric', code: '5', name: 'Electric Floating package · 15 kW', price: 26900, show: ['CFG_Drive_Electric', 'CFG_Solar_A', 'CFG_Solar_B', 'CFG_Solar_C', 'CFG_Console'],

@@ -25,7 +25,7 @@ import modernProLine10 from './models/modern-proline-10.js';
 import modernProLine11 from './models/modern-proline-11.js';
 import modernProLine15 from './models/modern-proline-15.js';
 
-export default {
+const config = {
   brand: {
     id: 'lamare',
     name: 'Lamare',
@@ -52,3 +52,12 @@ export default {
     modernProLine15,
   ],
 };
+
+// The drive package is the first choice in every model (it decides the helm, solar and stern deck),
+// followed by the choices that depend on it
+const FIRST = ['package', 'helm', 'console', 'wheel'];
+for (const m of config.models) {
+  const head = FIRST.map((id) => m.groups.find((g) => g.id === id)).filter(Boolean);
+  m.groups = [...head, ...m.groups.filter((g) => !head.includes(g))];
+}
+export default config;

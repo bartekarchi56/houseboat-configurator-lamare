@@ -188,7 +188,7 @@ const model = {
     {
       id: 'package', title: 'Drive package', type: 'variant', camera: VIEW.stern,
       options: [
-        { id: 'static', name: 'Static houseboat', price: 0, show: [], desc: 'No engine — for marinas and fixed moorings.' },
+        { id: 'static', name: 'Static houseboat', price: 0, show: ['CFG_Deck_Infill'], desc: 'No engine, for marinas and fixed moorings. The stern deck is closed where the outboard would sit.' },
         { id: 'floating', code: '3', name: 'Floating package · 2 × Yamaha 30 Hp / Hidea 50 Hp', price: 41500, show: ['CFG_Drive_Outboard', 'CFG_Solar_A', 'CFG_Console'],
           desc: '2 outboards, 60 Ah starter battery, 70 l fuel tank, wheel; solar ≥1600 W, Victron 5 kW 48 V inverter, 10 kWh storage, screen; 3 rear cameras, navigation lamps, horn, 2 × 15 m rope, 304 side railings.' },
       ],

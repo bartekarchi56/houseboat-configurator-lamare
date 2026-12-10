@@ -127,7 +127,11 @@ for g in cat['groups']:
         }
         os.makedirs(os.path.join(OUT_IMG, 'sw'), exist_ok=True)
         thumb = os.path.splitext(base)[0] + '.jpg'
-        swatch_thumb(im).save(os.path.join(OUT_IMG, 'sw', thumb), quality=86)
+        if g['id'] == 'mpanel':      # facade siding: flat colour chips in the catalogue, drawn as boards
+            from siding_swatch import siding_thumb
+            siding_thumb(tuple(int(item['color'][i:i + 2], 16) for i in (1, 3, 5))).save(os.path.join(OUT_IMG, 'sw', thumb), quality=90)
+        else:
+            swatch_thumb(im).save(os.path.join(OUT_IMG, 'sw', thumb), quality=86)
         item['swatch'] = f"assets/catalog/sw/{thumb}"
         if it.get('up'): item['upgrade'] = True
         if it.get('opt'):

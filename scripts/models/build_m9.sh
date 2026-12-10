@@ -20,3 +20,5 @@ python3 scripts/fixes/strip_box.py $F '320-W Umeblowanie' 'Szkło - Niebieskie' 
 python3 scripts/fixes/strip_box.py $F '320-W Umeblowanie' 'Metal - Stal nierdzewna' 164.77 164.915 16.5 17.55 1.0 1.65
 python3 scripts/fixes/merge_buffers.py $F
 rm -rf $W
+# stern deck infill: closes the outboard notch on a static houseboat (shown by package:static)
+python3 scripts/fixes/add_box.py $F CFG_Deck_Infill MAT_Deck 169.113 -0.24 -16.694 169.481 -0.001 -15.903

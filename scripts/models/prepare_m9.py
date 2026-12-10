@@ -83,6 +83,8 @@ def stropy(m, c, p):
         x0, x1, y0, y1 = ROOF_RAILS
         return 'MAT_Roof_Terrace' if x0 < c.x < x1 and y0 < c.y < y1 else 'MAT_Roof_Cover'
 remap('460-K Stropy', stropy)
+# the white ceiling slab edge stands 1 cm out of the long side walls, just under the roof beam: frame colour
+remap('460-K Stropy', lambda m, c, p: 'MAT_Frame' if m == 'Farba - Biel tytanowa' and (c.y < 14.75 or c.y > 17.85) else None)
 remap('260-A Balustrady', lambda m, c, p: 'MAT_Railing' if m == 'Farba - Ciemnoszary' else 'MAT_Railing.001' if m == 'Metal - Stal nierdzewna' else None)
 
 # Roof terrace: the railing pieces above the roof go to their own object
