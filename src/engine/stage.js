@@ -162,11 +162,23 @@ export function createStage(container) {
   // single event larger than a mouse notch counts as one notch.
   const ZOOM_SPEED = 0.5;
   controls.zoomSpeed = ZOOM_SPEED;
+  // Our own wheel dolly: r160 divides the delta by (devicePixelRatio | 0), which is 0
+  // when the page is zoomed out (DPR < 1), so every wheel event jumped to min/max distance.
+  controls.zoomSpeed = ZOOM_SPEED;
+  const _off = new THREE.Vector3();
   window.addEventListener('wheel', (e) => {
-    if (e.target !== renderer.domElement) return;
-    const px = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1);
-    controls.zoomSpeed = ZOOM_SPEED * Math.min(1, 120 / Math.max(px, 1));
-  }, { capture: true, passive: true });
+    if (e.target !== renderer.domElement || !controls.enabled || !controls.enableZoom) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const px = Math.min(120, Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1));
+    if (!px) return;
+    const f = Math.pow(0.95, ZOOM_SPEED * px / 100);
+    controls.dispatchEvent({ type: 'start' });
+    _off.copy(camera.position).sub(controls.target);
+    const d = THREE.MathUtils.clamp(_off.length() * (e.deltaY < 0 ? f : 1 / f), controls.minDistance, controls.maxDistance);
+    camera.position.copy(controls.target).addScaledVector(_off.normalize(), d);
+    controls.update(); invalidate();
+    controls.dispatchEvent({ type: 'end' });
+  }, { capture: true, passive: false });
 
   const camSpring = new CameraSpring(camera, controls);
   // Interruptible: the moment the user grabs the scene, the flight yields.
