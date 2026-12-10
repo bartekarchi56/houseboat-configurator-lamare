@@ -60,7 +60,16 @@ def remap(oname, rule):
         if to: p.material_index = slot(o, MAT[to]); n += 1
     print(f'{oname}: {n} faces remapped')
 
-ROOF_RAILS = (162.62, 168.08, 14.60, 17.99)        # roof terrace railing rectangle (CAD x0, x1, y0, y1)
+ROOF_BOW = 162.62                                  # bow end of the Archicad roof terrace railings
+XC = 165.25                                        # the roof terrace covers only the stern half: its bow railing moves here
+ROOF_RAILS = (XC, 168.08, 14.60, 17.99)            # roof terrace railing rectangle (CAD x0, x1, y0, y1)
+# split the roof membrane at XC, so the terrace floor finish stops at the moved railing
+st = obj['460-K Stropy']; bm = bmesh.new(); bm.from_mesh(st.data); bm.transform(st.matrix_world)
+names_st = [m.name for m in st.data.materials]
+roof_faces = [f for f in bm.faces if names_st[f.material_index] == 'Farba - Jasna szarość' and f.calc_center_median().z > 2.3]
+geom = list({v for f in roof_faces for v in f.verts}) + list({e for f in roof_faces for e in f.edges}) + roof_faces
+bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(XC, 0, 0), plane_no=(1, 0, 0))
+bm.transform(st.matrix_world.inverted()); bm.to_mesh(st.data); bm.free()
 remap('440-K Słupy', lambda m, c, p: 'MAT_Frame')
 remap('450-K Belki', lambda m, c, p: 'MAT_Frame' if m == 'Farba - Biel błyszcząca' else
       ('MAT_Hull_Paint' if c.z < -0.15 else 'MAT_Frame') if m == 'Metal - Żeliwo' else None)
@@ -105,6 +114,30 @@ bpy.context.view_layer.objects.active = rails; rails.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
 roof_rails = next(o for o in bpy.context.selected_objects if o != rails)
 roof_rails.name = roof_rails.data.name = 'RoofRails'
+# Shrink the roof terrace to the stern half (x XC..168.08): the bow crossbar and its posts move to
+# XC, the long side bars are shortened, the side posts on the bow half go
+bm = bmesh.new(); bm.from_mesh(roof_rails.data); bm.transform(roof_rails.matrix_world)
+for f in bm.faces: f.tag = False
+dx = XC - ROOF_BOW - 0.05
+drop = []
+for f in bm.faces:
+    if f.tag: continue
+    stack, comp = [f], []; f.tag = True
+    while stack:
+        g = stack.pop(); comp.append(g)
+        for v in g.verts:
+            for h in v.link_faces:
+                if not h.tag: h.tag = True; stack.append(h)
+    vs = {v for g in comp for v in g.verts}
+    x0, x1 = min(v.co.x for v in vs), max(v.co.x for v in vs)
+    if x1 < ROOF_BOW + 0.2:                     # bow crossbars and their posts
+        for v in vs: v.co.x += dx
+    elif x1 - x0 > 1.0:                         # long side bars
+        for v in vs:
+            if v.co.x < XC: v.co.x += dx
+    elif x1 < XC: drop += comp                  # side posts on the bow half
+bmesh.ops.delete(bm, geom=list(set(drop)), context='FACES')
+bm.transform(roof_rails.matrix_world.inverted()); bm.to_mesh(roof_rails.data); bm.free()
 print('roof railing faces', len(up))
 
 root = bpy.data.objects.new('CFG_Roof_Terrace', None); bpy.context.scene.collection.objects.link(root)
@@ -118,7 +151,7 @@ walls = obj['420-K Ściany']; wmw = walls.matrix_world
 wn = [s.material.name for s in walls.material_slots]
 for p in walls.data.polygons:
     c = wmw @ p.center
-    p.select = wn[p.material_index] == 'Farba - Biel błyszcząca' and (c.y < 14.62 or c.y > 17.965) and 163.9 < c.x < 168.1 and c.z > 0.03
+    p.select = wn[p.material_index] == 'Farba - Biel błyszcząca' and (c.y < 14.70 or c.y > 17.90) and 163.9 < c.x < 168.1 and c.z > 0.03
 for v in walls.data.vertices: v.select = False
 for e in walls.data.edges: e.select = False
 for p in walls.data.polygons:
@@ -168,6 +201,19 @@ for side, (y0, y1, boxes) in runs.items():
             v.co.x = x0 if v.co.x < 0 else x1; v.co.y = y0 if v.co.y < 0 else y1; v.co.z = z0 if v.co.z < 0 else z1
     me = bpy.data.meshes.new(f'GrassWall_{side}'); bm.to_mesh(me); bm.free(); me.materials.append(grass)
     o = bpy.data.objects.new(f'GrassWall_{side}', me); bpy.context.scene.collection.objects.link(o); o.parent = groot
+
+# UVs: 1 unit per metre, projected along each face's main axis (as in the Archicad glTF exports of
+# the other models; the FBX had them scaled per texture, so catalogue textures came out 2-3× too big)
+for o in bpy.context.scene.objects:
+    if o.type != 'MESH': continue
+    me = o.data
+    if not me.uv_layers: me.uv_layers.new()
+    lay = me.uv_layers.active.data; mw = o.matrix_world; r3 = mw.to_3x3()
+    for p in me.polygons:
+        n = r3 @ p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in p.loop_indices:
+            c = mw @ me.vertices[me.loops[li].vertex_index].co
+            lay[li].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLTF_SEPARATE', export_yup=True, export_apply=False,
                           export_extras=True, export_image_format='AUTO')

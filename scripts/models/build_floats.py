@@ -18,7 +18,7 @@ FBX, MODEL, OUT = sys.argv[-3:]
 # Old float rows (CAD metres, from the main models): x from..to, y centre. Top of the floats
 # stays where the old boxes started, just under the deck frame.
 ROWS = {
-    'm9':  [(161.13, 168.38, 15.252), (161.13, 168.38, 17.328)],
+    'm9':  [(161.13, 169.13, 15.252), (161.13, 169.13, 17.328)],    # one segment longer: under the outboard
     'm10': [(83.54, 92.52, 15.256), (83.54, 92.51, 17.553)],
     'm11': [(82.98, 91.68, 15.590), (82.98, 92.05, 18.172)],
     'm15': [(147.07, 159.74, 15.619), (147.07, 159.74, 19.125)],

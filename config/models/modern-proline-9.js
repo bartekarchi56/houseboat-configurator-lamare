@@ -27,7 +27,7 @@ const cad = (p, t) => ({ inside: true, pos: w(p), target: w(t) });
 
 const KIT = {
   sink: cad([164.95, 16.10, 1.45], [164.95, 15.05, 0.85]),
-  lamp: cad([164.30, 15.60, 1.40], [163.75, 16.25, 1.85]),
+  lamp: cad([164.60, 16.45, 1.35], [163.35, 15.35, 1.75]),
   bath: cad([165.45, 16.60, 1.55], [165.31, 17.60, 0.95]),
   wc: cad([165.40, 17.40, 1.55], [166.05, 16.70, 0.40]),
   radiator: cad([163.50, 16.40, 1.25], [164.91, 16.60, 0.55]),
@@ -37,7 +37,7 @@ const KIT = {
   skirt: cad([163.80, 15.80, 0.95], [164.91, 16.40, 0.05]),
   curtains: cad([164.60, 16.30, 1.60], [162.80, 15.20, 1.40]),
   venetian: cad([164.30, 16.20, 1.30], [163.40, 17.80, 1.60]),
-  fronts: cad([164.95, 16.55, 1.55], [164.95, 15.10, 0.80]),
+  fronts: cad([164.45, 16.75, 1.55], [165.00, 15.10, 0.85]),
   tv: cad([163.20, 16.90, 1.40], [164.91, 17.05, 1.30]),
   door: cad([165.40, 15.30, 1.55], [165.42, 16.36, 1.30]),
   bedroom: cad([167.75, 15.15, 1.60], [166.70, 17.30, 0.90]),
@@ -94,7 +94,11 @@ byId('climate').options.push(
 );
 // 2 extra solar panels: the shorter roof is full with 4 columns, the choice changes the order only
 byId('energy').options.find((o) => o.id === 'panels').show = [];
-for (const o of byId('roofterrace').options) o.name = o.name.replace(' 3.5 × 3.5 m', '');
+// The roof terrace covers the stern half of the roof (2.8 × 3.4 m); the bow half keeps room for solar panels
+for (const o of byId('roofterrace').options) { o.name = o.name.replace(' 3.5 × 3.5 m', ' 2.8 × 3.4 m'); delete o.hide; delete o.when; }
+{ const e = byId('energy').options.find((o) => o.id === 'solar10'); e.when = 'package:static'; }
+// Solar panels sit in the bow-terrace roof; with the roof slats there they move onto the roof
+{ const sl = byId('roofx').options.find((o) => o.id === 'slats'); sl.show = [...sl.show, 'CFG_Solar_Up']; sl.hide = [...sl.hide, 'CFG_Solar_Bow']; }
 byId('roofcover').options.splice(1, 0, { id: 'vinyl', code: '21', name: 'Marine vinyl flooring · brown', price: 2000, color: '#6b4a32', roughness: 0.6, metalness: 0, map: 'none',
   requires: ['roofterrace:ladder|stairs'] });
 byId('package').options.find((o) => o.id === 'victron').name = 'Victron Floating package · outboard';
