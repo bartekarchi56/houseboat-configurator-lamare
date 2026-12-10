@@ -93,13 +93,13 @@ print('skirting pieces', skirting_from_segments(os.path.join(DATA, 'm9_walls_z00
 # on its bow half beside the roof terrace (CFG_Solar_A > CFG_Solar_Up, shown by the slats option).
 # Electric package: B and C add panels on the roof bow half.
 def panel(name, x0, x1, y0, y1, z, parent):
-    if z > 2.5:     # on the roof: two low rails under the panel
+    if z > 2.54:    # on the roof: two low rails under the panel
         for xr in (x0 + 0.25, x1 - 0.29): box(f'{name}_Rail{xr:.2f}', (xr, y0, z - 0.04), (xr + 0.04, y1, z), M['solarframe'], parent, bevel=0.003)
     box(f'{name}_Frame', (x0, y0, z), (x1, y1, z + 0.035), M['solarframe'], parent, bevel=0.004)
     box(f'{name}_Cells', (x0 + 0.02, y0 + 0.02, z + 0.035), (x1 - 0.02, y1 - 0.02, z + 0.038), M['solarcell'], parent, bevel=0)
 group('CFG_Solar_A'); group('CFG_Solar_Bow', 'CFG_Solar_A'); group('CFG_Solar_Up', 'CFG_Solar_A')
 for i, (y0, y1) in enumerate(((15.16, 16.27), (16.29, 17.40))):       # bow roof opening x 160.82-162.52, y 15.11-17.45
-    panel(f'SolarBow{i}', 160.86, 162.48, y0, y1, 2.47, 'CFG_Solar_Bow')
+    panel(f'SolarBow{i}', 160.86, 162.48, y0, y1, 2.522, 'CFG_Solar_Bow')
 ROWS = [(14.68 + k * 1.10, 14.68 + k * 1.10 + 1.08) for k in range(3)]  # roof bow half, landscape panels across the boat
 for k, (y0, y1) in enumerate(ROWS[:2]):
     panel(f'SolarUp{k}', 162.95, 164.67, y0, y1, 2.56, 'CFG_Solar_Up')
