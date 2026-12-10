@@ -38,15 +38,15 @@ function bestPano(room, files, cfg, priority) {
 import { renderPanel, segmented, toast, priceTicker, openQuote } from './ui/ui.js';
 import { makeSheet } from './ui/sheet.js';
 import { openPanorama } from './ui/panorama.js';
-import { icons, abitLogo } from './ui/icons.js';
+import { icons, abitMark, abitPaths, ABIT_VIEWBOX } from './ui/icons.js';
 
 /* The abit. wordmark split into one small SVG per letter part, so the browser can animate them on
    the compositor while the main thread is busy (PDF renders, model loading). styles: .pdf-logo */
-const abitLogoParts = () => (abitLogo.match(/<(path|rect|ellipse|circle)[^>]*\/>/g) ?? [])
-  .map((el, i) => `<svg viewBox="460 785 1012 362" style="--i:${i}">${el}</svg>`).join('');
+const abitLogoParts = () => (abitPaths.match(/<path[^>]*\/>/g) ?? [])
+  .map((el, i) => `<svg viewBox="${ABIT_VIEWBOX}" style="--i:${i}">${el}</svg>`).join('');
 
 // Engine mark — inject once, before anything can fail, so the loader always shows it
-document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` ${abitLogo}`));
+document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` ${abitMark()}`));
 
 const $ = (s) => document.querySelector(s);
 const store = {
