@@ -46,7 +46,7 @@ const abitLogoParts = () => (abitPaths.match(/<path[^>]*\/>/g) ?? [])
   .map((el, i) => `<svg viewBox="${ABIT_VIEWBOX}" style="--i:${i}">${el}</svg>`).join('');
 
 // Engine mark — inject once, before anything can fail, so the loader always shows it
-document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` ${abitMark()}`));
+document.querySelectorAll('[data-abit]').forEach((el) => el.insertAdjacentHTML('beforeend', ` <a class="abit-link" href="https://witkowskidesign.com" target="_blank" rel="noopener" title="witkowskidesign.com">${abitMark()}</a>`));
 
 const $ = (s) => document.querySelector(s);
 const store = {
