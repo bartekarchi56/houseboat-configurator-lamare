@@ -80,11 +80,6 @@ async function boot() {
   // also refines in place whenever the camera rests (off: the live view stays the normal render).
   const photo = brand.photoreal === false ? null : createPhotoMode(stage, { live: brand.photorealLive === true });
   if (photo) stage.setPhoto(photo);
-  const takePicture = async (width) => {
-    if (!photo) return stage.snapshot(width);
-    toast('Rendering photo…', 2200);
-    return photo.capture(width);
-  };
 
   /* Theme: auto → light → dark */
   const themeBtn = $('#theme-btn');
@@ -424,7 +419,9 @@ async function boot() {
     if (busyPicture) return; busyPicture = true;
     try {
       const a = document.createElement('a');
-      a.href = await takePicture(2400); a.download = `${model.id}-configuration.png`; a.click();
+      // Instant screenshot of the current view (same render as on screen, 2400 px wide);
+      // the slower photoreal path tracing is kept for the PDF.
+      a.href = stage.snapshot(2400); a.download = `${model.id}-configuration.png`; a.click();
       toast('Image saved');
     } finally { busyPicture = false; }
   });
