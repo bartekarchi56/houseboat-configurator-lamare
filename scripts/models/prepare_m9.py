@@ -73,7 +73,9 @@ bm.transform(st.matrix_world.inverted()); bm.to_mesh(st.data); bm.free()
 remap('440-K Słupy', lambda m, c, p: 'MAT_Frame')
 remap('450-K Belki', lambda m, c, p: 'MAT_Frame' if m == 'Farba - Biel błyszcząca' else
       ('MAT_Hull_Paint' if c.z < -0.15 else 'MAT_Frame') if m == 'Metal - Żeliwo' else None)
-remap('420-K Ściany', lambda m, c, p: 'MAT_Cabin_Cladding' if m.startswith('Okładzina elewacyjna') else None)
+# the long side walls are drawn in 'Farba - Antracyt' paint: they are the same siding, so the facade
+# option must reach them too (outer faces at y 14.6 / 18.0, plus the window reveals)
+remap('420-K Ściany', lambda m, c, p: 'MAT_Cabin_Cladding' if m.startswith('Okładzina elewacyjna') or m.startswith('Farba - Antracyt') else None)
 def stropy(m, c, p):
     if m == 'Podłoga deski - 03': return 'MAT_Deck'
     if m.startswith('Dach Dachówka'): return 'MAT_Ceiling'
