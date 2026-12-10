@@ -99,6 +99,11 @@ for (const o of byId('roofterrace').options) { o.name = o.name.replace(' 3.5 × 
 { const e = byId('energy').options.find((o) => o.id === 'solar10'); e.when = 'package:static'; }
 // Solar panels sit in the bow-terrace roof; with the roof slats there they move onto the roof
 { const sl = byId('roofx').options.find((o) => o.id === 'slats'); sl.show = [...sl.show, 'CFG_Solar_Up']; sl.hide = [...sl.hide, 'CFG_Solar_Bow']; }
+// Roof panels are centred on the bow half of the roof: two rows (CFG_Solar_Up / CFG_Solar_B, same place) or,
+// with the electric package, three rows (CFG_Solar_C alone), so the layouts never stack on each other
+{ const el = byId('package').options.find((o) => o.id === 'electric');
+  el.show = el.show.filter((n) => n !== 'CFG_Solar_B'); el.hide = [...(el.hide ?? []), 'CFG_Solar_Up'];
+  const s10 = byId('energy').options.find((o) => o.id === 'solar10'); s10.hide = [...(s10.hide ?? []), 'CFG_Solar_Up']; }
 byId('roofcover').options.splice(1, 0, { id: 'vinyl', code: '21', name: 'Marine vinyl flooring · brown', price: 2000, color: '#6b4a32', roughness: 0.6, metalness: 0, map: 'none',
   requires: ['roofterrace:ladder|stairs'] });
 byId('package').options.find((o) => o.id === 'victron').name = 'Victron Floating package · outboard';

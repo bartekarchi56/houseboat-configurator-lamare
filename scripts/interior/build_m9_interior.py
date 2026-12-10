@@ -100,11 +100,15 @@ def panel(name, x0, x1, y0, y1, z, parent):
 group('CFG_Solar_A'); group('CFG_Solar_Bow', 'CFG_Solar_A'); group('CFG_Solar_Up', 'CFG_Solar_A')
 for i, (y0, y1) in enumerate(((15.16, 16.27), (16.29, 17.40))):       # bow roof opening x 160.82-162.52, y 15.11-17.45
     panel(f'SolarBow{i}', 160.86, 162.48, y0, y1, 2.522, 'CFG_Solar_Bow')
-ROWS = [(14.68 + k * 1.10, 14.68 + k * 1.10 + 1.08) for k in range(3)]  # roof bow half, landscape panels across the boat
-for k, (y0, y1) in enumerate(ROWS[:2]):
-    panel(f'SolarUp{k}', 162.95, 164.67, y0, y1, 2.56, 'CFG_Solar_Up')
-    panel(f'SolarB{k}', 162.95, 164.67, y0, y1, 2.56, 'CFG_Solar_B')
-panel('SolarC0', 162.95, 164.67, *ROWS[2], 2.56, 'CFG_Solar_C')
+# visible roof sheet of the bow half (measured in the viewer): x 162.66-165.26, y 14.66-17.94, centre (163.96, 16.30)
+RX0, RX1 = 163.10, 164.82                                   # 1.72 m panels, centred along the boat
+ROWS2 = [(15.21, 16.29), (16.31, 17.39)]                    # two 1.08 m rows centred across the boat
+ROWS3 = [(14.69, 15.75), (15.77, 16.83), (16.85, 17.91)]    # electric package: three 1.06 m rows, centred
+for k, (y0, y1) in enumerate(ROWS2):
+    panel(f'SolarUp{k}', RX0, RX1, y0, y1, 2.56, 'CFG_Solar_Up')
+    panel(f'SolarB{k}', RX0, RX1, y0, y1, 2.56, 'CFG_Solar_B')
+for k, (y0, y1) in enumerate(ROWS3):
+    panel(f'SolarC{k}', RX0, RX1, y0, y1, 2.56, 'CFG_Solar_C')
 
 helm_positions((161.25, 15.10), (163.15, 15.10))   # bow terrace, south side / inside the front doors, south corner
 
