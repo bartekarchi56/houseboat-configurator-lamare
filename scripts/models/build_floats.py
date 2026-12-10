@@ -97,6 +97,25 @@ def place(me, x, y):
     tmp2 = bpy.data.meshes.new('t'); tmp.to_mesh(tmp2); tmp.free()
     out.from_mesh(tmp2); bpy.data.meshes.remove(tmp2)
 
+# Joint sleeves: where two pieces meet, their rounded ends leave V-shaped gaps at the bottom, and the
+# light ground shows through them as white triangles. A dark elliptic sleeve inside each joint closes them.
+xs_ = [v.co.x for v in T_MID.vertices]; xm0, xm1 = min(xs_), max(xs_)
+mv = [v.co for v in T_MID.vertices if xm0 + 0.25 * (xm1 - xm0) < v.co.x < xm0 + 0.75 * (xm1 - xm0)] or [v.co for v in T_MID.vertices]
+SY = (max(c.y for c in mv) - min(c.y for c in mv)) / 2 * 0.985     # half width, just inside the skin
+SZ0, SZ1 = min(c.z for c in mv), max(c.z for c in mv)
+SZ = (SZ1 - SZ0) / 2 * 0.985; SZC = (SZ0 + SZ1) / 2
+print(f'section: half width {SY:.3f}, height {SZ1 - SZ0:.3f}')
+def sleeve(x, y, half=0.10, seg=32):
+    tmp = bmesh.new()
+    ring = lambda xx: [tmp.verts.new((xx, y + SY * math.cos(2 * math.pi * i / seg), TOP + SZC + SZ * math.sin(2 * math.pi * i / seg))) for i in range(seg)]
+    a_, b_ = ring(x - half), ring(x + half)
+    for i in range(seg):
+        j = (i + 1) % seg
+        tmp.faces.new((a_[i], a_[j], b_[j], b_[i]))
+    tmp.faces.new(list(reversed(a_))); tmp.faces.new(b_)
+    tmp2 = bpy.data.meshes.new('s'); tmp.to_mesh(tmp2); tmp.free()
+    out.from_mesh(tmp2); bpy.data.meshes.remove(tmp2)
+
 def length(k): return first_mid + (k - 1) * pitch + end_off + end_len
 for x0, x1, yc in ROWS:
     L = x1 - x0
@@ -105,6 +124,8 @@ for x0, x1, yc in ROWS:
     place(T_NOSE, start, yc)
     for i in range(k): place(T_MID, start + first_mid + i * pitch, yc)
     place(T_END, start + first_mid + (k - 1) * pitch + end_off, yc)
+    for i in range(k): sleeve(start + first_mid + i * pitch, yc)                     # nose / middle joints
+    sleeve(start + first_mid + (k - 1) * pitch + end_off, yc)                        # last middle / end
     print(f'row y {yc}: old {x0:.2f}..{x1:.2f} ({L:.2f} m) → {k} segments, {start:.2f}..{start + length(k):.2f} ({length(k):.2f} m)')
 
 # Box-projected UVs in metres (the aluminium option uses a plate texture)

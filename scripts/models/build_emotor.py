@@ -46,6 +46,8 @@ M_LEG = mat('EMotor leg graphite', srgb('#3a3d42'), 0.4, 0.25)
 M_PROP = mat('EMotor propeller', srgb('#16171a'), 0.32, 0.5)
 M_GREEN = mat('EMotor green', srgb('#35b54a'), 0.35)
 M_GREEN2 = mat('EMotor green dark', srgb('#1c7a35'), 0.4)
+M_YELLOW = mat('EMotor yellow', srgb('#f2b705'), 0.35)          # hybrid pair: the petrol engine's stripe
+M_YELLOW2 = mat('EMotor yellow dark', srgb('#b07c00'), 0.4)
 M_WHITE = mat('EMotor badge', srgb('#f2f2f0'), 0.4)
 M_STEEL = mat('EMotor bracket steel', srgb('#b9bdc1'), 0.3, 1.0)
 
@@ -175,7 +177,8 @@ def badge(text, target, at, normal, size, m):
     apply_mods(o)
     return o
 
-def motor():
+def motor(accent=None, accent2=None):
+    accent, accent2 = accent or M_GREEN, accent2 or M_GREEN2
     """One motor, origin at the transom clamp point (top of the bracket), +x = aft."""
     parts = []
     # --- cowling: domed top over a dark lower cowl, wider at the back
@@ -191,9 +194,9 @@ def motor():
     # swoosh on both sides (light over dark green), "40" on the back
     for side in (1, -1):
         pts = [(0.36 + 0.06 * i, 0.20 + 0.06 * math.sin(i / 8 * math.pi * 0.9) + 0.014 * i) for i in range(9)]
-        parts.append(ribbon('EMotor swoosh', pts, [0.004, 0.02, 0.034, 0.04, 0.04, 0.034, 0.026, 0.014, 0.003], side, top, M_GREEN, 0.003))
+        parts.append(ribbon('EMotor swoosh', pts, [0.004, 0.02, 0.034, 0.04, 0.04, 0.034, 0.026, 0.014, 0.003], side, top, accent, 0.003))
         pts2 = [(x + 0.02, z - 0.022) for x, z in pts[1:-1]]
-        parts.append(ribbon('EMotor swoosh dark', pts2, [0.003, 0.01, 0.014, 0.016, 0.014, 0.01, 0.003], side, top, M_GREEN2, 0.0025))
+        parts.append(ribbon('EMotor swoosh dark', pts2, [0.003, 0.01, 0.014, 0.016, 0.014, 0.01, 0.003], side, top, accent2, 0.0025))
     parts.append(badge('40', top, Vector((0.97, 0.0, 0.30)), 'x', 0.085, M_WHITE))
     # --- leg: tapering hydrofoil section, splash plate, anti-cavitation plate
     parts.append(foil('EMotor leg', [(0.03, 0.40, 0.34, 0.30), (-0.30, 0.43, 0.29, 0.30), (-0.80, 0.45, 0.26, 0.28)], M_LEG))
@@ -229,19 +232,26 @@ def motor():
     parts.append(cyl('EMotor cable', Vector((0.30, 0, 0.06)), 'x', 0.016, 0.12, M_LOWER, verts=16))
     return parts
 
-root = bpy.data.objects.new('CFG_Drive_Electric', None); scene.collection.objects.link(root)
-for i, (x, y, z) in enumerate(MOUNTS):
-    parts = motor()
+# Hybrid package (twin mounts only): the same engine body at the first mount with a yellow stripe,
+# beside the green electric one at the second mount, so the pair reads as one matched set
+JOBS = [('CFG_Drive_Electric', i, m, None) for i, m in enumerate(MOUNTS)]
+if len(MOUNTS) > 1: JOBS.append(('CFG_Drive_Hybrid', 0, MOUNTS[0], (M_YELLOW, M_YELLOW2)))
+roots = {}
+for rname, i, (x, y, z), acc in JOBS:
+    if rname not in roots:
+        roots[rname] = bpy.data.objects.new(rname, None); scene.collection.objects.link(roots[rname])
+    root = roots[rname]
+    parts = motor(*(acc or ()))
     for p in parts:
         bpy.ops.object.select_all(action='DESELECT')
     for p in parts: p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
-    o.name = f'CFG_Drive_Electric_{"AB"[i]}' if len(MOUNTS) > 1 else 'EMotor 1'   # twin motors: one node each (hybrid hides one)
+    o.name = (f'CFG_Drive_Electric_{"AB"[i]}' if rname == 'CFG_Drive_Electric' else 'CFG_Drive_Hybrid_Petrol') if len(MOUNTS) > 1 else 'EMotor 1'
     o.data.transform(Matrix.Translation((x, y, z)))
     for p in o.data.polygons: p.use_smooth = True
     o.data.set_sharp_from_angle(angle=math.radians(40)) if hasattr(o.data, 'set_sharp_from_angle') else None
     o.parent = root
-print('faces', sum(len(o.data.polygons) for o in root.children))
+print('faces', sum(len(o.data.polygons) for r in roots.values() for o in r.children))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLTF_SEPARATE', export_yup=True, export_apply=True, export_materials='EXPORT')
