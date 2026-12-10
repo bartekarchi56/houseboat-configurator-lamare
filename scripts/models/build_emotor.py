@@ -6,7 +6,8 @@ an anti-cavitation plate, torpedo gearcase with skeg and a three-blade propeller
 clamp bracket with tilt tube.
 
 Built in CAD coordinates (metres, z up) at each outboard position of the model, so it takes
-the place of the petrol outboard (CFG_Drive_Outboard) exactly. One root CFG_Drive_Electric.
+the place of the petrol outboard (CFG_Drive_Outboard) exactly. One root CFG_Drive_Electric;
+with two motors each is its own node, CFG_Drive_Electric_A / _B.
 
 Run:  bvenv/bin/python build_emotor.py -- <m9|m10|m11> <out.gltf>
 then: python3 tools/pack_gltf.py <out.gltf> models modern-proline-XX-emotor
@@ -20,7 +21,7 @@ MODEL, OUT = sys.argv[-2:]
 MOUNTS = {
     'm9':  [(168.898, 16.297, -0.03)],
     'm10': [(92.585, 16.495, -0.03)],
-    'm11': [(92.585, 16.874, -0.03)],
+    'm11': [(92.585, 16.374, -0.03), (92.585, 17.374, -0.03)],   # in place of the two petrol outboards
 }[MODEL]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -236,7 +237,8 @@ for i, (x, y, z) in enumerate(MOUNTS):
     for p in parts: p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active; o.name = f'EMotor {i + 1}'
+    o = bpy.context.view_layer.objects.active
+    o.name = f'CFG_Drive_Electric_{"AB"[i]}' if len(MOUNTS) > 1 else 'EMotor 1'   # twin motors: one node each (hybrid hides one)
     o.data.transform(Matrix.Translation((x, y, z)))
     for p in o.data.polygons: p.use_smooth = True
     o.data.set_sharp_from_angle(angle=math.radians(40)) if hasattr(o.data, 'set_sharp_from_angle') else None
