@@ -42,14 +42,51 @@ export function segmented(container, items, current, onPick, label) {
     thumb.style.opacity = b ? 1 : 0;
     if (b) { thumb.style.width = `${b.offsetWidth}px`; thumb.style.transform = `translateX(${b.offsetLeft}px)`; }
   };
-  const set = (id) => { container.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id))); place(); };
+  // a row wider than its box scrolls: keep the chosen button in view, and let a mouse wheel scroll it sideways
+  const reveal = (smooth) => {
+    const b = container.querySelector('[aria-pressed="true"]');
+    if (b && container.scrollWidth > container.clientWidth + 1)
+      container.scrollTo({ left: b.offsetLeft - (container.clientWidth - b.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  container.addEventListener('wheel', (e) => {
+    if (container.scrollWidth <= container.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    container.scrollLeft += e.deltaY; e.preventDefault();
+  }, { passive: false });
+  // drag to scroll (finger or mouse); a drag never counts as a tap on the button under it
+  let drag = null, dragged = false;
+  container.addEventListener('pointerdown', (e) => {
+    if (container.scrollWidth <= container.clientWidth + 1 || e.button > 0) return;
+    e.stopPropagation();                         // the bottom sheet must not start its own drag here
+    drag = { id: e.pointerId, x: e.clientX, left: container.scrollLeft, moved: false, v: 0, t: e.timeStamp, lx: e.clientX };
+    dragged = false;
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved) { if (Math.abs(dx) < 6) return; drag.moved = true; container.setPointerCapture(e.pointerId); }
+    container.scrollLeft = drag.left - dx;
+    const dt = Math.max(e.timeStamp - drag.t, 1); drag.v = (e.clientX - drag.lx) / dt; drag.t = e.timeStamp; drag.lx = e.clientX;
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    dragged = true;
+    let v = -d.v * 16;                           // px per frame, glides to a stop
+    const glide = () => { if (Math.abs(v) < 0.5) return; container.scrollLeft += v; v *= 0.92; requestAnimationFrame(glide); };
+    requestAnimationFrame(glide);
+  };
+  container.addEventListener('pointerup', end);
+  container.addEventListener('pointercancel', end);
+  container.addEventListener('click', (e) => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  const set = (id) => { container.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id))); place(); reveal(true); };
   container.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (!b.dataset.action) set(b.dataset.id);
     onPick(b.dataset.id);
   });
   new ResizeObserver(place).observe(container);
-  requestAnimationFrame(place);
+  requestAnimationFrame(() => { place(); reveal(false); });
   return { set };
 }
 
