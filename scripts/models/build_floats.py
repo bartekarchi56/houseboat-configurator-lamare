@@ -22,7 +22,7 @@ ROWS = {
     'm10': [(83.54, 92.52, 15.256), (83.54, 92.51, 17.553)],
     'm11': [(82.98, 91.68, 15.590), (82.98, 92.05, 18.172)],
     'm15': [(147.07, 159.74, 15.619), (147.07, 159.74, 19.125)],
-    'm16': [(146.44, 161.31, 15.620), (146.44, 161.31, 19.126), (146.44, 160.60, 17.373)],   # trimaran: middle row ends short of the outboards
+    'm16': [(146.44, 161.31, 15.620), (146.44, 161.31, 19.126), (146.61, 160.385, 17.373)],   # trimaran: middle row, nose level with the side rows, one segment shorter (clear of the outboards)
 }[MODEL]
 TOP = -0.172
 NOSE_FACES = 4000          # the nose is a 21 500-face dome: decimated, it looks the same
