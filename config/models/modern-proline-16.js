@@ -113,7 +113,7 @@ const model = {
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
-      desc: 'Catamaran, galvanised steel float construction, 13 × 1.2 m polyethylene floats per side.',
+      desc: 'Trimaran, galvanised steel float construction, 13 × 1.2 m polyethylene floats per side and a middle row of floats.',
       options: [ { id: 'pe', name: 'Polyethylene', price: 0, color: '#202124', roughness: 0.72, metalness: 0, ...NONE } ],
     },
     {
