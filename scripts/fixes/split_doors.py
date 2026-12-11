@@ -21,6 +21,7 @@ DOORS = {
     '10': dict(track=(85.136, 85.182), leaves={'L': ((15.62, 16.433), 0.0, -0.67), 'R': ((16.433, 17.245), 0.0, 0.67)}),
     '11': dict(track=(84.373, 84.418), leaves={'L': ((15.345, 16.367), 0.5, -0.86), 'R': ((17.345, 18.367), -0.5, 0.86)}),
     '15': dict(track=(148.45, 148.496), leaves={'L': ((15.64, 16.775), 0.5, -1.05), 'R': ((17.75, 18.885), -0.5, 1.05)}),
+    '16': dict(track=(148.45, 148.496), leaves={'L': ((15.64, 16.775), 0.5, -1.05), 'R': ((17.75, 18.885), -0.5, 1.05)}),
 }[MODEL]
 HANDLE_MATS = ('Metal - Stal nierdzewna', 'Metal - Żeliwo')
 DOOR_MATS = HANDLE_MATS + ('Farba - Czerń krucza', 'Farba - Antracyt', 'Szkło - Czyste Szybkie')

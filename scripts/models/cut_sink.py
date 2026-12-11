@@ -1,10 +1,12 @@
 """Remove the Archicad sink + tap and the worktop module around it from a main model, so the
 interior's sink options (CFG_Sink_*, each with its own worktop piece) can replace them.
 usage: python3 cut_sink.py models/modern-proline-10.gltf.json 87.907 88.507   (CAD x range of the module)
+       python3 cut_sink.py models/modern-proline-16.gltf.json 18.119 18.719 y (a kitchen along y: CAD y range)
 Prints the bounding boxes of what was removed. Safe to run twice (nothing left to remove)."""
 import json, sys, base64, struct
 
 path, X0, X1 = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
+AX = 1 if sys.argv[4:5] == ['y'] else 0
 g = json.load(open(path))
 uri = g['buffers'][0]['uri']; head, b64 = uri.split(',', 1); buf = bytearray(base64.b64decode(b64))
 CT = {5121: ('B', 1), 5123: ('H', 2), 5125: ('I', 4)}
@@ -30,7 +32,7 @@ for p in mesh['primitives']:
         out, gone = [], []
         for t in tris:
             c = [sum(cad(i)[k] for i in t) / 3 for k in range(3)]
-            (gone if X0 - 1e-3 <= c[0] <= X1 + 1e-3 else out).append(t)
+            (gone if X0 - 1e-3 <= c[AX] <= X1 + 1e-3 else out).append(t)
         if gone:
             vs = [cad(i) for t in gone for i in t]
             print('removed worktop tris', len(gone), 'bbox', [round(min(v[k] for v in vs), 4) for k in range(3)], [round(max(v[k] for v in vs), 4) for k in range(3)])

@@ -1,7 +1,7 @@
-"""Elevation design element for Modern 10 / Modern 15: white cut panel (pattern taken from the
+"""Elevation design element for Modern 10 / 15 / 16: white cut panel (pattern taken from the
 Modern 11 model) and grass wall, fitted to the solid parts of the side walls.
 
-Run:  bvenv/bin/python build_facade.py -- <m10|m15> <modern-proline-11.gltf.json> <out.gltf>
+Run:  bvenv/bin/python build_facade.py -- <m10|m15|m16> <modern-proline-11.gltf.json> <out.gltf>
 """
 import sys, os, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,9 @@ L = {
   'm15': {'S': (14.63, -1, [(152.42, 159.29, [(153.39, 154.58, 0.92, 1.38), (156.95, 158.14, 0.92, 1.38)])],
                 [(152.42, 153.36), (154.61, 156.92), (158.17, 159.29)]),
           'N': (19.89, +1, [(155.15, 156.41, [])], [(155.15, 156.41), (157.85, 159.29)])},
+  # Modern 16: the solid wall between the living-room windows and the small kitchen window, and aft of it
+  'm16': {'S': (14.63, -1, [(153.70, 156.86, []), (157.26, 160.18, [])], [(153.70, 156.86), (157.26, 160.18)]),
+          'N': (19.89, +1, [(153.70, 157.08, []), (157.48, 160.18, [])], [(153.70, 157.08), (157.48, 160.18)])},
 }[MODEL]
 Z0, Z1 = 0.04, 2.29
 

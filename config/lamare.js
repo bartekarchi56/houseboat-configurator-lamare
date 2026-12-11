@@ -24,6 +24,7 @@ import modernProLine9 from './models/modern-proline-9.js';
 import modernProLine10 from './models/modern-proline-10.js';
 import modernProLine11 from './models/modern-proline-11.js';
 import modernProLine15 from './models/modern-proline-15.js';
+import modernProLine16 from './models/modern-proline-16.js';
 
 const config = {
   brand: {
@@ -50,6 +51,7 @@ const config = {
     modernProLine10,
     modernProLine11,
     modernProLine15,
+    modernProLine16,
   ],
 };
 

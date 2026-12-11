@@ -1,4 +1,4 @@
-"""Modern 11 and 15: drop the CAD chrome basin taps (the interior model now has the Lugano Slim
+"""Modern 11, 15 and 16: drop the CAD chrome basin taps (the interior model now has the Lugano Slim
 mixer in the bathroom-set finish, black or gold, on a black steel vanity: build_m11/15_interior.py).
 A tap is a connected piece of 'Metal - Chrom' in '320-W Umeblowanie' standing on a basin deck
 (z 1.00 to 1.16 m); only those triangles go, the rest of the chrome stays.
@@ -12,7 +12,8 @@ path = sys.argv[1]
 TAPS = {   # CAD boxes (x0, x1, y0, y1) round each basin tap
     'modern-proline-11': [(87.70, 87.80, 18.62, 18.86)],
     'modern-proline-15': [(156.81, 156.91, 17.94, 18.17), (156.04, 156.28, 18.68, 18.79)],
-}[next(k for k in ('modern-proline-11', 'modern-proline-15') if k in path)]
+    'modern-proline-16': [(159.55, 159.76, 17.15, 17.40)],
+}[next(k for k in ('modern-proline-11', 'modern-proline-15', 'modern-proline-16') if k in path)]
 g = json.load(open(path))
 bufs = [base64.b64decode(b['uri'].split(',', 1)[1]) for b in g['buffers']]
 def acc(i):

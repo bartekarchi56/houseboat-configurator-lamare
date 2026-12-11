@@ -166,7 +166,7 @@ print('catalogue', cat['version'], len(groups), 'groups,', sum(len(g['items']) f
 
 # The website's price list (data/lamare-prices.json, with the order-form codes) for the
 # models the configurator has; options with `code` take their price from here.
-CONFIG_MODELS = ['modern-9-proline', 'modern-10-proline', 'modern-11-proline', 'modern-15-proline']
+CONFIG_MODELS = ['modern-9-proline', 'modern-10-proline', 'modern-11-proline', 'modern-15-proline', 'modern-16-proline']
 prices = {}
 for m in PRICES:
     if m['id'] not in CONFIG_MODELS: continue
