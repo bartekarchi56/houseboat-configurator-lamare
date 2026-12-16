@@ -22,9 +22,11 @@ ROWS = {
     'm10': [(83.54, 92.52, 15.256), (83.54, 92.51, 17.553)],
     'm11': [(82.98, 91.68, 15.590), (82.98, 92.05, 18.172)],
     'm15': [(147.07, 159.74, 15.619), (147.07, 159.74, 19.125)],
-    'm16': [(146.44, 161.31, 15.620), (146.44, 161.31, 19.126), (146.61, 160.385, 17.373)],   # trimaran: middle row, nose level with the side rows, one segment shorter (clear of the outboards)
+    # trimaran: side rows out at the edge of the steel frame (y 14.49-20.01), the middle row on the
+    # centre line, nose level with the side rows, one segment shorter (clear of the outboards)
+    'm16': [(146.44, 161.31, 14.99), (146.44, 161.31, 19.51), (146.61, 160.385, 17.25)],
 }[MODEL]
-TOP = -0.172
+TOP = {'m16': -0.497}.get(MODEL, -0.172)   # Modern 16: under the steel frame, the whole 0.90 m shows (as the CAD floats)
 NOSE_FACES = 4000          # the nose is a 21 500-face dome: decimated, it looks the same
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

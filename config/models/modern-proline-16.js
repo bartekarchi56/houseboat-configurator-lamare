@@ -30,11 +30,11 @@ const TEX = {
 // Close-ups for the kitchen sink / taps and the bar lamp (CAD points converted with tools/cadcam.js)
 // CAD point (x, y, z in the Archicad model) -> viewer coordinates
 const cad = (p, t) => {
-  const w = ([x, y, z]) => [+(153.99 - x).toFixed(2), +(z + 1.07).toFixed(2), +(y - 17.24).toFixed(2)];
+  const w = ([x, y, z]) => [+(153.99 - x).toFixed(2), +(z + 1.40).toFixed(2), +(y - 17.24).toFixed(2)];
   return { inside: true, pos: w(p), target: w(t) };
 };
 // Steering console: outside on the bow terrace or inside the cabin (option helm)
-const HELM = { out: { pos: [12.2, 3.1, -4.3], target: [7.38, 1.7, -1.83] }, in: { inside: true, pos: [3.72, 2.6, -0.6], target: [5.07, 1.75, -1.7] } };
+const HELM = { out: { pos: [12.2, 3.43, -4.3], target: [7.38, 2.03, -1.83] }, in: { inside: true, pos: [3.72, 2.93, -0.6], target: [5.07, 2.08, -1.7] } };
 const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
 // Kitchen on the cross wall x 158.26 facing the bow, island x 156.42-157.02, bathroom x 158.36-160.21
 const KIT = {
@@ -48,11 +48,11 @@ const KIT = {
   venetian: cad([150.6, 17.9, 1.2], [149.8, 19.62, 1.75]),
 };
 const VIEW = {
-  elevation: { pos: [3, 2.7, 15],     target: [-2.5, 2.1, 0] },
-  terrace:   { pos: [15, 7.5, 8],     target: [6.5, 1.1, 0] },
-  floats:    { pos: [10, 0.6, 11],    target: [2, 0.25, 0] },     // low, along the hull
-  stern:     { pos: [-16, 3.2, 7],    target: [-7.3, 0.9, 0] },
-  roof:      { pos: [11, 13, 12],     target: [0, 3.0, 0] },
+  elevation: { pos: [3, 2.7, 15],     target: [-2.5, 2.43, 0] },
+  terrace:   { pos: [15, 7.5, 8],     target: [6.5, 1.43, 0] },
+  floats:    { pos: [10, 0.6, 11],    target: [2, 0.58, 0] },     // low, along the hull
+  stern:     { pos: [-16, 3.2, 7],    target: [-7.3, 1.23, 0] },
+  roof:      { pos: [11, 13, 12],     target: [0, 3.33, 0] },
 };
 const TERRACE = 'roofterrace:stairs|straight';
 const NONE = { map: 'none' };
@@ -81,12 +81,12 @@ const model = {
   ],
   scene: 'studio',
   transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
-  entry: { outside: [8.1, 2.6, 0.0], inside: [4.7, 2.57, 0.45], land: { inside: true, pos: [4.6, 2.55, 0.55], target: [0.6, 2.05, 0.0] } },
+  entry: { outside: [8.1, 2.93, 0.0], inside: [4.7, 2.9, 0.45], land: { inside: true, pos: [4.6, 2.88, 0.55], target: [0.6, 2.38, 0.0] } },
   cameras: {
-    exterior: { label: 'Exterior', pos: [17, 7, 18], target: [0, 1.8, 0] },
-    side:     { label: 'Side',     pos: [0, 2.6, 23],  target: [0, 1.8, 0] },
-    bow:      { label: 'Bow',      pos: [16, 4, -5],   target: [1, 1.7, 0] },
-    top:      { label: 'Top',      pos: [0.01, 25, 0.01], target: [0, 0, 0] },
+    exterior: { label: 'Exterior', pos: [17, 7.33, 18], target: [0, 2.13, 0] },
+    side:     { label: 'Side',     pos: [0, 2.93, 23],  target: [0, 2.13, 0] },
+    bow:      { label: 'Bow',      pos: [16, 4.33, -5],   target: [1, 2.03, 0] },
+    top:      { label: 'Top',      pos: [0.01, 25.33, 0.01], target: [0, 0.33, 0] },
     living:   { label: 'Living',  inside: true, ...cad([155.5, 17.24, 1.55], [149.0, 17.4, 1.0]) },
     kitchen:  { label: 'Kitchen', inside: true, ...cad([154.6, 15.6, 1.65], [158.0, 17.7, 1.1]) },
   },
