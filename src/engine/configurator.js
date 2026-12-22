@@ -217,6 +217,11 @@ export class Configurator {
       } else if (g.options.some((o) => o.id === val)) {
         this.state.set(gid, val);
       }
+      // an extra that became part of another choice (option.legacy: 'living:bedroom') in older links
+      for (const h of this.model.groups) for (const o of h.options) {
+        const [lg, lo] = (o.legacy ?? '').split(':');
+        if (lg === gid && val.split('+').includes(lo)) this.state.set(h.id, o.id);
+      }
     }
     this.#validate();
   }

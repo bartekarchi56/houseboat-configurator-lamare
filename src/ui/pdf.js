@@ -71,8 +71,9 @@ function chosen(cfg) {
 }
 
 /* Views for the PDF: the model's camera presets, plus a stern three-quarter view */
-function views(model) {
-  const cams = model.cameras ?? {};
+function views(cfg) {
+  // room views follow the choices (chosen layout), rooms it does not have are left out
+  const cams = Object.fromEntries(Object.entries(cfg.model.cameras ?? {}).filter(([, c]) => !c.when || c.when(cfg)).map(([id, c]) => [id, c.view ? { ...c, ...c.view(cfg) } : c]));
   const ext = cams.exterior;
   const stern = ext && { label: 'Stern', pos: [-ext.pos[0], ext.pos[1], -ext.pos[2]], target: [-ext.target[0], ext.target[1], -ext.target[2]] };
   const pick = (id, label) => cams[id] && { id, label: label ?? cams[id].label, preset: cams[id] };
@@ -166,7 +167,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   await Promise.all([loadScript('assets/vendor/jspdf-2.5.1.umd.min.js'), loadScript('assets/vendor/qrcode-generator-1.4.4.js')]);
   const [regular, medium, semi] = await Promise.all(['Inter-Regular.ttf', 'Inter-Medium.ttf', 'Inter-SemiBold.ttf'].map(fontB64));
 
-  const model = cfg.model, v = views(model);
+  const model = cfg.model, v = views(cfg);
   const items = chosen(cfg);
   const det = details(cfg, items);
   const list = [v.hero, ...v.exterior, ...v.interior, ...det].filter(Boolean);

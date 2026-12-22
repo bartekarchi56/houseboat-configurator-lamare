@@ -205,6 +205,8 @@ async function boot() {
       setPrice(c.total);
       history.replaceState(null, '', `#${c.encode()}`);
       notes.forEach((n) => toast(n, 3400));
+      const rooms = presetsFor(step).map((x) => x.id).join();    // another layout has other rooms
+      if (!panoView && rooms !== roomIds) buildCams(null);
     });
     setPrice(cfg.total);
 
@@ -215,19 +217,20 @@ async function boot() {
     let step = steps ? steps[0].id : null;
     const presetsFor = (stepId) => {
       const all = Object.entries(m.cameras);
-      const list = !steps ? all : all.filter(([, c]) => (stepId === 'interior' ? !!c.inside : !c.inside));
+      const list = all.filter(([, c]) => (!steps || (stepId === 'interior') === !!c.inside) && (!c.when || c.when(cfg)));
       const items = list.map(([id, c]) => ({ id, label: c.label }));
-      if (m.groups.some((g) => g.id === 'layout')) items.push({ id: 'interior', label: 'Interior' });
       // D5 360° panoramas: a "360°" button with the interior views (or always, without steps)
       if (m.panoramas?.length && (!steps || stepId === 'interior')) items.push({ id: 'pano', label: '360°' });
       return items;
     };
+    let roomIds = '';
     function buildCams(current) {
+      roomIds = presetsFor(step).map((x) => x.id).join();
       const el = $('#cams'); el.replaceWith(el.cloneNode(false));
       cams = segmented($('#cams'), presetsFor(step), current, (id) => {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
-        stage.flyTo(m.cameras[id]);
+        stage.flyTo(camOf(m, id));
       }, 'Camera view');
     }
     /* Interior as D5 360° panoramas (m.panoramaSet): the view shows the render that
@@ -281,14 +284,14 @@ async function boot() {
       buildCams(s.camera);
       if (panoSet && id === 'interior') {
         // Panoramas if available, otherwise fly into the 3D interior
-        enterPano().then((ok) => { if (!ok && fly && step === 'interior') stage.flyTo(m.cameras[s.camera]); });
+        enterPano().then((ok) => { if (!ok && fly && step === 'interior') stage.flyTo(camOf(m, s.camera)); });
         fly = false;
       } else {
         exitPano();
       }
       if (fly) {
         // Between outside and inside: walk through the front door (the doors slide open)
-        const to = m.cameras[s.camera];
+        const to = camOf(m, s.camera);
         if (m.entry && !!to.inside !== stage.isInterior()) {
           const land = to.inside && m.entry.land ? m.entry.land : to;
           stage.walkThrough(m.entry, land, { inward: !!to.inside });
@@ -323,6 +326,10 @@ async function boot() {
     stage.flyTo(m.cameras.exterior);
   }
 
+  /* A room view can depend on the choices (camera.view: (cfg) => ({ pos, target }), e.g. the bedroom
+     of the chosen layout); camera.when: (cfg) => boolean leaves out rooms a layout does not have. */
+  const camOf = (m, id) => { const c = m.cameras[id]; return c?.view ? { ...c, ...c.view(cfg) } : c; };
+
   /* Camera per option group (Twikit-style): picking an option shows the part it changes.
      config: group.camera / option.camera = preset id ('exterior'), { pos, target }
      or (cfg) => one of those, e.g. the steering console inside or outside. */
@@ -330,9 +337,9 @@ async function boot() {
     if (panoView) return;            // interior shown as 360° renders: no 3D flights
     const g = m.groups.find((x) => x.id === groupId);
     let view = g?.options.find((o) => o.id === optionId)?.camera ?? g?.camera;
-    if (typeof view === 'function') view = view(cfg);   // a view that depends on other choices
+    if (typeof view === 'function') view = view(cfg, { inside: stage.isInterior() });   // a view that depends on other choices
     if (!view) return;
-    const preset = typeof view === 'string' ? m.cameras[view] : view;
+    const preset = typeof view === 'string' ? camOf(m, view) : view;
     if (!preset) { console.warn(`[configurator] unknown camera "${view}" in group ${groupId}`); return; }
     stage.flyTo(preset);
     cams?.set(typeof view === 'string' ? view : null);

@@ -425,3 +425,6 @@ body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -12px;
 .room-head.room-first { margin-top: var(--s-2); border-top: 0; padding-top: 0; }
 .room-head + .group { border-top: 0; padding-top: var(--s-3); }
 .group.is-off { display: none; }
+
+/* Floor plan on a layout choice */
+.opt-plan{grid-column:1/-1;flex-basis:100%;width:100%;height:auto;border-radius:10px;background:#fff;margin-bottom:6px;display:block}

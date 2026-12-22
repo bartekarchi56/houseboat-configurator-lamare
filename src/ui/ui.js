@@ -122,11 +122,11 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
     } else if (g.type === 'variant') {
       inner = `<div class="options" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="opt" role="radio" data-g="${g.id}" data-o="${o.id}">
+          ${o.plan ? `<img class="opt-plan" src="${esc(o.plan)}" alt="Floor plan: ${esc(o.name)}" loading="lazy" width="1000" height="428">` : ''}
           <span class="opt-name">${esc(o.name)}</span>
           <span class="opt-price">${esc(optPrice(o, brand))}</span>
           ${o.desc ? `<span class="opt-desc">${esc(o.desc)}</span>` : ''}
         </button>`).join('') + `</div>`;
-      if (g.id === 'layout') inner += `<button type="button" class="btn btn-glass" data-action="interior" style="margin-top:var(--s-3)">${icons.pano}View interior in 360°</button>`;
     } else {
       // Long lists stay calm: first few visible, the rest behind "Show all"
       const LIMIT = g.collapseAfter ?? 5;

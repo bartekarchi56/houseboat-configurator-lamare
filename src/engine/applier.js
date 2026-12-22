@@ -15,6 +15,10 @@ import { createMirrors } from './mirror.js';
 export const normName = (n = '') =>
   n.trim().replace(/[.\s_-]?\d{3}$/, '').replace(/[\s.\-]+/g, '_').toLowerCase();
 
+/* The name in the model file: the loader renames repeats (CFG_TV, CFG_TV_1, …), and a part that
+   several layouts carry keeps one name, so one choice switches all of them. */
+const partName = (o) => normName(o.userData?.name ?? o.name ?? '');
+
 export function createApplier(root, model, stage) {
   const materials = new Map();   // normalised name → [material]
   const objects = new Map();     // normalised name → [Object3D]
@@ -24,7 +28,7 @@ export function createApplier(root, model, stage) {
   root.traverse((o) => {
     if (/^cfg_/i.test(o.name ?? '')) {
       // Skip a child that repeats its parent's CFG name (exporter wrappers)
-      if (!(o.parent && normName(o.parent.name) === normName(o.name))) push(objects, normName(o.name), o);
+      if (!(o.parent && partName(o.parent) === partName(o))) push(objects, partName(o), o);
       rawNames.objects.add(o.name);
     }
     if (o.isMesh) {
@@ -119,10 +123,10 @@ export function createApplier(root, model, stage) {
       if (all.has(name)) continue;
       for (const obj of objs) {
         let ctl = false;
-        for (let a = obj.parent; a && !ctl; a = a.parent) if (all.has(normName(a.name ?? ''))) ctl = true;
+        for (let a = obj.parent; a && !ctl; a = a.parent) if (all.has(partName(a))) ctl = true;
         if (ctl) continue;
         let inner = false;
-        obj.traverse((c) => { if (c !== obj && all.has(normName(c.name ?? ''))) inner = true; });
+        obj.traverse((c) => { if (c !== obj && all.has(partName(c))) inner = true; });
         if (!inner) obj.visible = false;
       }
     }
