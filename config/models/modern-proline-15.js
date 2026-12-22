@@ -12,6 +12,7 @@ import m10 from './modern-proline-10.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
+import { planB } from '../plan-views.js';
 
 const SITE = 'modern-15-proline';          // this model's id on lamare.pl (prices, catalogue)
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
@@ -33,7 +34,7 @@ const cad = (p, t) => {
 };
 // Steering console: outside on the bow terrace or inside the cabin (option helm)
 const HELM = { out: { pos: [11.7, 3.0, -4.3], target: [6.86, 1.6, -1.83] }, in: { inside: true, pos: [3.2, 2.5, -0.6], target: [4.55, 1.65, -1.7] } };
-const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? PLAN[lay(cfg)]?.helm ?? HELM.in : HELM.out);
 const KIT = {
   sink: { inside: true, pos: [-0.09, 2.42, -1.3], target: [0.03, 1.87, -2.1] },
   lamp: { inside: true, pos: [2.17, 2.47, -1.24], target: [3.82, 2.82, 0.01] },
@@ -44,6 +45,34 @@ const KIT = {
   curtains: cad([151.0, 17.4, 1.6], [149.0, 15.2, 1.5]),
   venetian: cad([150.2, 17.95, 1.2], [149.65, 19.84, 1.75]),   // the north living-room window, clear of the bar lamps
 };
+/* Layout: today's rooms (open) or the plans of the order form (scripts/interior/build_layouts.py).
+   see(name, today) = the chosen plan's own view of that thing, else today's. */
+const lay = (cfg) => cfg.state.get('layout') ?? 'open';
+const PLAN = {
+  two: {
+    living:   cad([152.2, 16.95, 1.6], [149.2, 17.3, 0.95]),
+    kitchen:  cad([151.95, 17.05, 1.62], [152.95, 19.0, 0.95]),
+    bathroom: cad([154.55, 17.75, 1.68], [153.85, 19.3, 0.8]),
+    wctwo:    cad([155.1, 16.1, 1.65], [153.7, 15.5, 0.7]),
+    bedroom:  cad([156.15, 17.4, 1.65], [158.2, 18.8, 0.65]),
+    bedroom2: cad([156.15, 16.85, 1.65], [158.2, 15.7, 0.65]),
+    sink:     cad([152.2, 18.45, 1.5], [152.35, 19.3, 0.9]),
+    lamp:     cad([149.6, 17.0, 1.45], [151.02, 18.25, 1.7]),
+    bath:     cad([154.4, 18.4, 1.6], [153.5, 18.3, 0.95]),
+    wc:       cad([154.25, 18.1, 1.55], [154.66, 19.4, 0.45]),
+    tv:       cad([149.9, 16.5, 1.5], [152.29, 15.6, 1.3]),
+    ac:       cad([150.0, 16.4, 1.4], [152.29, 15.6, 1.95]),
+    oil:      cad([153.4, 16.9, 1.3], [154.8, 16.35, 0.4]),
+    sockets:  cad([152.0, 17.2, 1.4], [153.33, 17.55, 1.1]),
+    door:     cad([155.55, 17.3, 1.5], [154.72, 17.9, 1.3]),
+    skirt:    cad([152.0, 16.95, 0.95], [153.6, 16.4, 0.05]),
+    night:    cad([156.9, 17.35, 1.55], [159.05, 18.6, 1.1]),
+    helm:     cad([150.0, 17.5, 1.6], [148.85, 18.95, 0.9]),
+  },
+  three: planB(cad, { kx: 152.75, tx: 154.74, bx: 156.01, sx: 156.80, wy: 18.33, table: 150.55 }),
+};
+const see = (name, today) => (cfg) => PLAN[lay(cfg)]?.[name] ?? (typeof today === 'function' ? today(cfg) : today);
+const inPlan = (name) => (cfg) => !!PLAN[lay(cfg)]?.[name];
 const VIEW = {
   elevation: { pos: [6, 2.6, 15],     target: [-0.5, 2.0, 0] },
   terrace:   { pos: [14, 7.5, 8],     target: [5.5, 1.0, 0] },
@@ -67,7 +96,7 @@ const model = {
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
-  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
+  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-layouts.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
@@ -84,8 +113,13 @@ const model = {
     side:     { label: 'Side',     pos: [0, 2.6, 20],  target: [0, 1.8, 0] },
     bow:      { label: 'Bow',      pos: [16, 4, -5],   target: [1, 1.7, 0] },
     top:      { label: 'Top',      pos: [0.01, 25, 0.01], target: [0, 0, 0] },
-    living:   { label: 'Living',  inside: true, pos: [2.27, 2.47, -0.03], target: [4.87, 1.87, 0.17] },
-    kitchen:  { label: 'Kitchen', inside: true, pos: [0.87, 2.52, -1.03], target: [-0.73, 2.02, -2.13] },
+    living:   { label: 'Living',  inside: true, pos: [2.27, 2.47, -0.03], target: [4.87, 1.87, 0.17], view: (cfg) => PLAN[lay(cfg)]?.living },
+    kitchen:  { label: 'Kitchen', inside: true, pos: [0.87, 2.52, -1.03], target: [-0.73, 2.02, -2.13], view: (cfg) => PLAN[lay(cfg)]?.kitchen },
+    bathroom: { label: 'Bathroom', ...PLAN.two.bathroom, view: (cfg) => PLAN[lay(cfg)]?.bathroom, when: inPlan('bathroom') },
+    wctwo: { label: 'WC', ...PLAN.two.wctwo, view: (cfg) => PLAN[lay(cfg)]?.wctwo, when: inPlan('wctwo') },
+    bedroom: { label: 'Bedroom', ...PLAN.two.bedroom, view: (cfg) => PLAN[lay(cfg)]?.bedroom, when: inPlan('bedroom') },
+    bedroom2: { label: 'Bedroom 2', ...PLAN.two.bedroom2, view: (cfg) => PLAN[lay(cfg)]?.bedroom2, when: inPlan('bedroom2') },
+    wardrobe: { label: 'Wardrobe', ...PLAN.three.wardrobe, view: (cfg) => PLAN[lay(cfg)]?.wardrobe, when: inPlan('wardrobe') },
   },
   hiddenFaces: [{ remove: 'MAT_Hull_Paint', under: 'MAT_Frame' }],
   fixedMaterials: [
@@ -94,6 +128,20 @@ const model = {
     { match: '^MAT_Roof_Cover', color: '#c7c9ca', roughness: 0.75, metalness: 0, map: 'none' },
   ],
   groups: [
+    /* ---------------- Layout (shown in both steps): the extra room is part of the plan's price, code 21 ---------------- */
+    {
+      id: 'layout', title: 'Layout', type: 'variant',
+      camera: (cfg, { inside } = {}) => (inside ? (PLAN[lay(cfg)] ? 'bedroom' : 'living') : null),
+      desc: 'Choose 1 of 3 floor plans. The kitchen, bathroom, windows and views follow the plan.',
+      options: [
+        { id: 'open', name: '1 · Open plan', namePl: 'Układ 1: otwarty', price: 0, plan: 'assets/layouts/m15-1.webp', show: ['CFG_Layout_Rooms'],
+          desc: 'Large living room with kitchen, study and two bathrooms.' },
+        { id: 'two', code: '21', legacy: 'living:bedroom', name: '2 · Two double bedrooms', namePl: 'Układ 2: dwie sypialnie dwuosobowe (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-2.webp', show: ['CFG_Layout_1'],
+          desc: 'The additional bedroom is included in this price. Two bedrooms with 140 × 200 beds, bathroom with two basins, separate WC, store room.' },
+        { id: 'three', code: '21', name: '3 · Master bedroom and twin room', namePl: 'Układ 3: sypialnia główna i pokój z dwoma łóżkami (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-3.webp', show: ['CFG_Layout_2'],
+          desc: 'The additional bedroom is included in this price. Master bedroom with a 160 × 200 bed and a wardrobe room, twin room with two 80 × 200 beds, bathroom with two basins, technical room.' },
+      ],
+    },
     /* ---------------- Standard — choices included in the price ---------------- */
     // Railings: same choices as Modern 10 (deck and roof-terrace railings change together)
     { ...own(m10.groups.find((g) => g.id === 'railings')), desc: 'Front & back terrace railings, 6 stainless cleats, deck ladder.' },
@@ -117,13 +165,13 @@ const model = {
       id: 'heating', title: 'Heating', type: 'variant',
       desc: 'Wall radiators with WiFi control and a bathroom ladder heater. One to choose.',
       options: [
-        { id: 'ac',       name: 'Air-condition', price: 0 },
+        { id: 'ac',       name: 'Air-condition', price: 0, show: ['CFG_AC_Living'], camera: see('ac', 'living') },
         { id: 'diesel',   name: 'Diesel',        price: 0 },
         { id: 'electric', name: 'Electric',      price: 0 },
       ],
     },
     {
-      id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
+      id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: see('ceiling', KIT.ceiling),
       desc: 'White matt or glossy as standard; stretch ceiling in black or beige as an option.',
       options: [
         { id: 'matt',   name: 'Matt white',               price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, ...NONE },
@@ -134,7 +182,8 @@ const model = {
     },
     /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */
     catalogGroup(CAT, 'floor', { target: 'MAT_Floor', camera: 'living', siteModel: SITE, roughness: 0.55 }),
-    catalogGroup(CAT, 'skirt', { camera: KIT.skirt, type: 'variant', siteModel: SITE }),
+    catalogGroup(CAT, 'skirt', { target: 'MAT_Skirting', camera: see('skirt', KIT.skirt), siteModel: SITE, roughness: 0.5, items: {
+      'gray-103': { color: '#8f8f8d' }, 'brown-oak-104': { color: '#8a6a4c' }, 'black-102': { color: '#1c1c1e' } } }),
     withSinarp(catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: 'kitchen', siteModel: SITE, rotation: 90, items: {
       'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
       'ringhult-light-white': { color: '#f1f1ee', roughness: 0.12 }, 'enkoping': { color: '#f0efea', roughness: 0.55, show: ['CFG_Front_Frame'] },
@@ -160,24 +209,24 @@ const model = {
     catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: 'kitchen', siteModel: SITE, items: {
       'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
       'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
-    catalogGroup(CAT, 'sink', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },
+    catalogGroup(CAT, 'sink', { type: 'variant', camera: see('sink', KIT.sink), siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },
       'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
-    catalogGroup(CAT, 'ktap', { type: 'variant', camera: KIT.sink, siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
+    catalogGroup(CAT, 'ktap', { type: 'variant', camera: see('sink', KIT.sink), siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
       'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
     catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE }),
-    catalogGroup(CAT, 'bar', { type: 'variant', camera: KIT.lamp, siteModel: SITE, items: {
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: see('lamp', KIT.lamp), siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
-    catalogGroup(CAT, 'bathwall', { type: 'variant', camera: KIT.bath, siteModel: SITE }),
-    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'material', target: 'MAT_Bath_Fitting', camera: KIT.bath, siteModel: SITE,
+    catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', roughness: 0.3, camera: see('bath', KIT.bath), siteModel: SITE }),
+    catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'material', target: 'MAT_Bath_Fitting', camera: see('bath', KIT.bath), siteModel: SITE,
       desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'], items: {
       'zestaw-czarny-lugano-slim-rea-kabina-i-kolumna': { color: '#161618', roughness: 0.35, metalness: 0.7 },
       'zestaw-zoty-lugano-slim-rea-kabina-i-kolumna': { color: '#c9a15a', roughness: 0.25, metalness: 1 } } }),
-    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
-    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: KIT.bath, siteModel: SITE }),
-    catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', siteModel: SITE }),
-    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: KIT.sockets, siteModel: SITE, items: {
+    catalogGroup(CAT, 'toilet', { type: 'variant', display: 'list', camera: see('wc', KIT.bath), siteModel: SITE }),
+    catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: see('bath', KIT.bath), siteModel: SITE }),
+    catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: see('door', 'living'), siteModel: SITE }),
+    catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: see('sockets', KIT.sockets), siteModel: SITE, items: {
       'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
     withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0 },
       catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: 'living', siteModel: SITE, items: {
@@ -197,7 +246,7 @@ const model = {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:floating',
       options: [
         { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: see('helm', HELM.in), show: ['CFG_Console_In'] },
       ],
     },
     {
@@ -262,8 +311,7 @@ const model = {
     {
       id: 'living', title: 'Interior & comfort', type: 'extras', camera: 'living',
       options: [
-        { id: 'bedroom', code: '21',  name: 'Additional bedroom',                  price: 2750 },
-        { id: 'walls', code: '22',    name: 'Design walls in bedrooms (white lamels / textile / HPL)', price: 1200 },
+        { id: 'walls', code: '22',    name: 'Design walls in bedrooms (white lamels / textile / HPL)', price: 1200, show: ['CFG_Design_Wall'], camera: see('night', 'living') },
         { id: 'bed', code: '24',      name: 'Bedroom furnishing, double bed, 2 pcs', price: 3000 },
         { id: 'glass3', code: '15',   name: '3-glass windows',                     price: 7000 },
         { id: 'sauna', code: '41',    name: 'Sauna for 2 persons',                 price: 7700 },
@@ -272,7 +320,7 @@ const model = {
     {
       id: 'climate', title: 'Heating & climate', type: 'extras', camera: 'living',
       options: [
-        { id: 'oil', code: '14',    name: 'Electric oil wall heaters PURMO, 3 pcs (30% less energy)', price: 1500 },
+        { id: 'oil', code: '14',    name: 'Electric oil wall heaters PURMO, 3 pcs (30% less energy)', price: 1500, show: ['CFG_Oil_Heaters'], camera: see('oil', 'living') },
         { id: 'diesel', code: '42', name: 'Diesel air heating',                  price: 3700 },
         { id: 'winter', code: '12', name: 'Winter pack: heat cables in tanks and connections', price: 1000 },
       ],
@@ -281,20 +329,20 @@ const model = {
       id: 'kitchen', title: 'Kitchen', type: 'extras', camera: 'kitchen',
       desc: 'Standard: 165 cm kitchen, induction cooker (2 plates).',
       options: [
-        { id: 'micro', code: '25', name: 'Microwave',  price: 600 },
+        { id: 'micro', code: '25', name: 'Microwave',  price: 600, show: ['CFG_Microwave'], camera: 'kitchen' },
         { id: 'dish', code: '26',  name: 'Dishwasher', price: 950 },
       ],
     },
     {
       id: 'media', title: 'Lights & media', type: 'extras', camera: 'living',
       options: [
-        { id: 'night', code: '27',    name: 'Sleeping lights in bedroom, 2 pcs',       price: 400, excludes: ['media:nightusb'] },
-        { id: 'nightusb', code: '28', name: 'Sleeping lights with USB in bedroom, 4 pcs', price: 1100, excludes: ['media:night'] },
+        { id: 'night', code: '27',    name: 'Sleeping lights in bedroom, 2 pcs',       price: 400, show: ['CFG_Night_Lights'], camera: see('night', 'living'), excludes: ['media:nightusb'] },
+        { id: 'nightusb', code: '28', name: 'Sleeping lights with USB in bedroom, 4 pcs', price: 1100, show: ['CFG_Night_Lights'], camera: see('night', 'living'), excludes: ['media:night'] },
         { id: 'dimmer', code: '29',   name: 'Dimmer for living-room LED lights',       price: 350 },
         { id: 'radio', code: '31',    name: 'Radio with 2 speakers',                   price: 800 },
         { id: 'tvdvbt', code: '32',   name: 'TV socket + DVB-T antenna (coax)',        price: 250 },
         { id: 'tveth', code: '33',    name: 'TV socket, Ethernet CAT-6',               price: 100 },
-        { id: 'tv', code: '34',       name: 'Smart TV 50″ with wall mount',            price: 1600 },
+        { id: 'tv', code: '34',       name: 'Smart TV 50″ with wall mount',            price: 1600, show: ['CFG_TV'], camera: see('tv', 'living') },
       ],
     },
     {
@@ -323,11 +371,14 @@ model.steps = [
 const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'bar',
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
-for (const g of model.groups) g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+for (const g of model.groups) if (g.id !== 'layout') g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
 windowCoverings(model, CAT, { siteModel: SITE, camera: KIT.curtains, venCamera: KIT.venetian });
 orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
 applySitePrices(model, PRICES.models[SITE]);
+
+// The layout is the first choice, in both steps
+model.groups.sort((a, b) => (b.id === 'layout') - (a.id === 'layout'));
 
 export default model;

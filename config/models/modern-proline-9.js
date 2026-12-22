@@ -57,7 +57,9 @@ const NOT_HERE = /^CFG_(Dining_|DinA_|DinB_|Fridge_Tall|AC_Living|WC_|Microwave)
 
 // deep copy that keeps functions (camera pickers) as they are
 const copy = (v) => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
-const groups = copy(m10.groups);
+// The order form has no floor plan for Modern 9: no layout choice, the additional bedroom stays an extra
+const groups = copy(m10.groups.filter((g) => g.id !== 'layout'));
+groups.find((g) => g.id === 'living').options.unshift({ id: 'bedroom', code: 't1.3', name: 'Additional bedroom', price: 2750 });
 for (const g of groups) {
   if (GROUP_CAM[g.id]) g.camera = GROUP_CAM[g.id];
   g.options = g.options.filter((o) => !DROP.has(String(o.code)));

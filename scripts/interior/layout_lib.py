@@ -99,6 +99,24 @@ def capture(part):
         e['done'] = 1; del ROOT[n]
     return top
 
+def model_piece(name, path, node, box_, dy=0.0):
+    """Connected bits of a node of the packed model whose bounding box lies in box_ (lo, hi) as a piece."""
+    import base64, numpy as np
+    g = json.load(open(path)); B = [base64.b64decode(b['uri'].split(',', 1)[1]) for b in g['buffers']]; out = {}
+    def acc(i):
+        a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
+        return np.frombuffer(B[v['buffer']], {5126: '<f4', 5125: '<u4', 5123: '<u2'}[a['componentType']], a['count'] * n, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
+    (lo, hi) = box_
+    for q in g['nodes']:
+        if q.get('name') != node or 'mesh' not in q: continue
+        for p in g['meshes'][q['mesh']]['primitives']:
+            m = g['materials'][p['material']]['name']
+            if re.search('Tynk|Beton|Cladding|tytanowa', m): continue
+            at = p['attributes']; V = np.hstack([acc(at['POSITION']) * [1, -1, -1], acc(at['NORMAL']) * [1, -1, -1], acc(at['TEXCOORD_0'])]).astype(float)
+            T = V[acc(p['indices']).reshape(-1, 3).astype(int)]; T = T[((T[:, :, :3] > lo) & (T[:, :, :3] < hi)).all((1, 2))]
+            if len(T): out.setdefault(m, []).extend(np.round(T, 5).tolist())
+    assert out, name; PIECES[name] = out
+
 # ---------------------------------------------------------------- walls
 def _prism(name, quad, z0, z1, material, parent):
     bm = bmesh.new(); vs = [bm.verts.new((x, y, z0)) for x, y in quad]; f = bm.faces.new(vs)
@@ -156,26 +174,48 @@ def tile_room(name, poly, parent='INT_Bathroom', t=0.008):
         _prism(f'{name}{i}_top', _strip(a, b, 0, t), DOOR_H + 0.04, top, M['tiles'], parent)
 
 # ---------------------------------------------------------------- outer walls and windows
-def outer_wall(name, axis, out, inn, a0, a1, wins, parent='INT_Walls', slab_z=(0.0, 2.50)):
+def outer_wall(name, axis, out, inn, a0, a1, wins, parent='INT_Walls', slab_z=(0.0, 2.50), plaster=None):
     """Piece of the outer wall between a0 and a1. axis 'X': runs along x with its faces at y = out
-    (cladding) and y = inn (plaster); 'Y' likewise. wins: [(from, to, z0, z1)]."""
+    (cladding) and y = inn (plaster); 'Y' likewise. wins: [(from, to, z0, z1)], with 'door' (a CAD door
+    is placed there) or 'open' as 5th value for a bare opening. plaster: other reach of the inner layer."""
     s = 1 if inn > out else -1; mid = out + s * 0.115
-    def quads():
-        xs = sorted({a0, a1, *[v for w in wins for v in w[:2]]}); r = []
+    def quads(a0, a1):
+        xs = sorted({a0, a1, *[v for w in wins for v in w[:2] if a0 < v < a1]}); r = []
         for u0, u1 in zip(xs, xs[1:]):
             w = next((w for w in wins if w[0] <= u0 + 1e-6 and w[1] >= u1 - 1e-6), None)
             if not w: r.append((u0, u1, *slab_z))
             else:
                 if w[2] > slab_z[0]: r.append((u0, u1, slab_z[0], w[2]))
                 if w[3] < slab_z[1]: r.append((u0, u1, w[3], slab_z[1]))
-        return r
+        zs = sorted({v for w in wins for v in w[2:4]})        # same heights everywhere: no hairlines where pieces meet
+        cut = lambda z0, z1: [z0, *[v for v in zs if z0 + 1e-6 < v < z1 - 1e-6], z1]
+        return [(u0, u1, a, b) for u0, u1, z0, z1 in r for a, b in zip(cut(z0, z1), cut(z0, z1)[1:])]
     for lay, (y0, y1, m) in enumerate(((out, mid, CLAD), (mid, inn, WALL))):
         lo, hi = sorted((y0, y1))
-        for k, (u0, u1, z0, z1) in enumerate(quads()):
-            a, b = ((u0, lo, z0), (u1, hi, z1)) if axis == 'X' else ((lo, u0, z0), (hi, u1, z1))
-            o = box(f'{name}_{lay}{k}', a, b, m, parent, bevel=0)
-            for p in o.data.polygons: p.use_smooth = False
-    for k, (u0, u1, z0, z1) in enumerate(wins):
+        # one closed skin on a common grid, without faces between the pieces: those showed as light hairlines
+        cells = quads(*(plaster if lay and plaster else (a0, a1))); R = lambda *c: tuple(round(v, 5) for v in c); have = {R(*c) for c in cells}
+        us, zs = (sorted({round(v, 5) for c in cells for v in c[n:n + 2]}) for n in (0, 2))
+        nb = lambda L, a, d: (lambda n: (L[n], L[n + 1]) if 0 <= n < len(L) - 1 else (None, None))(L.index(a) + d)
+        bm = bmesh.new(); vs = {}
+        def V(u, v, z):
+            c = (u, v, z) if axis == 'X' else (v, u, z)
+            return vs.get(c) or vs.setdefault(c, bm.verts.new(c))
+        for u0, u1, z0, z1 in have:
+            for v in (lo, hi): bm.faces.new((V(u0, v, z0), V(u1, v, z0), V(u1, v, z1), V(u0, v, z1)))
+            for d, u in ((-1, u0), (1, u1)):
+                if (*nb(us, u0, d), z0, z1) not in have: bm.faces.new((V(u, lo, z0), V(u, hi, z0), V(u, hi, z1), V(u, lo, z1)))
+            for d, z in ((-1, z0), (1, z1)):
+                if (u0, u1, *nb(zs, z0, d)) not in have: bm.faces.new((V(u0, lo, z), V(u1, lo, z), V(u1, hi, z), V(u0, hi, z)))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        finish(bm, f'{name}_{lay}', m, parent, 0, smooth=False)
+    for k, w in enumerate(wins):
+        u0, u1, z0, z1 = w[:4]
+        if len(w) > 4:
+            if w[4] == 'door':
+                v0, v1 = sorted((out - s * 0.012, out + s * 0.24)); a, b = ((u0, v0, -0.03), (u1, v1, 0.012)) if axis == 'X' else ((v0, u0, -0.03), (v1, u1, 0.012))
+                box(f'{name}_Sill{k}', a, b, SILL, parent, bevel=0.002); c = (u0 + u1) / 2; v = out + s * .25
+                WINDOWS.append((Vector((c, v) if axis == 'X' else (v, c)), u1 - u0))
+            continue
         window(f'{name}_W{k}', axis, out, s, u0, u1, z0, z1, parent)
 
 def window(name, axis, out, s, u0, u1, z0, z1, parent='INT_Walls', floor=0.05):
@@ -249,6 +289,70 @@ def tv_corner(c, deg, z=1.42, w=0.94, h=0.545):
     L.cyl('TV_Rose', (0, -0.03, L.CEIL - 0.006), 0.05, 0.012, M['black'], G, segs=32)
     move(built_since(old), turn(deg, (0, 0), c))
 
+KY = 14.8625         # wall line of a kitchen run in its own frame: x along the wall, fronts facing +y
+def kitchen_run(tag, widths, mx, sink=None, hob=None, oven=None, wallcab=True, blind=0.0, hole=None, socket=None, micro=None, wall0=0.0):
+    """Kitchen along a wall: base units `widths` from x = 0 (own frame, see KY), then a blind corner,
+    single drawer and door fronts with 3 mm gaps, worktop with upstand, wall units, all catalogue
+    sinks, taps, hobs, handles and frames. sink, hob, oven, micro: module number.
+    wall0: start of the splashback (below 0 = into the corner). mx puts it in place."""
+    old = snapshot(); G = 'INT_Kitchen'; F = M['front']; mods, x = [], 0.0
+    for w in widths: mods.append((x, x + w)); x += w
+    X1, FY, UY = x + blind, KY + 0.5985, KY + 0.3985
+    for i, (a, b) in enumerate(mods):
+        top = 0.66 if i == sink else 0.879
+        box(f'{tag}C{i}', (a, KY, 0.10), (b, FY - 0.022, top), F, G, bevel=0)
+        box(f'{tag}D{i}', (a + .0015, FY - 0.020, 0.682), (b - .0015, FY, 0.853), F, G, bevel=0.0015, segs=1)
+        box(f'{tag}F{i}', (a + .0015, FY - 0.020, 0.102), (b - .0015, FY, 0.679), F, G, bevel=0.0015, segs=1)
+        if wallcab: box(f'{tag}W{i}', (a + .0015, UY - 0.020, 1.503), (b - .0015, UY, 2.097), F, G, bevel=0.0015, segs=1)
+    for k, a in enumerate((0.0, X1 - 0.018)): box(f'{tag}End{k}', (a, KY, 0.0), (a + 0.018, FY - 0.0205, 0.879), F, G, bevel=0)
+    if sink is not None:       # hides the hollow behind the sink front
+        a, b = mods[sink]; box(f'{tag}SF', (a, FY - .04, .60), (b, FY - .0205, .879), F, G, bevel=0)
+    if blind: box(f'{tag}Blind', (x, KY, 0.10), (X1, FY - 0.022, 0.879), F, G, bevel=0)
+    box(f'{tag}Plinth', (0, KY, 0.0), (X1, FY - 0.08, 0.10), F, G, bevel=0)
+    if wallcab: box(f'{tag}WC', (0, KY, 1.501), (X1, UY - 0.022, 2.099), F, G, bevel=0)
+    tops = [(0, X1)] if sink is None else [(0, mods[sink][0]), (mods[sink][1], X1)]
+    for k, (a, b) in enumerate(tops):
+        if b - a > .01:
+            box(f'{tag}Top{k}', (a, KY, 0.88), (b, KY + .62, 0.915), M['top'], G, bevel=0); box(f'{tag}Lip{k}', (a, KY, 0.915), (b, KY + .02, 0.935), M['top'], G, bevel=0)
+    old2 = snapshot()
+    L.kitchen_kit(mods=mods, front_y=FY, up_y=UY, up_z0=1.526, up_z1=2.099, hob=((sum(mods[hob]) / 2, KY + .3075) if hob is not None else (0, 0)), hob_z=0.915, oven_mod=oven,
+                  sink=(*mods[sink], KY, KY + .62) if sink is not None else None, wall=(wall0, X1, KY + .0035, 0.935, 1.50, *([hole] if hole else [])))
+    for o in built_since(old2):
+        if (hob is None and o.parent.name.startswith('CFG_Hob_')) or (not wallcab and re.search(r'_Wall\d|Gola_Wall', o.name)): bpy.data.objects.remove(o)
+    if hole and hole[2] > .935: box(f'{tag}KLow', (hole[0], KY + .0035, .935), (hole[1], KY + .0095, hole[2]), M['kwall'], G, bevel=0)
+    if micro is not None:
+        a, b = mods[micro]; Q = 'CFG_Microwave'
+        box('Micro_F', (a + .006, UY, 1.505), (b - .006, UY + .045, 1.885), M['black'], Q, bevel=.006); box('Micro_W', (a + .036, UY + .045, 1.55), (b - .166, UY + .047, 1.84), M['screen'], Q, bevel=.003)
+        box('Micro_P', (b - .136, UY + .045, 1.60), (b - .036, UY + .047, 1.80), M['screen'], Q, bevel=.002)
+    if socket is not None: L.plate(f'Socket_{tag}', socket, KY + .0095, 1.10, '+y', 2)
+    move(built_since(old), mx)
+
+def oval_table(c, l, w, deg=0, parent='CFG_Dining'):
+    old = snapshot(); L.rounded_rect_slab('OTable', 0, 0, 0.72, l, w, 0.03, w / 2 - .002, M['tabletop'], parent)
+    for s in (-1, 1): L.cyl(f'OTable_Stem{s}', (s * l * .23, 0, .36), .035, .72, M['black'], parent, segs=32); L.cyl(f'OTable_Foot{s}', (s * l * .23, 0, .012), .2, .024, M['black'], parent, segs=48, bevel=.006)
+    move(built_since(old), turn(deg, (0, 0), c))
+
+def tv_wall(tag, p, along, out, z=1.12, w=0.94, h=0.545):
+    """TV flat on a wall at p, `out` into the room."""
+    a, u, o = Vector((*p, 0)), Vector((*along, 0)), Vector((*out, 0))
+    def B(n, ua, ub, va, vb, za, zb, m, bev):
+        q, r = a + u * ua + o * va, a + u * ub + o * vb; box(n, (min(q.x, r.x), min(q.y, r.y), za), (max(q.x, r.x), max(q.y, r.y), zb), m, 'CFG_TV', bevel=bev)
+    B(f'TV{tag}_Panel', -w / 2, w / 2, .01, .04, z, z + h, M['black'], .004); B(f'TV{tag}_Screen', -w / 2 + .008, w / 2 - .008, .04, .042, z + .008, z + h - .008, M['screen'], 0)
+
+def sideboard(tag, x0, x1, y0, y1, n=3, h=0.52, parent='INT_Living'):
+    """Low TV cabinet against a wall on its high-x side: white fronts facing the bow, oak top."""
+    box(f'{tag}_Body', (x0 + .02, y0, .08), (x1, y1, h - .02), M['whitem'], parent, bevel=.002); box(f'{tag}_Foot', (x0 + .06, y0 + .03, 0), (x1, y1 - .03, .08), M['black'], parent, bevel=0)
+    box(f'{tag}_Top', (x0 - .005, y0 - .005, h - .02), (x1, y1 + .005, h + .005), M['oak'], parent, bevel=.002); w = (y1 - y0) / n
+    for i in range(n): box(f'{tag}_F{i}', (x0, y0 + i * w + .002, .083), (x0 + .019, y0 + (i + 1) * w - .002, h - .024), M['whitem'], parent, bevel=.002)
+
+def single_bed(tag, cx, head_y, length=2.0, w=0.80, parent='INT_Bedroom'):
+    """80 x 200 bed, head against a wall on the high-y side."""
+    x0, x1, y0, y1 = cx - w / 2, cx + w / 2, head_y - length - .04, head_y - .01; W = M['bed']; T = mat('Tkanina - 01', '#8f8a83', .95)
+    box(f'{tag}_Base', (x0, y0, .06), (x1, y1 - .06, .30), T, parent, bevel=.02, segs=3); box(f'{tag}_Head', (x0, y1 - .07, .06), (x1, y1, .92), T, parent, bevel=.03, segs=3)
+    box(f'{tag}_Mat', (x0 + .015, y0 + .015, .29), (x1 - .015, y1 - .075, .48), W, parent, bevel=.04, segs=4)
+    box(f'{tag}_Duvet', (x0 - .01, y0 - .005, .40), (x1 + .01, y1 - .62, .54), W, parent, bevel=.045, segs=4)
+    box(f'{tag}_Pillow', (x0 + .10, y1 - .52, .47), (x1 - .10, y1 - .12, .60), W, parent, bevel=.055, segs=4)
+
 # ---------------------------------------------------------------- sauna and bathtub
 SAUNA = mat('INT_Sauna_Wood', '#c99e6b', 0.6)
 SAUNA2 = mat('INT_Sauna_Bench', '#dcb887', 0.55)
@@ -308,23 +412,26 @@ def bathtub(cx, cy, w, l, parent='INT_Bathtub', tap=(1, 0)):
     L.tube('TubTap_Hand', [(b.x, b.y - 0.07, 0.72), (b.x, b.y - 0.10, 0.75), (b.x, b.y - 0.10, 0.95)], 0.011, f, parent)
 
 # ---------------------------------------------------------------- export
-def finish_file(gltf, model_gltf, share=()):
+def finish_file(gltf, model_gltf, share=(), more=()):
     """After export(): give the CAD materials their full look from the model file (same texture files)."""
-    j, s = json.load(open(gltf)), json.load(open(model_gltf)); by = {m['name']: m for m in s['materials']}
+    j = json.load(open(gltf)); by = {}
+    for f in (*more, model_gltf):          # more: files whose CAD pieces were used as well
+        q = json.load(open(f)); by |= {m['name']: (m, q, f) for m in q['materials']}
     im, tx, sm = j.setdefault('images', []), j.setdefault('textures', []), j.setdefault('samplers', [])
     assert not im, 'layout parts carry no pictures of their own'
     done = {}
-    def tex(i):
-        if i not in done:
+    def tex(i, s, f):
+        k = (f, i)
+        if k not in done:
             t = dict(s['textures'][i]); im.append(dict(s['images'][t['source']])); t['source'] = len(im) - 1
             if 'sampler' in t: sm.append(dict(s['samplers'][t['sampler']])); t['sampler'] = len(sm) - 1
-            tx.append(t); done[i] = len(tx) - 1
-        return done[i]
-    def walk(o):
-        if isinstance(o, dict): return {k: ({**v, 'index': tex(v['index'])} if isinstance(v, dict) and 'index' in v else walk(v)) for k, v in o.items()}
-        return [walk(v) for v in o] if isinstance(o, list) else o
+            tx.append(t); done[k] = len(tx) - 1
+        return done[k]
+    def walk(o, s, f):
+        if isinstance(o, dict): return {k: ({**v, 'index': tex(v['index'], s, f)} if isinstance(v, dict) and 'index' in v else walk(v, s, f)) for k, v in o.items()}
+        return [walk(v, s, f) for v in o] if isinstance(o, list) else o
     for i, m in enumerate(j['materials']):
-        if m['name'] in by: j['materials'][i] = walk(by[m['name']])
+        if m['name'] in by: j['materials'][i] = walk(*by[m['name']])
     for k in ('images', 'textures', 'samplers'):
         if not j[k]: del j[k]
     if any('KHR_materials_specular' in m.get('extensions', {}) for m in j['materials']): j['extensionsUsed'] = sorted({*j.get('extensionsUsed', []), 'KHR_materials_specular'})

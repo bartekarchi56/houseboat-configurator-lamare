@@ -1,0 +1,31 @@
+"""Outer-wall openings of the order-form plans for Modern 10 / 15 / 16, used by build_layouts.py (walls)
+and build_facade.py (green wall and cut panel between the windows).
+(from, to, bottom, top) along the wall; 'E' = stern wall, along y; a door has 'door' as 5th value,
+'open' = the recess under the roof stairs."""
+FULL = (0.0, 2.10)
+def plan_b(kx, bx, ward, bed, stern):
+    """Modern 15 plan 2 and Modern 16: kx, bx = kitchen and bathroom cross walls."""
+    return {'N': [(kx - 1.33, kx - .18, 1.00, 1.45), (*{152.75: (153.17, 154.33), 153.30: (153.79, 154.95)}[kx], .95, 2.10), (bx - .51, bx - .07, 1.10, 2.10), (*ward, *FULL)],
+            'S': [(kx - 1.33, kx - .18, *FULL), (bx - .53, bx - .07, *FULL), (*bed, *FULL)], 'E': stern}
+WIN = {
+  'm10_1': {'S': [(87.65, 88.85, 0.96, 1.41), (89.55, 90.73, *FULL)], 'N': [(88.42, 88.84, 1.10, 2.15), (89.96, 90.41, 0.0, 2.15)],
+            'E': [(16.235, 16.885, 0.0, 2.15, 'door')]},
+  'm15_1': {'S': [(151.07, 152.24, *FULL), (156.74, 157.92, *FULL)], 'N': [(151.05, 151.90, *FULL), (153.97, 154.42, 1.10, 2.10), (156.76, 157.94, *FULL)],
+            'E': [(17.24, 17.94, 0.0, 2.10, 'door'), (19.01, 19.64, 1.15, 2.46, 'open')]},
+  'm15_2': plan_b(152.75, 156.01, (156.90, 158.02), (156.98, 158.16), [(15.00, 15.70, 0.0, 2.10, 'door'), (16.00, 17.20, *FULL), (19.01, 19.64, 1.15, 2.46, 'open')]),
+  'm16_1': plan_b(153.30, 156.81, (157.75, 158.95), (157.75, 158.95), [(15.00, 15.70, 0.0, 2.10, 'door'), (16.00, 17.40, 0.55, 2.10), (18.06, 18.89, 1.16, 2.47, 'open')]),
+}
+SHELL = {'m10': dict(W=85.13, E=91.62, S=14.863, N=18.011, OS=14.6125, ON=18.2612, OE=91.8708, XL=86.745, end=91.59),
+         'm15': dict(W=148.45, E=159.07, S=14.883, N=19.636, OS=14.633, ON=19.886, OE=159.32, XL=150.86, end=159.29),
+         'm16': dict(W=148.45, E=160.21, S=14.883, N=19.636, OS=14.633, ON=19.886, OE=160.46, XL=151.04, end=160.18)}
+
+def solid_runs(key):
+    """Per side wall: [(x0, x1, holes)] between the full-height windows, as build_facade.py wants them."""
+    s = SHELL[key[:3]]; r = {}
+    for side in 'SN':
+        x, runs, holes = s['XL'] + .03, [], []
+        for w in sorted(WIN[key][side]):
+            if w[2] > .5: holes.append(w); continue
+            runs.append((x, w[0] - .03, holes)); x, holes = w[1] + .03, []
+        runs.append((x, s['end'], holes)); r[side] = [q for q in runs if q[1] - q[0] > .12]
+    return r

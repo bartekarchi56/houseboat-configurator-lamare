@@ -1,7 +1,7 @@
 """Elevation design element for Modern 10 / 15 / 16: white cut panel (pattern taken from the
 Modern 11 model) and grass wall, fitted to the solid parts of the side walls.
 
-Run:  bvenv/bin/python build_facade.py -- <m10|m15|m16> <modern-proline-11.gltf.json> <out.gltf>
+Run:  bvenv/bin/python build_facade.py -- <m10|m15|m16|m10_1|m15_1|m15_2|m16_1> <modern-proline-11.gltf.json> <out.gltf>
 """
 import sys, os, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,11 +18,16 @@ L = {
   # Modern 16: the solid wall between the living-room windows and the small kitchen window, and aft of it
   'm16': {'S': (14.63, -1, [(153.70, 156.86, []), (157.26, 160.18, [])], [(153.70, 156.86), (157.26, 160.18)]),
           'N': (19.89, +1, [(153.70, 157.08, []), (157.48, 160.18, [])], [(153.70, 157.08), (157.48, 160.18)])},
-}[MODEL]
+}
 Z0, Z1 = 0.04, 2.29
+if '_' in MODEL:      # an order-form plan, e.g. m15_2: windows from layout_windows.py
+    from layout_windows import solid_runs, SHELL
+    q = SHELL[MODEL[:3]]; r = solid_runs(MODEL)
+    L = {k: ({'S': q['OS'] - .003, 'N': q['ON'] + .003}[k], {'S': -1, 'N': 1}[k], [(a, b, h) for a, b, h in r[k] if b - a > .6], r[k]) for k in 'SN'}
+else: L = {k: (*v[:3], [(a, b, []) for a, b in v[3]]) for k, v in L[MODEL].items()}
 
 # ---- source pattern: DesignPanelA of Modern 11 (south wall, outer face at y≈14.59, x 86.00–91.59)
-tmp = os.path.join(os.path.dirname(os.path.abspath(SRC)), '.__src.gltf'); shutil.copy(SRC, tmp)
+tmp = os.path.join(os.path.dirname(os.path.abspath(SRC)), f'.__src{os.getpid()}.gltf'); shutil.copy(SRC, tmp)
 before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=tmp); os.remove(tmp)
 new = [o for o in bpy.data.objects if o not in before]
@@ -84,9 +89,13 @@ def cut_panel(name, wall_y, out, x0, x1, holes):
 for side, (wy, out, cuts, grass) in L.items():
     for i, (x0, x1, holes) in enumerate(cuts):
         cut_panel(f'Cut_{side}{i}', wy, out, x0, x1, holes)
-    for i, (x0, x1) in enumerate(grass):
-        y0, y1 = (wy - 0.025, wy) if out < 0 else (wy, wy + 0.025)
-        box(f'Grass_{side}{i}', (x0, y0, Z0), (x1, y1, Z1), GRASS, 'CFG_Panel_Grass', bevel=0.006)
+    for i, (x0, x1, holes) in enumerate(grass):
+        y0, y1 = (wy - 0.025, wy) if out < 0 else (wy, wy + 0.025); x = x0
+        for j, (a, b, za, zb) in enumerate(holes):
+            box(f'Grass_{side}{i}l{j}', (x, y0, Z0), (a - .02, y1, Z1), GRASS, 'CFG_Panel_Grass', bevel=0.006); x = b + .02
+            box(f'Grass_{side}{i}u{j}', (a - .02, y0, Z0), (b + .02, y1, za - .03), GRASS, 'CFG_Panel_Grass', bevel=0.006)
+            box(f'Grass_{side}{i}o{j}', (a - .02, y0, zb + .02), (b + .02, y1, Z1), GRASS, 'CFG_Panel_Grass', bevel=0.006)
+        box(f'Grass_{side}{i}', (x, y0, Z0), (x1, y1, Z1), GRASS, 'CFG_Panel_Grass', bevel=0.006)
 
 if 'TMP' in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects['TMP'], do_unlink=True)
 export(OUT)
