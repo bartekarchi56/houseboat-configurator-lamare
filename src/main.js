@@ -72,6 +72,14 @@ async function boot() {
   document.documentElement.style.setProperty('--accent-contrast', brand.accentContrast);
   document.title = `${brand.name} Configurator · abit.`;
   document.querySelectorAll('.brand-mark').forEach((el) => (el.textContent = brand.name));
+  if (brand.euMark) {   // EU funding mark under the panel buttons
+    const lang = (params.get('lang') || navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en';
+    const m = brand.euMark[lang] ?? brand.euMark.en, a = $('#eu-mark');
+    a.href = brand.euMark.href;
+    a.title = lang === 'pl' ? 'Projekt dofinansowany ze środków UE' : 'Project co-funded by the European Union';
+    a.innerHTML = `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" decoding="async">`;
+    a.hidden = false;
+  }
 
   /* Stage */
   const stage = createStage($('#stage'));

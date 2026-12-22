@@ -43,6 +43,15 @@ const config = {
     // If empty, the form opens the visitor's e-mail app addressed to quoteEmail.
     quoteEndpoint: '',
     quoteEmail: 'sales@example.com',
+    // EU funding mark (required on all promotional material): under the panel buttons and on the PDF cover.
+    // Polish image for ?lang=pl or a Polish browser, English otherwise; the PDF is English.
+    euMark: {
+      href: 'https://lamare.pl/assets/EU-project-LaMare.pdf',
+      pl: { src: 'assets/eu/oznakowanie-pl.webp', png: 'assets/eu/oznakowanie-pl.png', w: 1944, h: 185,
+        alt: 'Fundusze Europejskie dla Nowoczesnej Gospodarki · Rzeczpospolita Polska · Dofinansowane przez Unię Europejską · Poland. Business Forward' },
+      en: { src: 'assets/eu/oznakowanie-en.webp', png: 'assets/eu/oznakowanie-en.png', w: 1687, h: 185,
+        alt: 'European Funds for Smart Economy · Republic of Poland · Co-funded by the European Union · Poland. Business Forward' },
+    },
   },
 
   defaultModel: 'modern-proline-10',   // opened when the address names no model

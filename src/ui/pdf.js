@@ -174,6 +174,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   const shots = await capture(stage, list, (i, n) => onProgress(`Rendering view ${i} of ${n}`, 0.05 + 0.8 * (i / n)), plates);
   onProgress('Laying out the pages', 0.88);
   const sw = await swatches(items);
+  const eu = brand.euMark?.en?.png ? await toJpeg(BASE + brand.euMark.en.png, 0.92).catch(() => null) : null;
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -235,6 +236,13 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) doc.rect(qx + c * cell, qy + r * cell, cell + 0.02, cell + 0.02, 'F');
   font('InterMedium', 9); doc.text('Open this configuration online', qx - 5, qy + 9, { align: 'right' });
   font('Inter', 8, MUTED); doc.text(['Scan the code to continue designing,', 'or to share it with family and friends.'], qx - 5, qy + 14, { align: 'right', lineHeightFactor: 1.45 });
+
+  // EU funding mark, bottom left of the cover (links to the project page)
+  if (eu) {
+    const eh = 10, ew = eh * eu.w / eu.h, ey = qy + 19;
+    doc.addImage(eu.url, 'JPEG', M, ey, ew, eh, undefined, 'FAST');
+    if (brand.euMark.href) doc.link(M, ey, ew, eh, { url: brand.euMark.href });
+  }
 
   /* ---------- 2 · Specification (the configuration first, the renders after it) ---------- */
   doc.addPage(); y = pageTitle('01', 'Specification', 'Your configuration');
