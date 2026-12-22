@@ -37,5 +37,5 @@ the website's prices. See `scripts/catalog/README.md`.
 
 ## Before going live
 
-- Set `quoteEmail` or `quoteEndpoint` in `config/lamare.js` (still `sales@example.com`).
+- Quote requests go to the La Mare panel (Supabase `inquiries`) and by e-mail (`brand.inquiry`, `src/ui/inquiry.js`). The site's CSP must allow the Supabase project and `formsubmit.co` in `connect-src`.
 - Model preparation scripts (`scripts/prepare_model.py`, `scripts/pack-web.mjs`) and texture credits (`assets/CREDITS.md`) are on the original computer and not in this repo yet.

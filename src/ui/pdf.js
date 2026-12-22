@@ -48,7 +48,7 @@ function toJpeg(src, quality = 0.9, maxW = Infinity) {
 }
 
 /* Short reference for this exact configuration, e.g. LM-251205-7F3A */
-function reference(cfg, prefix) {
+export function reference(cfg, prefix) {
   let h = 2166136261; for (const ch of cfg.encode()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
   return `${prefix}-${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${(h >>> 0).toString(16).slice(-4).toUpperCase().padStart(4, '0')}`;

@@ -4,6 +4,8 @@
 import { icons } from './icons.js';
 import { formatPrice } from '../engine/configurator.js';
 import { Spring } from '../engine/spring.js';
+import { reference } from './pdf.js';
+import { sendInquiry } from './inquiry.js';
 
 /* Price difference label: "+2 400 €", "−8 900 €", or "Included" */
 export const delta = (p, brand, zero = 'Included') =>
@@ -275,9 +277,11 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
           <div class="field"><label for="q-phone">Phone</label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
         </div>
         <div class="field"><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="q-msg">Message (optional)</label><textarea id="q-msg" name="message" rows="3" placeholder="Delivery location, timing, questions…"></textarea></div>
+        <div class="field"><label for="q-place">Location (optional)</label><input id="q-place" name="place" autocomplete="address-level2" placeholder="Town, marina or lake"></div>
+        <input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <div class="field"><label for="q-msg">Message (optional)</label><textarea id="q-msg" name="message" rows="3" placeholder="Timing, questions…"></textarea></div>
         <button class="btn btn-primary btn-block" type="submit">Send request</button>
-        <p class="form-note">${esc(brand.vatNote)}. Prices are indicative until confirmed by ${esc(brand.name)}.</p>
+        <p class="form-note">${esc(brand.vatNote)}. Prices are indicative until confirmed by ${esc(brand.name)}.${brand.privacy ? ` Your details are used only to prepare the quote. <a href="${esc(brand.privacy)}" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a>` : ''}</p>
       </form>
     </div>`;
   document.body.appendChild(root);
@@ -304,27 +308,29 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
       toast('Please enter your name and a valid e-mail');
       return;
     }
-    const payload = {
-      ...data, brand: brand.id, model: cfg.model.id, total: cfg.total, currency: brand.currency,
-      configuration: lines, link: shareUrl(),
+    const link = shareUrl(), ref = reference(cfg, brand.refPrefix ?? brand.name.slice(0, 2).toUpperCase());
+    if (data._honey) { toast('Request sent'); close(); return; }   // filled only by bots
+    const byMail = () => {
+      const body = [`Name: ${data.name}`, `E-mail: ${data.email}`, `Phone: ${data.phone || '-'}`, `Location: ${data.place || '-'}`, `Reference: ${ref}`, '',
+        ...lines.map((l) => `${l.group}: ${l.name}`), `Total: ${formatPrice(cfg.total, brand)}`, '', `Configuration link: ${link}`, '', data.message || ''].join('\n');
+      location.href = `mailto:${brand.quoteEmail}?subject=${encodeURIComponent(`Quote request: ${cfg.model.name} (${ref})`)}&body=${encodeURIComponent(body)}`;
     };
     const btn = form.querySelector('[type="submit"]');
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      if (brand.quoteEndpoint) {
-        const r = await fetch(brand.quoteEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (brand.inquiry) {
+        const r = await sendInquiry({ cfg, brand, data, ref, link });
+        if (!r.saved && !r.mailed) throw new Error('not sent');
+      } else if (brand.quoteEndpoint) {
+        const r = await fetch(brand.quoteEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          ...data, brand: brand.id, model: cfg.model.id, reference: ref, total: cfg.total, currency: brand.currency, configuration: lines, link }) });
         if (!r.ok) throw new Error(r.status);
-        toast('Request sent — we’ll be in touch shortly');
-      } else {
-        const body = [`Name: ${data.name}`, `E-mail: ${data.email}`, `Phone: ${data.phone || '-'}`, '', ...lines.map((l) => `${l.group}: ${l.name}`),
-          `Total: ${formatPrice(cfg.total, brand)}`, '', `Configuration link: ${payload.link}`, '', data.message || ''].join('\n');
-        location.href = `mailto:${brand.quoteEmail}?subject=${encodeURIComponent(`Quote request — ${cfg.model.name}`)}&body=${encodeURIComponent(body)}`;
-        toast('Opening your e-mail app…');
-      }
+      } else { byMail(); close(); toast('Opening your e-mail app…'); return; }
       close();
+      toast(`Request sent. Your reference: ${ref}`, 7000);
     } catch {
       btn.disabled = false; btn.textContent = 'Send request';
-      toast('Couldn’t send — please try again');
+      toast('Couldn’t send the request', 12000, { label: 'Send by e-mail', run: byMail });
     }
   });
 }

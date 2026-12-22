@@ -40,9 +40,15 @@ const config = {
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
     environment: 'assets/env/studio_small_09_1k.hdr.json',   // packed HDR (scripts/pack-web.mjs)
     // Quote requests: set an HTTPS endpoint (form service / CRM webhook) to POST JSON.
-    // If empty, the form opens the visitor's e-mail app addressed to quoteEmail.
+    // La Mare: requests go to the panel (table inquiries, tab Zapytania) and by e-mail, as from lamare.pl/konfigurator.
+    // The key is the public one, also in the pages of lamare.pl; visitors may only add a request, not read them.
+    inquiry: {
+      supabase: { url: 'https://zndretwlsclkbytjlasz.supabase.co', key: 'sb_publishable_1ptMhXJQpHw00FWmboqreA_U1LuGPH_' },
+      mail: 'information.lamare@gmail.com',
+    },
+    privacy: 'https://lamare.pl/polityka-prywatnosci',
     quoteEndpoint: '',
-    quoteEmail: 'sales@example.com',
+    quoteEmail: 'biuro@lamare.pl',     // when sending fails: the visitor's own e-mail app, addressed here
     // EU funding mark (required on all promotional material): under the panel buttons and on the PDF cover.
     // Polish image for ?lang=pl or a Polish browser, English otherwise; the PDF is English.
     euMark: {
