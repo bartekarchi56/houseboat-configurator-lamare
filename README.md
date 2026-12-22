@@ -39,3 +39,11 @@ the website's prices. See `scripts/catalog/README.md`.
 
 - Quote requests go to the La Mare panel (Supabase `inquiries`) and by e-mail (`brand.inquiry`, `src/ui/inquiry.js`). The site's CSP must allow the Supabase project and `formsubmit.co` in `connect-src`.
 - Model preparation scripts (`scripts/prepare_model.py`, `scripts/pack-web.mjs`) and texture credits (`assets/CREDITS.md`) are on the original computer and not in this repo yet.
+
+## Putting it on lamare.pl (not live yet: only when the owner says so)
+
+1. In this repo: `node scripts/deploy/to-site.mjs ../lamare/konfigurator-3d-test <node_modules> --noindex`. It makes one self-contained folder with the libraries in `vendor/` (the site's CSP allows no CDN). Checked locally under the site's CSP with all five boats.
+2. In the `lamare` repo, `_headers`: a rule `/konfigurator-3d-test*` with `X-Robots-Tag: noindex, nofollow`. No links, sitemap or robots.txt entry.
+3. Pushing the `lamare` default branch deploys the site. Then send one real quote request and check the panel (Zapytania), the e-mail and the order Excel.
+
+Open decision: this configurator shows prices without the lead form that lamare.pl/konfigurator asks for first.
