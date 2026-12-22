@@ -33,6 +33,7 @@ export function createStage(container) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
+  let capturing = false;             // a photo capture is driving the renderer
   // Frames still to draw; see "render on demand" below
   let dirty = 3;
   let interior = false, pendingExteriorLimits = false;   // interior camera mode (see setInterior)
@@ -216,22 +217,40 @@ export function createStage(container) {
   /* ---------- Resize ---------- */
   // UI covering the canvas (side panel / bottom sheet). The boat is centred in
   // the free area by rendering an off-centre sub-view of a smaller "full" frame.
-  const insets = { right: 0, bottom: 0 };
+  const insets = { right: 0, bottom: 0, top: 0 };
+  // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
+  const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
   function resize() {
+    if (capturing) return;                       // a picture is being taken: beginCapture's end resizes
     const w = container.clientWidth, h = container.clientHeight;
+    renderer.setPixelRatio(pixelRatio(w, h));
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
-    const fw = Math.max(1, w - insets.right), fh = Math.max(1, h - insets.bottom);
+    frameView();
+  }
+  function frameView() {
+    const w = container.clientWidth, h = container.clientHeight;
+    const fw = Math.max(1, w - insets.right), fh = Math.max(1, h - insets.bottom - insets.top);
     camera.aspect = fw / fh;
     // On narrow screens pull the camera's FOV wider so the boat fits.
     camera.fov = lensFor(fw / fh);
-    camera.setViewOffset(fw, fh, 0, 0, w, h);
+    camera.setViewOffset(fw, fh, 0, -insets.top, w, h);
     camera.updateProjectionMatrix();
     invalidate?.();
   }
-  function lensFor(aspect) { return interior ? (aspect < 0.8 ? 80 : 64) : (aspect < 0.8 ? 52 : 35); }
-  function setInsets(next) { Object.assign(insets, next); resize(); }
+  /* Lens for the shape of the free area. Outside: narrower than 7:5, the lens opens so the boat keeps
+     its full width; in a low, wide area (above the bottom sheet) it closes, so the boat fills it. */
+  const DEG = 180 / Math.PI, TAN = Math.tan(17.5 / DEG);
+  function lensFor(aspect) {
+    if (interior) return aspect < 1 ? Math.min(80, 64 + (1 - aspect) * 80) : Math.min(64, 2 * DEG * Math.atan(1.11 / aspect));
+    if (aspect < 1.4) return Math.min(78, 2 * DEG * Math.atan(TAN * 1.4 / aspect));
+    return insets.bottom ? 2 * DEG * Math.atan(TAN * Math.max(0.8, 1.4 / aspect)) : 35;
+  }
+  function setInsets(next) {
+    if (Object.keys(next).every((k) => insets[k] === next[k])) return;
+    Object.assign(insets, next); if (!capturing) frameView();
+  }
   new ResizeObserver(resize).observe(container);
   resize();
 
@@ -305,7 +324,7 @@ export function createStage(container) {
   });
 
   /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
-  let photo = null, capturing = false, paused = false;
+  let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
   const setPhoto = (p) => { photo = p; };

@@ -97,7 +97,8 @@ const model = {
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
-  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-layouts.gltf.json', 'models/modern-proline-15-layout-one.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
+  layoutParts: { one: 'models/modern-proline-15-layout-one.gltf.json', two: 'models/modern-proline-15-layout-two.gltf.json', three: 'models/modern-proline-15-layout-three.gltf.json' },   // downloaded when the plan is chosen
+  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },

@@ -1,30 +1,37 @@
 /* =========================================================================
-   Bottom sheet (mobile) — 1:1 drag, momentum projection, velocity handoff,
-   rubber-banding at the top. Desktop: does nothing.
+   Bottom sheet (phones and upright tablets): 1:1 drag, momentum projection,
+   velocity handoff, rubber-banding at the top. Side-panel layouts: does nothing.
+   onMove(visible px) runs while it moves, so the boat stays centred above it.
    ========================================================================= */
 import { Spring, project, rubberband } from '../engine/spring.js';
+import { SHEET as mq } from './viewport.js';
 
-export function makeSheet(panel, handles) {
-  const mq = matchMedia('(max-width: 820px)');
+export function makeSheet(panel, handles, { onMove: moved = () => {} } = {}) {
   const spring = new Spring(0, { damping: 1, response: 0.38 });
   let snaps = [0, 0, 0];
   let raf = 0, drag = null;
 
-  const peek = () => {
-    const foot = panel.querySelector('.panel-foot');
-    const handle = panel.querySelector('.sheet-handle');
-    return (handle?.offsetHeight ?? 28) + (foot?.offsetHeight ?? 120);
-  };
+  const handle = panel.querySelector('.sheet-handle');
+  const peek = () => (handle?.offsetHeight ?? 28) + (panel.querySelector('.panel-foot')?.offsetHeight ?? 120);
+  let at = 1;                                        // snap in use: 0 full, 1 half, 2 price bar only
   function measure() {
     const H = panel.offsetHeight;
-    snaps = [0, Math.round(H * 0.45), Math.round(H - peek())];
+    // half: just over half of the screen, more on small phones so choices are in view
+    const half = Math.min(H, Math.max(innerHeight * 0.54, Math.min(360, innerHeight * 0.62)));
+    snaps = [0, Math.round(H - half), Math.round(H - peek())];
   }
-  function setY(y) { panel.style.transform = `translateY(${y}px)`; }
+  function setY(y) { panel.style.transform = `translateY(${y}px)`; moved(panel.offsetHeight - y); }
+  // The part of the sheet below the screen edge becomes scroll room, so the last choice is always reachable
+  function rest(y) {
+    at = snaps.indexOf(nearest(y));
+    panel.style.setProperty('--sheet-below', `${snaps[Math.min(at, 1)]}px`);
+    handle?.setAttribute('aria-expanded', String(at < 2));
+  }
 
   function animateTo(target, velocity = 0, bounce = false) {
     cancelAnimationFrame(raf);
     spring.setParams(bounce ? 0.86 : 1, 0.38);
-    spring.target = target;
+    spring.target = target; rest(target);
     spring.velocity = velocity;
     let last = performance.now();
     const loop = (now) => {
@@ -39,7 +46,7 @@ export function makeSheet(panel, handles) {
 
   function onDown(e) {
     if (!mq.matches || e.button > 0) return;
-    if (e.target.closest('button, input, textarea, a')) return;
+    if (e.target.closest('button, input, textarea, a') && !handle.contains(e.target)) return;
     cancelAnimationFrame(raf);
     drag = { id: e.pointerId, startY: e.clientY, y0: spring.value, hist: [[e.clientY, e.timeStamp]], moved: false, el: e.currentTarget };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -78,13 +85,17 @@ export function makeSheet(panel, handles) {
     h.addEventListener('pointercancel', onUp);
   });
 
+  // keyboard and screen readers (a finger or mouse is handled above)
+  handle?.addEventListener('click', (e) => { if (e.detail === 0 && mq.matches) animateTo(at === 2 ? snaps[1] : snaps[2]); });
+
   function sync() {
-    if (mq.matches) { measure(); spring.value = spring.target = snaps[2]; setY(snaps[2]); }
-    else { cancelAnimationFrame(raf); panel.style.transform = ''; }
+    cancelAnimationFrame(raf); drag = null;
+    if (mq.matches) { measure(); spring.velocity = 0; spring.value = spring.target = snaps[at]; setY(snaps[at]); rest(snaps[at]); }
+    else { panel.style.transform = ''; panel.style.removeProperty('--sheet-below'); }
   }
   mq.addEventListener('change', sync);
-  addEventListener('resize', () => { if (mq.matches) { measure(); animateTo(nearest(spring.value)); } });
+  addEventListener('resize', () => { if (mq.matches && !drag) sync(); });
   sync();
 
-  return { expandHalf: () => mq.matches && animateTo(snaps[1]) };
+  return { sync };
 }

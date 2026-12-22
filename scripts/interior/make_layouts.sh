@@ -11,4 +11,10 @@ for p in $P; do
    OUT=$T/p$p; job build_layouts.py -- ${M}_$p "$2" $D $T/p$p/x.gltf) &
 done; wait
 python3 pack_layouts.py $T/p${P%% *}/x.gltf $D/modern-proline-$N-$F.gltf.json $([ "$P" = "1 2" ] && echo +$T/p2/x.gltf) $(for p in $P; do echo CFG_Layout_$p=$T/f$p/x.gltf; done)
+# Modern 15: one file per plan, downloaded when chosen
+if [ $1 = m15 ]; then
+  python3 split_layout.py $D/modern-proline-15-layouts.gltf.json CFG_Layout_1 $D/modern-proline-15-layout-two.gltf.json
+  python3 split_layout.py $D/modern-proline-15-layouts.gltf.json CFG_Layout_2 $D/modern-proline-15-layout-three.gltf.json
+  rm $D/modern-proline-15-layouts.gltf.json
+fi
 rm -r $T

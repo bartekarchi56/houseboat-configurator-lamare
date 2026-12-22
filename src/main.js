@@ -7,6 +7,7 @@ import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
 import { Configurator, formatPrice } from './engine/configurator.js';
 import { createApplier } from './engine/applier.js';
 import { upgradeMaterials } from './engine/materials.js';
+import { SHEET, COMPACT } from './ui/viewport.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
 import { createPanoView } from './ui/panoview.js';
@@ -125,6 +126,8 @@ async function boot() {
     // CAD faces hidden flush under other surfaces flicker (z-fighting): drop them
     if (isGLB && m.hiddenFaces) console.info('[configurator] hidden faces removed', removeHiddenFaces(root, m.hiddenFaces));
     stage.setModel(root);
+    if (modelRoot !== root) release(modelRoot);
+    modelRoot = root;
     applier?.dispose();
     applier = createApplier(root, m, stage);
     applier.apply(cfg, { instant: true });
@@ -136,6 +139,45 @@ async function boot() {
     if (dev && missing) toast(`${missing} configurable name(s) not found in the model — see Model check`, 4200);
     if (dev) showModelCheck(r, { source, info });
   }
+
+  /* Floor plans in files of their own (m.layoutParts: { layout option id: file }) are downloaded when
+     first chosen, so a phone starts with only the plan it shows. */
+  let attached = new Set(), modelRoot = null;
+  const layoutPart = (m) => m.layoutParts?.[cfg.state.get('layout')];
+  async function ensureLayout(m) {
+    const url = layoutPart(m);
+    if (!url || attached.has(url) || !modelRoot) return;
+    attached.add(url);
+    const root = modelRoot, veil = busy('Loading the floor plan'); progress(0);
+    try {
+      const part = await stage.loadGLB(url, (p) => progress(p * 0.9));
+      if (root !== modelRoot) return;              // another model was chosen meanwhile
+      if (m.materialAliases) aliasMaterials(part, m.materialAliases);
+      const add = [...part.children];
+      add.forEach((o) => upgradeMaterials(o, { rules: m.finishes, high: stage.highQuality }));
+      root.add(...add); root.updateMatrixWorld(true);
+      if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
+      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true });
+      stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
+    } catch (err) {
+      attached.delete(url); console.error(err);
+      toast('The floor plan could not be loaded. Please check your connection and choose it again.', 5000);
+    } finally { veil.close(); }
+  }
+  /* Free the graphics memory of a model that leaves the stage */
+  function release(root) {
+    root?.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      for (const mt of [].concat(o.material)) { for (const v of Object.values(mt)) if (v?.isTexture) v.dispose(); mt.dispose(); }
+    });
+  }
+  const busy = (text) => {
+    const el = document.createElement('div'); el.className = 'model-busy';
+    el.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>${text}</span></div>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    return { close() { el.classList.remove('on'); setTimeout(() => el.remove(), 350); } };
+  };
 
   async function loadModel(m) {
     if (panoView) { panoView.dispose(); panoView = null; stage.setPaused(false); }
@@ -151,17 +193,20 @@ async function boot() {
     }
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
-    if (root && m.parts?.length) {
-      const got = m.parts.map(() => 0);
+    attached = new Set();
+    const first = layoutPart(m); if (first) attached.add(first);
+    const files = [...(m.parts ?? []), ...(first ? [first] : [])];
+    if (root && files.length) {
+      const got = files.map(() => 0);
       const partsProgress = () => progress(0.5 + 0.4 * got.reduce((a, b) => a + b, 0) / got.length);
-      const parts = await Promise.allSettled(m.parts.map(async (url, i) => {
+      const parts = await Promise.allSettled(files.map(async (url, i) => {
         const part = await stage.loadGLB(url, (p) => { got[i] = p; partsProgress(); });
         await applyAO(part, m.ao?.[url], m.ao?.intensity);
         return part;
       }));
       parts.forEach((p, i) => {
         if (p.status === 'fulfilled') root.add(...p.value.children);
-        else console.warn('[configurator] part not loaded', m.parts[i], p.reason);
+        else console.warn('[configurator] part not loaded', files[i], p.reason);
       });
       progress(0.85);
     }
@@ -200,6 +245,7 @@ async function boot() {
     });
     cfg.onChange((c, notes) => {
       applier.apply(c);
+      ensureLayout(m);
       if (panoView && panoRoom) { const url = panoUrl(panoRoom); if (url) panoView.show(url); }   // same room, matching render
       panel.sync();
       setPrice(c.total);
@@ -298,7 +344,8 @@ async function boot() {
           if (land !== to) cams?.set(null);
         } else stage.flyTo(to);
       }
-      $('#panel-body').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const top = { top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' };
+      $('#panel-body').scrollTo(top); if (COMPACT.matches) $('.panel').scrollTo(top);
     }
     { const host = $('#step-switch'); host.replaceWith(host.cloneNode(false)); }
     if (steps) {
@@ -314,6 +361,8 @@ async function boot() {
         nav.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) setStep(b.dataset.to); });
         $('#panel-body').appendChild(nav);
       });
+      // phones and tablets: the EU mark closes the list of choices instead of the fixed panel foot
+      const eu = $('#eu-mark'); if (!eu.hidden) { const c = eu.cloneNode(true); c.removeAttribute('id'); c.classList.add('eu-inline'); $('#panel-body').appendChild(c); }
       setStep(step, { fly: false });
     } else {
       $('#step-switch').hidden = true;
@@ -461,19 +510,21 @@ async function boot() {
   });
   $('#quote-btn').addEventListener('click', () => openQuote(cfg, brand, { shareUrl }));
 
-  makeSheet($('.panel'), [$('.sheet-handle'), $('.panel-head'), $('.panel-foot')]);
 
   /* Keep the boat centred in the area the panel doesn't cover */
-  const mqMobile = matchMedia('(max-width: 820px)');
-  const syncInsets = () => {
-    const p = $('.panel');
-    const set = (v) => { stage.setInsets(v); panoView?.setInsets(v); };
-    if (mqMobile.matches) set({ right: 0, bottom: $('.sheet-handle').offsetHeight + $('.panel-foot').offsetHeight });
-    else set({ right: p.offsetWidth + 16, bottom: 0 });
-  };
+  const setInsets = (v) => { stage.setInsets(v); panoView?.setInsets({ right: v.right, bottom: v.bottom }); };
+  let sheetShown = 0;
+  function syncInsets() {
+    // above the sheet, clear of the top bar; pulled right up, the boat keeps a strip of its own
+    if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });
+    else setInsets({ right: innerWidth - $('.panel').getBoundingClientRect().left, top: COMPACT.matches ? 28 : 0, bottom: COMPACT.matches ? 36 : 0 });
+  }
+  makeSheet($('.panel'), [$('.sheet-handle'), $('.panel-head'), $('.panel-foot')], { onMove: (px) => { sheetShown = px; syncInsets(); } });
   addEventListener('resize', syncInsets);
-  mqMobile.addEventListener('change', syncInsets);
+  SHEET.addEventListener('change', syncInsets); COMPACT.addEventListener('change', syncInsets);
   syncInsets();
+  // iOS drops the 3D view of a page left in the background: start again with the same choices
+  stage.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
   progress(1);
   setTimeout(() => $('.loader').classList.add('done'), 250);

@@ -1,6 +1,7 @@
 /* =========================================================================
    UI — renders the option panel from config and keeps it in sync.
    ========================================================================= */
+import { SHEET, TOUCH } from './viewport.js';
 import { icons } from './icons.js';
 import { formatPrice } from '../engine/configurator.js';
 import { Spring } from '../engine/spring.js';
@@ -87,7 +88,7 @@ export function segmented(container, items, current, onPick, label) {
     if (!b.dataset.action) set(b.dataset.id);
     onPick(b.dataset.id);
   });
-  new ResizeObserver(place).observe(container);
+  new ResizeObserver(() => { place(); reveal(false); }).observe(container);
   requestAnimationFrame(() => { place(); reveal(false); });
   return { set };
 }
@@ -267,8 +268,11 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
       <button class="icon-btn close" aria-label="Close">${icons.close}</button>
       <h2 id="q-title">Request a quote</h2>
       <p class="sub">${esc(cfg.model.name)} · your configuration is attached.</p>
+      <details class="summary-more"${TOUCH.matches || SHEET.matches ? '' : ' open'}><summary>Your choices (${lines.length})</summary>
       <ul class="summary">
         ${lines.map((l) => `<li><span class="k">${esc(l.group)}</span><span class="v">${esc(l.name)}${l.price && l.group !== 'Model' ? ` · ${delta(l.price, brand)}` : ''}</span></li>`).join('')}
+      </ul></details>
+      <ul class="summary">
         <li class="total"><span>Total</span><span>${formatPrice(cfg.total, brand)}</span></li>
       </ul>
       <form novalidate>
@@ -289,7 +293,7 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
   const onKey = (e) => {
     if (e.key === 'Escape') close();
     if (e.key === 'Tab') {   // focus trap
-      const f = [...root.querySelectorAll('button, input, textarea')];
+      const f = [...root.querySelectorAll('button, summary, input:not([tabindex="-1"]), textarea')];
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
     }
@@ -297,7 +301,8 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
   addEventListener('keydown', onKey);
   root.querySelector('.scrim').addEventListener('click', close);
   root.querySelector('.close').addEventListener('click', close);
-  root.querySelector('#q-name').focus();
+  // on touch screens the keyboard would cover the form before it is seen
+  root.querySelector(TOUCH.matches ? '.close' : '#q-name').focus({ preventScroll: true });
 
   root.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
