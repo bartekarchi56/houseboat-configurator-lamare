@@ -5,11 +5,13 @@ boats are CFG_Layout_Rooms (split_rooms.py).
   m10   CFG_Layout_1   sheet "Modern 10 ProLine": one bedroom, technical room with wardrobe
   m15   CFG_Layout_1   sheet "Modern 15 ProLine", first plan: two double bedrooms, bathroom and WC
         CFG_Layout_2   second plan: master bedroom with wardrobe room, twin room
+        CFG_Layout_3   our own one-bedroom version of it: the twin room added to the living room
   m16   CFG_Layout_1   the plan on sheet "Modern 16 ProLine" (the same plan), stretched to the 12 m house
+        CFG_Layout_2   its one-bedroom version
 
 Positions are read from the plan pictures and fitted to the inside size of the 3D house (which is
 wider than the 15/16 pictures and narrower than the 10 picture); furniture keeps its real size.
-Run:  bvenv/bin/python build_layouts.py -- <m10_1|m15_1|m15_2|m16_1> <M11 pieces.json> <models dir> <out.gltf>
+Run:  bvenv/bin/python build_layouts.py -- <m10_1|m15_1|m15_2|m15_3|m16_1|m16_2> <M11 pieces.json> <models dir> <out.gltf>
 (one plan per run: Blender slows down with every object in the scene; make_layouts.sh joins them)
 """
 import sys, os
@@ -167,17 +169,19 @@ def plan_a():
     skirt_room('SkM', [(155.46, S), (E, S), (E, MY - .05), cross(*ti, *hz(MY - .05)), cross(*ti, *vt(155.46))]); capture('CFG_Layout_1')
 
 # ================================================================ Modern 15 second plan, Modern 16
-def plan_b(key, part, kx, tx, bx, sx, wy, ward_door, bed_x):
-    global KEY; KEY = key; shell(KEY); CY, SY, TY = 15.85, 18.33, 16.90      # corridor, shower and technical room walls; wy: wardrobe room wall
-    partition('KitW', (kx, CY - .05), (kx, N)); partition('CorA', (kx + .05, CY), (tx, CY), door=tx - kx - .55); partition('CorB', (tx, CY), (bx - .05, CY), door=(bx - tx) / 2 + .02)
-    partition('TwinE', (tx, CY + .05), (tx, N)); partition('BathE1', (bx, S), (bx, 16.45), door=.46, flip=True); partition('BathE2', (bx, 16.45), (bx, SY + .05), door=1.17)
+def plan_b(key, part, kx, tx, bx, sx, wy, ward_door, bed_x, table=None, sofa=148.55):
+    """kx == tx: no twin room, the living room reaches the bathroom."""
+    global KEY; twin = kx < tx; KEY = key; shell(KEY); CY, SY, TY = 15.85, 18.33, 16.90      # corridor, shower and technical room walls; wy: wardrobe room wall
+    partition('KitW', (kx, CY - .05), (kx, N)); partition('CorB', (tx if twin else tx + .05, CY), (bx - .05, CY), door=(bx - tx) / 2 + (.02 if twin else -.03))
+    if twin: partition('CorA', (kx + .05, CY), (tx, CY), door=tx - kx - .55); partition('TwinE', (tx, CY + .05), (tx, N))
+    partition('BathE1', (bx, S), (bx, 16.45), door=.46, flip=True); partition('BathE2', (bx, 16.45), (bx, SY + .05), door=1.17)
     partition('ShowS', (bx + .05, SY), (sx, SY)); partition('TechS', (bx + .05, TY), (sx, TY)); partition('WardW', (sx, TY - .05), (sx, N)); partition('WardS', (sx + .05, wy), (E, wy), door=ward_door - sx - .05)
-    cuts = kitchen_l(kx - .05, .70, [.60, .60]); helm(); corner_sofa(148.55); coffee_table((149.55, 16.85))
-    c = (150.55 if MOD == 'm15' else 150.75, 18.55); oval_table(c, 1.50, .82)
-    for k, (dx, s) in enumerate(((-.36, 1), (.36, 1), (-.36, -1), (.36, -1))): chair(f'Chair{k}', (c[0] + dx, c[1] + s * .60), math.pi if s > 0 else 0, 'CFG_Dining')
+    cuts = kitchen_l(kx - .05, .70, [.60, .60]); helm(); corner_sofa(sofa); coffee_table((sofa + 1.0, 16.85))
+    c = (table or (150.55 if MOD == 'm15' else 150.75), 18.55); oval_table(c, 1.50 if twin else 2.00, .82 if twin else .90)
+    for k, (dx, s) in enumerate([(dx, s) for s in (1, -1) for dx in ((-.36, .36) if twin else (-.60, 0, .60))]): chair(f'Chair{k}', (c[0] + dx, c[1] + s * .60), math.pi if s > 0 else 0, 'CFG_Dining')
     lamp(c, 0); tv_place(kx - .05, 16.80, 15.86, 17.74)
     # twin room: two 80 x 200 beds, heads to the north window
-    single_bed('TwinA', kx + .05 + .43, N); single_bed('TwinB', tx - .05 - .43, N)
+    if twin: single_bed('TwinA', kx + .05 + .43, N); single_bed('TwinB', tx - .05 - .43, N)
     # bathroom: toilet, two basins, shower 120 x 80; boiler in the technical room
     wc('N', N, tx + .05 + .36); basin(0, 'W', tx + .05, 17.55); basin(1, 'W', tx + .05, 16.80); shower(bx + .0, sx - .05, SY + .055)
     tile_room('Tiles', [(tx + .05, CY + .05), (bx - .05, CY + .05), (bx - .05, SY + .05), (sx - .05, SY + .05), (sx - .05, N), (tx + .05, N)])
@@ -187,17 +191,22 @@ def plan_b(key, part, kx, tx, bx, sx, wy, ward_door, bed_x):
     lx = (bed_x - .95, min(bed_x + .95, E - .01)); lx = (max(lx[0], ward_door + .43 if ward_door < bed_x else lx[0]), min(lx[1], ward_door - .43 if ward_door > bed_x else lx[1]))
     lamels((lx[1], wy - .05), (lx[0], wy - .05), z1=L.CEIL - .01, tag='M')
     night_light('A', (max(lx[0] + .05, bed_x - .86), wy - .05), (0, -1)); night_light('B', (min(lx[1] - .05, bed_x + .86), wy - .05), (0, -1))
-    oil_heater('Living', (kx + .25, CY - .05), (1, 0), (0, -1)); oil_heater('Bed', (bx + .15, TY - .05), (1, 0), (0, -1)); oil_heater('Twin', (kx + .05, 16.2), (0, 1), (1, 0))
+    oil_heater('Living', *(((kx + .25, CY - .05), (1, 0), (0, -1)) if twin else ((kx - 1.85, S), (1, 0), (0, 1)))); oil_heater('Bed', (bx + .15, TY - .05), (1, 0), (0, -1))
+    if twin: oil_heater('Twin', (kx + .05, 16.2), (0, 1), (1, 0))
     m = (kx + tx) / 2
-    lights([(149.6, 15.8), (149.6, 18.3), (151.4, 16.6), (kx - 1.0, 18.2), (kx + .6, 15.35), (tx + .6, 15.35), (m, 17.0), ((tx + bx) / 2, 17.3), ((tx + bx) / 2, 18.9), ((sx + E) / 2, (wy + N) / 2), (bed_x, 15.6), (bx + .4, 15.8)])
-    sockets([('Switch_Twin', tx - 1.05, CY - .052, 1.05, '-y'), ('Switch_Bath', tx + .10, CY - .052, 1.05, '-y'), ('Switch_Bed', bx + .052, 15.85, 1.05, '+x'), ('Switch_Ward', sx + .052, wy - .3, 1.05, '+x') if ward_door < bed_x else ('Switch_Ward', E - .002, wy - .3, 1.05, '-x'),
-             ('Socket_TV', kx - .052, 16.10, .75, '-x', 2), ('Socket_Twin', kx + .052, 17.35, .30, '+x', 2), ('Socket_Bed', bx + .052, 16.55, .30, '+x', 2)])
+    lights([(149.6, 15.8), (149.6, 18.3), (151.4, 16.6), (kx - 1.0, 18.2), *([(kx + .6, 15.35), (m, 17.0)] if twin else [(c[0], 16.9), (c[0] + 1.0, 15.7)]), (tx + .6, 15.35), ((tx + bx) / 2, 17.3), ((tx + bx) / 2, 18.9), ((sx + E) / 2, (wy + N) / 2), (bed_x, 15.6), (bx + .4, 15.8)])
+    if twin: sockets([('Switch_Twin', tx - 1.05, CY - .052, 1.05, '-y'), ('Socket_Twin', kx + .052, 17.35, .30, '+x', 2)])
+    sockets([('Switch_Bath', tx + .10, CY - .052, 1.05, '-y'), ('Switch_Bed', bx + .052, 15.85, 1.05, '+x'), ('Switch_Ward', sx + .052, wy - .3, 1.05, '+x') if ward_door < bed_x else ('Switch_Ward', E - .002, wy - .3, 1.05, '-x'),
+             ('Socket_TV', kx - .052, 16.10, .75, '-x', 2), ('Socket_Bed', bx + .052, 16.55, .30, '+x', 2)])
     skirt_room('SkL', [(W, S), (bx - .05, S), (bx - .05, CY - .05), (kx - .05, CY - .05), (kx - .05, N), (W, N)], [BOW, *cuts])
-    skirt_room('SkT', rect(kx + .05, CY + .05, tx - .05, N)); skirt_room('SkH', rect(bx + .05, TY + .05, sx - .05, SY - .05)); skirt_room('SkW', rect(sx + .05, wy + .05, E, N))
+    if twin: skirt_room('SkT', rect(kx + .05, CY + .05, tx - .05, N))
+    skirt_room('SkH', rect(bx + .05, TY + .05, sx - .05, SY - .05)); skirt_room('SkW', rect(sx + .05, wy + .05, E, N))
     skirt_room('SkB', [(bx + .05, S), (E, S), (E, wy - .05), (sx + .05, wy - .05), (sx + .05, TY - .05), (bx + .05, TY - .05)]); capture(part)
 
 if MOD == 'm10': plan_m10()
 elif WHICH == 'm15_1': plan_a()
+elif WHICH == 'm15_3': plan_b('m15_3', 'CFG_Layout_3', 154.74, 154.74, 156.01, 156.80, 18.33, 158.69, 157.65, table=152.00, sofa=149.60)
+elif WHICH == 'm16_2': plan_b('m16_2', 'CFG_Layout_2', 155.44, 155.44, 156.81, 157.60, 17.99, 158.03, 159.33, table=152.50, sofa=150.10)
 elif MOD == 'm15': plan_b('m15_2', 'CFG_Layout_2', 152.75, 154.74, 156.01, 156.80, 18.33, 158.69, 157.65)
 else: plan_b('m16_1', 'CFG_Layout_1', 153.30, 155.44, 156.81, 157.60, 17.99, 158.03, 159.33)
 L.export(OUT)

@@ -14,7 +14,7 @@ import m10 from './modern-proline-10.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
-import { planB } from '../plan-views.js';
+import { planB, planOne } from '../plan-views.js';
 
 const SITE = 'modern-16-proline';          // this model's id on lamare.pl (prices, catalogue)
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
@@ -52,6 +52,7 @@ const KIT = {
    see(name, today) = the chosen plan's own view of that thing, else today's. */
 const lay = (cfg) => cfg.state.get('layout') ?? 'open';
 const PLAN = {
+  one: planOne(cad, { kx: 155.44, bx: 156.81, sx: 157.6, wy: 17.99, table: 152.5, sofa: 150.1 }),
   two: planB(cad, { kx: 153.30, tx: 155.44, bx: 156.81, sx: 157.60, wy: 17.99, table: 150.75 }),
 };
 const see = (name, today) => (cfg) => PLAN[lay(cfg)]?.[name] ?? (typeof today === 'function' ? today(cfg) : today);
@@ -79,7 +80,7 @@ const model = {
   basePrice: 239750,
   glb: 'models/modern-proline-16.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m16_interior.py)
-  parts: ['models/modern-proline-16-interior.gltf.json', 'models/modern-proline-16-layouts.gltf.json', 'models/modern-proline-16-facade.gltf.json', 'models/modern-proline-16-sills.gltf.json', 'models/modern-proline-16-floats.gltf.json'],
+  parts: ['models/modern-proline-16-interior.gltf.json', 'models/modern-proline-16-layouts.gltf.json', 'models/modern-proline-16-layout-one.gltf.json', 'models/modern-proline-16-facade.gltf.json', 'models/modern-proline-16-sills.gltf.json', 'models/modern-proline-16-floats.gltf.json'],
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
@@ -114,11 +115,13 @@ const model = {
     {
       id: 'layout', title: 'Layout', type: 'variant',
       camera: (cfg, { inside } = {}) => (inside ? (PLAN[lay(cfg)] ? 'bedroom' : 'living') : null),
-      desc: 'Choose 1 of 2 floor plans. The kitchen, bathroom, windows and views follow the plan.',
+      desc: 'Choose 1 of 3 floor plans. The kitchen, bathroom, windows and views follow the plan.',
       options: [
         { id: 'open', name: '1 · Open plan', namePl: 'Układ 1: otwarty', price: 0, plan: 'assets/layouts/m16-1.webp', show: ['CFG_Layout_Rooms'],
           desc: 'Large living room with kitchen and island, bathroom and utility room.' },
-        { id: 'two', code: '21', legacy: 'living:bedroom', name: '2 · Master bedroom and twin room', namePl: 'Układ 2: sypialnia główna i pokój z dwoma łóżkami (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m16-2.webp', show: ['CFG_Layout_1'],
+        { id: 'one', name: '2 · One bedroom', namePl: 'Układ 2: jedna sypialnia', price: 0, plan: 'assets/layouts/m16-one.webp', show: ['CFG_Layout_2'],
+          desc: 'Bedroom with a 160 × 200 bed and a wardrobe room, large living room with a table for six, bathroom with two basins, technical room.' },
+        { id: 'two', code: '21', legacy: 'living:bedroom', name: '3 · Master bedroom and twin room', namePl: 'Układ 3: sypialnia główna i pokój z dwoma łóżkami (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m16-2.webp', show: ['CFG_Layout_1'],
           desc: 'The additional bedroom is included in this price. Master bedroom with a 160 × 200 bed and a wardrobe room, twin room with two 80 × 200 beds, bathroom with two basins, technical room.' },
       ],
     },

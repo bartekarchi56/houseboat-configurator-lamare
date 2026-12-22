@@ -70,12 +70,12 @@ def cut_panel(name, wall_y, out, x0, x1, holes):
     yo, yi = (wall_y - 0.025, wall_y + 0.02) if out < 0 else (wall_y - 0.02, wall_y + 0.025)
     ya, yb = (wall_y - 0.024, wall_y) if out < 0 else (wall_y, wall_y + 0.024)   # outside the wall face
     for i, (hx0, hx1, hz0, hz1) in enumerate(holes):
-        cutter = box(f'{name}_Hole{i}', (hx0 - 0.03, yo - 0.05, hz0 - 0.03), (hx1 + 0.03, yi + 0.05, hz1 + 0.03), WHITE, 'TMP', bevel=0)
-        mod = o.modifiers.new('hole', 'BOOLEAN'); mod.object = cutter; mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'
-        bpy.context.view_layer.update()
-        dg = bpy.context.evaluated_depsgraph_get()
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
-        bpy.data.objects.remove(cutter, do_unlink=True)
+        # plane cuts, then drop what lies in the opening (a boolean sometimes fills the hole: the pattern is an open mesh)
+        a, b, c, d = hx0 - .03, hx1 + .03, hz0 - .03, hz1 + .03; bm = bmesh.new(); bm.from_mesh(o.data)
+        for co, no in (((a, 0, 0), (1, 0, 0)), ((b, 0, 0), (1, 0, 0)), ((0, 0, c), (0, 0, 1)), ((0, 0, d), (0, 0, 1))):
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
+        inside = lambda f: (lambda m: a < m.x < b and c < m.z < d)(f.calc_center_median())
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if inside(f)], context='FACES'); bm.to_mesh(o.data); bm.free()
         # thin frame round the window opening
         F = 0.03
         box(f'{name}_HoleT{i}', (hx0 - F, ya, hz1), (hx1 + F, yb, hz1 + F), WHITE, 'CFG_Panel_White', bevel=0.004)

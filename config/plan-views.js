@@ -22,3 +22,14 @@ export const planB = (cad, { kx, tx, bx, sx, wy, table }) => ({
   night:    cad([bx + 1.0, 15.4, 1.55], [bx + 2.0, 18.0, 1.1]),
   helm:     cad([150.3, 17.7, 1.6], [148.85, 18.95, 0.9]),
 });
+
+/* The one-bedroom version of that plan: no twin room, the living room reaches the bathroom (kx = tx). */
+export const planOne = (cad, p) => {
+  const { bedroom2, ...views } = planB(cad, { ...p, tx: p.kx });
+  return { ...views,
+    living: cad([p.kx - 0.3, 15.2, 1.6], [p.sofa + 0.6, 17.4, 0.95]),
+    oil:    cad([p.kx - 2.5, 16.6, 1.3], [p.kx - 1.85, 14.9, 0.4]),
+    door:   cad([p.kx + 0.2, 15.0, 1.5], [(p.kx + p.bx) / 2, 15.8, 1.3]),
+    lamp:   cad([p.table + 1.0, 17.0, 1.5], [p.table, 18.55, 1.7]),
+  };
+};

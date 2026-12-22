@@ -12,7 +12,7 @@ import m10 from './modern-proline-10.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
-import { planB } from '../plan-views.js';
+import { planB, planOne } from '../plan-views.js';
 
 const SITE = 'modern-15-proline';          // this model's id on lamare.pl (prices, catalogue)
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
@@ -49,6 +49,7 @@ const KIT = {
    see(name, today) = the chosen plan's own view of that thing, else today's. */
 const lay = (cfg) => cfg.state.get('layout') ?? 'open';
 const PLAN = {
+  one: planOne(cad, { kx: 154.74, bx: 156.01, sx: 156.8, wy: 18.33, table: 152.0, sofa: 149.6 }),
   two: {
     living:   cad([152.2, 16.95, 1.6], [149.2, 17.3, 0.95]),
     kitchen:  cad([151.95, 17.05, 1.62], [152.95, 19.0, 0.95]),
@@ -96,7 +97,7 @@ const model = {
   basePrice: 207750,
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
-  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-layouts.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
+  parts: ['models/modern-proline-15-interior.gltf.json', 'models/modern-proline-15-layouts.gltf.json', 'models/modern-proline-15-layout-one.gltf.json', 'models/modern-proline-15-facade.gltf.json', 'models/modern-proline-15-sills.gltf.json', 'models/modern-proline-15-floats.gltf.json'],
   materialAliases: [
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
@@ -132,13 +133,15 @@ const model = {
     {
       id: 'layout', title: 'Layout', type: 'variant',
       camera: (cfg, { inside } = {}) => (inside ? (PLAN[lay(cfg)] ? 'bedroom' : 'living') : null),
-      desc: 'Choose 1 of 3 floor plans. The kitchen, bathroom, windows and views follow the plan.',
+      desc: 'Choose 1 of 4 floor plans. The kitchen, bathroom, windows and views follow the plan.',
       options: [
         { id: 'open', name: '1 · Open plan', namePl: 'Układ 1: otwarty', price: 0, plan: 'assets/layouts/m15-1.webp', show: ['CFG_Layout_Rooms'],
           desc: 'Large living room with kitchen, study and two bathrooms.' },
-        { id: 'two', code: '21', legacy: 'living:bedroom', name: '2 · Two double bedrooms', namePl: 'Układ 2: dwie sypialnie dwuosobowe (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-2.webp', show: ['CFG_Layout_1'],
+        { id: 'one', name: '2 · One bedroom', namePl: 'Układ 2: jedna sypialnia', price: 0, plan: 'assets/layouts/m15-one.webp', show: ['CFG_Layout_3'],
+          desc: 'Bedroom with a 160 × 200 bed and a wardrobe room, large living room with a table for six, bathroom with two basins, technical room.' },
+        { id: 'two', code: '21', legacy: 'living:bedroom', name: '3 · Two double bedrooms', namePl: 'Układ 3: dwie sypialnie dwuosobowe (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-2.webp', show: ['CFG_Layout_1'],
           desc: 'The additional bedroom is included in this price. Two bedrooms with 140 × 200 beds, bathroom with two basins, separate WC, store room.' },
-        { id: 'three', code: '21', name: '3 · Master bedroom and twin room', namePl: 'Układ 3: sypialnia główna i pokój z dwoma łóżkami (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-3.webp', show: ['CFG_Layout_2'],
+        { id: 'three', code: '21', name: '4 · Master bedroom and twin room', namePl: 'Układ 4: sypialnia główna i pokój z dwoma łóżkami (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m15-3.webp', show: ['CFG_Layout_2'],
           desc: 'The additional bedroom is included in this price. Master bedroom with a 160 × 200 bed and a wardrobe room, twin room with two 80 × 200 beds, bathroom with two basins, technical room.' },
       ],
     },
