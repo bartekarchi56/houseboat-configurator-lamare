@@ -11,6 +11,7 @@
    anthracite railings included, no marine-vinyl roof).
    ========================================================================= */
 import m10 from './modern-proline-10.js';
+import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
@@ -24,6 +25,7 @@ const T = 'assets/textures/';
 const TEX = {
   siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.png', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
   deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
   deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
 };
@@ -83,6 +85,8 @@ const model = {
   layoutParts: { one: 'models/modern-proline-16-layout-one.gltf.json', two: 'models/modern-proline-16-layouts.gltf.json' },   // downloaded when the plan is chosen
   parts: ['models/modern-proline-16-interior.gltf.json', 'models/modern-proline-16-facade.gltf.json', 'models/modern-proline-16-sills.gltf.json', 'models/modern-proline-16-floats.gltf.json'],
   materialAliases: [
+    { match: '^Drewno - Orzech pionowo', object: 'Belki', to: 'MAT_Deck' },        // edge board at the bow
+    { match: '^Farba - Antracyt', object: 'Balustrady', to: 'MAT_Railing' },     // deck railings follow the railing choice
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
     { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },
@@ -107,6 +111,7 @@ const model = {
   },
   hiddenFaces: [{ remove: 'MAT_Hull_Paint', under: 'MAT_Frame' }],
   fixedMaterials: [
+    { match: '^Farba - Antracyt', color: '#26282b', roughness: 0.45, metalness: 0.2 },   // the CAD grey is far too light for anthracite
     ...m10.fixedMaterials,                 // same interior finishes + black steel roof slats
     // Roof outside the roof terrace always keeps the grey membrane (grass only inside the railings)
     { match: '^MAT_Roof_Cover', color: '#c7c9ca', roughness: 0.75, metalness: 0, map: 'none' },
@@ -138,7 +143,7 @@ const model = {
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
     catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#b2b3ae', roughness: 0.6, textures: TEX.deckGrey, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
@@ -365,4 +370,4 @@ applySitePrices(model, PRICES.models[SITE]);
 // The layout is the first choice, in both steps
 model.groups.sort((a, b) => (b.id === 'layout') - (a.id === 'layout'));
 
-export default model;
+export default withFittings(model);

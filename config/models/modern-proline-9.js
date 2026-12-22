@@ -7,6 +7,7 @@
    interior details from scripts/interior/build_m9_interior.py.
    ========================================================================= */
 import m10 from './modern-proline-10.js';
+import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { applySitePrices } from '../catalog-helpers.js';
@@ -144,4 +145,4 @@ const model = {
 model.steps = m10.steps;
 applySitePrices(model, PRICES.models[SITE]);
 
-export default model;
+export default withFittings(model);

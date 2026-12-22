@@ -8,6 +8,7 @@
      CFG_Design_Panel, CFG_Roof_Terrace, CFG_Drive_Outboard.
    ========================================================================= */
 import m10 from './modern-proline-10.js';
+import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
@@ -21,6 +22,7 @@ const DOOR = { inside: true, pos: [0.64, 2.47, -0.66], target: [0.02, 2.32, 0.34
 const T = 'assets/textures/';
 const TEX = {
   deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
   deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
 };
@@ -134,7 +136,7 @@ const model = {
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
     catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#b2b3ae', roughness: 0.6, textures: TEX.deckGrey, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
@@ -363,7 +365,7 @@ orderByRoom(model);
 // Base price and option prices from the website's price list (by order-form code)
 applySitePrices(model, PRICES.models[SITE]);
 
-export default model;
+export default withFittings(model);
 
 // The layout is the first choice, in both steps
 model.groups.sort((a, b) => (b.id === 'layout') - (a.id === 'layout'));

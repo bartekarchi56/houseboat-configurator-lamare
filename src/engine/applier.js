@@ -216,7 +216,11 @@ export function createApplier(root, model, stage) {
 
   function dispose() { stage.tickers.delete(tick); }
 
-  return { apply, dispose, report };
+  /* Is there a part of this name in the chosen floor plan? (rooms of the other plans are hidden) */
+  const isRoom = (o) => /^cfg_layout/.test(partName(o));
+  const has = (name) => (objects.get(normName(name)) ?? []).some((o) => { for (let p = o; p; p = p.parent) if (isRoom(p) && !p.visible) return false; return true; });
+
+  return { apply, dispose, report, has };
 }
 
 function push(map, k, v) { if (!map.has(k)) map.set(k, []); const a = map.get(k); if (!a.includes(v)) a.push(v); }

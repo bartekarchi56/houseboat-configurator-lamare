@@ -47,3 +47,9 @@ the website's prices. See `scripts/catalog/README.md`.
 3. Pushing the `lamare` default branch deploys the site. Then send one real quote request and check the panel (Zapytania), the e-mail and the order Excel.
 
 Open decision: this configurator shows prices without the lead form that lamare.pl/konfigurator asks for first.
+
+## Shared fittings
+Toilets, towel radiators, wall radiators, the porthole, the sliding door, the tall fridge and the microwave are modelled once in
+`models/fittings.gltf.json` (`scripts/interior/build_fittings.py`, then `pack_gltf.py`). `config/fittings.js` lists where they stand
+in every boat and floor plan, which CAD pieces they replace, and the camera for each; `src/engine/fittings.js` places them on load.
+Priced choices with nothing to see get the line "Extra option, not shown in 3D" and do not move the camera.

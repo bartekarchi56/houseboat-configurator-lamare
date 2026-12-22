@@ -8,6 +8,7 @@ import { Configurator, formatPrice } from './engine/configurator.js';
 import { createApplier } from './engine/applier.js';
 import { upgradeMaterials } from './engine/materials.js';
 import { SHEET, COMPACT } from './ui/viewport.js';
+import { addFittings, FITTINGS_FILE } from './engine/fittings.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
 import { createPanoView } from './ui/panoview.js';
@@ -126,6 +127,7 @@ async function boot() {
     // CAD faces hidden flush under other surfaces flicker (z-fighting): drop them
     if (isGLB && m.hiddenFaces) console.info('[configurator] hidden faces removed', removeHiddenFaces(root, m.hiddenFaces));
     stage.setModel(root);
+    if (isGLB && !dropped) addFittings(root, m.fittings);          // toilets, radiators, doors … in every room that is loaded
     if (modelRoot !== root) release(modelRoot);
     modelRoot = root;
     applier?.dispose();
@@ -157,6 +159,7 @@ async function boot() {
       add.forEach((o) => upgradeMaterials(o, { rules: m.finishes, high: stage.highQuality }));
       root.add(...add); root.updateMatrixWorld(true);
       if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
+      addFittings(root, m.fittings);
       applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true });
       stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
     } catch (err) {
@@ -204,6 +207,10 @@ async function boot() {
         await applyAO(part, m.ao?.[url], m.ao?.intensity);
         return part;
       }));
+      if (m.fittings) {
+        try { const kit = await stage.loadGLB(FITTINGS_FILE); upgradeMaterials(kit, { rules: m.finishes, high: stage.highQuality }); root.userData.fittingKit = kit; }
+        catch (err) { console.warn('[configurator] fittings not loaded', err); }
+      }
       parts.forEach((p, i) => {
         if (p.status === 'fulfilled') root.add(...p.value.children);
         else console.warn('[configurator] part not loaded', files[i], p.reason);
@@ -245,7 +252,7 @@ async function boot() {
     });
     cfg.onChange((c, notes) => {
       applier.apply(c);
-      ensureLayout(m);
+      ensureLayout(m).then(() => markNotShown(m));
       if (panoView && panoRoom) { const url = panoUrl(panoRoom); if (url) panoView.show(url); }   // same room, matching render
       panel.sync();
       setPrice(c.total);
@@ -254,6 +261,7 @@ async function boot() {
       const rooms = presetsFor(step).map((x) => x.id).join();    // another layout has other rooms
       if (!panoView && rooms !== roomIds) buildCams(null);
     });
+    markNotShown(m);
     setPrice(cfg.total);
 
     /* Steps (e.g. 1 · Exterior → 2 · Interior) and the camera views of each step.
@@ -382,9 +390,26 @@ async function boot() {
   /* Camera per option group (Twikit-style): picking an option shows the part it changes.
      config: group.camera / option.camera = preset id ('exterior'), { pos, target }
      or (cfg) => one of those, e.g. the steering console inside or outside. */
+  /* Does this choice change anything in the 3D view of the chosen floor plan? (A heat pump does not.) */
+  function shownIn3d(g, o) {
+    if (!g || !o || g.type === 'material' || o.materials?.length || !applier) return true;
+    if ((o.show ?? []).concat(o.hide ?? []).some((n) => applier.has(n))) return true;
+    // a choice of one: taking away what another one shows is a change too ("none", "small fridge")
+    return g.type === 'variant' && (g.id === 'layout' || g.options.some((x) => x !== o && (x.show ?? []).some((n) => applier.has(n))) && !o.price);
+  }
+  function markNotShown(m) {
+    for (const g of m.groups) for (const o of g.options) {
+      const el = document.querySelector(`#panel-body .opt[data-g="${g.id}"][data-o="${o.id}"]`); if (!el) continue;
+      let tag = el.querySelector('.opt-flat'); const flat = !!(o.price || o.priceLabel) && !shownIn3d(g, o);
+      if (flat && !tag) { tag = document.createElement('span'); tag.className = 'opt-note opt-flat'; tag.textContent = 'Extra option, not shown in 3D'; el.append(tag); }
+      else if (!flat) tag?.remove();
+    }
+  }
+
   function focusCamera(m, groupId, optionId) {
     if (panoView) return;            // interior shown as 360° renders: no 3D flights
     const g = m.groups.find((x) => x.id === groupId);
+    if (!shownIn3d(g, g?.options.find((o) => o.id === optionId))) return;     // nothing to look at: stay where we are
     let view = g?.options.find((o) => o.id === optionId)?.camera ?? g?.camera;
     if (typeof view === 'function') view = view(cfg, { inside: stage.isInterior() });   // a view that depends on other choices
     if (!view) return;

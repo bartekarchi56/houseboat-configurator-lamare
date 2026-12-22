@@ -10,6 +10,7 @@
    Everything else changes the price and the order summary only.
    ========================================================================= */
 
+import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
@@ -27,6 +28,7 @@ const TEX = {
   // Terrace decking from the client's photos (scripts/make_deck_tex.py). rotation 0 = boards run
   // across the boat, parallel to the cabin front, like the reference render. ~14 cm continuous planks (no butt joints).
   deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
   deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   // Horizontal facade siding: smooth 25 cm boards with a dark shadow groove (scripts/make_siding_tex.py);
   // the colour map is near white, so the option colour tints it
@@ -167,7 +169,7 @@ const model = {
     { match: '^Tynk szlachetny|^Beton|Królewski błękit', color: '#bcb8b2', roughness: 0.92, metalness: 0, map: 'none' },
     { match: '^Tkanina', color: '#8f8a83', roughness: 0.95, metalness: 0, map: 'none' },
     { match: '^Farba - Cynober|^Plastik - Laminat', color: '#e7e5e0', roughness: 0.55, metalness: 0, map: 'none' },
-    { match: '^INT_Door_Leaf', color: '#f1f0ec', roughness: 0.45, metalness: 0, map: 'none' },
+    { match: '^INT_Door_Leaf', map: 'none', color: '#f1f0ec', roughness: 0.45, metalness: 0, map: 'none' },
     // Roof slats over the terraces: solid black powder-coated steel (not perforated)
     { match: '^Metal - Perforowany', color: '#1c1d1f', roughness: 0.5, metalness: 0.6, map: 'none', opaque: true },
     // Roof outside the roof terrace always keeps the grey membrane (grass only inside the railings)
@@ -209,7 +211,7 @@ const model = {
       catalogGroup(CAT, 'maccent', { id: 'design', type: 'variant', camera: VIEW.elevation, siteModel: SITE, items: {
         'zielona-sciana-rosliny': { show: ['CFG_Panel_Grass'] }, 'panel-azurowy-wzor': { show: ['CFG_Panel_White'] } } })),
     catalogGroup(CAT, 'deck', { id: 'terrace', skip: ['thermory-thermo-drewno'], target: 'MAT_Deck', camera: VIEW.terrace, siteModel: SITE, items: {
-      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#7d7e80', roughness: 0.6, textures: TEX.deckBoards, map: undefined },
+      'pcv-antracite-dove-grey': { price: 0, priceLabel: undefined, color: '#b2b3ae', roughness: 0.6, textures: TEX.deckGrey, map: undefined },
       'pcv-vintage-oak': { color: '#d7b894', roughness: 0.6, textures: TEX.deckBoards, map: undefined } } }),
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
@@ -528,4 +530,4 @@ applySitePrices(model, PRICES.models[SITE]);
 // The layout is the first choice, in both steps
 model.groups.sort((a, b) => (b.id === 'layout') - (a.id === 'layout'));
 
-export default model;
+export default withFittings(model);
