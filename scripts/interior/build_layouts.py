@@ -20,7 +20,7 @@ from interior_lib import *
 import interior_lib as L
 import layout_lib as LL
 from layout_lib import *
-from layout_windows import WIN, SHELL
+from layout_windows import WIN, WET, SHELL
 from bath_lib import frame, vanity_stand, slim_mixer, toilet_wall_hung, toilet_electric, toilet_cinderella
 WHICH, PIECE_FILE, DIR, OUT = sys.argv[-4:]; MOD = WHICH[:3]
 load_pieces(PIECE_FILE); MODEL = os.path.join(DIR, f'modern-proline-{MOD[1:]}.gltf.json')
@@ -53,7 +53,7 @@ def shell(key):
         for tag, o, i in (('LivS', OS, S), ('LivN', ON, N)): covers(tag, 'X', o, i, a, b, 0)
     for side, o, i in (('S', OS, S), ('N', ON, N)):
         for k, (a, b, z0, z1) in enumerate(w[side]):
-            if z1 > 1.6: covers(f'{side}{k}', 'X', o, i, a + .05, b - .05, z0)
+            if z1 > 1.6: covers(f'{side}{k}', 'X', o, i, a + .05, b - .05, 1 if (key, side, k) in WET else z0)
     for k, q in enumerate(w['E']):
         if len(q) == 4: covers(f'E{k}', 'Y', OE, E, q[0] + .05, q[1] - .05, q[2])
         elif q[4] == 'door': piece('sdoor', 'INT_Walls', turn(dst=(0, (q[0] + q[1]) / 2 - DOOR_Y)))
