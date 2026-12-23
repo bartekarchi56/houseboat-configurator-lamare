@@ -48,6 +48,12 @@ the website's prices. See `scripts/catalog/README.md`.
 
 Open decision: this configurator shows prices without the lead form that lamare.pl/konfigurator asks for first.
 
+## Model files
+`models/*.gltf.json` are stored compressed (EXT_meshopt_compression, about 40% of the plain size) by
+`scripts/meshopt.mjs`. Run it with `pack` on every new or rebuilt model file, and with `unpack` before a
+script that edits the geometry (`scripts/fixes`, `pack_gltf.py` output is plain). Downloads that break off are
+tried again up to three times; if a file still fails, the page says so and offers "Load again".
+
 ## Shared fittings
 Toilets, towel radiators, wall radiators, the porthole, the sliding door, the tall fridge and the microwave are modelled once in
 `models/fittings.gltf.json` (`scripts/interior/build_fittings.py`, then `pack_gltf.py`). `config/fittings.js` lists where they stand

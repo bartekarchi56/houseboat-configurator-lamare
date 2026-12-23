@@ -7,7 +7,7 @@ import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
 import { Configurator, formatPrice } from './engine/configurator.js';
 import { createApplier } from './engine/applier.js';
 import { upgradeMaterials } from './engine/materials.js';
-import { SHEET, COMPACT } from './ui/viewport.js';
+import { SHEET, COMPACT, TOUCH } from './ui/viewport.js';
 import { addFittings, FITTINGS_FILE } from './engine/fittings.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
@@ -175,6 +175,9 @@ async function boot() {
       for (const mt of [].concat(o.material)) { for (const v of Object.values(mt)) if (v?.isTexture) v.dispose(); mt.dispose(); }
     });
   }
+  /* Never show half a boat without a word: say it and offer to load again (the choices stay in the address) */
+  const incomplete = () => setTimeout(() => toast('Part of the boat did not download.', 30000,
+    { label: 'Load again', run: () => location.reload() }), 600);
   const busy = (text) => {
     const el = document.createElement('div'); el.className = 'model-busy';
     el.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>${text}</span></div>`;
@@ -191,7 +194,7 @@ async function boot() {
     if (m.glb) {
       // download share: main model 0.05 to 0.5, the separately modelled parts 0.5 to 0.9
       try { root = await stage.loadGLB(m.glb, (p) => progress(0.05 + p * (m.parts?.length ? 0.45 : 0.85))); }
-      catch (err) { console.error(err); toast(`Couldn’t load ${m.glb} — showing placeholder`); }
+      catch (err) { console.error(err); incomplete(); }
       if (root) await applyAO(root, m.ao?.[m.glb], m.ao?.intensity);
     }
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
@@ -202,11 +205,12 @@ async function boot() {
     if (root && files.length) {
       const got = files.map(() => 0);
       const partsProgress = () => progress(0.5 + 0.4 * got.reduce((a, b) => a + b, 0) / got.length);
-      const parts = await Promise.allSettled(files.map(async (url, i) => {
+      // phones: two files at a time, so memory and a weak connection are not overloaded
+      const parts = await settleFew(files, TOUCH.matches || COMPACT.matches ? 2 : 4, async (url, i) => {
         const part = await stage.loadGLB(url, (p) => { got[i] = p; partsProgress(); });
         await applyAO(part, m.ao?.[url], m.ao?.intensity);
         return part;
-      }));
+      });
       if (m.fittings) {
         try { const kit = await stage.loadGLB(FITTINGS_FILE); upgradeMaterials(kit, { rules: m.finishes, high: stage.highQuality }); root.userData.fittingKit = kit; }
         catch (err) { console.warn('[configurator] fittings not loaded', err); }
@@ -215,6 +219,7 @@ async function boot() {
         if (p.status === 'fulfilled') root.add(...p.value.children);
         else console.warn('[configurator] part not loaded', files[i], p.reason);
       });
+      if (parts.some((p) => p.status === 'rejected')) incomplete();
       progress(0.85);
     }
     if (root && m.materialAliases) aliasMaterials(root, m.materialAliases);
@@ -553,6 +558,19 @@ async function boot() {
 
   progress(1);
   setTimeout(() => $('.loader').classList.add('done'), 250);
+}
+
+/* Promise.allSettled with at most `few` running at once */
+async function settleFew(list, few, run) {
+  const out = list.map(() => null); let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const i = next++;
+      try { out[i] = { status: 'fulfilled', value: await run(list[i], i) }; } catch (reason) { out[i] = { status: 'rejected', reason }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(few, list.length) }, worker));
+  return out;
 }
 
 /* Baked ambient occlusion (scripts/interior/bake_ao.py): one atlas per model file, laid

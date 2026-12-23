@@ -358,12 +358,39 @@ export function createStage(container) {
   // Draco decoder shipped with the app (assets/draco, from three@0.160.0) so hosts that block
   // third-party downloads (e.g. artifact pages) still decode the model
   const draco = new DRACOLoader().setDecoderPath(new URL('../../assets/draco/', import.meta.url).href);
-  const gltfLoader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+  const gltfLoader = new GLTFLoader().setDRACOLoader(draco);
+  // Compressed models (scripts/meshopt.mjs): WebAssembly where the host allows it, else the plain JavaScript decoder
+  const decoderReady = (async () => {
+    let d = MeshoptDecoder;
+    try { await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])); await d.ready; }
+    catch { ({ MeshoptDecoder: d } = await import('../vendor/meshopt_decoder_reference.js')); console.info('[stage] WebAssembly blocked: JavaScript decoder'); }
+    gltfLoader.setMeshoptDecoder(d);
+  })();
 
   // fetch + JSON with download progress (0..1). The size comes from Content-Length when the
   // response is not compressed; otherwise it is estimated and the fraction creeps towards 1.
+  /* A download on a phone can break off: try again a few times before giving up. No data for
+     20 s counts as broken too. The retries skip the browser cache, which may hold half a file. */
   async function fetchJson(url, onProgress) {
-    const res = await fetch(url);
+    for (let n = 0; ; n++) {
+      const stop = new AbortController();
+      try { return await fetchJsonOnce(url, onProgress, stop, n > 0); }
+      catch (err) {
+        stop.abort();
+        if (n >= 3) throw err;
+        console.warn(`[stage] download broke off, trying again (${n + 1})`, url, err);
+        await new Promise((r) => setTimeout(r, 700 * 2 ** n));
+      }
+    }
+  }
+  async function fetchJsonOnce(url, onProgress, stop, again) {
+    let timer; const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 20000); };
+    alive();
+    try { return await readJson(url, onProgress, { signal: stop.signal, ...(again && { cache: 'reload' }) }, alive); }
+    finally { clearTimeout(timer); }
+  }
+  async function readJson(url, onProgress, init, alive) {
+    const res = await fetch(url, init);
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     const enc = res.headers.get('content-encoding');
     const total = !enc || enc === 'identity' ? +res.headers.get('content-length') || 0 : 0;
@@ -373,16 +400,17 @@ export function createStage(container) {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value); got += value.length;
+      alive(); chunks.push(value); got += value.length;
       onProgress(total ? Math.min(1, got / total) : 1 - Math.exp(-got / 8e6));
     }
     onProgress(1);
     const buf = new Uint8Array(got); let o = 0;
     for (const c of chunks) { buf.set(c, o); o += c.length; }
+    chunks.length = 0;
     return JSON.parse(new TextDecoder().decode(buf));
   }
   async function loadGLB(url, onProgress) {
-    let gltf;
+    let gltf; await decoderReady;
     if (/\.json$/i.test(url)) {
       // Packed glTF (scripts/pack-web.mjs): unpack the embedded geometry ourselves and parse
       // it as an in-memory GLB, so the browser never fetches data:/blob: URLs. Textures are
