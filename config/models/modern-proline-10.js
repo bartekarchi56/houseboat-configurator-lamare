@@ -137,7 +137,7 @@ const model = {
     { match: '^Metal - Żeliwo', object: 'Ściany', to: 'MAT_Door_Handle' },
   ],   // embedded glTF (scripts/pack-web.mjs); the .glb works locally too
   scene: 'studio',
-  transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
+  transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   // Walk between the exterior and interior steps through the bow doors (viewer coordinates):
   // outside = on the bow deck in front of the doors, inside = just past them, land = first interior view
   entry: { outside: [5.6, 2.5, 0.0], inside: [2.8, 2.49, 0.05], land: { inside: true, pos: [2.75, 2.55, 0.3], target: [-1.5, 1.9, -1.4] } },

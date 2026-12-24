@@ -449,7 +449,8 @@ export function createStage(container) {
       const c = box.getCenter(new THREE.Vector3());
       object3d.position.x -= c.x; object3d.position.z -= c.z;
     }
-    // ground: stand the boat on y = 0 (studio scene, no waterline). Optional CFG_ parts
+    // ground: stand the boat on the studio floor, at y = 0 or at the height given as a number (the floor
+    // follows, so cameras and plates measured on the boat stay right). Optional CFG_ parts
     // (motor, ladders) are ignored so hiding them never leaves the boat hovering.
     if (t.ground && !box.isEmpty()) {
       object3d.updateMatrixWorld(true);
@@ -459,7 +460,8 @@ export function createStage(container) {
         for (let p = o; p && p !== object3d; p = p.parent) if (/^cfg_/i.test(p.name)) return;
         base.expandByObject(o);
       });
-      object3d.position.y -= (base.isEmpty() ? box : base).min.y;
+      const at = typeof t.ground === 'number' ? t.ground : 0; object3d.userData.groundY = at;
+      object3d.position.y += at - (base.isEmpty() ? box : base).min.y;
     }
     if (t.offset) object3d.position.add(new THREE.Vector3(...t.offset));
     object3d.updateMatrixWorld(true);
@@ -481,7 +483,8 @@ export function createStage(container) {
     // Contact shadow footprint: a little larger than the hull
     const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     blob.scale.set(s.x * 1.25, s.z * 1.6, 1);
-    blob.position.set(c.x, 0.004, c.z);
+    const ground = object3d.userData.groundY ?? 0;
+    floor.position.y = ground; blob.position.set(c.x, ground + 0.004, c.z);
     // Sliding doors (extras.slide on the node: offset of the open position, parent space)
     doors = []; doorT = doorWant = 0; object3d.traverse((o) => {
       const v = o.userData?.slide;

@@ -95,7 +95,7 @@ const model = {
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
   ],
   scene: 'studio',
-  transform: { units: 'm', rotateY: 180, ground: true, autoCenter: true },
+  transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   entry: { outside: [8.1, 2.93, 0.0], inside: [4.7, 2.9, 0.45], land: { inside: true, pos: [4.6, 2.88, 0.55], target: [0.6, 2.38, 0.0] } },
   cameras: {
     exterior: { label: 'Exterior', pos: [17, 7.33, 18], target: [0, 2.13, 0] },

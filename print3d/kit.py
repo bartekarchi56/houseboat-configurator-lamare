@@ -43,6 +43,7 @@ fl=[m for m in solids(next(i for i,x in enumerate(items) if 'EXT_Floats' in x['p
 DY=3.507; F1=U_(fl); by=F1.bounding_box(); yc=(by[1]+by[4])/2
 F2=[m for m in solids(next(i for i,x in enumerate(items) if 'EXT_Floats' in x['path'])) if m.bounding_box()[1]>0]; b2=U_(F2).bounding_box(); DYM=b2[1]-by[1]
 hi,lo=F1.split_by_plane((0,0,1),ZS*U); hi=hi.trim_by_plane((0,0,-1),-.77*U)
+tail=__import__('check').poly(lo.slice(.43*U)).intersection(sbox(-9*U,-9*U,-6.84*U,9*U)); lo+=ext(tail.buffer(.05),.42*U,ZS*U)^bmm(-9*U,9*U,-9*U,9*U,0,ZS*U)      # the stern recess ends at the joint, else it needs supports
 for x in (-4.5,0,4.8):
     lo-=cyl(DH/2,6.5,(x*U,yc,ZS*U-6.5)); hi-=cyl(DH/2,40,(x*U,yc,ZS*U-1)); basecuts+=[cyl(DH/2,6.5,(x*U,yc+k,.77*U-.1)) for k in (0,DYM)]
 lo=lo.simplify(.01); hi=hi.simplify(.01)

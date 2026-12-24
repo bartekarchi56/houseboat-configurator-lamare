@@ -109,9 +109,9 @@ for x in (2.06,2.335,2.605): L+=[bmm(x*U-1.1,x*U+1.1,.98*U-1.1,.98*U+1.1,2.80*U,
 L.append(bmm(1.97*U,2.70*U,.98*U-1.1,.98*U+1.1,ZC*U-1.4,ZC*U+.8)); la=U_(L).trim_by_plane((0,1,0),.98*U-1.1); add('Lampy',la,'gold','-y',G3,note='Belka wchodzi w rowek pod dachem.')
 # ------------------------------------------------ pins, stand, plate
 pin=cyl(2.0,23.0,(0,0,0),'x',40).trim_by_plane((0,0,1),-1.6); add('Kolek_4x23',pin,'black','-z',G1,inst=[(0,0,0)]*4,note='Po dwa na pływak. Pasuje też pręt 4 mm.')
-ZL=-13.0; allf=FLO+FLO.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
+ZL=-16.0; allf=FLO+FLO.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
 def cut_at(x): return unary_union([__import__('check').poly(allf.transform(np.array([[0,1,0,0],[0,0,1,0],[1,0,0,0]],float)).slice(x+q)) for q in (-5,-2.5,0,2.5,5)])
-sec=cut_at(xs_).union(cut_at(xr)); pf=sbox(-1.80*U,ZL,1.76*U,.17*U).difference(sec.buffer(.5)).difference(sbox(-.80*U,2,.76*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1)); pf=pf.difference(sbox(-.75*U,ZL+5,.71*U,-3.5).buffer(-1.5).buffer(1.5))
+sec=cut_at(xs_).union(cut_at(xr)); pf=sbox(-2.08*U,ZL,2.08*U,.12*U).difference(sec.buffer(.5)).difference(sbox(-.80*U,2,.76*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1)); pf=pf.difference(sbox(-.75*U,ZL+5,.71*U,-3.5).buffer(-1.5).buffer(1.5))
 add('Podstawka',place(ext(pf,-6,6),Y,Z,X,(xs_,0,0)),'black','-x',G5,inst=[(0,0,0),(xr-xs_,0,0)],note='Dwie sztuki. Unoszą łódź, żeby silniki nie dotykały blatu.')
 from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
 def text(s,h,x,y,w='bold'):

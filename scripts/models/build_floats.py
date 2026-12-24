@@ -3,7 +3,7 @@
 Source: the Archicad FBX with the float library object (Pływaki_.fbx, layer '320-W Umeblowanie',
 material GDLM18_model_material_1). One row of it is cut into its three kinds of piece:
 the domed bow nose, a middle segment (repeated every 0.745 m) and the stern end. For each model
-the pieces are lined up again over the length of each old float row, centred on it, top under
+the pieces are lined up again over the whole length of the hull, a little larger, top under
 the deck frame. Material MAT_Hull_Paint, so the Floats option (polyethylene / aluminium)
 colours them as before; the old boxes are removed from the main model by strip_old_floats.py.
 
@@ -15,18 +15,19 @@ from mathutils import Vector, Matrix
 
 FBX, MODEL, OUT = sys.argv[-3:]
 
-# Old float rows (CAD metres, from the main models): x from..to, y centre. Top of the floats
-# stays where the old boxes started, just under the deck frame.
+# Float rows (CAD metres): x from..to, y centre. They run the whole length of the hull, nose tip just
+# under the bow edge of the deck, end piece just under the stern edge; the outer side is 0.25 m in from
+# the side of the deck (the corners are cut off, so further out they would stick out there).
+SEC = 1.15                                     # section: 15 % over the library object (0.88 x 0.90 m)
 ROWS = {
-    'm9':  [(161.13, 169.13, 15.252), (161.13, 169.13, 17.328)],    # one segment longer: under the outboard
-    'm10': [(83.54, 92.52, 15.256), (83.54, 92.51, 17.553)],
-    'm11': [(82.98, 91.68, 15.590), (82.98, 92.05, 18.172)],
-    'm15': [(147.07, 159.74, 15.619), (147.07, 159.74, 19.125)],
-    # trimaran: side rows out at the edge of the steel frame (y 14.49-20.01), the middle row on the
-    # centre line, nose level with the side rows, one segment shorter (clear of the outboards)
-    'm16': [(146.44, 161.31, 14.99), (146.44, 161.31, 19.51), (146.61, 160.385, 17.25)],
+    'm9':  [(160.69, 169.44, 16.291 + s * 1.18) for s in (-1, 1)],
+    'm10': [(83.10, 93.12, 16.433 + s * 1.32) for s in (-1, 1)],
+    'm11': [(82.00, 93.12, 16.859 + s * 1.745) for s in (-1, 1)],
+    'm15': [(145.68, 160.84, 17.236 + s * 2.10) for s in (-1, 1)],
+    # trimaran: the middle row on the centre line stops in front of the outboards
+    'm16': [(145.68, 161.79, 17.236 + s * 2.10) for s in (-1, 1)] + [(145.68, 160.72, 17.25)],
 }[MODEL]
-TOP = {'m16': -0.497}.get(MODEL, -0.172)   # Modern 16: under the steel frame, the whole 0.90 m shows (as the CAD floats)
+TOP = {'m16': -0.497}.get(MODEL, -0.172)   # Modern 16: under the steel frame, the whole height shows (as the CAD floats)
 NOSE_FACES = 4000          # the nose is a 21 500-face dome: decimated, it looks the same
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -36,8 +37,8 @@ mi = next(i for i, m in enumerate(src.data.materials) if m.name.startswith('GDLM
 
 # --- cut one row (x 138.6..148.8, y 14.8..15.8) into connected pieces ---------------------------
 bm = bmesh.new(); bm.from_mesh(src.data); bm.transform(src.matrix_world)
-keep = [f for f in bm.faces if f.material_index == mi and 138.5 < f.calc_center_median().x < 148.8 and 14.8 < f.calc_center_median().y < 15.8]
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in set(keep)], context='FACES')
+keep = {f for f in bm.faces if f.material_index == mi and 138.5 < f.calc_center_median().x < 148.8 and 14.8 < f.calc_center_median().y < 15.8}
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep], context='FACES')
 for f in bm.faces: f.tag = False
 pieces = []
 for f in bm.faces:
@@ -94,8 +95,9 @@ b = HULL.node_tree.nodes['Principled BSDF']
 b.inputs['Base Color'].default_value = (0.016, 0.017, 0.019, 1); b.inputs['Roughness'].default_value = 0.72
 
 out = bmesh.new()
-def place(me, x, y):
+def place(me, x, y, kx):
     tmp = bmesh.new(); tmp.from_mesh(me)
+    bmesh.ops.transform(tmp, matrix=Matrix.Diagonal((kx, SEC, SEC, 1)), verts=tmp.verts)
     bmesh.ops.translate(tmp, vec=Vector((x, y, TOP)), verts=tmp.verts)
     tmp2 = bpy.data.meshes.new('t'); tmp.to_mesh(tmp2); tmp.free()
     out.from_mesh(tmp2); bpy.data.meshes.remove(tmp2)
@@ -104,8 +106,8 @@ def place(me, x, y):
 # light ground shows through them as white triangles. A dark elliptic sleeve inside each joint closes them.
 xs_ = [v.co.x for v in T_MID.vertices]; xm0, xm1 = min(xs_), max(xs_)
 mv = [v.co for v in T_MID.vertices if xm0 + 0.25 * (xm1 - xm0) < v.co.x < xm0 + 0.75 * (xm1 - xm0)] or [v.co for v in T_MID.vertices]
-SY = (max(c.y for c in mv) - min(c.y for c in mv)) / 2 * 0.985     # half width, just inside the skin
-SZ0, SZ1 = min(c.z for c in mv), max(c.z for c in mv)
+SY = SEC * (max(c.y for c in mv) - min(c.y for c in mv)) / 2 * 0.985     # half width, just inside the skin
+SZ0, SZ1 = SEC * min(c.z for c in mv), SEC * max(c.z for c in mv)
 SZ = (SZ1 - SZ0) / 2 * 0.985; SZC = (SZ0 + SZ1) / 2
 print(f'section: half width {SY:.3f}, height {SZ1 - SZ0:.3f}')
 def sleeve(x, y, half=0.10, seg=32):
@@ -122,14 +124,14 @@ def sleeve(x, y, half=0.10, seg=32):
 def length(k): return first_mid + (k - 1) * pitch + end_off + end_len
 for x0, x1, yc in ROWS:
     L = x1 - x0
-    k = max(1, round((L - first_mid - end_off - end_len) / pitch + 1))
-    start = (x0 + x1) / 2 - length(k) / 2
-    place(T_NOSE, start, yc)
-    for i in range(k): place(T_MID, start + first_mid + i * pitch, yc)
-    place(T_END, start + first_mid + (k - 1) * pitch + end_off, yc)
-    for i in range(k): sleeve(start + first_mid + i * pitch, yc)                     # nose / middle joints
-    sleeve(start + first_mid + (k - 1) * pitch + end_off, yc)                        # last middle / end
-    print(f'row y {yc}: old {x0:.2f}..{x1:.2f} ({L:.2f} m) → {k} segments, {start:.2f}..{start + length(k):.2f} ({length(k):.2f} m)')
+    k = min(range(1, 40), key=lambda n: abs(L / length(n) - SEC))       # segments, then stretched to the exact length
+    kx = L / length(k); X = lambda d: x0 + kx * d
+    place(T_NOSE, x0, yc, kx)
+    for i in range(k): place(T_MID, X(first_mid + i * pitch), yc, kx)
+    place(T_END, X(first_mid + (k - 1) * pitch + end_off), yc, kx)
+    for i in range(k): sleeve(X(first_mid + i * pitch), yc)                          # nose / middle joints
+    sleeve(X(first_mid + (k - 1) * pitch + end_off), yc)                             # last middle / end
+    print(f'row y {yc:.3f}: {x0:.2f}..{x1:.2f} ({L:.2f} m), {k} segments, stretched {kx:.3f}')
 
 # Box-projected UVs in metres (the aluminium option uses a plate texture)
 uv = out.loops.layers.uv.verify()

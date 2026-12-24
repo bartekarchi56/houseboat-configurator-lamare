@@ -161,7 +161,7 @@ pl_-=U_(gr)
 fs=[m for m in solids(193) if m.bounding_box()[4]<0]; Fv=U_(fs); by=Fv.bounding_box(); yc=(by[1]+by[4])/2
 f2=U_([m for m in solids(193) if m.bounding_box()[1]>0]); DYM=f2.bounding_box()[1]-by[1]
 flo=Fv.trim_by_plane((0,0,-1),-.77*U); bc=[]
-tail=__import__('check').poly(flo.slice(.49*U)).intersection(sbox(-9*U,-9*U,-3.98*U,9*U)); flo+=ext(tail.buffer(.05),.48*U,.77*U)
+tail=__import__('check').poly(flo.slice(.43*U)).intersection(sbox(-9*U,-9*U,-4.86*U,9*U)); flo+=ext(tail.buffer(.05),.42*U,.77*U)
 for x in (-3.2,3.6): flo-=cyl(DH/2,12.5,(x*U,yc,.77*U-12)); bc+=[cyl(DH/2,12.5,(x*U,yc+k,.77*U-.5)) for k in (0,DYM)]
 flo=flo.simplify(.01); FLO=flo
 # ================================================================ roof with its posts

@@ -174,12 +174,12 @@ def pinm(L,r=2.0):
     c_=cyl(r,L,(0,0,0),'x',40).trim_by_plane((0,0,1),-r*.8); return c_
 add('Pin_4x28',pinm(28.5).translate((-4.5*U-14,yc,.5*U)),'black','-z','Hull',inst=[(0,0,0)]*6,note='4 mm. A 4 mm steel or wood rod does the same job.'); add('Pin_4x13',pinm(13.5),'black','-z','Hull',inst=[(0,0,0)]*16,note='Ten for wall tops to roof, two for the engine brackets, two for the engine covers, two spare. Glue on one side only.')
 # ------------------------------------------------ display stand and name plate
-ST=[]; ZL=-14.0
+ST=[]; ZL=-17.0
 allf=F1+F1.translate((0,DYM,0))
 sec=unary_union([Polygon() ]+[__import__('check').poly(allf.transform(np.array([[0,1,0,0],[0,0,1,0],[1,0,0,0]],float)).slice(4.0*U+d)) for d in (-5,-2.5,0,2.5,5)])
-y0_,y1_=-2.42*U,2.14*U
-pf=sbox(y0_,ZL,y1_,.17*U).difference(sec.buffer(.5)); ym=(y0_+y1_)/2; pf=pf.difference(sbox(-1.35*U,2,1.10*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1))
-for q in polys(sbox(-1.30*U,ZL+5,1.05*U,-3.5).buffer(0)): pf=pf.difference(q.buffer(-1.5).buffer(1.5))
+y0_,y1_=-2.43*U,2.43*U
+pf=sbox(y0_,ZL,y1_,.12*U).difference(sec.buffer(.5)); ym=(y0_+y1_)/2; pf=pf.difference(sbox(-1.25*U,2,1.25*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1))
+for q in polys(sbox(-1.20*U,ZL+5,1.20*U,-3.5).buffer(0)): pf=pf.difference(q.buffer(-1.5).buffer(1.5))
 stand=place(ext(pf,-6,6),Y,Z,X,(4.0*U,0,0)); add('Stand',stand,'black','-x','Display stand',inst=[(0,0,0),(-7.6*U,0,0)],note='Two cradles. They keep the engine fins off the table.')
 from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
 def text(s,h,x,y,w='bold'):

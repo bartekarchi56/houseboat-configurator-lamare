@@ -12,8 +12,8 @@ s=s[:a]+"""const OFF = { Platforma: [0, 0, 0], Plywak: [0, 0, -60], Wnetrze: [0,
 function off(p, d, b) { const n = p.n, V = (x, y, z) => new THREE.Vector3(x, y, z), c = b.getCenter(V(0, 0, 0)).add(V(...d)), sx = Math.sign(c.x), sy = Math.sign(c.y); if (n.startsWith('Kolek')) return null; if (OFF[n]) return V(...OFF[n]); if (n.startsWith('Belka')) return V(0, sy * 70, 25); if (n.startsWith('Reling_taras')) return V(0, 0, 600); if (n.startsWith('Reling')) return V(sx * 90, sy * 30, n.includes('rufa') ? 330 : 60); if (n.startsWith('Silnik')) return V(-110, n.includes('lewa') ? 12 : -12, -30); if (n.startsWith('Sruba')) return V(-150, 0, -30); return V(0, 0, 145); }
 const ROOF = /^(Dach|Pokrycie|Panele|Reling_(taras|dziob|rufa)|Lampy)/;
 """+s[b:]
-R("-20 - 150 * amt : -14.2","-20 - 120 * amt : -13.2")
-R("B(-640, -260, -170, 640, 260, 700)","B(-480, -200, -140, 480, 200, 760)"); R("B(-490, -180, -14, 490, 180, mode === 'open' ? 215 : 286)","B(-362, -160, -13, 425, 160, mode === 'open' ? 215 : 285)")
+R("-20 - 150 * amt : -14.2","-23 - 120 * amt : -16.2")
+R("B(-640, -260, -170, 640, 260, 700)","B(-480, -200, -140, 480, 200, 760)"); R("B(-490, -180, -14, 490, 180, mode === 'open' ? 215 : 286)","B(-362, -160, -16, 425, 160, mode === 'open' ? 215 : 285)")
 R("Tap a part to see its file. 980 mm long, engines included","Kliknij część, żeby zobaczyć jej plik. Długość 724 mm z silnikami"); R("The roof lifts off to show the rooms","Dach zdejmuje się razem ze słupami i widać wnętrze"); R("How the parts go together","Tak składa się model")
 R("'How far apart'","'Jak bardzo rozsunąć'"); R("'Print plate'","'Płyta druku'"); R("'Previous plate'","'Poprzednia płyta'"); R("'Next plate'","'Następna płyta'")
 R("`Plate ${p.n}: ${D.fil[p.c][0].toLowerCase()}, ${p.i.length} ${p.i.length > 1 ? 'pieces' : 'piece'}`","`Płyta ${p.n}: ${D.fil[p.c][2]}, ${p.i.length} szt.`")
