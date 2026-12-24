@@ -20,4 +20,4 @@ Z=(0,0,1); base='^(Platforma|Belka|Wnetrze)'
 go('^Wnetrze$','^(Platforma|Belka)',Z,30,6); go('^(Szyba_burta|Front|Szyba_front)',base,Z,170); go('^Sciany$',base+'|^(Szyba_burta|Front|Szyba_front|Szafki|Blat|Sofa|Lozko|Stol)',Z,170)
 go('^(Dach|Lampy|Reling_dziob|Reling_rufa)',base+'|^(Sciany|Schody|Reling_schodow|Reling_podestu|Klima|Konsola|Szafki|Blat|Stol|Szyba|Front|Drzwi)',Z,170)
 go('^Schody_gora',base+'|^Sciany',Z,60); go('^(Szafki|Blat)','^Wnetrze',(0,-1,0),6); go('^Blat','^(Wnetrze|Szafki)',(0,-1,0),6)
-go('^Reling_dziob_bok_lewy','^Dach',(-.9798,.1996,0),88); go('^Reling_dziob_bok_prawy','^Dach',(-.9798,-.1996,0),88); go('^Reling_rufa_lewy','^Dach',(.35,-1,0),8); go('^(Reling_taras)','^(Dach|Pokrycie)',Z,8); go('^Drzwi','^(Sciany|Wnetrze|Platforma)',(-1,0,0),9); go('^Lampy','^Dach',(0,0,-1),6)
+go('^Reling_dziob_bok_lewy','^Dach',(-.9798,.1996,0),88); go('^Reling_dziob_bok_prawy','^Dach',(-.9798,-.1996,0),88); go('^Reling_rufa_lewy','^Dach',(.35,-1,0),8); go('^(Reling_taras)','^(Dach|Pokrycie)',Z,8); go('^Drzwi','^(Sciany|Wnetrze|Platforma)',(-1,0,0),9)

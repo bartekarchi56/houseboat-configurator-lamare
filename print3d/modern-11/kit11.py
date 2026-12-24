@@ -204,6 +204,5 @@ TER=[terrace('Reling_taras_prawa_burta','x',-yo*U,(-4.07,-3.38,-2.68,-1.98,-1.28
      terrace('Reling_taras_rufa','y',xs0,(-1.375,-.48,.42,1.31,2.12),-1.395*U,ee,'+x'),
      terrace('Reling_taras_dziob','y',xs1,(-2.12,-1.30,-.6,.09,.79,1.49,2.12),-ee,ee,'-x')]
 RC=U_(rc)
-LB=[bmm(1.97*U-.3,2.70*U+.3,.98*U-1.5,.98*U+1.5,0,ZC*U+1.0)]
-ro=ro-RC-U_(LB); ro=max(ro.decompose(),key=lambda m:m.volume())
+ro=ro-RC; ro=max(ro.decompose(),key=lambda m:m.volume())
 cov=sbox(-4.0*U,-YO,XB,YO).difference(opn.buffer(.6,join_style=2)); cov=ext(max(polys(cov),key=lambda p:p.area),RTOP,RTOP+CV)-RC-bmm(-.63*U-.3,-.63*U+.3,-999,999,RTOP+CV-.4,RTOP+9)

@@ -115,10 +115,7 @@ add('Towel_radiator',place(ext(clean(unary_union(tw)),0,2.0),Y,Z,-X,(-2.58*U-BT-
 # ---- heating, air conditioning, lamps
 r_=bmm(.57*U,.83*U,1.22*U,2.02*U,0,.085*U)-U_([bmm(x*U-.35,x*U+.35,1.25*U,1.99*U,.085*U-1.2,99) for x in np.linspace(.60,.80,6)]); add('Radiator',place(r_,*mN),'white','+y',G)
 ac=place(ext(clean(Polygon([(0,2.97*U),(.17*U,2.97*U),(.20*U,3.02*U),(.20*U,3.20*U),(.16*U,3.24*U),(0,3.24*U)])),.33*U,1.085*U),Z*0+np.array((0,0,1.)),Y,X,(0,0,0)); ac-=bmm(.36*U,1.055*U,3.035*U-.4,3.035*U+.4,.2*U-.8,99); add('Air_conditioner_indoor',place(ac,*mN),'white','+y',G)
-lz=ZR*U; g=[sbox(3.46*U,lz-1.8,4.18*U,lz+.8)]; cone=[]
-for x in (3.56,3.82,4.08): g.append(sbox(x*U-.8,2.80*U-3,x*U+.8,lz))
-add('Lamp_bar',place(ext(clean(unary_union(g)),-1,1),X,Z,Y,(0,0,0)),'black','-y',G,note='Glue into the groove under the roof.'); roofcuts.append(bmm(3.46*U-.3,4.18*U+.3,-1.3,1.3,lz-1,lz+1.1))
-c1=Manifold.cylinder(.25*U,4.1,2.4,quality=40)-Manifold.cylinder(6,2.9,2.3,quality=32).translate((0,0,-1))-bmm(-.98,.98,-1.18,1.18,.25*U-4.2,99); add('Lamp_shade',c1.translate((3.56*U,0,2.57*U-.4)),'gold','-z',G,inst=[(0,0,0),(.26*U,0,0),(.52*U,0,0)])
+# no pendant lamps (client's request)
 # ------------------------------------------------ outside equipment
 GE='Outside equipment'
 w,h,d=.52*U,.45*U,.36*U; a_=bmm(-.64*U/2,.64*U/2,0,h,0,d); fan=cyl(10.8,3,(-5,h/2+.3,d-.8))-cyl(1.8,9,(-5,h/2+.3,d-2)); bars=U_([bmm(-17,8,h/2+.3+y-.6,h/2+.3+y+.6,d-1.5,d+1) for y in (-8.1,-5.4,-2.7,0,2.7,5.4,8.1)]); a_=a_-(fan-bars)-bmm(8.6,9.2,1.5,h-1.5,d-.6,d+1)-U_([bmm(11,18,z-.4,z+.4,d-.6,d+1) for z in (8,10,12,14,16)])

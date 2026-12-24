@@ -104,9 +104,7 @@ add('Stol',tb,'lightgrey','+z',G3,note='Drukowany blatem do stołu.')
 ct=ext(LineString([(1.94*U,-.56*U),(2.12*U,-.56*U)]).buffer(.24*U,32),1.435*U,1.47*U)
 for x,y in ((2.03,-.71),(1.865,-.48),(2.205,-.48)): ct+=Manifold.cylinder(1.44*U-F0,1.3,1.8,quality=32).translate((x*U,y*U,F0+.05))
 add('Stolik_kawowy',ct,'wood','+z',G3,note='Drukowany blatem do stołu.')
-pf=[sbox(1.97*U,ZC*U-1.4,2.70*U,ZC*U+.8)]; L=[]
-for x in (2.06,2.335,2.605): L+=[bmm(x*U-1.1,x*U+1.1,.98*U-1.1,.98*U+1.1,2.80*U,ZC*U),(Manifold.cylinder(.25*U,4.2,2.2,quality=48)-Manifold.cylinder(5,3.0,2.4,quality=32).translate((0,0,-1))).translate((x*U,.98*U,2.57*U))]
-L.append(bmm(1.97*U,2.70*U,.98*U-1.1,.98*U+1.1,ZC*U-1.4,ZC*U+.8)); la=U_(L).trim_by_plane((0,1,0),.98*U-1.1); add('Lampy',la,'gold','-y',G3,note='Belka wchodzi w rowek pod dachem.')
+# no pendant lamps over the table (client's request)
 # ------------------------------------------------ pins, stand, plate
 pin=cyl(2.0,23.0,(0,0,0),'x',40).trim_by_plane((0,0,1),-1.6); add('Kolek_4x23',pin,'black','-z',G1,inst=[(0,0,0)]*4,note='Po dwa na pływak. Pasuje też pręt 4 mm.')
 ZL=-16.0; allf=FLO+FLO.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
