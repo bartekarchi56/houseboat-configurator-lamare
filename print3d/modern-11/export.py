@@ -27,7 +27,7 @@ def pack(L,bw,bh,gap,name,noz,col):
     for s in sheets:
         W=max(x+a for x,y,a,b in s['r']); H=max(y+b for x,y,a,b in s['r']); pl.append(dict(col=col,noz=noz,kind=name,size=(W,H),items=s['i']))
 for k,(nm,hx,cs) in FIL.items():
-    for kind,noz,bw,gap,sel in (('large','0.6 mm',720,12,True),('fine','0.4 mm',386,5,False)):
+    for kind,noz,bw,gap,sel in (('large','0.6 mm',720,12,True),('fine','0.6 mm',386,5,False)):
       for sw in sorted({KEY(p) for p in P}):
         L=[(i,float(p['V'][:,0].max()),float(p['V'][:,1].max())) for i,p in enumerate(P) if f_of[p['color']]==k and big(p)==sel and KEY(p)==sw for _ in p['inst']]
         B=380 if sel and L and max(max(w,h) for _,w,h in L)<380 else bw

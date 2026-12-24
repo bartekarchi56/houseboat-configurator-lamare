@@ -196,7 +196,7 @@ ro=ro+(U_(posts)-U_(hol))-U_(gl)
 RZ=(3.80,4.05,4.30); CV=1.0; pegd=5.0; rc=[]
 def terrace(name,axis,at,ps,e0,e1,bed):
     w=RD; bz=RTOP+CV; mk=lambda a0,a1,z0,z1,g=0:(bmm(a0,a1,at-w/2-g,at+w/2+g,z0,z1) if axis=='x' else bmm(at-w/2-g,at+w/2+g,a0,a1,z0,z1)); L=[mk(e0,e1,z*U-.9,z*U+.9) for z in RZ]+[mk(e0,e1,4.515*U-1.3,4.515*U+1.3)]
-    for p in ps: p*=U; L+=[mk(p-w/2,p+w/2,RTOP-pegd,4.515*U),mk(max(p-2.7,e0),min(p+2.7,e1),bz,bz+.9)]; rc.append(mk(p-1.7,p+1.7,RTOP-pegd-.4,RTOP+9,.3))
+    for p in ps: p*=U; L+=[mk(p-w/2,p+w/2,RTOP-pegd,4.515*U),mk(max(p-2.7,e0),min(p+2.7,e1),bz,bz+1.2)]; rc.append(mk(p-1.7,p+1.7,RTOP-pegd-.4,RTOP+9,.3))
     return name,U_(L),bed
 yo=2.195; xs0=-4.07*U; xs1=-.72*U; ee=yo*U-RD/2-.2
 TER=[terrace('Reling_taras_prawa_burta','x',-yo*U,(-4.07,-3.38,-2.68,-1.98,-1.28,-.72),xs0-RD/2,xs1+RD/2,'+y'),

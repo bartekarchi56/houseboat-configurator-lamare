@@ -22,7 +22,7 @@ q=U_(side_r(0)+[bar2(A-d*RD/2,A+d*RD/2,RD,1.11*U-3,2.015*U+RT/2),bar2(A-d*2.6,A+
 nn=np.array((-d[1],d[0],0)); add('Reling_dziob_bok_lewy',q,'silver',nn,G4,note='Wsuń przez dwa otwory w pochyłym słupie.'); add('Reling_dziob_bok_prawy',mir(q),'silver',nn*np.array((1,-1,1)),G4,note='Wsuń przez dwa otwory w pochyłym słupie.')
 bh=[bar2(A-d*1.6,A+d*1.6,RD+.6,1.11*U-3.4,99)]; ph=[]
 fr=[bmm(XR-RD/2,XR+RD/2,.48*U,2.09*U,z*U-h/2,z*U+h/2) for z,h in ((1.55,RM),(2.015,RT))]
-for y in (.50,1.32): y*=U; fr+=[bmm(XR-RD/2,XR+RD/2,y-RD/2,y+RD/2,F0-2.8,2.015*U),bmm(XR-RD/2,XR+RD/2,max(y-2.6,.48*U),y+2.6,F0,F0+.9)]; ph.append(bmm(XR-RD/2-.3,XR+RD/2+.3,y-1.6,y+1.6,F0-3.2,99))
+for y in (.50,1.32): y*=U; fr+=[bmm(XR-RD/2,XR+RD/2,y-RD/2,y+RD/2,F0-2.8,2.015*U),bmm(XR-RD/2,XR+RD/2,max(y-2.6,.48*U),y+2.6,F0,F0+1.2)]; ph.append(bmm(XR-RD/2-.3,XR+RD/2+.3,y-1.6,y+1.6,F0-3.2,99))
 fr=U_(fr); add('Reling_dziob_przod',fr,'silver','-x',G4,inst=[(0,0,0)],note='Koniec przyklej do relingu bocznego.'); add('Reling_dziob_przod_prawy',mir(fr),'silver','-x',G4,note='Koniec przyklej do relingu bocznego.')
 sb_=ext(SG,zs[0]-1,zs[0]+1); 
 for n,m in (('lewy',sb_),('prawy',mir(sb_))): add(f'Reling_rufa_{n}',m,'silver','-z',G4,inst=[(0,0,0),(0,0,zs[1]-zs[0])],note='Końce wchodzą w wycięcia słupów od środka.')
@@ -90,7 +90,7 @@ add('Konsola',body,'silver','-z',G5,note='Pulpit sterniczy z ekranem.')
 wh=cyl(12.4,2.2,(0,0,0),seg=64)-cyl(10.2,9,(0,0,-1),seg=64)+cyl(2.6,2.2,(0,0,0))+U_([bmm(0,11.4,-.9,.9,0,2.0).rotate((0,0,q)) for q in (90,210,330)])+cyl(1.5,8.2,(0,0,0)); add('Konsola_kolo_steru',wh.transform(mat((Y,Z,X),(hx-3.3,hy,1.79*U))),'black','-x',G5)
 # ------------------------------------------------ loose furniture
 wt=bmm(-.13*U+.2,1.51*U,1.38*U,YI-.25,1.95*U,2.01*U)-bmm(SK[0]-.2,SK[1]+.2,SK[2]-.2,SK[3]+.2,0,999); zt=2.01*U
-wt-=U_([cyl(r,2,(x*U,y*U,zt-.5))-cyl(r-.6,4,(x*U,y*U,zt-1)) for r,x,y in ((5.2,.165,1.86),(4.6,.165,1.63))]+[bmm(.02*U,.31*U,1.50*U,1.985*U,zt-.4,zt+1)-bmm(.02*U+.6,.31*U-.6,1.50*U+.6,1.985*U-.6,0,999)])
+wt-=U_([cyl(r,2,(x*U,y*U,zt-.5))-cyl(r-.6,4,(x*U,y*U,zt-1)) for r,x,y in ((5.2,.165,1.86),(4.6,.165,1.63))]+[bmm(.02*U,.31*U,1.50*U,1.97*U,zt-.4,zt+1)-bmm(.02*U+.6,.31*U-.6,1.50*U+.6,1.97*U-.6,0,999)])
 ty=1.953*U; tx=.765*U; tp=hull([(tx+a,ty+b_,z) for a in (-1.1,1.1) for b_ in (-1.1,1.1) for z in (zt-.2,zt+13)])+hull([(tx+a,ty+b_,zt+z) for a in (-1.1,1.1) for b_,z in ((1.1,8),(1.1,13),(-11,20),(-11,21.6),(-8,21.6))])
 add('Blat_kuchenny',wt+tp,'black','-z',G3,note='Z płytą grzewczą, otworem zlewu i kranem.')
 wu=bmm(-.13*U+.25,1.51*U,0,.38*U,2.57*U,3.17*U)-U_([bmm(x*U-.3,x*U+.3,.38*U-.6,99,0,999) for x in (.47,1.06)]); add('Szafki_wiszace',place(wu,X,-Y,-Z,(0,YI-.1,0)).transform(np.eye(3,4)) if 0 else wu.mirror((0,1,0)).translate((0,YI-.1,0)),'white','+y',G3,note='Przyklej do ściany nad blatem.')

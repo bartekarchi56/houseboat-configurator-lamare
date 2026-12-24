@@ -25,12 +25,12 @@ bowr=[]; holes={}
 for s,sd in ((1,'port'),(-1,'starboard')):
     A=np.array((6.36*U,s*2.70*U)); e=np.array((7.70*U,s*2.44*U)); d=(e-A)/np.linalg.norm(e-A); B2=e-d*(RD/2+.2)
     rails=lambda g:[bar2(A-d*0,B2+d*0,RD+2*g,z*U-h/2-g,z*U+h/2+g) for z,h in ((1.53,RM),(2.0,RT))]
-    m=U_(rails(0)+[bar2(A-d*RD/2,A+d*RD/2,RD,1.11*U-4,2.0*U+RT/2),bar2(A-d*2.6,A+d*2.6,RD,1.11*U,1.11*U+.9)]); holes[('bow',s)]=rails(.2)
+    m=U_(rails(0)+[bar2(A-d*RD/2,A+d*RD/2,RD,1.11*U-4,2.0*U+RT/2),bar2(A-d*2.6,A+d*2.6,RD,1.11*U,1.11*U+1.2)]); holes[('bow',s)]=rails(.2)
     nn=np.array((-d[1],d[0],0)); add(f'Rail_bow_side_{sd}',m,'silver',nn*s,'Railings',note='Push the free ends through the two holes of the slanted corner post before the post goes in.')
     deckcuts.append(bar2(A-d*1.6,A+d*1.6,RD+.5,1.11*U-4.4,ZF*U+9))
     x=7.70*U; fr=[bmm(x-RD/2,x+RD/2,min(s*.86,s*2.46)*U,max(s*.86,s*2.46)*U,z*U-h/2,z*U+h/2) for z,h in ((1.53,RM),(2.0,RT))]
     for y in (.88,1.66): 
-        y*=s*U; fr+=[bmm(x-RD/2,x+RD/2,y-RD/2,y+RD/2,ZF*U-2.8,2.0*U),bmm(x-RD/2,x+RD/2,y-2.6,y+2.6,ZF*U,ZF*U+.9)]; deckcuts.append(bmm(x-RD/2-.25,x+RD/2+.25,y-1.6,y+1.6,ZF*U-3.2,ZF*U+1))
+        y*=s*U; fr+=[bmm(x-RD/2,x+RD/2,y-RD/2,y+RD/2,ZF*U-2.8,2.0*U),bmm(x-RD/2,x+RD/2,y-2.6,y+2.6,ZF*U,ZF*U+1.2)]; deckcuts.append(bmm(x-RD/2-.25,x+RD/2+.25,y-1.6,y+1.6,ZF*U-3.2,ZF*U+1))
     add(f'Rail_bow_front_{sd}',U_(fr),'silver','-x','Railings',note='Glue the free ends to the side rail.')
 sternh=[]
 for s,sd in ((1,'port'),(-1,'starboard')):
@@ -96,7 +96,7 @@ mem-=ext(rect(-.10,5.27,-2.65,2.65).buffer(-2.6,join_style=2).difference(rect(-.
 RZ=(3.82,4.07,4.33); zb=RTOP; pegd=5.0; railcuts=[]
 def terrace(name,axis,at,ps,e0,e1,bed,base_z=RTOP):
     w=RD; mk=lambda a0,a1,z0,z1,g=0:(bmm(a0,a1,at-w/2-g,at+w/2+g,z0,z1) if axis=='x' else bmm(at-w/2-g,at+w/2+g,a0,a1,z0,z1)); L=[mk(e0,e1,z*U-.9,z*U+.9) for z in RZ]+[mk(e0,e1,4.54*U-1.3,4.54*U+1.3)]
-    for p in ps: p*=U; L+=[mk(p-w/2,p+w/2,base_z-pegd,4.54*U),mk(p-2.7,p+2.7,RTOP if (axis=='y' and at<-5*U and p<-2.4*U) else base_z,(RTOP if (axis=='y' and at<-5*U and p<-2.4*U) else base_z)+.9)]; railcuts.append(mk(p-1.7,p+1.7,base_z-pegd-.5,RTOP+1,.3))
+    for p in ps: p*=U; L+=[mk(p-w/2,p+w/2,base_z-pegd,4.54*U),mk(p-2.7,p+2.7,RTOP if (axis=='y' and at<-5*U and p<-2.4*U) else base_z,(RTOP if (axis=='y' and at<-5*U and p<-2.4*U) else base_z)+1.2)]; railcuts.append(mk(p-1.7,p+1.7,base_z-pegd-.5,RTOP+1,.3))
     add(name,U_(L),'silver',bed,'Railings',note='Printed flat. Pegs go 5 mm into the roof.')
 yo=2.725; xs0=-5.68*U; xs1=-.27*U
 terrace('Rail_terrace_starboard','x',-yo*U,(-5.52,-4.66,-3.96,-3.26,-2.56,-1.86,-1.16,-.46),xs0-RD/2,xs1+RD/2,'+y')
