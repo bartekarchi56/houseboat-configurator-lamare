@@ -616,7 +616,7 @@ export function createStage(container) {
   /* ---------- Snapshot (PNG) ---------- */
   /* Where the visible boat falls in the capture frame, in pixels: [x0, y0, x1, y1] */
   const _v = new THREE.Vector3(), _b = new THREE.Box3();
-  function visibleBounds(width, height) {
+  function visibleBounds(width, height, from = -Infinity) {      // from: leave out what is lower than this height
     camera.updateMatrixWorld(); boatRoot.updateMatrixWorld(true);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
@@ -624,6 +624,8 @@ export function createStage(container) {
       if (!m.isMesh || !m.geometry || !shown(m) || m.userData.rasterOnly) return;
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       _b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+      if (_b.max.y < from) return;
+      _b.min.y = Math.max(_b.min.y, from);
       for (let i = 0; i < 8; i++) {
         _v.set(i & 1 ? _b.max.x : _b.min.x, i & 2 ? _b.max.y : _b.min.y, i & 4 ? _b.max.z : _b.min.z).project(camera);
         if (_v.z > 1) continue;                  // behind the camera
@@ -642,12 +644,15 @@ export function createStage(container) {
   function snapshot(width = 2400, { fit = 0, plate = null } = {}) {
     const prev = { pr: renderer.getPixelRatio() };
     const height = frameForCapture(width);   // landscape photo framing
-    const r = fit && !interior ? visibleBounds(width, height) : null;
+    const onPlate = plate && !plate.pano;    // on the water the floats are mostly under it: frame what shows
+    const r = fit && !interior ? visibleBounds(width, height, onPlate ? (plate.waterY ?? 0.4) - 0.4 : undefined) : null;
     let win = [0, 0, width, height];
     if (r) {
       const cw = r[2] - r[0], ch = r[3] - r[1], aspect = width / height;
-      const w = Math.max(cw / fit, (ch / fit) * aspect), h = w / aspect;
-      win = [(r[0] + r[2]) / 2 - w / 2, (r[1] + r[3]) / 2 - h / 2, w, h];
+      const room = onPlate ? plate.margin : Infinity;                                       // never past the edge of the plate
+      const w = Math.min(Math.max(cw / fit, (ch / fit) * aspect), room * width), h = w / aspect;
+      const keepIn = (at, len, full) => (onPlate ? Math.min(Math.max(at, -(room - 1) / 2 * full), (room + 1) / 2 * full - len) : at);
+      win = [keepIn((r[0] + r[2]) / 2 - w / 2, w, width), keepIn((r[1] + r[3]) / 2 - h / 2, h, height), w, h];
       camera.setViewOffset(width, height, ...win);
       camera.updateProjectionMatrix();
     }
