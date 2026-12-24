@@ -4,9 +4,9 @@ import pickle,os,zipfile,json,struct,shutil,math; import numpy as np
 P=pickle.load(open('parts.pkl','rb')); OUT='kit_out/La-Mare-Modern-11-1-16'; shutil.rmtree('kit_out',ignore_errors=True)
 FIL={'antracyt':('Antracyt','383e42',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
 f_of={c:k for k,v in FIL.items() for c in v[2]}
-BIG=('Platforma','Plywak','Belka','Wnetrze','Sciany','Dach','Pokrycie','Podstawka')
+BIG=('Platforma','Plywak','Belka','Dom','Dach','Pokrycie','Podstawka')
 def big(p): return any(p['name'].startswith(b) for b in BIG) 
-SOLO=('Dach','Sciany')
+SOLO=('Dach','Dom')
 KEY=lambda p: str((p.get('swap') or [None])[0])+(p['name'] if p['name'] in SOLO else '')
 RAW={'Pin_4x13','Pin_4x28'}
 pl=[]
@@ -69,7 +69,7 @@ for i,p in enumerate(P):
     def put(V,F): 
         global bl
         lo=V.min(0); s=max(np.ptp(V,axis=0).max(),1e-6)/65535; q=np.round((V-lo)/s).astype('<u2'); u,inv=np.unique(q,axis=0,return_inverse=True); f=inv.reshape(-1)[F].astype('<u2' if len(u)<65536 else '<u4'); o=len(bl); bl+=u.tobytes(); bl+=b'\0'*(-len(bl)%4); o2=len(bl); bl+=f.tobytes(); bl+=b'\0'*(-len(bl)%4); return [o,len(u),o2,f.size,[round(float(a),4) for a in lo],float(s)]
-    if p.get('swap'): (sh_,sc_),lo_,hi_=p['swap']; put_a=[put(*lo_),sc_,put(*hi_),sh_]
+    if p.get('swap'): (sh_,sc_),lo_,hi_=p['swap']; put_a=[put(*lo_),sc_,put(*hi_),sh_]+([p['paint'][0],put(*p['paint'][1])] if p.get('paint') else [])
     else: put_a=None
     meta.append(dict(l=LB[p['name']],x=put_a,n=p['name'],c=p['color'],f=f_of[p['color']],g=p['group'],t=p['note'],i=[[round(float(v),4) for v in d] for d in p['inst']],a=put(p['AV'],p['AF']),b=put(p['V'],p['F']),s=[round(float(v),1) for v in p['V'].max(0)],w=round(p['g'],1),h=big(p)))
 json.dump(dict(parts=meta,plates=[dict(n=s['n'],c=s['col'],k=s['kind'],x=s['sw'],z=s['noz'],f=s['file'],s=[round(v) for v in s['size']],g=round(s['g']),i=[[a,b,round(c,2),round(d,2)] for a,b,c,d in s['items']]) for s in pl],fil={k:[v[0],v[1],FN[k]] for k,v in FIL.items()}),open('view/kit.json','w'),separators=(',',':')); open('view/kit.bin','wb').write(bl); print('view',len(bl)//1024,'KB'); pickle.dump((P,pl,FIL,f_of),open('exp.pkl','wb'))

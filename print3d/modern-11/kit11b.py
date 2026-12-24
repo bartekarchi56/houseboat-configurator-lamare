@@ -34,9 +34,8 @@ pl_=max(pl_.decompose(),key=lambda m:m.volume())
 add('Platforma',pl_,'deck','-z',G1,note='Pierwsze 6,8 mm w kolorze drewna (listwa odbojowa), potem kolor desek pokładu.'); part('Platforma')['swap']=(6.8,'wood')
 add('Plywak',FLO,'black','+z',G1,inst=[(0,0,0),(0,DYM,0)],note='Drukowany płaską górą do stołu. Dwa kołki 4 mm łączą go z platformą.')
 add('Belka_boczna_lewa',bmL,'darkgrey','-z',G1,note='Gniazda na słupy do góry.'); add('Belka_boczna_prawa',bmR,'darkgrey','-z',G1,note='Gniazda na słupy do góry.')
-add('Wnetrze',cor,'white','-z',G1,note='Podłoga, ściany działowe, drzwi, kuchnia, szafa, łazienka i krzesła w jednym wydruku. Pierwsze 2 mm w kolorze drewna, potem biały.'); part('Wnetrze')['swap']=(2.0,'floor')
-add('Sciany',sh,'navy','+z',G1,note='Cały dom jako jeden pierścień, drukowany górą do stołu. Trzy cienkie żebra w oknie kuchennym wyłam po druku.'); part('Sciany')['pm']=sh+U_(ribs)
-add('Dach',ro,'darkgrey','+z',G1,note='Dach razem z ośmioma słupami, drukowany górą do stołu. Zdejmuje się w całości.')
+add('Dom',DOM,'white','-z',G1,note='Cały dom w jednym wydruku: podłoga, ściany zewnętrzne, ściany pokoi, drzwi, kuchnia, szafa, łazienka i krzesła. Pierwsze 2 mm w kolorze drewna, potem biały. Elewację pomaluj. Cztery żebra w oknie kuchennym wyłam po druku.'); part('Dom')['swap']=(2.0,'floor'); part('Dom')['pm']=DOM+U_(KR); part('Dom')['paint']=('navy',bmm(XS,XF,-YS,YS,0,999))
+add('Dach',ro,'darkgrey','+z',G1,note='Dach razem z ośmioma słupami i nadprożami dużych okien, drukowany górą do stołu. Zdejmuje się w całości.')
 add('Pokrycie_dachu',cov,'lightgrey','-z',G1,note='Cienki arkusz 1 mm. Można też wyciąć z kartonu lub PVC.')
 sp=[bmm(x*U,(x+1.13)*U,y*U,(y+1.72)*U,0,1.4) for x in (1.24,2.39) for y in (-1.73,.01)]; z0=RTOP+CV
 sp=bmm(1.26*U,3.50*U,-1.70*U,1.70*U,0,3.0)+U_([m.translate((0,0,1.6)) for m in sp]) if 0 else bmm(1.24*U,3.52*U,-1.73*U,1.73*U,0,3.2)-U_([bmm(2.38*U-.5,2.38*U+.5,-999,999,2.2,9),bmm(0,999,-.5,.5,2.2,9)])
@@ -45,7 +44,7 @@ for x in (1.24,2.39):
     for y in (-1.73,.01): x0,y0=x*U+1.4,y*U+1.4; w,h=1.13*U-2.8,1.72*U-2.8; g+=[bmm(x0+w*i/6-.3,x0+w*i/6+.3,y0,y0+h,2.7,9) for i in range(7)]+[bmm(x0,x0+w,y0+h*i/9-.3,y0+h*i/9+.3,2.7,9) for i in range(10)]
 add('Panele_sloneczne',(sp-U_(g)).translate((0,0,z0)),'navyblack','-z',G5,note='Cztery panele w jednej płytce.')
 # ------------------------------------------------ front frame, stern door
-fz0,fz1=F0-1.7,3.36*U; TH=XF-.2-XG; yw=YS-.3
+fz0,fz1=F0+.1,3.36*U; TH=XF-.2-XG; yw=YS-.3
 mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
 fm=mkf(-yw,yw,fz0,fz1,0,TH); ys=(-1.90,-1.0,0,1.0,1.90); h3=3.6
 for i in range(4):
@@ -53,7 +52,7 @@ for i in range(4):
     fm-=mkf(l,r,F0+h3,3.17*U-h3,-1,99)
 for s in (-1,1): fm+=bmm(XG+TH-.1,XG+TH+1.3,s*2.6-.8,s*2.6+.8,2.0*U,2.25*U) if 0 else bmm(XG+TH-.1,XG+TH+1.2,*sorted((s*.6,s*2.0)),2.0*U,2.28*U)
 fm-=bmm(XG+TH-.5,XG+TH+9,-.3,.3,F0+1,3.17*U-1)
-add('Front_z_drzwiami',fm,'black','-x',G2,note='Rama otwartego frontu od dziobu, bez szyb. Wchodzi od środka, za narożne słupki ścian.')
+add('Front_z_drzwiami',fm,'black','-x',G2,note='Rama otwartego frontu od dziobu, bez szyb. Wsuwa się z góry w szczelinę za narożnymi słupkami.')
 mkd=lambda a0,a1,z0,z1,t0,t1:bmm(XO+.2+(5.0-t1 if t1<50 else -99),XO+.2+(5.0-t0),a0,a1,z0,z1)
 d0,d1=DOOR[0]*U+.25,DOOR[1]*U-.25; dm=mkd(d0,d1,F0+.2,3.17*U-.25,0,5.0); dm-=mkd(d0+4.6,d1-4.6,F0+.2+5,3.17*U-.25-4.6,-1,49)
 dm+=bmm(XO+.2-1.2,XO+.3,d0+1.4,d0+3.0,2.0*U,2.0*U+7)+bmm(XO+.2-1.2,XO+.3,d0+1.4,d0+7.5,2.05*U+3.4,2.05*U+5.0)

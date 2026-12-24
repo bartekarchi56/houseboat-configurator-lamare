@@ -2,10 +2,10 @@ import pickle; from kit11b import *
 def arr(m): q=m.to_mesh(); return np.array(q.vert_properties[:,:3],np.float64),np.array(q.tri_verts)
 R=[]
 for p in PARTS:
-    pm=dict(p,m=p.get('pm',p['m'])); q=to_bed(pm); V,F=arr(q); A,B_=arr(p['m']); sw=None
+    pm=dict(p,m=p.get('pm',p['m'])); q=to_bed(pm); V,F=arr(q); A,B_=arr(p['m']); sw=pa=None
     if 'swap' in p:
-        n=p['bed']; d=max(float(x@n) for x in arr(p['m'])[0]); lo,hi_=p['m'].split_by_plane(tuple(map(float,n)),d-p['swap'][0]); sw=(p['swap'],arr(lo),arr(hi_))
-    R.append(dict(name=p['name'],color=p['color'],group=p['group'],note=p['note'],inst=p['inst'],V=V,F=F,AV=A,AF=B_,vol=p['m'].volume(),swap=sw))
+        n=p['bed']; d=max(float(x@n) for x in arr(p['m'])[0]); lo,hi_=p['m'].split_by_plane(tuple(map(float,n)),d-p['swap'][0]); pt=p.get('paint'); sw=(p['swap'],arr(lo),arr(hi_^pt[1] if pt else hi_)); pa=(pt[0],arr(hi_-pt[1])) if pt else None
+    R.append(dict(name=p['name'],color=p['color'],group=p['group'],note=p['note'],inst=p['inst'],V=V,F=F,AV=A,AF=B_,vol=p['m'].volume(),swap=sw,paint=pa))
 pickle.dump(R,open('parts.pkl','wb')); print(len(R),'rodzajow',sum(len(r['inst']) for r in R),'sztuk')
 
 G={p['name']:p for p in PARTS}; T=[]

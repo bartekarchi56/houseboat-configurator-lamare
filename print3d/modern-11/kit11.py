@@ -63,7 +63,7 @@ lin=bmm(XL,XE,-YL,YL,ZB,ZK)-bmm(XI,999,-YI,YI,0,999)
 def hole(s,x0,x1,z0,z1,top): 
     b=x1*U-LIP+.6 if x1<3.3 else 999
     return bmm(x0*U+LIP-.6,b,*sorted((s*(YI-1),s*(YL+1))),F0 if z0 is None else z0*U+LIP-.6,999 if top else z1*U-LIP+.6)
-for a in PORT: lin-=hole(1,*a,True)
+for a in PORT: lin-=hole(1,*a,a[2] is None)
 for a in STBD: lin-=hole(-1,*a,a[0]>1)
 lin-=bmm(XL-1,XI+1,DOOR[0]*U+LIP-.6,DOOR[1]*U-LIP+.6,F0,3.17*U-LIP+.6)
 c.append(lin)
@@ -138,6 +138,29 @@ CH=chair()
 for x,y,a in ((2.335,.375,90),(2.335,1.585,-90),(1.735,.98,0),(2.935,.98,180)): c.append(CH.rotate((0,0,a)).translate((x*U,y*U,F0-.05)))
 cor=U_(c)-U_(cut)-cut_n+U_(hnd); cor=cor^bmm(XL-20,XE,-YL,YL,ZB,ZK)
 cor=max(cor.decompose(),key=lambda m:m.volume())
+# ================================================================ the whole house as one print, floor down: ring + core + the gap between them
+# lintels over the wide openings would hang in the air, so they belong to the roof (printed top down) and drop into these notches
+SLAB=sbox(XO,-YO,XB,YO); g_=.3; notch=[bmm(XF-1,XB+9,-1.9*U,1.9*U,3.17*U-.01,999)]; NAD=[bmm(XF+.05,XB,-1.9*U+g_,1.9*U-g_,3.17*U,ZC*U+.1)]
+for s,W in ((1,PORT),(-1,STBD)):
+    for x0,x1,z0,z1 in W:
+        if x1-x0<1 or z0 is not None: continue
+        cr=x1>3.3; a=x0*U; b=XF if cr else x1*U; b2=XF-2.0 if cr else b-LIP; h=z1*U; yy=lambda p,q:sorted((s*p,s*q))
+        notch+=[bmm(a,b,*yy(YO-D,YO+9),h-.01,999),bmm(a+LIP,b2,*yy(YI-1,YO-D+.01),h-LIP-.01,999)]
+        q=bmm(a+g_,b-g_,*yy(YO-D+g_,YO),h,ZC*U+.1)+bmm(a+LIP+g_,b2-g_,*yy(YI,YO-D+g_+.01),h-LIP,ZC*U+.1)
+        NAD.append(q-bmm(XE-.3,XF+.5,-YS-.25,YS+.25,0,999) if cr else q)
+NAD=U_(NAD)-gz
+stair_=bmm(XO-9,XS+1,-YS,-1.42*U,2.425*U,999)
+fill=bmm(XS-.1,XE,-YS-.1,YS+.1,ZB,ZK)-bmm(XL+.1,999,-YL+.1,YL-.1,0,999)-U_([hole(1,*a,a[2] is None) for a in PORT]+[hole(-1,*a,a[0]>1) for a in STBD])-bmm(XO-9,XI+1,DOOR[0]*U+LIP-.6,DOOR[1]*U-LIP+.6,F0,3.17*U-LIP+.6)
+
+fill-=U_([bmm(q[0],q[3],*((YL-.5,YS+.5) if s>0 else (-YS-.5,-YL+.5)),q[2],q[5]) for s,W in ((1,PORT),(-1,STBD)) for a in W for q in [hole(s,*a,a[2] is None if s>0 else a[0]>1).bounding_box()]])
+fill=fill-stair_-cut_n-bmm(XL-9,XI+.01,-YS-1,-1.41*U,up_(xl)*U,999)
+DOM=ext(SLAB,ZB,F0-.4)+(ext(SLAB.difference(sbox(XL,-YL,XE,YL)),ZB,F0))+(sh-U_(notch))+fill+cor
+DOM=max(DOM.decompose(),key=lambda m:m.volume()); print('dom',[round(v,1) for v in DOM.bounding_box()],round(DOM.volume()/1000),'cm3')
+KR=[]                                                                       # ribs that carry the bridge over the kitchen window
+for x0,x1,z0,z1 in PORT:
+    if z0 is None: continue
+    a,b,lo,h=x0*U,x1*U,z0*U,z1*U
+    for q in (.2,.4,.6,.8): xq=a+(b-a)*q; KR+=[bmm(xq-.4,xq+.4,YI+.6,YS-.05,lo+LIP-.8,h-LIP+.35),bmm(xq-.4,xq+.4,YS-.1,YO-D-.01,lo+LIP-.3,h-LIP-.25),bmm(xq-.4,xq+.4,YO-D-.02,YO-.8,lo-.3,h-.25)]
 # ================================================================ platform
 SB=[(-5.44,2.10),(-5.04,2.46),(4.42,2.455),(5.245,2.285),(5.21,2.13),(4.41,2.295),(-4.98,2.295),(-5.33,1.99)]
 BEAM=PM(SB)
@@ -148,7 +171,7 @@ TRIM=clean(TRIM.buffer(1,join_style=2).buffer(-1,join_style=2),.05)
 pl_=ext(TRIM,.77*U,.88*U)+ext(up_out,.87*U,F0)
 BM2=unary_union([BEAM,affinity.scale(BEAM,1,-1,origin=(0,0))])
 pl_-=ext(BM2.buffer(.2,join_style=2).union(up_out.buffer(9).difference(up_out).intersection(sbox(-5.44*U,-9*U,5.25*U,9*U).difference(sbox(-9*U,-2.0*U,9*U,2.0*U)))),.88*U,999)
-feet=__import__('check').poly(sh.slice(ZB+.5)); pocket=unary_union([feet,fl,sbox(XL,-YS,XF,-YL+1),sbox(XL,YL-1,XF,YS),sbox(XG-.2,-YS,XF,YS)]).buffer(.25,join_style=2); pocket=clean(pocket.buffer(.4,join_style=2).buffer(-.4,join_style=2))
+pocket=SLAB.buffer(.25,join_style=2)
 pl_-=ext(pocket,ZB-.05,999)
 gr=[]; x=-5.43*U+.15*U
 HO=sbox(XO-.5,-2.4*U,XB+.5,2.4*U)
@@ -192,7 +215,7 @@ hol+=side_r(.2)+[mir(m) for m in side_r(.2)]
 Pn=[(-3.96,2.36),(-4.985,2.36),(-5.205,2.165)]; SG=LineString([(x*U,y*U) for x,y in Pn]).buffer(RD/2,cap_style=2,join_style=2); zs=(1.575*U,2.045*U)
 swp=unary_union([affinity.translate(SG.buffer(.2,join_style=2),k_*.35,-k_) for k_ in np.arange(0,9,.5)]).buffer(.05)
 for z in zs: q=ext(swp,z-1.2,z+1.2); hol+=[q,mir(q)]
-ro=ro+(U_(posts)-U_(hol))-U_(gl)
+ro=ro+(U_(posts)-U_(hol))-U_(gl)+NAD
 RZ=(3.80,4.05,4.30); CV=1.0; pegd=5.0; rc=[]
 def terrace(name,axis,at,ps,e0,e1,bed):
     w=RD; bz=RTOP+CV; mk=lambda a0,a1,z0,z1,g=0:(bmm(a0,a1,at-w/2-g,at+w/2+g,z0,z1) if axis=='x' else bmm(at-w/2-g,at+w/2+g,a0,a1,z0,z1)); L=[mk(e0,e1,z*U-.9,z*U+.9) for z in RZ]+[mk(e0,e1,4.515*U-1.3,4.515*U+1.3)]
