@@ -41,7 +41,12 @@ sh-=bmm(XB-99,XB+9,-1.9*U,1.9*U,0,3.17*U)^bmm(XF-1,XB+9,-999,999,0,999)     # fr
 sh-=bmm(XO-9,XO+D,DOOR[0]*U,DOOR[1]*U,0,3.17*U); sh-=bmm(XO-9,XS+9,DOOR[0]*U+LIP,DOOR[1]*U-LIP,0,3.17*U-LIP)
 sh-=bmm(XO-9,XS+1,-YS,-1.42*U,2.425*U,999)                                 # stairs pass over the stern wall
 core_box=bmm(XO+.6,XB-.6,-YO+.6,YO-.6,0,999)
-gz=U_([bmm(XO-1,XB+1,-YO-1,YO+1,z-SH,z+SH) for z in grooves_z(ZB,ZT)])-core_box
+def vee(z,o=.65,i=.05,dp=.6):                                                 # board groove as a V, 45 degrees, so its upper edge prints in the air nowhere
+    bx=lambda q,h:[(x,y,h) for x in (XO+q,XB-q) for y in (-YO+q,YO-q)]
+    return bmm(XO-1,XB+1,-YO-1,YO+1,z-o,z+o)-(hull(bx(0,z-o-.001)+bx(dp,z-i))+bmm(XO+dp,XB-dp,-YO+dp,YO-dp,z-i-.01,z+i+.01)+hull(bx(dp,z+i)+bx(0,z+o+.001)))
+gz=U_([vee(z) for z in grooves_z(ZB,ZT)])
+def wedge(ax,f,s,a0,a1,z,dp):                                                # 45 degree slope over a slot cut dp deep into a face (outward normal s along ax)
+    return hull([((q,a,h) if ax=='x' else (a,q,h)) for a in (a0,a1) for q,h in ((f-s*dp,z-.02),(f+s*.02,z-.02),(f+s*.02,z+dp+.02))])
 sh-=gz
 lets=[]
 for s in (1,-1):
@@ -77,6 +82,7 @@ for k,(ax,d0,d1) in DR.items():                                               # 
     for s,f in ((-1,(x0 if ax=='y' else y0)*U),(1,(x1 if ax=='y' else y1)*U)):
         t=sorted((f-s*.6,f+s*1)); mk=lambda a0,a1,z0,z1,t=t:bmm(*t,a0,a1,z0,z1) if ax=='y' else bmm(a0,a1,*t,z0,z1)
         cut.append(mk(d0*U-.4,d1*U+.4,F0,h+.4)-mk(d0*U+.4,d1*U-.4,F0-1,h-.4))
+        cut.append(wedge('x' if ax=='y' else 'y',f,s,d0*U-.4,d1*U+.4,h+.4,.6))
         a=d1*U-5; q=[(a-6,hz),(a+1.4,hz),(a+1.4,hz+1.6),(a-6,hz+1.6)]; P=lambda a,z,o:(f+s*o,a,z) if ax=='y' else (a,f+s*o,z)
         hnd.append(hull([P(a,z-(1.3 if z==hz else 0),-.2) for a,z in q]+[P(a,z,1.2) for a,z in q]))
 # sloped back of the stairs and its side wall
@@ -99,6 +105,7 @@ cut+=[bmm(wx-1,wx+.6,-1.41*U-.3,-1.41*U+.3,F0+2,999)^bmm(-999,0,-999,0,0,3.17*U+
 hnd+=[hull([(wx+.2,y_-.7,z) for y_ in (-1.47*U,-1.35*U) for z in (1.80*U-1.2,2.06*U)]+[(wx+.2,y_+.7,z) for y_ in (-1.47*U,-1.35*U) for z in (1.80*U-1.2,2.06*U)]) if 0 else bmm(wx-.9,wx+.2,y_-.6,y_+.6,1.84*U,2.02*U) for y_ in (-1.48*U,-1.34*U)]
 c.append(bmm(-.93*U,-.33*U,1.60*U,YI+.1,F0-.5,2.07*U)); c.append(cyl(2.2,.30*U,(-.63*U,1.84*U,2.07*U-.1))); c.append(cyl(1.1,.2*U,(-.80*U,1.88*U,2.07*U-.1))); c.append(cyl(1.1,.2*U,(-.46*U,1.88*U,2.07*U-.1)))
 cut.append(bmm(-.93*U-1,-.33*U+1,1.60*U-1,1.60*U+.6,1.17*U-.3,1.17*U+.3)^bmm(-.94*U,-.32*U,0,999,0,999))
+cut+=[wedge('y',1.60*U,-1,-.93*U-1,-.33*U+1,1.17*U+.3,.6),wedge('y',KY*U,-1,.47*U,1.06*U,1.75*U+.3,.6),wedge('y',KY*U,-1,-.09*U,.42*U,1.59*U,.8),wedge('y',KY*U,-1,-.09*U,.42*U,1.67*U+.5,.8),wedge('y',KY*U,-1,-.14*U,.47*U,1.76*U+.3,.6),wedge('x',wx,-1,-1.98*U,-.84*U,3.13*U+.3,.6)]
 # radiator, bathroom
 rx=.47*U
 for i in range(5): a=(-.72+.0505*i)*U; c.append(hull([(rx-.1,y_,z) for y_ in (a,a+2.5) for z in (1.22*U-5,2.02*U)]+[(rx+5,y_,z) for y_ in (a,a+2.5) for z in (1.22*U,2.02*U)]))
@@ -116,7 +123,8 @@ def toilet():
     return m+lid+seam+bmm(0,4.5,-10.5,10.5,0,27.5)
 c.append(toilet().transform(mat((-X,-Y,Z),(.36*U+.1,-1.565*U,F0-.05))))
 b0,b1=-.09*U,.36*U+.1; y0,y1=-1.15*U,-.45*U; zb=1.94*U; zt_=2.07*U
-bas=ext(sbox(b0,y0,b1,y1).buffer(-1.5).buffer(1.5).union(sbox(b1-4,y0,b1,y1)),zb,zt_)-ext(sbox(b0+2,y0+2.4,b1-7,y1-2.4).buffer(-3).buffer(3),zt_-5.5,zt_+1)-cyl(1.2,9,((b0+b1)/2-2,(y0+y1)/2,zt_-6.2))
+A_=sbox(b0,y0,b1,y1).buffer(-1.5).buffer(1.5).union(sbox(b1-4,y0,b1,y1)); bas=ext(A_,zb+3.5,zt_)+hull([(x,y,zb) for x in (b0+3.5,b1) for y in (y0+1.6,y1-1.6)]+[(x,y,zb+3.51) for x,y in A_.exterior.coords])
+bas=bas-ext(sbox(b0+2,y0+2.4,b1-7,y1-2.4).buffer(-3).buffer(3),zt_-5.5,zt_+1)-cyl(1.2,9,((b0+b1)/2-2,(y0+y1)/2,zt_-6.2))
 leg=[]
 for ya,s in ((y0+1.6,1),(y1-1.6,-1)):                                         # side plates that open out to carry the basin
     leg.append(hull([(x,ya+k*s,F0-.2) for x in (b0+3.5,b1) for k in (0,1.6)]+[(x,ya+k*s,zb-9) for x in (b0+3.5,b1) for k in (0,1.6)])); leg.append(hull([(x,ya+k*s,zb-9) for x in (b0+3.5,b1) for k in (0,1.6)]+[(x,ya+k*s,zb+.1) for x in (b0+3.5,b1) for k in (0,10.4)])); 

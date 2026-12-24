@@ -8,3 +8,7 @@ To rebuild: put these files (with their own `pos.bin`, `idx.bin`, `items.json`, 
 3. `render.js` with `pl.py` for pictures, `guide.py` and `pdf.js` for the guide.
 
 Paths in the scripts point to `/home/user/tools`.
+
+## Print simulation
+
+`sim/` slices every plate with PrusaSlicer 2.7 (`base.ini`: 0.6 mm nozzle, 0.2 mm layers, no supports; `one.sh` per plate) and reads the G-code: `air2.py` lists extrusions with nothing under them, `wyspy.py` looks for pieces that start in mid-air (none on the 14 plates), `film.py` draws the layer video. `czasy.json` holds hours and grams per plate for the guide. The scripts expect the kit in `../p11`. Nothing has been printed yet.
