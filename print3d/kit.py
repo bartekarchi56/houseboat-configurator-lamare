@@ -86,7 +86,7 @@ N=[dict(n='port_1',o=(-4.68,-3.48,2.0,2.44)),dict(n='port_2',o=(-1.13,.08,2.0,2.
 S=[dict(n='starboard_1',o=(-4.40,-3.95,ZF,3.17)),dict(n='starboard_2',o=(-3.38,-2.92,ZF,3.17)),dict(n='starboard_3',o=(-1.68,-.09,ZF,3.18),m=(-.885,)),dict(n='starboard_4',o=(1.08,1.87,ZF,3.22)),dict(n='starboard_5',o=(2.61,5.0,ZF,3.22),m=(3.31,4.21))]
 E=[dict(n='stern_door_1',o=(-.15,.55,ZF,3.17),door='lever'),dict(n='stern_door_2',o=(1.54,2.24,ZF,3.17),door='lever')]
 W=[dict(n='bow_doors',o=(-2.34,2.29,ZF,3.17),m=(-1.12,-.03,1.09),door='bar')]
-letters=[]
+letters=[]                                                   # LA MARE on the side walls: left off at the client's request
 for sgn,ms in ((-1,None),(1,None)):
     p=[(a,b) for a,b in sel('Umeblowanie_4')]; tri=[]
     for a,b in p:
@@ -95,8 +95,8 @@ for sgn,ms in ((-1,None),(1,None)):
                 pg=Polygon(q[:,[0,2]]); 
                 if pg.area>1e-3: tri.append(pg.buffer(.03))
     letters.append(clean(unary_union(tri).buffer(.22),.02))
-wn=wall('n',mapN,-5.85,5.27,N,pins=(-5.2,-2.4,.55,2.24))+place(ext(letters[1],T-.1,T+.8),*mapN)
-ws=wall('s',mapS,-5.85,5.27,S,pins=(-5.1,-2.3,.5,2.24))+place(ext(letters[0],T-.1,T+.8),*mapS)
+wn=wall('n',mapN,-5.85,5.27,N,pins=(-5.2,-2.4,.55,2.24))
+ws=wall('s',mapS,-5.85,5.27,S,pins=(-5.1,-2.3,.5,2.24))
 c=.15/U
 we=wall('e',mapE,-2.40+c,2.35-c,E,cutz=bmm(-3*U,-1.80*U,2.20*U,4*U,-1,T+1),pins=(-1.0,1.05))
 ww=wall('w',mapW,-2.40+c,2.35-c,W)

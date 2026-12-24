@@ -52,7 +52,7 @@ for s in (1,-1):
                 pg=Polygon(q[:,[0,2]])
                 if pg.area>1e-3: tri.append(pg.buffer(.03))
     g=clean(unary_union(tri).buffer(.22),.02); lets.append(place(ext(g,-.65,.8),X,Z,Y*s,(0,s*YO,0)))
-sh+=U_(lets)
+# no LA MARE letters on the walls (client's request); lets holds them if they are wanted back
 sh=max(sh.decompose(),key=lambda m:m.volume())
 # ================================================================ core: floor, lining, rooms and furniture in one print
 fl=sbox(XL,-YL,XE,YL).union(sbox(XO+D+.4,DOOR[0]*U+LIP+.4,XL+1,DOOR[1]*U-LIP-.4))

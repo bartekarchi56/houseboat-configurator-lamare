@@ -187,6 +187,6 @@ def text(s,h,x,y,w='bold'):
     for q in tp.to_polygons():
         if len(q)>3: g=g.symmetric_difference(Polygon(q).buffer(0))
     b=g.bounds; k=h/14.6; g=affinity.scale(g,k,k,origin=(0,0)); b=g.bounds; return affinity.translate(g,x-(b[0]+b[2])/2,y)
-np_=ext(sbox(-70,0,70,30).buffer(-3).buffer(3),0,2.4); tx=text('LA MARE',9.5,0,16).union(text('MODERN 15 PROLINE   1:16',5.4,0,6)); fr_=sbox(-70,0,70,30).buffer(-3).buffer(3); fr_=fr_.buffer(-1.6).difference(fr_.buffer(-2.6))
+np_=ext(sbox(-70,0,70,30).buffer(-3).buffer(3),0,2.4); tx=text('MODERN 15 PROLINE',7.6,0,15.2).union(text('1:16',5.6,0,6)); assert tx.bounds[2]<65; fr_=sbox(-70,0,70,30).buffer(-3).buffer(3); fr_=fr_.buffer(-1.6).difference(fr_.buffer(-2.6))
 np_+=ext(clean(tx.buffer(.06)).union(fr_),2.3,3.4); add('Name_plate',np_.rotate((70,0,90)).translate((8.6*U,0,ZL+1.2)),'black',np.array((0,0,-1.)) if 0 else np.array((-math.sin(math.radians(70)),0,-math.cos(math.radians(70)))),'Display stand',note='Change the filament at 2.4 mm to get light letters.')
 part('Name_plate')['swap']=(2.41,'black'); part('Name_plate')['color']='lightgrey'; part('Name_plate')['note']='First 2.4 mm in black, then light grey for the letters.'

@@ -119,5 +119,5 @@ def text(s,h,x,y,w='bold'):
     for q in tp.to_polygons():
         if len(q)>3: g=g.symmetric_difference(Polygon(q).buffer(0))
     b=g.bounds; k=h/14.6; g=affinity.scale(g,k,k,origin=(0,0)); b=g.bounds; return affinity.translate(g,x-(b[0]+b[2])/2,y)
-np_=ext(sbox(-70,0,70,30).buffer(-3).buffer(3),0,2.4); tx=text('LA MARE',9.5,0,16).union(text('MODERN 11 PROLINE   1:16',5.4,0,6)); fr_=sbox(-70,0,70,30).buffer(-3).buffer(3); fr_=fr_.buffer(-1.6).difference(fr_.buffer(-2.6))
+np_=ext(sbox(-70,0,70,30).buffer(-3).buffer(3),0,2.4); tx=text('MODERN 11 PROLINE',7.6,0,15.2).union(text('1:16',5.6,0,6)); assert tx.bounds[2]<65; fr_=sbox(-70,0,70,30).buffer(-3).buffer(3); fr_=fr_.buffer(-1.6).difference(fr_.buffer(-2.6))
 np_+=ext(clean(tx.buffer(.06)).union(fr_),2.3,3.4); add('Tabliczka',np_.rotate((70,0,90)).translate((6.6*U,0,ZL+1.2)),'lightgrey',np.array((-math.sin(math.radians(70)),0,-math.cos(math.radians(70)))),G5,note='Pierwsze 2,4 mm czarne, potem jasny szary na litery.'); part('Tabliczka')['swap']=(2.4,'black')
