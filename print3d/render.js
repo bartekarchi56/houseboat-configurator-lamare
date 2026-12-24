@@ -1,0 +1,8 @@
+// node render.js view1 view2 ... ; each: tag|mode|x,y,z,tx,ty,tz,fov ; uses kit.glb-like json
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = process.env.ROOT || '/home/user/tools/print3d/view'; const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.bin': 'application/octet-stream', '.svg': 'image/svg+xml' };
+(async () => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0); const port = s.address().port;
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const [W, H] = (process.env.SIZE || '1500,900').split(',').map(Number); const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: +(process.env.DPR || 1) }); p.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text())); p.on('pageerror', (e) => console.log('PAGEERR', e.message));
+  await p.goto(`http://127.0.0.1:${port}/index.html?shot`); await p.waitForFunction(() => window.kit && window.kit.ready, null, { timeout: 60000 });
+  for (const v of process.argv.slice(2)) { const [tag, mode, cam, ...rest] = v.split('|'), extra = rest.length ? rest.join('|') : undefined; await p.evaluate(([m, c, x]) => window.kit.shot(m, c.split(',').map(Number), x), [mode, cam, extra]); await p.waitForTimeout(150); await p.screenshot({ path: `../out/k_${tag}.png` }); }
+  await b.close(); s.close(); })();
