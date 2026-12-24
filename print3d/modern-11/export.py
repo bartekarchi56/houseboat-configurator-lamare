@@ -2,9 +2,9 @@ from labels import L as LB,FN
 """plates, STL and 3MF files, viewer data"""
 import pickle,os,zipfile,json,struct,shutil,math; import numpy as np
 P=pickle.load(open('parts.pkl','rb')); OUT='kit_out/La-Mare-Modern-11-1-16'; shutil.rmtree('kit_out',ignore_errors=True)
-FIL={'antracyt':('Antracyt','383e42',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',)),'clear':('Przezroczysty','cfe4ee',('clear',))}
+FIL={'antracyt':('Antracyt','383e42',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
 f_of={c:k for k,v in FIL.items() for c in v[2]}
-BIG=('Platforma','Plywak','Belka','Wnetrze','Sciany','Dach','Pokrycie','Podstawka','Szyba_burta')
+BIG=('Platforma','Plywak','Belka','Wnetrze','Sciany','Dach','Pokrycie','Podstawka')
 def big(p): return any(p['name'].startswith(b) for b in BIG) 
 SOLO=('Dach','Sciany')
 KEY=lambda p: str((p.get('swap') or [None])[0])+(p['name'] if p['name'] in SOLO else '')
@@ -27,7 +27,7 @@ def pack(L,bw,bh,gap,name,noz,col):
     for s in sheets:
         W=max(x+a for x,y,a,b in s['r']); H=max(y+b for x,y,a,b in s['r']); pl.append(dict(col=col,noz=noz,kind=name,size=(W,H),items=s['i']))
 for k,(nm,hx,cs) in FIL.items():
-    for kind,noz,bw,gap,sel in (('large','0.6 mm',966,12,True),('fine','0.4 mm',386,5,False)):
+    for kind,noz,bw,gap,sel in (('large','0.6 mm',720,12,True),('fine','0.4 mm',386,5,False)):
       for sw in sorted({KEY(p) for p in P}):
         L=[(i,float(p['V'][:,0].max()),float(p['V'][:,1].max())) for i,p in enumerate(P) if f_of[p['color']]==k and big(p)==sel and KEY(p)==sw for _ in p['inst']]
         B=380 if sel and L and max(max(w,h) for _,w,h in L)<380 else bw
@@ -62,12 +62,6 @@ for n,s in enumerate(pl):
     s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}")
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
 print('total g',round(sum(s['g'] for s in pl)),'parts',len(P),'pieces',sum(len(p['inst']) for p in P))
-# clear panes as DXF for acrylic
-g=[p for p in P if p['color']=='clear']; x=0; L=['0','SECTION','2','HEADER','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES']
-for p in g:
-    w,h=p['V'][:,0].max(),p['V'][:,1].max(); q=[(x,0),(x+w,0),(x+w,h),(x,h)]; x+=w+5
-    for a,b in zip(q,q[1:]+q[:1]): L+=['0','LINE','8',p['name'],'10',f'{a[0]:.3f}','20',f'{a[1]:.3f}','11',f'{b[0]:.3f}','21',f'{b[1]:.3f}']
-open(OUT+'/szyby-pleksi-1,5mm.dxf','w').write('\n'.join(L+['0','ENDSEC','0','EOF'])+'\n')
 # viewer data
 os.makedirs('view',exist_ok=True); bl=b''; meta=[]
 M=np.array([[1,0,0],[0,0,1],[0,-1,0]])

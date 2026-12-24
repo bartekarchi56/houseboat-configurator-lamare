@@ -2,7 +2,7 @@
 from lib import *
 from comps import comps
 X,Y,Z=np.eye(3)
-ZF=1.07; F0=ZF*U; ZB=F0-2.0; ZR=3.36; RTOP=3.60*U; ZC=3.48; C=.2; DW=4.0; DH=4.3; LT=2.0; SH=.4
+ZF=1.07; F0=ZF*U; ZB=F0-2.0; ZR=3.36; RTOP=3.60*U; ZC=3.48; C=.2; DW=4.0; DH=4.3; LT=3.6; LX=2.0; SH=.4
 def rect(x0,x1,y0,y1): return sbox(x0*U,y0*U,x1*U,y1*U)
 def PM(l): return Polygon([(x*U,y*U) for x,y in l])
 def sym(l): return PM(l+[(x,-y) for x,y in l[::-1]])
@@ -19,8 +19,8 @@ def grooves_z(z0,z1):
     while z<z1/U-.04: r.append(z*U); z+=.25
     return r
 # ================================================================ main sizes (mm)
-YI=2.00*U; YL=YI+LT; YS=YL+2.0; YO=2.25*U                 # inner face, lining, shell inside, shell outside
-XI=-3.87*U; XL=XI-LT; XS=XL-.4; XO=-4.12*U                # the same at the stern
+YI=2.00*U; YL=YI+LT; YS=YL+.4; YO=2.25*U                 # inner face, lining, shell inside, shell outside
+XI=-3.87*U; XL=XI-LX; XS=XL-.4; XO=-4.12*U                # the same at the stern
 XF=3.38*U; XG=XF-.2-4.8; XE=XG-.25; XB=3.63*U               # front columns, front frame, end of the core
 ZT=3.475*U; ZK=3.46*U
 PORT=[(-3.16,-1.95,None,3.17),(.05,1.25,2.09,2.53),(1.78,3.38,None,3.17)]

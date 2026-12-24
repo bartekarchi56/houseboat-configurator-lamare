@@ -44,30 +44,20 @@ g=[]
 for x in (1.24,2.39):
     for y in (-1.73,.01): x0,y0=x*U+1.4,y*U+1.4; w,h=1.13*U-2.8,1.72*U-2.8; g+=[bmm(x0+w*i/6-.3,x0+w*i/6+.3,y0,y0+h,2.7,9) for i in range(7)]+[bmm(x0,x0+w,y0+h*i/9-.3,y0+h*i/9+.3,2.7,9) for i in range(10)]
 add('Panele_sloneczne',(sp-U_(g)).translate((0,0,z0)),'navyblack','-z',G5,note='Cztery panele w jednej płytce.')
-# ------------------------------------------------ front frame, stern door, panes
-def rebate(m,mk,l,r,b,tp,e=1.6,GL=1.8):
-    m-=mk(l,r,b,tp,-1,99); m-=mk(l-e,r+e,b-e,tp+e,-1,GL)
-    for q in range(8): k=e*(1-(q+1)/8); m-=mk(l-k,r+k,b-k,tp+k,GL-.1+q*.2,GL+.2+q*.2)
-    return m
+# ------------------------------------------------ front frame, stern door
 fz0,fz1=F0-1.7,3.36*U; TH=XF-.2-XG; yw=YS-.3
 mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
 fm=mkf(-yw,yw,fz0,fz1,0,TH); ys=(-1.90,-1.0,0,1.0,1.90); h3=3.6
 for i in range(4):
     l=ys[i]*U+(h3/2 if i else h3); r=ys[i+1]*U-(h3/2 if i<3 else h3); 
-    fm=rebate(fm,mkf,l,r,F0+h3,3.17*U-h3,e=1.6 if 0 else .9)
+    fm-=mkf(l,r,F0+h3,3.17*U-h3,-1,99)
 for s in (-1,1): fm+=bmm(XG+TH-.1,XG+TH+1.3,s*2.6-.8,s*2.6+.8,2.0*U,2.25*U) if 0 else bmm(XG+TH-.1,XG+TH+1.2,*sorted((s*.6,s*2.0)),2.0*U,2.28*U)
 fm-=bmm(XG+TH-.5,XG+TH+9,-.3,.3,F0+1,3.17*U-1)
-add('Front_z_drzwiami',fm,'black','-x',G2,note='Rama przeszklenia od dziobu. Wchodzi od środka, za narożne słupki ścian.')
-pn=[bmm(XG+.1,XG+1.6,ys[i]*U+(h3/2 if i else h3)-.7,ys[i+1]*U-(h3/2 if i<3 else h3)+.7,F0+h3-.7,3.17*U-h3+.7) for i in range(4)]
-add('Szyba_front_bok',pn[0],'clear','-x',G2,inst=[(0,0,0),(0,(1.0+1.90)*U-h3/2,0)],note='1,5 mm. Druk z przezroczystego PETG albo pleksi 1,5 mm.')
-add('Szyba_front_drzwi',pn[1],'clear','-x',G2,inst=[(0,0,0),(0,1.0*U,0)],note='1,5 mm. Druk z przezroczystego PETG albo pleksi 1,5 mm.')
+add('Front_z_drzwiami',fm,'black','-x',G2,note='Rama otwartego frontu od dziobu, bez szyb. Wchodzi od środka, za narożne słupki ścian.')
 mkd=lambda a0,a1,z0,z1,t0,t1:bmm(XO+.2+(5.0-t1 if t1<50 else -99),XO+.2+(5.0-t0),a0,a1,z0,z1)
-d0,d1=DOOR[0]*U+.25,DOOR[1]*U-.25; dm=mkd(d0,d1,F0+.2,3.17*U-.25,0,5.0); dm=rebate(dm,mkd,d0+4.6,d1-4.6,F0+.2+5,3.17*U-.25-4.6)
+d0,d1=DOOR[0]*U+.25,DOOR[1]*U-.25; dm=mkd(d0,d1,F0+.2,3.17*U-.25,0,5.0); dm-=mkd(d0+4.6,d1-4.6,F0+.2+5,3.17*U-.25-4.6,-1,49)
 dm+=bmm(XO+.2-1.2,XO+.3,d0+1.4,d0+3.0,2.0*U,2.0*U+7)+bmm(XO+.2-1.2,XO+.3,d0+1.4,d0+7.5,2.05*U+3.4,2.05*U+5.0)
-add('Drzwi_rufowe',dm,'black','+x',G2,note='Najpierw wklej szybkę od środka, potem drzwi w zagłębienie ściany.')
-add('Szyba_drzwi_rufowe',mkd(d0+4.6-1.4,d1-4.6+1.4,F0+.2+5-1.4,3.17*U-.25-4.6+1.4,.1,1.6),'clear','+x',G2,note='1,5 mm.')
-px0,px1=-3.22*U,XG-.6
-add('Szyba_burta',bmm(px0,px1,YL+.2,YL+1.7,ZB+.2,3.26*U),'clear','-y',G2,inst=[(0,0,0),(0,-(2*YL+1.9),0)],note='Jeden pas na całą burtę, wsuwany między wnętrze a ściany. Bez klejenia.')
+add('Drzwi_rufowe',dm,'black','+x',G2,note='Wklej w zagłębienie ściany rufowej.')
 # ------------------------------------------------ stairs
 TT=1.9; xw=XO-.15; LT0=-4.72*U
 low=[(-.99,1.32),(-1.14,1.545),(-1.29,1.77),(-1.44,2.00)]
