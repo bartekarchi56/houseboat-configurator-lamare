@@ -1,0 +1,10 @@
+# Modern 11 ProLine, 1:16 print kit (few parts)
+
+`La-Mare-Modern-11-1-16.zip` is the finished kit in Polish (STL parts, 3MF plates, PDF guide, parts list, DXF of the panes): 45 different parts, 58 pieces.
+
+To rebuild: put these files next to `lib.py`, `src.py`, `comps.py`, `pos.bin`, `idx.bin`, `items.json` from the parent folder, then
+1. `dumpk.py` (builds the parts from `kit11.py` and `kit11b.py`), `export.py` (plates, STL, viewer data), `mkview.py` (viewer page, made from the Modern 15 viewer).
+2. Checks: `check.py` (overhangs, thin walls), `inter.py` (clashes), `asm.py` (every group moved along its way in), `wt.py` and `tight.py` (written files), `ui.js` (viewer on phone and desktop).
+3. `render.js` with `pl.py` for pictures, `guide.py` and `pdf.js` for the guide.
+
+Paths in the scripts point to `/home/user/tools`.
