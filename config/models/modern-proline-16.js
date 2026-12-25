@@ -58,6 +58,8 @@ const PLAN = {
   two: planB(cad, { kx: 153.30, tx: 155.44, bx: 156.81, sx: 157.60, wy: 17.99, table: 150.75 }),
 };
 const see = (name, today) => (cfg) => PLAN[lay(cfg)]?.[name] ?? (typeof today === 'function' ? today(cfg) : today);
+// Open plan: the bar with the LA MARE sign hides the kitchen from the living room, so its choices are shown from behind the bar
+const kitchenCam = (cfg) => (lay(cfg) === 'open' ? { inside: true, pos: [-2.55, 3.05, 1.5], target: [-4.1, 2.25, 0.55] } : 'kitchen');
 const inPlan = (name) => (cfg) => !!PLAN[lay(cfg)]?.[name];
 const VIEW = {
   elevation: { pos: [3, 2.7, 15],     target: [-2.5, 2.43, 0] },
@@ -104,7 +106,7 @@ const model = {
     top:      { label: 'Top',      pos: [0.01, 25.33, 0.01], target: [0, 0.33, 0] },
     living:   { label: 'Living',  inside: true, ...cad([155.5, 17.24, 1.55], [149.0, 17.4, 1.0]), view: (cfg) => PLAN[lay(cfg)]?.living },
     kitchen:  { label: 'Kitchen', inside: true, ...cad([154.6, 15.6, 1.65], [158.0, 17.7, 1.1]), view: (cfg) => PLAN[lay(cfg)]?.kitchen },
-    bathroom: { label: 'Bathroom', ...PLAN.two.bathroom, view: (cfg) => PLAN[lay(cfg)]?.bathroom, when: inPlan('bathroom') },
+    bathroom: { label: 'Bathroom', inside: true, pos: [-5.95, 3.1, -1.1], target: [-4.85, 1.95, 0.4], view: (cfg) => PLAN[lay(cfg)]?.bathroom },
     bedroom: { label: 'Bedroom', ...PLAN.two.bedroom, view: (cfg) => PLAN[lay(cfg)]?.bedroom, when: inPlan('bedroom') },
     bedroom2: { label: 'Bedroom 2', ...PLAN.two.bedroom2, view: (cfg) => PLAN[lay(cfg)]?.bedroom2, when: inPlan('bedroom2') },
     wardrobe: { label: 'Wardrobe', ...PLAN.two.wardrobe, view: (cfg) => PLAN[lay(cfg)]?.wardrobe, when: inPlan('wardrobe') },
@@ -173,29 +175,29 @@ const model = {
     catalogGroup(CAT, 'floor', { target: 'MAT_Floor', camera: 'living', siteModel: SITE, roughness: 0.55 }),
     catalogGroup(CAT, 'skirt', { target: 'MAT_Skirting', camera: see('skirt', KIT.skirt), siteModel: SITE, roughness: 0.5, items: {
       'gray-103': { color: '#8f8f8d' }, 'brown-oak-104': { color: '#8a6a4c' }, 'black-102': { color: '#1c1c1e' } } }),
-    withSinarp(catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: 'kitchen', siteModel: SITE, rotation: 90, items: {
+    withSinarp(catalogGroup(CAT, 'fronts', { target: 'MAT_Kitchen_Front', camera: kitchenCam, siteModel: SITE, rotation: 90, items: {
       'voxtorp-white-bez-uchwytow': { color: '#f2f1ee', roughness: 0.15, requires: ['handles:none'] },
       'ringhult-light-white': { color: '#f1f1ee', roughness: 0.12 }, 'enkoping': { color: '#f0efea', roughness: 0.55, show: ['CFG_Front_Frame'] },
       'voxtorp-grey-bez-uchwytow': { color: '#55595a', roughness: 0.4, requires: ['handles:none'] },
       'askersund-jesion': { roughness: 0.6 }, 'nickebo': { color: '#3b3d3c', roughness: 0.7 } } })),
     withFirst({ id: 'none', name: 'No handles (handleless Voxtorp fronts)', price: 0, show: ['CFG_Handle_Gola'], none: true },
-      catalogGroup(CAT, 'handles', { type: 'variant', camera: 'kitchen', siteModel: SITE, items: {
+      catalogGroup(CAT, 'handles', { type: 'variant', camera: kitchenCam, siteModel: SITE, items: {
         'bagganas-black':  { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#1c1c1e', roughness: 0.45, metalness: 0.5, map: 'none' }] },
         'bagganas-silver': { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
         'bagganas-gold':   { show: ['CFG_Handle_Bagganas'], materials: [{ target: 'MAT_Handle', color: '#c19a5b', roughness: 0.3, metalness: 1, map: 'none' }] },
         'hackas':          { show: ['CFG_Handle_Hackas'], materials: [{ target: 'MAT_Handle', color: '#232325', roughness: 0.4, metalness: 0.6, map: 'none' }] },
         'orrnas-silver':   { show: ['CFG_Handle_Orrnas'], materials: [{ target: 'MAT_Handle', color: '#c9ccce', roughness: 0.3, metalness: 1, map: 'none' }] },
         'osternas-uchwyt': { show: ['CFG_Handle_Strap'] }, 'osternas-gaka': { show: ['CFG_Handle_Knob'] } } })),
-    catalogGroup(CAT, 'worktop', { target: 'MAT_Worktop', camera: 'kitchen', siteModel: SITE, roughness: 0.4 }),
-    catalogGroup(CAT, 'kwall', { target: 'MAT_Kitchen_Wall', camera: 'kitchen', siteModel: SITE, items: {
+    catalogGroup(CAT, 'worktop', { target: 'MAT_Worktop', camera: kitchenCam, siteModel: SITE, roughness: 0.4 }),
+    catalogGroup(CAT, 'kwall', { target: 'MAT_Kitchen_Wall', camera: kitchenCam, siteModel: SITE, items: {
       'biaa-pyta': { color: '#f3f3f1', roughness: 0.35 }, 'pyta-ze-stali-nierdzewnej': { color: '#c9ccce', roughness: 0.3, metalness: 1 },
       'tapeta-w-kolorze-scandinavian-grey': { color: '#a9aaa7', roughness: 0.9 } } }),
-    catalogGroup(CAT, 'hob', { type: 'variant', camera: 'kitchen', siteModel: SITE, items: {
+    catalogGroup(CAT, 'hob', { type: 'variant', camera: kitchenCam, siteModel: SITE, items: {
       'indukcja-valbildad': { show: ['CFG_Hob_Induction'] }, 'lagan-1-pole': { show: ['CFG_Hob_Lagan1'] },
       'lagan-2-pola': { show: ['CFG_Hob_Lagan2'] }, 'gazowa-navy-load-2-palniki': { show: ['CFG_Hob_Gas2'] },
       'indukcja-grundad': { show: ['CFG_Hob_Grundad'] }, 'gazowa-navy-load-3-palniki': { show: ['CFG_Hob_Gas3'] },
       'dynacook-x2-gaz-bez-pomienia': { show: ['CFG_Hob_Gas2'] } } }),
-    catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: 'kitchen', siteModel: SITE, items: {
+    catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: kitchenCam, siteModel: SITE, items: {
       'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
       'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
     catalogGroup(CAT, 'sink', { type: 'variant', camera: see('sink', KIT.sink), siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },

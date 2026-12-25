@@ -73,7 +73,7 @@ const by = (o) => (cfg) => o[lay(cfg)] ?? o.two;
 const PLAN = {
   living:   { one: cad([88.5, 16.5, 1.6], [85.9, 16.3, 0.95]), two: { inside: true, pos: [1.14, 2.47, -0.18], target: [3.09, 1.82, 0.47] } },
   kitchen:  { one: cad([87.0, 16.75, 1.62], [88.9, 15.4, 1.0]), two: { inside: true, pos: [2.29, 2.52, 0.82],  target: [-0.01, 2.02, -1.33] } },
-  bathroom: { one: cad([88.92, 17.06, 1.72], [88.15, 17.9, 0.62]), two: { inside: true, pos: [0.49, 2.59, 0.19], target: [0.24, 2.02, 1.57] } },
+  bathroom: { one: cad([88.92, 17.06, 1.72], [88.15, 17.9, 0.62]), two: { inside: true, pos: [0.49, 2.62, 0.19], target: [0.35, 1.6, 1.4] } },
   bedroom:  { one: cad([89.25, 16.7, 1.65], [91.1, 15.5, 0.65]) },
   sink:     { one: cad([87.95, 16.15, 1.45], [88.62, 15.78, 0.9]), two: KIT.sink },
   fronts:   { one: cad([87.5, 16.35, 1.3], [88.6, 15.4, 0.75]), two: { inside: true, pos: [0.34, 2.22, 0.02],  target: [-0.06, 1.77, -1.03] } },
@@ -82,12 +82,12 @@ const PLAN = {
   wc:       { one: cad([88.35, 17.06, 1.7], [88.68, 17.85, 0.45]), two: KIT.wc },
   ac:       { one: cad([85.6, 16.4, 1.45], [87.46, 17.5, 2.05]), two: KIT.ac },
   tv:       { one: cad([85.6, 16.6, 1.4], [87.46, 17.5, 1.3]), two: { inside: true, pos: [2.69, 2.27, 0.57],  target: [1.02, 2.27, 0.87] } },
-  radiator: { one: cad([87.6, 16.35, 1.4], [88.55, 16.9, 0.75]), two: KIT.radiator },
+  radiator: { one: cad([87.6, 16.35, 1.4], [88.55, 16.9, 0.75]), two: { inside: true, pos: [1.6, 2.65, -0.05], target: [1.12, 1.85, 1.45] } },
   oil:      { one: cad([86.1, 16.3, 1.25], [87.46, 17.05, 0.4]), two: KIT.oil },
   sockets:  { one: cad([87.9, 15.9, 1.4], [88.95, 15.4, 1.1]), two: KIT.sockets },
   skirt:    { one: cad([86.95, 16.5, 1.0], [88.5, 16.95, 0.05]), two: KIT.skirt },
   door:     { one: cad([87.55, 15.95, 1.5], [88.0, 16.95, 1.3]), two: cad([86.55, 15.80, 1.55], [87.82, 16.55, 1.25]) },
-  night:    { one: cad([89.4, 16.6, 1.55], [91.55, 15.6, 1.1]), two: { inside: true, pos: [-1.21, 2.57, -0.01], target: [-2.81, 1.77, 1.12] } },
+  night:    { one: cad([89.4, 16.6, 1.55], [91.55, 15.6, 1.1]), two: { inside: true, pos: [-1.35, 2.5, 0.3], target: [-3.1, 2.45, 0.7] } },
 };
 const VIEW = {
   elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },

@@ -57,6 +57,7 @@ const lay = (cfg) => cfg.state.get('layout') ?? 'one';
 const by = (o) => (cfg) => o[lay(cfg)] ?? o.one;
 const my = (y) => 33.725 - y;             // plan 3 has the kitchen mirrored to the north wall
 const PLAN = {
+  living:   { one: { inside: true, pos: [0.74, 2.47, -0.26], target: [3.14, 1.87, 0.44] }, three: { inside: true, pos: [3.1, 2.55, 0.95], target: [0.3, 1.65, -1.0] } },   // plan 3: sofa and doors, not the empty floor
   kitchen:  { one: cad([85.95, 17.35, 1.62], [87.25, 15.0, 1.05]), two: cad([85.95, 17.35, 1.62], [87.25, 15.0, 1.05]), three: cad([85.2, 16.6, 1.55], [86.63, 18.6, 1.05]) },
   bathroom: { one: cad([88.7, 17.34, 1.62], [87.6, 18.15, 0.72]), two: cad([88.42, 17.62, 1.62], [87.52, 18.0, 0.72]), three: KIT.bathroom },
   bedroom:  { one: cad([88.97, 17.5, 1.7], [90.25, 15.7, 0.7]), two: cad([89.1, 16.4, 1.6], [91.0, 15.35, 0.8]), three: KIT.bedroom },
@@ -99,7 +100,7 @@ const model = {
   entry: { outside: [5.8, 2.5, 0.0], inside: [3.0, 2.49, 0.05], land: { inside: true, pos: [2.7, 2.5, 0.1], target: [-1.3, 1.95, -0.3] } },
   cameras: {
     ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
-    living:   { label: 'Living', inside: true, pos: [0.74, 2.47, -0.26], target: [3.14, 1.87, 0.44] },
+    living:   { label: 'Living', ...PLAN.living.one, view: by(PLAN.living) },
     kitchen:  { label: 'Kitchen', ...PLAN.kitchen.one, view: by(PLAN.kitchen) },
     bathroom: { label: 'Bathroom', ...PLAN.bathroom.one, view: by(PLAN.bathroom) },
     bedroom:  { label: 'Bedroom', ...PLAN.bedroom.one, view: by(PLAN.bedroom) },

@@ -37,7 +37,7 @@ const KIT = {
   ceiling: cad([163.30, 17.50, 1.10], [163.60, 15.00, 2.40]),
   skirt: cad([163.80, 15.80, 0.95], [164.91, 16.40, 0.05]),
   curtains: cad([163.20, 17.30, 1.50], [163.30, 14.70, 1.30]),
-  venetian: cad([163.40, 15.30, 1.50], [163.40, 17.90, 1.30]),
+  venetian: cad([163.40, 15.85, 1.50], [163.40, 17.90, 1.30]),
   fronts: cad([164.45, 16.75, 1.55], [165.00, 15.10, 0.85]),
   tv: cad([163.20, 16.90, 1.40], [164.91, 17.05, 1.30]),
   door: cad([165.40, 15.30, 1.55], [165.42, 16.36, 1.30]),
@@ -48,11 +48,11 @@ const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM
 
 // Cameras of the Modern 10 options that point at Modern 10 rooms -> this boat's rooms
 const CAM = { 'heating:ac': null, 'climate:ac25': null, 'living:walls': KIT.bedroom, 'media:night': KIT.bedroom, 'media:nightusb': KIT.bedroom,
-  'media:tv': KIT.tv, 'climate:oil': KIT.oil, 'kitchen:micro': 'kitchen' };
+  'media:tv': KIT.tv, 'curtains:venetian': KIT.venetian, 'climate:oil': KIT.oil, 'kitchen:micro': 'kitchen' };
 const GROUP_CAM = { sink: KIT.sink, ktap: KIT.sink, bar: KIT.lamp, bathset: KIT.bath, toilet: KIT.wc, radiator: KIT.radiator,
   sockets: KIT.sockets, ceiling: KIT.ceiling, skirt: KIT.skirt, doors: KIT.door, fronts: KIT.fronts, handles: KIT.fronts,
   worktop: KIT.fronts, hob: KIT.fronts, oven: KIT.fronts, helm: helmCam, console: helmCam, wheel: helmCam,
-  curtainfabric: KIT.curtains, plissecol: KIT.curtains, venetian: KIT.venetian };
+  curtains: KIT.curtains, curtainfabric: KIT.curtains, plissecol: KIT.curtains, venetian: KIT.venetian };
 // Modern 10 parts that this boat does not have (dining sets, tall fridge, split AC, separate WC models)
 const NOT_HERE = /^CFG_(Dining_|DinA_|DinB_|Fridge_Tall|AC_Living|WC_|Microwave)/;
 
