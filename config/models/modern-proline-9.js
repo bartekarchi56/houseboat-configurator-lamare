@@ -128,7 +128,8 @@ const model = {
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
   ],
-  entry: { outside: w([160.46, 16.29, 1.43]), inside: w([163.26, 16.24, 1.42]), land: cad([163.50, 16.35, 1.43], [167.50, 15.95, 0.88]) },
+  // one leaf, sliding to port: the free opening is its own half, CAD y 16.40 to 17.70
+  entry: { outside: w([160.46, 17.05, 1.43]), inside: w([163.26, 17.02, 1.42]), land: cad([163.50, 16.35, 1.43], [167.50, 15.95, 0.88]) },
   cameras: {
     ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
     living:   { label: 'Living', inside: true, ...cad([164.55, 15.75, 1.55], [162.80, 16.90, 0.95]) },

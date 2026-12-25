@@ -518,6 +518,19 @@ export function createStage(container) {
     doorWant = open ? 1 : 0;
     if (instant || reducedMotion()) { doorT = doorWant; placeDoors(); invalidate(); }
   }
+  const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  const easeInOutInv = (u) => (u < 0.5 ? Math.cbrt(u / 4) : 1 - Math.cbrt(2 * (1 - u)) / 2);
+  /* How far along the path (0..1) the camera first comes within half a metre of a closed door leaf */
+  function reachDoors(path) {
+    if (!doors.length) return null;
+    const boxes = doors.map(({ o, base }) => {
+      const b = new THREE.Box3().setFromObject(o), shift = base.clone().sub(o.position);      // open or half open now: back to shut
+      shift.applyMatrix3(new THREE.Matrix3().setFromMatrix4(o.parent.matrixWorld));
+      return b.translate(shift).expandByScalar(0.5);
+    });
+    for (let i = 0; i <= 200; i++) { const p = path.getPointAt(i / 200); if (boxes.some((b) => b.containsPoint(p))) return i / 200; }
+    return null;
+  }
   /* Walk in or out through the front door. entry: { outside: [x,y,z], inside: [x,y,z] } in
      viewer coordinates (in front of the door on the deck, just past it in the room).
      preset: where it ends (an interior camera going in, an exterior one going out). */
@@ -567,11 +580,19 @@ export function createStage(container) {
     const keys = pts.map((q, i) => (i === 0 ? 0 : i === pts.length - 1 ? 1 : near(q)));
     for (let i = 1; i < keys.length; i++) keys[i] = Math.max(keys[i], keys[i - 1] + 1e-4);
     const door = near(mid);
-    const openAt = inward ? Math.max(0, near(out) - 0.12) : 0;
+    let openAt = inward ? Math.max(0, near(out) - 0.12) : 0, wait = 0;
     const dur = Math.min(9, Math.max(3.6, 2 + len * 0.2));
+    // The leaves are fully open before the camera gets to them: going in they start early enough,
+    // going out the first step waits for them when the walk starts right behind closed doors.
+    const reach = reachDoors(path);
+    if (reach != null) {
+      const at = easeInOutInv(reach) * dur, need = DOOR_TIME * (inward ? 1 : 1 - doorT) + 0.1;
+      if (inward) openAt = Math.min(openAt, easeInOut(Math.max(0, at - need) / dur));
+      else wait = Math.max(0, need - at);
+    }
     controls.minDistance = 0.01; controls.maxPolarAngle = Math.PI * 0.85;
     if (openAt === 0) setDoors(true);
-    walk = { path, keys, tgs, t: 0, dur, door, openAt, opened: openAt === 0, inward, preset, switched: false };
+    walk = { path, keys, tgs, t: 0, wait, dur, door, openAt, opened: openAt === 0, inward, preset, switched: false };
   }
   const _aim = new THREE.Vector3();
   function aimAt(w, u) {
@@ -581,8 +602,10 @@ export function createStage(container) {
     return _aim.copy(w.tgs[i]).lerp(w.tgs[i + 1], f * f * (3 - 2 * f));
   }
   function stepWalk(dt) {
-    const w = walk; w.t = Math.min(1, w.t + dt / w.dur);
-    const u = w.t < 0.5 ? 4 * w.t ** 3 : 1 - (-2 * w.t + 2) ** 3 / 2;      // ease in-out
+    const w = walk;
+    if (w.wait > 0) { w.wait -= dt; return; }                 // the doors are still opening
+    w.t = Math.min(1, w.t + dt / w.dur);
+    const u = easeInOut(w.t);
     camera.position.copy(w.path.getPointAt(u));
     controls.target.copy(aimAt(w, u));
     if (!w.opened && u >= w.openAt) { w.opened = true; setDoors(true); }
