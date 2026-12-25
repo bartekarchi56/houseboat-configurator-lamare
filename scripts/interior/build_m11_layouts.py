@@ -42,7 +42,7 @@ box('K45_Lip', (86.24, 14.8625, 0.915), (86.691, 14.8825, 0.935), M['top'], 'INT
 for nm, y1, z0, z1 in (('Base', 15.395, 0.10, 0.879), ('Plinth', 15.38, 0.0, 0.10), ('Wall', 15.238, 1.501, 2.099)):
     box(f'K45_{nm}', (86.24, S, z0), (86.689, y1, z1), M['front'], 'INT_Kitchen', bevel=0)
 kitchen_kit(mods=K, front_y=15.461, up_y=15.261, up_z0=1.526, up_z1=2.099, sink=(86.69, 87.29, 14.8625, 15.4825),
-            hob=(87.59, 15.11), hob_z=0.935, oven_mod=2, wall=(86.24, 87.89, 14.866, 0.935, 1.50, KW))
+            hob=(87.59, 15.155), hob_z=0.915, oven_mod=2, wall=(86.24, 87.89, 14.866, 0.935, 1.50, KW))
 box('KWall_Low', (KW[0], 14.866, 0.935), (KW[1], 14.872, KW[2]), M['kwall'], 'INT_Kitchen', bevel=0)
 piece('sofa', 'INT_Sofa')
 TBL = (85.42, 15.88)
@@ -162,7 +162,7 @@ vanity_stand(PB, 0.40, 0.66, 0.865, B); slim_mixer('Wash_Tap', PB, 0.045, 0, 1.0
 # kitchen on the north wall against the bathroom, the sofa corner along the south wall
 MY = mirror_y((S + N) / 2)
 old = snapshot(); piece('kitchen', 'INT_Kitchen')
-kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.261, up_z0=1.526, up_z1=2.099, hob=(86.93, 15.11), hob_z=0.935, oven_mod=1, wall=(86.029, 87.229, 14.866, 0.935, 1.50))
+kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.261, up_z0=1.526, up_z1=2.099, hob=(86.93, 15.155), hob_z=0.915, oven_mod=1, wall=(86.029, 87.229, 14.866, 0.935, 1.50))
 plate('Socket_Kitchen', 87.15, 14.872, 1.10, '+y', 2)
 for o in built_since(old):
     if o.parent.name.startswith('CFG_Hob_'): bpy.data.objects.remove(o)

@@ -10,4 +10,5 @@ wait $B; wait $A || { grep -v INFO $T/a.log | tail -20; exit 1; }
 python3 pack_gltf.py $T/b/x.gltf ../../models modern-proline-11-interior
 python3 pack_gltf.py $T/c/x.gltf ../../models modern-proline-11-sills
 python3 pack_layouts.py $T/a/x.gltf ../../models/modern-proline-11-layouts.gltf.json
+python3 ../fixes/merge_buffers.py ../../models/modern-proline-11-layouts.gltf.json; python3 ../fixes/m11_hob.py ../../models/modern-proline-11-layouts.gltf.json     # hob plate
 rmdir ../../models/modern-proline-11-*_tex 2>/dev/null || true
