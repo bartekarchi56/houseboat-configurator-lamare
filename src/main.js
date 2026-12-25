@@ -406,8 +406,10 @@ async function boot() {
     for (const g of m.groups) for (const o of g.options) {
       const el = document.querySelector(`#panel-body .opt[data-g="${g.id}"][data-o="${o.id}"]`); if (!el) continue;
       let tag = el.querySelector('.opt-flat'); const flat = !!(o.price || o.priceLabel) && !shownIn3d(g, o);
-      if (flat && !tag) { tag = document.createElement('span'); tag.className = 'opt-note opt-flat'; tag.textContent = 'Extra option, not shown in 3D'; el.append(tag); }
-      else if (!flat) tag?.remove();
+      const text = flat ? 'Extra option, not shown in 3D' : o.schematic ? 'Schematic in 3D: size and stairs may differ' : '';
+      if (!text) { tag?.remove(); continue; }
+      if (!tag) { tag = document.createElement('span'); tag.className = 'opt-note opt-flat'; el.append(tag); }
+      if (tag.textContent !== text) tag.textContent = text;
     }
   }
 

@@ -59,3 +59,4 @@ Toilets, towel radiators, wall radiators, the porthole, the sliding door, the ta
 `models/fittings.gltf.json` (`scripts/interior/build_fittings.py`, then `pack_gltf.py`). `config/fittings.js` lists where they stand
 in every boat and floor plan, which CAD pieces they replace, and the camera for each; `src/engine/fittings.js` places them on load.
 Priced choices with nothing to see get the line "Extra option, not shown in 3D" and do not move the camera.
+An option with `schematic: true` (the roof terraces: one drawing for every size and stairs) gets the line "Schematic in 3D: size and stairs may differ".

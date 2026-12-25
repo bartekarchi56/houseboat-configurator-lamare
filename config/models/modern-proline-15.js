@@ -288,8 +288,8 @@ const model = {
       desc: 'Standard: flat steel sheet in the frame colour above the bow and aft terraces; electric watertight slats above the bow deck as an option.',
       options: [
         { id: 'none',     name: 'No roof terrace', price: 0, show: ['CFG_Roof_Closed'] },   // closed roof
-        { id: 'stairs', code: '16',   name: 'Roof terrace 8 × 4.5 m · folding 304 rails, comfortable stairs', price: 18000, show: ['CFG_Roof_Terrace'] },
-        { id: 'straight', code: '17', name: 'Roof terrace 11 × 4.5 m · folding 304 rails, straight stairs from the front', price: 18000, show: ['CFG_Roof_Terrace'] },
+        { id: 'stairs', code: '16',   name: 'Roof terrace 8 × 4.5 m · folding 304 rails, comfortable stairs', price: 18000, schematic: true, show: ['CFG_Roof_Terrace'] },
+        { id: 'straight', code: '17', name: 'Roof terrace 11 × 4.5 m · folding 304 rails, straight stairs from the front', price: 18000, schematic: true, show: ['CFG_Roof_Terrace'] },
       ],
     },
     {
