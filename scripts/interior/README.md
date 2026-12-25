@@ -24,6 +24,15 @@ python bake_ao.py -- build build/<m>_uv2.gltf.json:main build/<m>-interior_uv2.g
 then copy the `_uv2` files over the models, save the baked images as `models/<file>_ao.jpg`
 and list them under `ao` in the model config. Optional parts (CFG_*) are baked one group at
 a time over the fixed geometry, so a hidden part never leaves a shadow.
+After a new bake of Modern 10 run `scripts/fixes/drop_ao.py` (roof sheets): they have no patch in the map and turn black.
+
+## Small corrections to finished models
+
+`scripts/fixes/` holds the scripts for corrections on the packed files: unpack with `scripts/meshopt.mjs`, run the script,
+`compact.py` if data was added, pack. Each script says at the top what it does. The builders here carry the same
+numbers, so a rebuild does not bring the old state back. After a rebuild of a main model run `joint_faces.py` (light lines on the cladding, needs shapely) and
+`roof_stern.py` (roof edge at the stern, opening over the stairs of Modern 16) again. The floor plan pictures in
+`assets/layouts/` are screenshots from above: renew them when furniture moves.
 
 ## Rebuild Modern 10
 
