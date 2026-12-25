@@ -19,3 +19,5 @@ python3 scripts/fixes/merge_buffers.py $F
 rm -rf $W
 # stern deck infill: closes the outboard notch on a static houseboat (shown by package:static)
 python3 scripts/fixes/add_box.py $F CFG_Deck_Infill MAT_Deck 161.461 -0.197 -17.994 161.80 -0.001 -16.476
+# stern roof: open over the terrace stairs with a terrace, closed without one
+python3 scripts/fixes/roof_stern.py $F
