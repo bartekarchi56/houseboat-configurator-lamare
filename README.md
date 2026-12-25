@@ -17,6 +17,8 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `src/ui/`: panel, spec sheet, 360° panoramas
 - `config/lamare.js`: brand settings (currency, quote e-mail or endpoint, HDRI)
 - `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
+  (the outside views under the buttons, `cameras` without `inside`, only give the direction: `src/engine/frame.js` moves the camera
+  until the whole boat fills the free part of the screen; the PDF uses them as written, see `assets/plates/`)
 - `models/`: glTF models and their textures
 - `assets/`: textures, Draco decoder, HDR environment, icons
 - `panoramas/`: interior 360° renders per ceiling finish

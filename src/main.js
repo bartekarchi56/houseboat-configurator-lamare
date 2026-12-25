@@ -383,14 +383,14 @@ async function boot() {
     }
     // Any manual orbit means no preset is current
     stage.controls.addEventListener('start', () => cams.set(null));
-    stage.flyTo(m.cameras.exterior, { instant: true });
+    stage.flyTo(camOf(m, 'exterior'), { instant: true });
     stage.camera.position.multiplyScalar(1.6);           // gentle intro dolly-in
-    stage.flyTo(m.cameras.exterior);
+    stage.flyTo(camOf(m, 'exterior'));
   }
 
-  /* A room view can depend on the choices (camera.view: (cfg) => ({ pos, target }), e.g. the bedroom
+  /* Outside views always show the whole boat (fit). A room view can depend on the choices (camera.view: (cfg) => ({ pos, target }), e.g. the bedroom
      of the chosen layout); camera.when: (cfg) => boolean leaves out rooms a layout does not have. */
-  const camOf = (m, id) => { const c = m.cameras[id]; return c?.view ? { ...c, ...c.view(cfg) } : c; };
+  const camOf = (m, id) => { const c = m.cameras[id]; return !c ? c : c.view ? { ...c, ...c.view(cfg) } : c.inside ? c : { ...c, fit: true }; };
 
   /* Camera per option group (Twikit-style): picking an option shows the part it changes.
      config: group.camera / option.camera = preset id ('exterior'), { pos, target }
@@ -551,6 +551,14 @@ async function boot() {
     if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });
     else setInsets({ right: innerWidth - $('.panel').getBoundingClientRect().left, top: COMPACT.matches ? 28 : 0, bottom: COMPACT.matches ? 36 : 0 });
   }
+  /* The part of the screen for the boat in the outside views: clear of the panel or sheet, the top bar and the view buttons */
+  stage.setSafeArea(() => {
+    const box = (s) => $(s).getBoundingClientRect(), gap = COMPACT.matches || SHEET.matches ? 8 : 16;
+    const x1 = SHEET.matches ? innerWidth : box('.panel').left;
+    let y0 = box('.topbar').bottom, y1 = SHEET.matches ? innerHeight - Math.min(sheetShown, innerHeight * 0.66) : innerHeight;
+    const c = box('#cams'); if (c.height) { if (c.top + c.bottom > y0 + y1) y1 = Math.min(y1, c.top); else y0 = Math.max(y0, c.bottom); }
+    return { x0: gap, y0: y0 + gap, x1: x1 - gap, y1: y1 - gap };
+  });
   makeSheet($('.panel'), [$('.sheet-handle'), $('.panel-head'), $('.panel-foot')], { onMove: (px) => { sheetShown = px; syncInsets(); } });
   addEventListener('resize', syncInsets);
   SHEET.addEventListener('change', syncInsets); COMPACT.addEventListener('change', syncInsets);

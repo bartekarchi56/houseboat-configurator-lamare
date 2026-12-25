@@ -13,6 +13,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CameraSpring } from './spring.js';
+import { hullPoints, fitPose } from './frame.js';
 
 const THREE_VERSION = '0.160.0';
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -218,6 +219,7 @@ export function createStage(container) {
   // UI covering the canvas (side panel / bottom sheet). The boat is centred in
   // the free area by rendering an off-centre sub-view of a smaller "full" frame.
   const insets = { right: 0, bottom: 0, top: 0 };
+  let safeArea = null, fitted = null, hull = null, fitMax = 0;      // whole-boat views, see framed()
   // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
   const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
   function resize() {
@@ -237,13 +239,14 @@ export function createStage(container) {
     camera.fov = lensFor(fw / fh);
     camera.setViewOffset(fw, fh, 0, -insets.top, w, h);
     camera.updateProjectionMatrix();
+    refit();
     invalidate?.();
   }
   /* Lens for the shape of the free area. Outside: narrower than 7:5, the lens opens so the boat keeps
      its full width; in a low, wide area (above the bottom sheet) it closes, so the boat fills it. */
   const DEG = 180 / Math.PI, TAN = Math.tan(17.5 / DEG);
-  function lensFor(aspect) {
-    if (interior) return aspect < 1 ? Math.min(80, 64 + (1 - aspect) * 80) : Math.min(64, 2 * DEG * Math.atan(1.11 / aspect));
+  function lensFor(aspect, inside = interior) {
+    if (inside) return aspect < 1 ? Math.min(80, 64 + (1 - aspect) * 80) : Math.min(64, 2 * DEG * Math.atan(1.11 / aspect));
     if (aspect < 1.4) return Math.min(78, 2 * DEG * Math.atan(TAN * 1.4 / aspect));
     return insets.bottom ? 2 * DEG * Math.atan(TAN * Math.max(0.8, 1.4 / aspect)) : 35;
   }
@@ -475,7 +478,7 @@ export function createStage(container) {
     boatRoot.add(object3d);
     // Fit shadow camera to the model
     const box = new THREE.Box3().setFromObject(object3d);
-    boatBox.copy(box);
+    boatBox.copy(box); hull = null;
     const size = box.getSize(new THREE.Vector3()).length();
     const half = Math.max(8, size * 0.7);
     Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
@@ -503,7 +506,7 @@ export function createStage(container) {
     controls.enableZoom = !on; controls.enablePan = !on;
     controls.maxPolarAngle = on ? Math.PI * 0.85 : Math.PI * 0.48;   // inside you may look up at the ceiling
     controls.minDistance = 0.01;               // relaxed during the flight
-    controls.maxDistance = on ? 100 : EXTERIOR.max;
+    controls.maxDistance = on ? 100 : Math.max(EXTERIOR.max, fitMax);
     pendingExteriorLimits = !on;
     setTheme(themeNow);                        // exposure differs inside
   }
@@ -538,7 +541,9 @@ export function createStage(container) {
     camSpring.stop();
     if (reducedMotion()) { setDoors(inward, { instant: true }); flyTo(preset, { instant: true }); return; }
     const V = (a) => new THREE.Vector3(...a);
-    const out = V(entry.outside), inn = V(entry.inside), end = V(preset.pos), endT = V(preset.target);
+    hull = null; fitted = null;
+    const last = framed(preset);
+    const out = V(entry.outside), inn = V(entry.inside), end = V(last.pos), endT = V(last.target);
     const p0 = camera.position.clone();
     const into = inn.clone().sub(out).normalize();          // looking through the doorway
     const room = inn.clone().addScaledVector(into, 3);      // a point in the room
@@ -621,8 +626,34 @@ export function createStage(container) {
   }
   const isWalking = () => !!walk;
 
+  /* Views of the whole boat (preset.fit): the preset gives the direction, frame.js the distance that shows
+     the boat in the free area. It stays fitted while the window or the sheet changes, until the visitor
+     turns the boat or another view is chosen. safeArea: () => free rectangle in px { x0, y0, x1, y1 }. */
+  const setSafeArea = (fn) => { safeArea = fn; refit(); };
+  function framed(preset) {
+    const free = preset.fit && !preset.inside && safeArea?.();
+    if (!free || free.x1 - free.x0 < 80 || free.y1 - free.y0 < 60) return preset;
+    hull ??= hullPoints(boatRoot); if (!hull.length) return preset;
+    const w = Math.max(1, container.clientWidth - insets.right), h = Math.max(1, container.clientHeight - insets.bottom - insets.top);
+    const k = 2 * Math.tan(lensFor(w / h, false) / DEG / 2) / h, cx = w / 2, cy = insets.top + h / 2;      // slope per px, middle of the lens
+    const { pos, target } = fitPose(hull, { pos: new THREE.Vector3(...preset.pos), target: new THREE.Vector3(...preset.target) },
+      { x0: (free.x0 - cx) * k, x1: (free.x1 - cx) * k, y0: (cy - free.y1) * k, y1: (cy - free.y0) * k });
+    fitMax = pos.distanceTo(target) + 1;               // a long boat on a small screen: further away than the usual limit
+    if (!interior) controls.maxDistance = Math.max(EXTERIOR.max, fitMax);
+    return { ...preset, pos: pos.toArray(), target: target.toArray() };
+  }
+  function refit() {
+    if (!fitted || walk || capturing || interior) return;
+    const p = framed(fitted), pos = new THREE.Vector3(...p.pos), target = new THREE.Vector3(...p.target);
+    if (camSpring.active) camSpring.to(pos, target);
+    else { camera.position.copy(pos); controls.target.copy(target); }
+  }
+  controls.addEventListener('start', () => { fitted = null; });
+
   function flyTo(preset, { instant = false } = {}) {
-    walk = null;
+    walk = null; hull = null; fitMax = 0;                          // options may have changed what is on the boat
+    fitted = preset.fit && !preset.inside ? preset : null;
+    preset = framed(preset);
     const pos = new THREE.Vector3(...preset.pos);
     let target = new THREE.Vector3(...preset.target);
     if (!!preset.inside !== interior) setInterior(!!preset.inside);
@@ -858,7 +889,7 @@ export function createStage(container) {
 
   return {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, setModel, normalize, loadGLB, flyTo,
-    snapshot, tickers, setInsets, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
+    snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
     setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
