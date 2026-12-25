@@ -81,7 +81,7 @@ for i in range(6):
 # ---------------------------------------------------------------- sockets, switches
 plate('Switch_Bath', 165.90, 16.359, 1.05, '-y')
 plate('Socket_Sofa', 164.919, 16.85, 0.30, '-x', 2)
-plate('Socket_Kitchen', 165.40, 14.872, 1.10, '+y', 2)
+plate('Socket_Kitchen', 164.214, 14.872, 1.28, '+y', 2)       # beside the window, above the microwave's place
 plate('Switch_Bed', 165.963, 16.25, 1.05, '+x')        # beside the folding door
 plate('Socket_Bed', 166.43, 17.726, 0.45, '-y')
 
