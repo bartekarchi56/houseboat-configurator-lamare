@@ -44,6 +44,9 @@ export function makeSheet(panel, handles, { onMove: moved = () => {} } = {}) {
 
   function nearest(y) { return snaps.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)); }
 
+  // Tap or Enter on the handle: down to the price bar, and from there back to half (at: the snap in use, also mid-move)
+  const toggle = () => animateTo(at === 2 ? snaps[1] : snaps[2]);
+
   function onDown(e) {
     if (!mq.matches || e.button > 0) return;
     if (e.target.closest('button, input, textarea, a') && !handle.contains(e.target)) return;
@@ -68,10 +71,7 @@ export function makeSheet(panel, handles, { onMove: moved = () => {} } = {}) {
   function onUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (!d.moved) {          // tap toggles between peek and half
-      animateTo(spring.value > snaps[1] - 4 ? snaps[1] : snaps[2]);
-      return;
-    }
+    if (!d.moved) { toggle(); return; }
     const [a, b] = [d.hist[0], d.hist[d.hist.length - 1]];
     const v = b[1] > a[1] ? ((b[0] - a[0]) / (b[1] - a[1])) * 1000 : 0;   // px/s
     const target = nearest(spring.value + project(v));
@@ -86,7 +86,7 @@ export function makeSheet(panel, handles, { onMove: moved = () => {} } = {}) {
   });
 
   // keyboard and screen readers (a finger or mouse is handled above)
-  handle?.addEventListener('click', (e) => { if (e.detail === 0 && mq.matches) animateTo(at === 2 ? snaps[1] : snaps[2]); });
+  handle?.addEventListener('click', (e) => { if (e.detail === 0 && mq.matches) toggle(); });
 
   function sync() {
     cancelAnimationFrame(raf); drag = null;

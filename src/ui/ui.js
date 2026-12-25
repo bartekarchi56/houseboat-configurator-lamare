@@ -51,6 +51,12 @@ export function segmented(container, items, current, onPick, label) {
     if (b && container.scrollWidth > container.clientWidth + 1)
       container.scrollTo({ left: b.offsetLeft - (container.clientWidth - b.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
   };
+  // the soft edge shows only on a side where more buttons follow
+  const edges = () => {
+    const rest = container.scrollWidth - container.clientWidth - container.scrollLeft;
+    container.classList.toggle('more-left', container.scrollLeft > 4); container.classList.toggle('more-right', rest > 4);
+  };
+  container.addEventListener('scroll', edges, { passive: true });
   container.addEventListener('wheel', (e) => {
     if (container.scrollWidth <= container.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     container.scrollLeft += e.deltaY; e.preventDefault();
@@ -88,8 +94,8 @@ export function segmented(container, items, current, onPick, label) {
     if (!b.dataset.action) set(b.dataset.id);
     onPick(b.dataset.id);
   });
-  new ResizeObserver(() => { place(); reveal(false); }).observe(container);
-  requestAnimationFrame(() => { place(); reveal(false); });
+  new ResizeObserver(() => { place(); reveal(false); edges(); }).observe(container);
+  requestAnimationFrame(() => { place(); reveal(false); edges(); });
   return { set };
 }
 

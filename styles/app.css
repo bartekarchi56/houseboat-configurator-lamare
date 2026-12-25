@@ -123,8 +123,11 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 /* Model row: more models than fit, so it scrolls sideways (swipe, trackpad or mouse wheel) */
 #model-switch { display: flex; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   touch-action: pan-y; cursor: grab; scroll-padding-inline: var(--s-4);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); }
+  --edge-l: 0px; --edge-r: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge-l), #000 calc(100% - var(--edge-r)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge-l), #000 calc(100% - var(--edge-r)), transparent 100%); }
+#model-switch.more-left { --edge-l: 14px; }
+#model-switch.more-right { --edge-r: 22px; }
 #model-switch::-webkit-scrollbar { display: none; }
 #model-switch button { flex: none; }
 
@@ -139,8 +142,8 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 
 .group { padding: var(--s-5) 0 var(--s-2); }
 .group + .group { border-top: 1px solid var(--hairline); }
-.group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-3); }
-.group-title { margin: 0; font: 620 var(--fs-title)/1.2 var(--font-display); letter-spacing: var(--track-title); }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-3); }
+.group-title { margin: 0; flex: none; max-width: 70%; font: 620 var(--fs-title)/1.2 var(--font-display); letter-spacing: var(--track-title); }
 .group-value { font-size: var(--fs-caption); color: var(--text-2); text-align: right; }
 .group-desc { margin: calc(var(--s-2) * -1) 0 var(--s-3); color: var(--text-3); font-size: var(--fs-caption); }
 
