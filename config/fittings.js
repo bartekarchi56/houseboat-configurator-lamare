@@ -10,12 +10,12 @@
      mirror: a part turned the other way round about x or z = at
    Keys are the part that holds the rooms (CFG_Layout_*), '' = always there.
    ========================================================================= */
-const wc = (x, z, face, half = 0.21) => {
+const wc = (x, z, face, { half = 0.21, electric = [x, z, face] } = {}) => {
   // the CAD toilet in front of that wall gives way to the three catalogue toilets
   const deep = 0.74, [dx, dz] = face, near = 0.03;
   const xs = dx ? [x - dx * near, x + dx * deep] : [x - half, x + half], zs = dz ? [z - dz * near, z + dz * deep] : [z - half, z + half];
   return {
-    at: [['WC_Wall', 'CFG_WC_Wall', x, z, face], ['WC_Electric', 'CFG_WC_Electric', x, z, face], ['WC_Cinderella', 'CFG_WC_Cinderella', x, z, face]],
+    at: [['WC_Wall', 'CFG_WC_Wall', x, z, face], ['WC_Electric', 'CFG_WC_Electric', ...electric], ['WC_Cinderella', 'CFG_WC_Cinderella', x, z, face]],
     cut: [{ box: [Math.min(...xs), 0.12, Math.min(...zs), Math.max(...xs), 1.25, Math.max(...zs)] }],
   };
 };
@@ -45,7 +45,7 @@ const FITTINGS = {
     CFG_Layout_3: all(wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44])),
   } },
   'modern-proline-15': { floor: 1.07, parts: {
-    CFG_Layout_Rooms: all(wc(-2.81, 0.94, N), wc(-2.569, 2.09, W), towel(-2.569, -0.40, W), radiator(0.70, -2.352, S), ac(0.735, -2.352, S, 1.89),
+    CFG_Layout_Rooms: all(wc(-2.81, 0.94, N, { electric: [-2.78, 0.94, N, { sx: -1 }] }), wc(-2.569, 2.09, W), towel(-2.569, -0.40, W), radiator(0.70, -2.352, S), ac(0.735, -2.352, S, 1.89),
       { panels: [[-2.569, -0.95, -2.569, 0.94, 2.24], [-3.72, 0.94, -2.57, 0.94, 2.24], [-3.723, -0.95, -3.723, 0.94, 2.24], [-2.569, 1.04, -2.569, 2.40, 2.24], [-3.72, 1.04, -2.57, 1.04, 2.24]] }, fridge(-1.77, -2.35, S),
       micro(-0.65, -2.33, S, 0.945), { cut: [{ box: [-2.09, -0.02, -2.38, -1.45, 2.2, -1.74], as: 'CFG_Fridge_House' }] }, door(-3.16, -1.0, N, [-0.42, 0.60], true)),
     CFG_Layout_3: all(wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(-1.42, -1.436, N), fridge(0.40, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', -0.25)),

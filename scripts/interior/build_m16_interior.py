@@ -68,7 +68,7 @@ slim_mixer('Wash0_Tap', PB, 0.04, 0, 1.0, reach=0.13, parent='INT_Bathroom', h=0
 plate('Socket_Kitchen', 158.25, 17.82, 1.10, '-x', 2)          # on the kitchen wall panel between hob and sink
 plate('Socket_LivingS', 155.20, 14.883, 0.30, '+y', 2)
 plate('Socket_LivingN', 155.20, 19.636, 0.30, '-y', 2)
-plate('Switch_Bath', 158.356, 15.75, 1.05, '+x')               # outside the bathroom door
+plate('Switch_Bath', 158.86, 15.97, 1.05, '-x')               # on the corner beside the bathroom door
 
 # ---------------------------------------------------------------- skirting, roof, terrace
 print('skirting pieces', skirting_from_segments(os.path.join(DATA, 'm16_walls_z003.json'), (148.45, 160.21, 14.88, 19.64), r'^(Tynk|Beton)',
