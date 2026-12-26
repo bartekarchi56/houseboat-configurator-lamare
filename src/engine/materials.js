@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 
 const DEFAULT_RULES = [
+  { match: 'szkło - lampa', finish: 'milk-glass' },      // lit panel of the Modern 16 bar
   { match: 'hob_ceramic', finish: 'black-glass' },
   { match: 'szk(ł|l)o|glass|szyb|window', finish: 'glass' },
   { match: 'nierdzew|stainless|chrom|polished', finish: 'polished-metal' },
@@ -28,6 +29,7 @@ const FINISHES = {
     // light path: no colour of its own, takes a little light away and adds its reflection on top
     : { metalness: 0, roughness: 0.04, transparent: true, opacity: 0.07, envMapIntensity: 1.2, color: new THREE.Color(0x000000),
         blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
+  'milk-glass':     () => ({ metalness: 0, roughness: 0.35, transparent: true, opacity: 0.8, envMapIntensity: 0.6, color: new THREE.Color(0xf4f3ee) }),
   // Black ceramic hob glass: dark, with soft reflections (full-strength ones turn it grey indoors)
   'black-glass':    () => ({ metalness: 0, roughness: 0.22, envMapIntensity: 0.18 }),
   'polished-metal': () => ({ metalness: 1, roughness: 0.16, envMapIntensity: 1.1 }),
