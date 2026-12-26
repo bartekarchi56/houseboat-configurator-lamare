@@ -37,6 +37,20 @@ export function catalogGroup(cat, gid, opts = {}) {
   return { id: opts.id ?? gid, title: src.title, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };
 }
 
+/* Oven: an extra, none as standard. The catalogue has the four models, the order form one price for an electric
+   oven (`code`; without a code this boat's price list has none: price on request). A group id of its own:
+   links made when the oven was drawn as standard carry `oven:…` and must not add an extra now. */
+export function ovenGroup(cat, { code, ...opts }) {
+  const look = {
+    'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
+    'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } };
+  const g = catalogGroup(cat, 'oven', { id: 'builtinoven', type: 'variant', ...opts });
+  g.desc = 'Extra, not part of the standard kitchen.';
+  g.options = [{ id: 'none', name: 'Without oven', none: true, price: 0, show: ['CFG_Oven_Door'] },
+    ...g.options.map((o) => ({ ...o, ...(code ? { code } : { priceLabel: 'Price on request' }), show: ['CFG_Oven'], materials: [{ target: 'MAT_Oven', ...look[o.id] }] }))];
+  return g;
+}
+
 /* Prices from the website: the base price and every option with an order-form `code`
    take the price from the La Mare price list (config/prices-lamare.js, generated from
    the site's data/lamare-prices.json). A code the price list doesn't have keeps the
@@ -60,7 +74,7 @@ export function applySitePrices(model, sitePrices) {
 export const ROOMS = [
   ['Living room', ['bar', 'radiator', 'shade', 'curtains', 'curtainfabric', 'plissecol', 'venetian']],
   ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'media', 'living', 'service']],
-  ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'kitchen']],
+  ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'builtinoven', 'sink', 'ktap', 'fridge', 'kitchen']],
   ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],
 ];
 export function orderByRoom(model) {

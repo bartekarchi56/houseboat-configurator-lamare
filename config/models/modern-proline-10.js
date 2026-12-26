@@ -13,7 +13,7 @@
 import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
-import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
+import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
 
 const NONE = { map: 'none' };
 const SITE = 'modern-10-proline';
@@ -137,7 +137,6 @@ const model = {
     { match: '^Drewno - Sosna|^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },   // interior doors
     { match: '^Metal - Żeliwo', object: 'Ściany', to: 'MAT_Door_Handle' },
   ],   // embedded glTF (scripts/pack-web.mjs); the .glb works locally too
-  scene: 'studio',
   transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   // Walk between the exterior and interior steps through the bow doors (viewer coordinates):
   // outside = on the bow deck in front of the doors, inside = just past them, land = first interior view
@@ -261,9 +260,7 @@ const model = {
       'lagan-2-pola': { show: ['CFG_Hob_Lagan2'] }, 'gazowa-navy-load-2-palniki': { show: ['CFG_Hob_Gas2'] },
       'indukcja-grundad': { show: ['CFG_Hob_Grundad'] }, 'gazowa-navy-load-3-palniki': { show: ['CFG_Hob_Gas3'] },
       'dynacook-x2-gaz-bez-pomienia': { show: ['CFG_Hob_Gas2'] } } }),
-    catalogGroup(CAT, 'oven', { target: 'MAT_Oven', camera: by(PLAN.fronts), siteModel: SITE, items: {
-      'mattradition-black': { color: '#1b1b1d', roughness: 0.35, metalness: 0.3 }, 'mattradition-white': { color: '#efefed', roughness: 0.3 },
-      'forneby-black': { color: '#232326', roughness: 0.25, metalness: 0.4 }, 'forneby-chrome': { color: '#c9ccce', roughness: 0.25, metalness: 1 } } }),
+    ovenGroup(CAT, { camera: by(PLAN.fronts), siteModel: SITE }),
     catalogGroup(CAT, 'sink', { type: 'variant', camera: by(PLAN.sink), siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },
       'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: by(PLAN.sink), siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
@@ -515,7 +512,7 @@ model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'oven', 'sink', 'ktap', 'fridge', 'bar',
+const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'builtinoven', 'sink', 'ktap', 'fridge', 'bar',
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) if (g.id !== 'layout') g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';

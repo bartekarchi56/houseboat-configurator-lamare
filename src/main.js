@@ -109,6 +109,20 @@ async function boot() {
   mqDark.addEventListener('change', applyTheme);
   applyTheme();
 
+  /* On the lake or in the studio (the whole boat, floats and all, in neutral light) */
+  const sceneBtn = $('#scene-btn');
+  let scenePref = store.get('scene') === 'studio' ? 'studio' : 'water';
+  const applyScene = () => {
+    stage.setScene(scenePref); const onLake = scenePref === 'water';
+    sceneBtn.innerHTML = icons[onLake ? 'studio' : 'water']; sceneBtn.title = onLake ? 'Show in the studio' : 'Show on the water';
+    sceneBtn.setAttribute('aria-label', sceneBtn.title);
+  };
+  sceneBtn.addEventListener('click', () => {
+    scenePref = scenePref === 'water' ? 'studio' : 'water';
+    store.set('scene', scenePref); applyScene(); toast(scenePref === 'water' ? 'On the water' : 'In the studio', 1400);
+  });
+  applyScene();
+
   /* Model */
   const hashParams = new URLSearchParams(location.hash.slice(1));
   let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0];
@@ -119,14 +133,14 @@ async function boot() {
 
   /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
   function mount(root, m, { source, isGLB, dropped = false }) {
-    stage.setScene(m.scene ?? 'water');
+    stage.setScene(scenePref);
     const info = isGLB ? stage.normalize(root, m.transform) : null;
     // CAD materials → physical finishes (glass, metal, paint…) before the applier binds them
     const finishes = isGLB ? upgradeMaterials(root, { rules: m.finishes, high: stage.highQuality }) : null;
     if (finishes) console.info('[configurator] finishes', finishes);
     // CAD faces hidden flush under other surfaces flicker (z-fighting): drop them
     if (isGLB && m.hiddenFaces) console.info('[configurator] hidden faces removed', removeHiddenFaces(root, m.hiddenFaces));
-    stage.setModel(root);
+    stage.setModel(root, { waterline: m.waterline });
     if (isGLB && !dropped) addFittings(root, m.fittings);          // toilets, radiators, doors … in every room that is loaded
     if (modelRoot !== root) release(modelRoot);
     modelRoot = root;

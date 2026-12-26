@@ -1,5 +1,5 @@
 /* =========================================================================
-   Stage — renderer, environment, water, lighting, camera, model loading
+   Stage: renderer, environment, lake or studio, lighting, camera, model loading
    ========================================================================= */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -14,6 +14,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CameraSpring } from './spring.js';
 import { hullPoints, fitPose } from './frame.js';
+import { createLake } from './lake.js';
 
 const THREE_VERSION = '0.160.0';
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +43,7 @@ export function createStage(container) {
   const invalidate = (frames = 2) => { dirty = Math.max(dirty, frames); };
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 600);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5200);
   camera.position.set(13, 5.5, 13);
 
   /* ---------- Environment (reflections) ---------- */
@@ -105,23 +106,6 @@ export function createStage(container) {
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
-  /* ---------- Water ---------- */
-  const waterNormals = makeWaterNormalMap();
-  waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
-  waterNormals.repeat.set(160, 160);
-  const waterMat = new THREE.MeshStandardMaterial({
-    color: 0x05080c, roughness: 0.18, metalness: 0.0,
-    normalMap: waterNormals, normalScale: new THREE.Vector2(0.12, 0.12),
-    envMapIntensity: 1.1,
-  });
-  waterMat.name = 'SYS_Water';
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), waterMat);
-  water.rotation.x = -Math.PI / 2;
-  water.receiveShadow = true;
-  scene.add(water);
-
-  scene.fog = new THREE.Fog(0x000000, 40, 160);
-
   /* ---------- Studio floor (no water): invisible ground that only shows the shadow ---------- */
   const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
@@ -135,18 +119,28 @@ export function createStage(container) {
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.004; blob.renderOrder = -1; blob.visible = false;
   scene.add(blob);
 
-  let sceneKind = 'water', themeNow = 'dark';
+  /* ---------- Model root ---------- */
+  const boatRoot = new THREE.Group();
+  boatRoot.name = 'BoatRoot';
+  scene.add(boatRoot);
+
+  /* ---------- Lake (engine/lake.js) or studio ----------
+     'water' is shown once its pictures are there, until then (or without them) the studio. */
+  const lake = createLake({ renderer, scene, camera, boatRoot, lights: [hemi, sun], high: HIGH_QUALITY, onReady: () => setScene(sceneWant) });
+  if (gtao) {                        // no occlusion on the sky
+    const render = gtao.render.bind(gtao);
+    gtao.render = (...a) => { const v = lake.sky.visible; lake.sky.visible = false; render(...a); lake.sky.visible = v; };
+  }
+  let sceneKind = 'studio', sceneWant = 'studio', themeNow = 'dark';
   const studioBg = { dark: studioGradient(true), light: studioGradient(false) };
   function setScene(kind) {
-    sceneKind = kind === 'studio' ? 'studio' : 'water';
+    sceneWant = kind === 'studio' ? 'studio' : 'water';
+    const loading = sceneWant === 'water' ? lake.load() : null;
+    sceneKind = sceneWant === 'water' && lake.ready ? 'water' : 'studio';
     const studio = sceneKind === 'studio';
-    water.visible = !studio;
-    floor.visible = studio;
-    blob.visible = studio;
-    scene.fog.near = studio ? 1e4 : 40;
-    scene.fog.far = studio ? 2e4 : 160;
-    boatRoot.position.set(0, 0, 0); boatRoot.rotation.set(0, 0, 0);
-    setTheme(themeNow);
+    lake.show(!studio); floor.visible = studio; blob.visible = studio;
+    setTheme(themeNow); rouse();
+    return loading;                  // a promise while the pictures arrive
   }
 
   /* ---------- Controls ---------- */
@@ -189,27 +183,19 @@ export function createStage(container) {
   // half-way outside with interior controls (no zoom, orbit around a mid-point).
   controls.addEventListener('start', () => { if (walk) { endWalk(); return; } interior ? camSpring.finish() : camSpring.stop(); });
 
-  /* ---------- Model root ---------- */
-  const boatRoot = new THREE.Group();
-  boatRoot.name = 'BoatRoot';
-  scene.add(boatRoot);
-
   /* ---------- Theme ---------- */
   function setTheme(theme) {
     themeNow = theme;
     const dark = theme === 'dark';
-    const bg = new THREE.Color(dark ? 0x000000 : 0xffffff);
-    // Studio: seamless radial gradient backdrop. Water: solid colour so the fog blends in.
-    scene.background = sceneKind === 'studio' ? studioBg[dark ? 'dark' : 'light'] : bg;
-    scene.fog.color.copy(bg);
+    // Studio: seamless radial gradient backdrop. The lake brings its own sky.
+    scene.background = sceneKind === 'studio' ? studioBg[dark ? 'dark' : 'light'] : null;
+    lake.setTheme(dark);
     blobMat.opacity = dark ? 0.75 : 0.42;
-    waterMat.color.set(dark ? 0x060a10 : 0x8fa4b0);
-    waterMat.roughness = dark ? 0.18 : 0.22;
     // With the studio HDRI most light comes from the environment; the sun just casts the shadow.
     hemi.intensity = hdriLoaded ? (dark ? 0.15 : 0.3) : (dark ? 0.45 : 0.9);
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
-    exposureWant = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1);
+    exposureWant = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1) * (dark && sceneKind === 'water' && !interior ? 0.72 : 1);   // on the lake dark is dusk
     if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.();
@@ -266,16 +252,26 @@ export function createStage(container) {
   const lastCamPos = new THREE.Vector3(), lastCamQuat = new THREE.Quaternion();
   controls.addEventListener('start', () => invalidate());
 
-  // Adaptive quality: if moving frames are slow, drop ambient occlusion
+  /* The lake moves while someone is there and comes to rest after a while without a touch (battery).
+     A device that is too slow for it shows still water. */
+  let waterRate = 0, lastUse = 0, lastWater = 0, still = false;
+  const REST = HIGH_QUALITY ? 25000 : 12000;
+  const rouse = () => { lastUse = performance.now(); };
+  for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) window.addEventListener(e, rouse, { passive: true });
+
+  // Adaptive quality: if moving frames are slow, drop ambient occlusion, then the moving water
   const slow = []; let lastFrame = 0;
   function watchSpeed(now, continuous) {
-    if (!gtao?.enabled || !ADAPTIVE || document.visibilityState !== 'visible') return;
+    if (!ADAPTIVE || still && !gtao?.enabled || document.visibilityState !== 'visible') return;
     if (continuous && lastFrame) {
       slow.push(now - lastFrame);
       if (slow.length > 60) slow.shift();
       if (slow.length === 60) {
         const median = [...slow].sort((a, b) => a - b)[30];
-        if (median > 40) { gtao.enabled = false; console.info(`[stage] ${Math.round(median)} ms/frame — ambient occlusion off for this device`); }
+        if (median > 40) {
+          if (gtao?.enabled) gtao.enabled = false; else still = true;
+          slow.length = 0; console.info(`[stage] ${Math.round(median)} ms/frame: ${still ? 'still water' : 'ambient occlusion off'} for this device`);
+        }
       }
     }
     lastFrame = now;
@@ -298,13 +294,12 @@ export function createStage(container) {
     if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); invalidate(); }
     if (pendingExteriorLimits && !camSpring.active && !walk) { controls.minDistance = EXTERIOR.min; pendingExteriorLimits = false; }
     const moved = controls.update();
-    const water = !reducedMotion() && sceneKind === 'water';
-    if (water) {
-      waterNormals.offset.x = t * 0.004;
-      waterNormals.offset.y = t * 0.0025;
-      boatRoot.position.y = Math.sin(t * 0.7) * 0.025;
-      boatRoot.rotation.z = Math.sin(t * 0.55) * 0.004;
-      boatRoot.rotation.x = Math.sin(t * 0.43 + 1) * 0.003;
+    const onLake = sceneKind === 'water';
+    if (onLake && !interior && !walk) camera.position.y = Math.max(camera.position.y, waterline + 0.2);
+    if (onLake) {
+      const go = !still && !reducedMotion() && now - lastUse < REST ? 1 : 0;
+      waterRate = Math.abs(go - waterRate) < 0.01 ? go : waterRate + (go - waterRate) * (1 - Math.exp(-dt * 1.5));
+      lake.step(dt * waterRate);
     }
     if (capturing || paused) return;     // a photo capture is driving the renderer / stage hidden
     let busy = false;
@@ -314,28 +309,39 @@ export function createStage(container) {
     const visibleMove = moved && (camera.position.distanceToSquared(lastCamPos) > 1e-8
       || camera.quaternion.angleTo(lastCamQuat) > 2e-5);
     lastCamPos.copy(camera.position); lastCamQuat.copy(camera.quaternion);
-    const animating = water || visibleMove || busy || camSpring.active || !!walk;
-    if (animating || dirty > 0) {
+    const animating = visibleMove || busy || camSpring.active || !!walk;
+    const waves = onLake && waterRate > 0 && now - lastWater > 30;      // only the water moves: 30 frames a second do
+    if (animating || dirty > 0 || waves) {
       photo?.cancel(now);                // any change drops the photoreal view
-      composer.render(dt);
-      watchSpeed(now, animating);
-      if (!animating) dirty--;
+      draw(dt, animating || dirty > 0, busy || dirty > 0);
+      watchSpeed(now, animating); lastWater = now;
+      if (!animating && dirty > 0) dirty--;
     } else {
-      lastFrame = 0;
-      photo?.frame(now);                 // at rest: refine into a photoreal still
+      if (!waterRate || !onLake) { lastFrame = 0; photo?.frame(now); }      // at rest: refine into a photoreal still
     }
   });
+  /* One frame. moved: boat or camera changed (else the lake keeps its mirror picture), boat: the boat itself
+     changed (new shadows; turning the camera leaves them as they are). */
+  const _size = new THREE.Vector2(); renderer.shadowMap.autoUpdate = false;
+  function draw(dt = 0, moved = true, boat = true) {
+    if (boat) renderer.shadowMap.needsUpdate = true;
+    if (sceneKind === 'water') {
+      renderer.getDrawingBufferSize(_size); camera.updateMatrixWorld();
+      lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? 1.6 : 1), interior, changed: moved, boat });
+    }
+    composer.render(dt);
+  }
 
   /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
   let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
   const setPhoto = (p) => { photo = p; };
-  const renderBase = () => composer.render(0);
+  const renderBase = () => draw();
   // Hide the stage helpers the path tracer must not see; returns a restore function
   function hideHelpers() {
     const extra = []; scene.traverse((o) => { if (o.userData.rasterOnly) extra.push(o); });   // e.g. ceiling reflections
-    const list = [water, floor, blob, ...extra].map((m) => [m, m.visible]);
+    const list = [lake.sky, lake.water, floor, blob, ...extra].map((m) => [m, m.visible]);
     list.forEach(([m]) => (m.visible = false));
     return () => list.forEach(([m, v]) => (m.visible = v));
   }
@@ -473,12 +479,13 @@ export function createStage(container) {
     return { size: size.toArray().map((v) => +v.toFixed(2)), bottom: +bottom.toFixed(2) };
   }
 
-  function setModel(object3d) {
+  let waterline = 0.4;                         // m above the model's zero (its floats stand at -0.135)
+  function setModel(object3d, { waterline: wl = 0.4 } = {}) {
     boatRoot.clear();
     boatRoot.add(object3d);
     // Fit shadow camera to the model
     const box = new THREE.Box3().setFromObject(object3d);
-    boatBox.copy(box); hull = null;
+    boatBox.copy(box); hull = null; waterline = wl; lake.setLevel(wl); lake.setBoat(box);
     const size = box.getSize(new THREE.Vector3()).length();
     const half = Math.max(8, size * 0.7);
     Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
@@ -700,8 +707,8 @@ export function createStage(container) {
   function snapshot(width = 2400, { fit = 0, plate = null } = {}) {
     const prev = { pr: renderer.getPixelRatio() };
     const height = frameForCapture(width);   // landscape photo framing
-    const onPlate = plate && !plate.pano;    // on the water the floats are mostly under it: frame what shows
-    const r = fit && !interior ? visibleBounds(width, height, onPlate ? (plate.waterY ?? 0.4) - 0.4 : undefined) : null;
+    const onPlate = !!plate;    // on the water the floats are mostly under it: frame what shows
+    const r = fit && !interior ? visibleBounds(width, height, onPlate ? (plate.waterY ?? 0.4) - 0.4 : sceneKind === 'water' ? waterline - 0.4 : undefined) : null;
     let win = [0, 0, width, height];
     if (r) {
       const cw = r[2] - r[0], ch = r[3] - r[1], aspect = width / height;
@@ -716,8 +723,8 @@ export function createStage(container) {
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);
     composer.setSize(width, height);
-    const undo = plate && (plate.pano || !interior) ? platePrepare(plate, width, height, win) : null;
-    composer.render(0);                      // same AO + anti-aliasing as on screen
+    const undo = plate && !interior ? platePrepare(plate, width, height, win) : null;
+    undo ? (renderer.shadowMap.needsUpdate = true, composer.render(0)) : draw();                                  // same AO + anti-aliasing as on screen
     const url = renderer.domElement.toDataURL('image/png');
     undo?.();
     renderer.setPixelRatio(prev.pr);
@@ -760,43 +767,13 @@ export function createStage(container) {
     t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
     return t;
   }
-  /* Inverse of the output tone mapping on the GPU (for the 360° interior plate): a photo pixel,
-     decoded to linear sRGB, back to the scene value that ACES filmic at exposure `ex` turns into it */
-  const PHOTO_GLSL = `
-    uniform float ex;
-    float fitInv(float y) {
-      y = min(y, 0.995);
-      float a = 0.983729 * y - 1.0, b = 0.432951 * y - 0.0245786, c = 0.238081 * y + 0.000090537;
-      return max(0.0, (-b - sqrt(max(0.0, b * b - 4.0 * a * c))) / (2.0 * a));
-    }
-    vec3 fromPhoto(vec3 c) {
-      mat3 OI = mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118);
-      mat3 II = mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773);
-      vec3 v = OI * c; v = vec3(fitInv(v.r), fitInv(v.g), fitInv(v.b));
-      return max(II * v, 0.0) * (0.6 / ex);
-    }
-    uniform sampler2D tPano;
-    vec3 pano(vec3 d) {      // render_plates.py: image centre = -Z, right = +X, top = up
-      vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, 0.5 + asin(clamp(d.y, -1.0, 1.0)) / 3.1415927);
-      return fromPhoto(texture2D(tPano, uv).rgb);
-    }`;
-  const panoTex = new Map();
-  function panoTexture(img) {
-    if (!panoTex.has(img)) {
-      const t = new THREE.Texture(img);
-      t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false;   // no mip seam where atan wraps
-      t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
-      panoTex.set(img, t);
-    }
-    return panoTex.get(img);
-  }
-  let plateWater = null, panoWater = null, panoSky = null;
-  const WATER_FRAG = (screen) => `
+  const waterNormals = makeWaterNormalMap(); waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
+  let plateWater = null;
+  const WATER_FRAG = `
     uniform sampler2D tBg, tRefl, tN; uniform vec2 res; uniform mat4 texMat; varying vec3 vW;
-    ${screen ? '' : PHOTO_GLSL}
     void main() {
       vec3 V = normalize(cameraPosition - vW);
-      vec3 base = ${screen ? 'texture2D(tBg, gl_FragCoord.xy / res).rgb' : 'pano(-V)'};
+      vec3 base = texture2D(tBg, gl_FragCoord.xy / res).rgb;
       float dist = length(cameraPosition - vW);
       vec2 n = texture2D(tN, vW.xz * 0.22).rg * 2.0 - 1.0;
       n += (texture2D(tN, vW.xz * 0.9 + 0.37).rg * 2.0 - 1.0) * 0.5;
@@ -811,26 +788,23 @@ export function createStage(container) {
       gl_FragColor = vec4(mix(base, rc * 0.92 + base * 0.08, k), 1.0);
     }`;
   const WORLD_VERT = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
-  function waterMesh(screen) {
+  function waterMesh() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
-      uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() }, tPano: { value: null }, ex: { value: 1 } },
-      vertexShader: WORLD_VERT, fragmentShader: WATER_FRAG(screen), fog: false,
+      uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() } },
+      vertexShader: WORLD_VERT, fragmentShader: WATER_FRAG,
     }));
     m.rotation.x = -Math.PI / 2; m.name = 'SYS_PlateWater';
     return m;
   }
-  /* plate.img: a photo from this exact camera (exterior views); plate.pano: a 360° photo
-     (interior views, seen through the windows) */
   function platePrepare(plate, width, height, win) {
-    const isPano = !!plate.pano;
-    const bgTex = isPano ? null : plateTexture(plate.img, plate.margin, width, height, win);
+    const bgTex = plateTexture(plate.img, plate.margin, width, height, win);
     const wy = plate.waterY ?? 0.4;
     // 1. The boat seen from a camera mirrored in the waterline (as a reflection is), only what
     //    is above water, into a target; the water samples it at each point's mirrored projection
     const refl = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
     const hidden = hideHelpers();
-    const keep = { bg: scene.background, fog: scene.fog, clear: renderer.getClearAlpha() };
-    scene.background = null; scene.fog = null;
+    const keep = { bg: scene.background, clear: renderer.getClearAlpha() };
+    scene.background = null;
     const mirror = (v) => new THREE.Vector3(v.x, 2 * wy - v.y, v.z);
     camera.updateMatrixWorld();
     const look = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);
@@ -851,37 +825,15 @@ export function createStage(container) {
     renderer.setRenderTarget(null); renderer.setClearAlpha(keep.clear); renderer.clippingPlanes = [];
     // 2. Plate behind everything; the water plane hides the hull under water and shows the plate
     //    with the reflection on it (Fresnel for calm water, ripples from the water normal map)
-    const added = [];
-    let water;
-    if (isPano) {
-      // Inside, the view out is lit for the room's longer exposure: undo only the outdoor one,
-      // so the lake looks bright through the windows, as in a photo taken indoors
-      const ex = renderer.toneMappingExposure / (interior ? 1.6 : 1);
-      const tex = panoTexture(plate.pano);
-      if (!panoSky) {
-        panoSky = new THREE.Mesh(new THREE.SphereGeometry(500, 64, 32), new THREE.ShaderMaterial({
-          uniforms: { tPano: { value: null }, ex: { value: 1 } }, side: THREE.BackSide, depthWrite: false, fog: false,
-          vertexShader: WORLD_VERT,
-          fragmentShader: PHOTO_GLSL + '\n varying vec3 vW; void main() { gl_FragColor = vec4(pano(normalize(vW - cameraPosition)), 1.0); }',
-        }));
-        panoSky.renderOrder = -10; panoSky.frustumCulled = false; panoSky.name = 'SYS_PanoSky';
-        panoWater = waterMesh(false);
-      }
-      panoSky.material.uniforms.tPano.value = tex; panoSky.material.uniforms.ex.value = ex;
-      panoSky.position.copy(camera.position);
-      water = panoWater; water.material.uniforms.tPano.value = tex; water.material.uniforms.ex.value = ex;
-      scene.add(panoSky); added.push(panoSky);
-    } else {
-      scene.background = bgTex;
-      water = plateWater ??= waterMesh(true);
-      water.material.uniforms.tBg.value = bgTex;
-    }
+    scene.background = bgTex;
+    const water = plateWater ??= waterMesh();
+    water.material.uniforms.tBg.value = bgTex;
     const mat = water.material;
     mat.uniforms.tRefl.value = refl.texture; mat.uniforms.res.value.set(width, height); mat.uniforms.texMat.value.copy(texMat);
-    water.position.y = wy; scene.add(water); added.push(water);
+    water.position.y = wy; scene.add(water);
     return () => {
-      added.forEach((o) => scene.remove(o)); hidden(); scene.background = keep.bg; scene.fog = keep.fog;
-      bgTex?.dispose(); refl.dispose();
+      scene.remove(water); hidden(); scene.background = keep.bg;
+      bgTex.dispose(); refl.dispose();
     };
   }
 
@@ -890,7 +842,7 @@ export function createStage(container) {
   const sceneChanged = (kind = 'geometry') => { photo?.changed(kind); invalidate(); };
 
   return {
-    THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, setModel, normalize, loadGLB, flyTo,
+    THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
     setPhoto, renderBase, hideHelpers, beginCapture, setPaused,

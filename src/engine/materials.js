@@ -25,7 +25,9 @@ const FINISHES = {
   glass: (high) => high
     ? { physical: true, metalness: 0, roughness: 0.04, transmission: 1, ior: 1.5, thickness: 0.02,
         transparent: false, opacity: 1, envMapIntensity: 1.2, specularIntensity: 1 }
-    : { metalness: 0, roughness: 0.04, transparent: true, opacity: 0.32, envMapIntensity: 1.4 },
+    // light path: no colour of its own, takes a little light away and adds its reflection on top
+    : { metalness: 0, roughness: 0.04, transparent: true, opacity: 0.07, envMapIntensity: 1.2, color: new THREE.Color(0x000000),
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
   // Black ceramic hob glass: dark, with soft reflections (full-strength ones turn it grey indoors)
   'black-glass':    () => ({ metalness: 0, roughness: 0.22, envMapIntensity: 0.18 }),
   'polished-metal': () => ({ metalness: 1, roughness: 0.16, envMapIntensity: 1.1 }),

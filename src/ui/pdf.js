@@ -107,23 +107,19 @@ function details(cfg, items) {
 }
 
 /* Water plates (scripts/plates): a lake and sky rendered in Blender from each exterior PDF
-   camera. Used only while the view's camera still matches the one the plate was made from. */
+   camera. Used only while the view's camera still matches the one the plate was made from; every other
+   view, and what the windows inside look out on, is the live lake (engine/lake.js). */
 async function loadPlates(model) {
   try {
     const idx = await (await fetch(BASE + 'assets/plates/plates.json')).json();
     const out = {};
-    if (idx.pano) {                          // 360° lake for the interior views (through the windows)
-      const img = new Image(); img.src = BASE + idx.pano.file;
-      out.pano = img.decode().then(() => ({ pano: img, waterY: idx.pano.waterY })).catch(() => null);
-    }
     const m = idx.models?.[model.id];
-    if (!m) { out.pano = await out.pano; return out; }
+    if (!m) return out;
     const margin = Math.tan(idx.fovY * Math.PI / 360) / Math.tan(35 * Math.PI / 360);
     await Promise.all(Object.entries(m.views).map(async ([id, p]) => {
       const img = new Image(); img.src = BASE + p.file;
       try { await img.decode(); out[id] = { img, margin, waterY: m.waterY, pos: p.pos, target: p.target }; } catch { /* no plate */ }
     }));
-    out.pano = await out.pano;
     return out;
   } catch { return {}; }
 }
@@ -132,19 +128,20 @@ const same = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) < 1e-3);
 /* Render every view from the live model. Restores camera, interior mode and theme. */
 async function capture(stage, list, onStep, plates = {}) {
   const cam = stage.camera, ctl = stage.controls;
-  const keep = { pos: cam.position.toArray(), target: ctl.target.toArray(), inside: stage.isInterior(), theme: document.documentElement.dataset.theme };
-  stage.setTheme('light');                                   // printed pages: always the light studio
+  const keep = { pos: cam.position.toArray(), target: ctl.target.toArray(), inside: stage.isInterior(), theme: document.documentElement.dataset.theme, scene: stage.sceneWanted() };
+  stage.setTheme('light');                                   // printed pages: always by day, always on the lake
+  await stage.setScene('water');
   const shots = {};
   try {
     for (const [i, v] of list.entries()) {
       stage.flyTo(v.preset, { instant: true }); ctl.update();
       stage.invalidate(4); await frame();
-      const pl = plates[v.id], plate = v.preset.inside ? plates.pano ?? null : pl && same(pl.pos, v.preset.pos) && same(pl.target, v.preset.target) ? pl : null;
+      const pl = plates[v.id], plate = !v.preset.inside && pl && same(pl.pos, v.preset.pos) && same(pl.target, v.preset.target) ? pl : null;
       shots[v.id] = await toJpeg(stage.snapshot(1800, { fit: v.preset.inside ? 0 : 0.84, plate }), 0.88);
       onStep?.(i + 1, list.length);
     }
   } finally {
-    stage.setTheme(keep.theme);
+    stage.setTheme(keep.theme); stage.setScene(keep.scene);
     stage.flyTo({ pos: keep.pos, target: keep.target, inside: keep.inside }, { instant: true });
     if (keep.inside) { ctl.target.fromArray(keep.target); }
     ctl.update(); stage.invalidate(4);
