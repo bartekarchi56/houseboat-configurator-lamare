@@ -6,7 +6,7 @@
      doors: the bathroom door: middle of the wall opening, the way its hall side faces and the rail of
             the sliding version (from, to along the wall). Its leaf becomes CFG_Door_Hinged.
      cut:   CAD pieces that lie inside a box [x0, y0, z0, x1, y1, z1]; removed, or switchable with as: name
-     panels: bathroom wall panels where the CAD wall is bare [x0, z0, x1, z1, height]
+     panels: bathroom wall panels where the CAD wall is bare [x0, z0, x1, z1, height, from height]
      mirror: a part turned the other way round about x or z = at
    Keys are the part that holds the rooms (CFG_Layout_*), '' = always there.
    ========================================================================= */
@@ -54,7 +54,10 @@ const FITTINGS = {
   } },
   'modern-proline-16': { floor: 1.40, parts: {
     CFG_Layout_Rooms: all(wc(-4.364, -0.25, W), towel(-6.215, -0.60, E), radiator(-0.60, -2.352, S), ac(-1.90, -2.352, S, 2.06), tv(-1.90, -2.352, S, 1.02),
-      { panels: [[-4.364, -0.93, -4.364, 0.20, 2.40], [-6.215, -1.25, -6.215, 0.20, 2.40]] }, fridge(-4.24, -0.59, E),
+      { panels: [[-4.364, -0.93, -4.364, 0.20, 2.40], [-6.215, -1.268, -6.215, 0.20, 2.40],
+        [-6.215, 0.146, -4.366, 0.146, 2.40], [-4.974, -0.869, -4.366, -0.869, 2.40], [-4.97, -1.271, -4.97, -0.866, 2.40],      // washbasin wall, corner
+        [-6.215, -1.271, -5.90, -1.271, 2.40], [-5.20, -1.271, -4.97, -1.271, 2.40], [-5.90, -1.271, -5.20, -1.271, 2.40, 2.12]] },      // round the door
+      fridge(-4.24, -0.59, E),
       micro(-4.24, 0.50, E, 0.935), { cut: [{ box: [-3.72, -0.02, -0.88, -3.62, 2.0, -0.30], as: 'CFG_Fridge_House' }] }, door(-5.545, -1.32, N, [-0.42, 0.90], true), flip('z', 1.25)),
     CFG_Layout_2: all(wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(-1.63, -1.436, N), fridge(0.22, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', -0.43)),
     CFG_Layout_1: all(wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(0.35, -1.436, N), fridge(2.36, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', 1.71)),

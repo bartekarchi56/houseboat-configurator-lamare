@@ -102,13 +102,13 @@ export function addFittings(root, spec) {
       place('Slide_Rail', 'CFG_Door_Slide', d.x, d.z, [nx, nz], { sx: r1 - r0, dx: (r0 + r1) / 2 });
       if (d.porthole) place('Porthole', 'CFG_Porthole', d.x, d.z, [nx, nz]);
     }
-    // bathroom wall panels on bare CAD walls: [x0, z0, x1, z1, height]
+    // bathroom wall panels on bare CAD walls: [x0, z0, x1, z1, height, from height]
     let wall; kit.traverse((o) => { if (o.isMesh && o.material.name === 'MAT_Bath_Wall') wall ??= o.material; });
-    for (const [x0, z0, x1, z1, h] of wall ? panels : []) {
-      const w = Math.max(Math.abs(x1 - x0), 0.012), d = Math.max(Math.abs(z1 - z0), 0.012), g = new THREE.BoxGeometry(w, h, d);
+    for (const [x0, z0, x1, z1, top, from = 0] of wall ? panels : []) {
+      const h = top - from, w = Math.max(Math.abs(x1 - x0), 0.012), d = Math.max(Math.abs(z1 - z0), 0.012), g = new THREE.BoxGeometry(w, h, d);
       const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
-      for (let i = 0; i < pos.count; i++) uv.setXY(i, Math.abs(nor.getX(i)) > 0.5 ? pos.getZ(i) : pos.getX(i), Math.abs(nor.getY(i)) > 0.5 ? pos.getZ(i) : pos.getY(i));   // 1 unit = 1 m
-      const q = new THREE.Mesh(g, wall); q.receiveShadow = true; q.position.set((x0 + x1) / 2, floor + h / 2, (z0 + z1) / 2);
+      for (let i = 0; i < pos.count; i++) uv.setXY(i, Math.abs(nor.getX(i)) > 0.5 ? pos.getZ(i) : pos.getX(i), Math.abs(nor.getY(i)) > 0.5 ? pos.getZ(i) : pos.getY(i) + from / 2);   // 1 unit = 1 m
+      const q = new THREE.Mesh(g, wall); q.receiveShadow = true; q.position.set((x0 + x1) / 2, floor + from + h / 2, (z0 + z1) / 2);
       wrap('Bath_Panel', [q]);
     }
     for (const m of mirror) {
