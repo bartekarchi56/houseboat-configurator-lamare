@@ -33,7 +33,8 @@ for k,(nm,hx,cs) in FIL.items():
 pl.sort(key=lambda s:(s['kind']!='large',list(FIL).index(s['col'])))
 def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
-def mf(path,plate,title):
+WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
+def mf(path,plate,title,ranges=None):
     ids={}; res=[]; bld=[]
     for i,r,x,y in plate['items']:
         p=P[i]
@@ -45,6 +46,7 @@ def mf(path,plate,title):
         z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
         z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
         z.writestr('3D/3dmodel.model',x)
+        if ranges: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">\n  <range min_z="%s" max_z="%s">\n'%ranges[:2]+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in ranges[2].items())+'  </range>\n </object>\n</objects>\n')
 def area(V,F): t=V[F]; return np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum()/2
 for p in P: sh=min(p['vol'],area(p['V'],p['F'])*1.2); p['g']=1.24e-3*(sh+.10*(p['vol']-sh))
 os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')
@@ -55,9 +57,9 @@ def testplate():
     n0=len(P); x=0; it=[]
     for t in T: P.append(dict(name=t['name'],V=t['V'],F=t['F'])); it.append((len(P)-1,0,x,0)); x+=t['V'][:,0].max()+6
     mf(OUT+'/plyty-3mf/00_PROBA-PASOWANIA_drukuj-najpierw.3mf',dict(col='antracyt',items=it),'Proba pasowania'); del P[n0:]; print('test plate',round(x),'mm')
-testplate()
+testplate(); shutil.copy('../simf/base.ini',OUT+'/ustawienia-PrusaSlicer.ini')
 for n,s in enumerate(pl):
-    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}")
+    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if s['sw'] else None)
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
 print('total g',round(sum(s['g'] for s in pl)),'parts',len(P),'pieces',sum(len(p['inst']) for p in P))
 # viewer data
