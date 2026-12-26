@@ -651,12 +651,14 @@ export function createStage(container) {
   controls.addEventListener('start', () => { fitted = null; });
 
   function flyTo(preset, { instant = false } = {}) {
+    const cut = !!walk;                                            // a walk through the door ends here, halfway
     walk = null; hull = null; fitMax = 0;                          // options may have changed what is on the boat
     fitted = preset.fit && !preset.inside ? preset : null;
     preset = framed(preset);
     const pos = new THREE.Vector3(...preset.pos);
     let target = new THREE.Vector3(...preset.target);
-    if (!!preset.inside !== interior) setInterior(!!preset.inside);
+    if (cut || !!preset.inside !== interior) setInterior(!!preset.inside);      // cut: the walk had lifted the outside limits
+    if (!preset.inside && (cut || !instant)) setDoors(false);      // out by another view than the walk (instant: a picture for the PDF)
     if (preset.inside) target = pos.clone().add(target.sub(pos).normalize().multiplyScalar(0.1));
     if (instant || reducedMotion()) {
       camera.position.copy(pos);
