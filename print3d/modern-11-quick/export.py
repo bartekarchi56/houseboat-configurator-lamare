@@ -54,18 +54,6 @@ for p in P: sh=min(p['vol'],area(p['V'],p['F'])*1.2); p['g']=1.24e-3*(sh+.10*(p[
 os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')
 for i,p in enumerate(P):
     q=len(p['inst']); d=f"{OUT}/czesci-stl/{FIL[f_of[p['color']]][0].replace(' ','-').lower()}"; os.makedirs(d,exist_ok=True); p['file']=f"{p['name']}"+(f'_x{q}' if q>1 else '')+'.stl'; stl(f"{d}/{p['file']}",p['V'],p['F'])
-T=pickle.load(open('test.pkl','rb'))
-def extra(T,file,title,vertical):
-    n0=len(P); x=y=0; row=0; it=[]
-    for t in T:
-        w,h=t['V'][:,0].max(),t['V'][:,1].max()
-        P.append(dict(name=t['name'],V=t['V'],F=t['F']))
-        if vertical: it.append((len(P)-1,0,0,y)); y+=h+11; row=max(row,w)
-        else: it.append((len(P)-1,0,x,0)); x+=w+11; row=max(row,h)
-    mf(f'{OUT}/plyty-3mf/{file}',dict(col='antracyt',items=it),title); del P[n0:]; print(file,round(max(x,row)),round(max(y,row)),'mm')
-extra(T,'00_PROBA-PASOWANIA_drukuj-najpierw.3mf','Proba pasowania',False); FLAT=pickle.load(open('flat.pkl','rb')); extra(FLAT,'04_ZAPAS_reling-tarasu-na-plasko.3mf','Zapasowy reling tarasu, na plasko',True)
-os.makedirs(OUT+'/czesci-stl/zapas')
-for t in FLAT: stl(f"{OUT}/czesci-stl/zapas/{t['name']}.stl",t['V'],t['F'])
 shutil.copy('../simf/base.ini',OUT+'/ustawienia-PrusaSlicer.ini')
 for n,s in enumerate(pl):
     s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if s['sw'] else LIGHT if n==0 else None)

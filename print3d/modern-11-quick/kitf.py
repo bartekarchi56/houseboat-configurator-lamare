@@ -26,13 +26,15 @@ def rail(pts,zs,ends=(0,0),free=36,feet=True):
     for a,b in zip(P_,P_[1:]):
         for z,h in zs: r.append(bar2(a,b,BW,z-h/2,z+h/2))
         for q in (a,b): r+= [cyl(BW/2,h,(q[0],q[1],z-h/2),seg=24) for z,h in zs]
-    st=[]
+    st=[]; md=[]
     for i,(a,b) in enumerate(zip(P_,P_[1:])):
         L=np.linalg.norm(b-a); e0=ends[0] if i==0 else 0; e1=ends[1] if i==len(P_)-2 else 0; n=max(1,math.ceil((L-6*e0-6*e1)/free))
         for j in range(n+1):
             if (j==0 and (e0 or i>0)) or (j==n and e1): continue
             st.append((a+(b-a)*j/n,math.degrees(math.atan2(*(b-a)[::-1]))))
+        for j in range(n): md.append((a+(b-a)*(j+.5)/n,math.degrees(math.atan2(*(b-a)[::-1]))))        # thin baluster half way, so no bar hangs over more than 17 mm
     top=max(z+h/2 for z,h in zs)
+    for q,an in md: r.append(bmm(-1.5,1.5,-1.5,1.5,F0-1,top-.3).rotate((0,0,an)).translate((q[0],q[1],0)))
     for q,an in st: r+=[bmm(-SW/2,SW/2,-SW/2,SW/2,F0-1,top).rotate((0,0,an)).translate((q[0],q[1],0))]+([hull([(x,y,F0-.5) for x in (-3.4,3.4) for y in (-3.4,3.4)]+[(x,y,F0+1.4) for x in (-SW/2,SW/2) for y in (-SW/2,SW/2)]).rotate((0,0,an)).translate((q[0],q[1],0))] if feet else [])
     return r
 RH=((1.55*U,2.4),(2.015*U,3.0))
@@ -62,6 +64,7 @@ RX=LT0+1.9; SR=3.2; ys_=[-.90*U,-1.47*U,-1.985*U]; y0_,y1_,y2_=ys_; hz=((3.20,2.
 sr=[bmm(RX-SR/2,RX+SR/2,y-SR/2,y+SR/2,z0*U-2,z1*U+1.4) for y,z0,z1 in ((y0_,1.32,2.38),(y1_,2.23,3.20),(y2_,2.23,3.20))]
 ln2=lambda p,q,w:yz(LineString([p,q]).buffer(w/2,cap_style=3),RX-1.3,RX+1.3)
 for z,h in hz: sr+=[ln2((y2_,z*U),(y1_,z*U),h),ln2((y1_,z*U),(y0_,(z-.82)*U),h),bmm(RX,XO+.4,y2_-1.3,y2_+1.3,z*U-h/2,z*U+h/2)]
+sr+=[bmm(RX-1.3,RX+1.3,(y1_+y2_)/2-1.3,(y1_+y2_)/2+1.3,2.23*U-1,3.20*U),bmm((RX+XO)/2-1.3,(RX+XO)/2+1.3,y2_-1.3,y2_+1.3,2.23*U-1,3.20*U)]        # the same on the landing
 xl_=XL/U-.004
 N6=[(-4.12+.15*i,2.45+.2275*i) for i in range(6)]
 w6=unary_union([sbox(x*U,1*U,(x+.17)*U if i==5 else -3.2*U,z*U) for i,(x,z) in enumerate(N6)]).intersection(sbox(-99*U,0,-3.2*U,99*U))
@@ -94,10 +97,10 @@ wh=Manifold.cylinder(2.2,12.0,9.8,quality=64)-Manifold.cylinder(2.3,8.4,10.4,qua
 con+=wh.transform(mat((Y,Z,-X),(hx+.1,hy,1.79*U)))
 con=max(con.decompose(),key=lambda m:m.volume())
 # ---------------------------------------------------------------- everything into one solid
-flt=[(-3.2*U,yc+k) for k in (0,DYM)]+[(3.6*U,yc+k) for k in (0,DYM)]; PH=1.05                                      # pins: bits of 1.75 mm filament
+flt=[(-3.2*U,yc+k) for k in (0,DYM)]+[(3.6*U,yc+k) for k in (0,DYM)]; PH=1.35                                      # pins: bits of 1.75 mm filament
 YE=-.515*U; DE=1.0*U; xT=-5.05*U; TG=(5.0,3.0)                               # engine tongue: 10 wide, 6 high
 eng=[(YE,1),(YE+DE,-1)]
-hc+=[cyl(PH,7.0,(x,y,ZD-1),seg=24) for x,y in flt]+[bmm(-5.043*U-2,-5.043*U+8.4,*sorted((y-q*(TG[0]+.25),y+q*(.13*U+.25))),.93*U-TG[1]-.25,.93*U+TG[1]+.25) for y,q in eng]
+hc+=[cyl(PH,7.0,(x,y,ZD-1),seg=24) for x,y in flt]+[bmm(-5.043*U-2,-5.043*U+8.4,*sorted((y-q*(TG[0]+.4),y+q*(.13*U+.4))),.93*U-TG[1]-.35,.93*U+TG[1]+.45) for y,q in eng]
 HULL=U_(hu)-U_(hc)
 dom=kit11.DOM
 LODZ=U_([HULL,dom+door-door_hole,st,ups,*sr,*fu,*po,*pegs,RL,con])
@@ -121,6 +124,7 @@ for a,b in zip(path,path[1:]):
     a,b=np.array(a),np.array(b); L=np.linalg.norm(b-a)
     for z,h in ((3.80*U,2.4),(4.05*U,2.4),(4.30*U,2.4),(HR,3.0)): rg.append(bar2(a,b,w_ if z<HR else 3.4,z-h/2,z+h/2)); rg+=[cyl(w_/2 if z<HR else 1.7,h,(*q,z-h/2),seg=24) for q in (a,b)]
     n=math.ceil(L/36)
+    for j in range(n): q=a+(b-a)*(j+.5)/n; rg.append(bmm(q[0]-1.4,q[0]+1.4,q[1]-1.4,q[1]+1.4,3.80*U-.9,HR))
     for j in range(n+1):
         if j==0 and not (a[0]==xs0 and a[1]<0 and b[1]>0): continue
         q=a+(b-a)*j/n; rs.append(q); rg.append(bmm(q[0]-1.5,q[0]+1.5,q[1]-1.5,q[1]+1.5,RTOP,HR)); rg.append(hull([(q[0]+x,q[1]+y,RTOP+.01) for x in (-1.3,1.3) for y in (-1.3,1.3)]+[(q[0]+x,q[1]+y,RTOP-PG+k) for k,m_ in ((1,1.3),(0,.9)) for x in (-m_,m_) for y in (-m_,m_)]))
@@ -130,7 +134,7 @@ ro=sorted(ro.decompose(),key=lambda m:-m.volume()); print('dach kawalki',[round(
 add('Dach',ro,'darkgrey','+z',G1,note='Płaska płyta bez słupów, drukowana górą do stołu. Leży na słupach i ścianach, zdejmuje się bez kleju.')
 add('Reling_tarasu',RING,'darkgrey','+z',G3,note='Jeden pierścień, drukowany poręczą do stołu. Nóżki wchodzą 5 mm w dach.')
 # ---------------------------------------------------------------- front frame
-fz0,fz1=F0+.1,3.36*U; TH=XF-.2-XG; yw=YS-.3; mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
+fz0,fz1=F0+.2,3.36*U; TH=XF-.4-XG; yw=YS-.5; mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
 fm=mkf(-yw,yw,fz0,fz1,0,TH); ys=(-1.90,-1.0,0,1.0,1.90); h3=3.6
 for i in range(4): fm-=mkf(ys[i]*U+(h3/2 if i else h3),ys[i+1]*U-(h3/2 if i<3 else h3),F0+h3,3.17*U-h3,-1,99)
 for s in (-1,1): fm+=bmm(XG+TH-.1,XG+TH+1.2,*sorted((s*.6,s*2.0)),2.0*U,2.28*U)
