@@ -155,3 +155,12 @@ ZL=-16.0; allf=flo+flo.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
 def cut_at(x): return unary_union([check.poly(allf.transform(np.array([[0,1,0,0],[0,0,1,0],[1,0,0,0]],float)).slice(x+q)) for q in (-5,-2.5,0,2.5,5)])
 sec=cut_at(xs_).union(cut_at(xr)); pf=sbox(-2.08*U,ZL,2.08*U,.12*U).difference(sec.buffer(.5)).difference(sbox(-.80*U,2,.76*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1)); pf=pf.difference(sbox(-.75*U,ZL+5,.71*U,-3.5).buffer(-1.5).buffer(1.5))
 add('Podstawka',place(ext(pf,-6,6),Y,Z,X,(xs_,0,0)),'darkgrey','-x',G2,inst=[(0,0,0),(xr-xs_,0,0)],note='Dwie sztuki. Unoszą łódź, żeby silniki nie dotykały blatu.')
+# ---------------------------------------------------------------- closed cavities (slivers left by the booleans) are filled
+def novoid(m):
+    import trimesh
+    q=m.to_mesh(); t=trimesh.Trimesh(np.array(q.vert_properties[:,:3],float),np.array(q.tri_verts),process=False); L=t.split(only_watertight=False)
+    if len(L)==1: return m
+    L=[b for b in L if b.volume>0]; r=U_([Manifold(m3.Mesh(np.array(b.vertices,np.float32),np.array(b.faces,np.uint32))) for b in L]); assert abs(r.volume()-m.volume())<30 and r.status()==m3.Error.NoError; return r
+for p in PARTS:
+    for k in ('m','pm'):
+        if k in p: p[k]=novoid(p[k])

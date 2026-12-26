@@ -14,6 +14,6 @@ def crop(n,x0,y0,z0,x1,y1,z1,t):
 v=[v for v in PO if v[:,0].mean()<-4.5*U and v[:,1].mean()>0][0]; t=v[v[:,2]>3*U]; cx,cy=t[:,0].mean(),t[:,1].mean()
 crop('Lodz',cx-14,cy-14,ZR*U-8,cx+14,cy+14,999,'Proba_slup'); crop('Dach',cx-14,cy-16,ZR*U-1,cx+16,cy+14,ZR*U+7,'Proba_gniazdo_slupa')
 q=[q for q in rs if abs(q[1]-yo)<.1 and xs0+30<q[0]<xs1-30][0]
-crop('Dach',q[0]-9,q[1]-9,RTOP-7,q[0]+9,q[1]+6,999,'Proba_otwor_relingu'); crop('Reling_tarasu',q[0]-7,q[1]-9,RTOP-9,q[0]+7,q[1]+9,999,'Proba_reling')
+crop('Dach',q[0]-9,q[1]-9,RTOP-7,q[0]+9,q[1]+6,999,'Proba_otwor_relingu'); crop('Reling_tarasu',q[0]-7,q[1]-9,RTOP-9,q[0]+7,q[1]+9,3.80*U+1.2,'Proba_reling')
 y,s_=eng[0]; crop('Lodz',-5.043*U-1,y-10,F0-20,-5.043*U+12,y+13,F0+1,'Proba_otwor_silnika'); crop('Silnik_prawy',xT-6,-999,.93*U-5,999,999,.93*U+5,'Proba_czop_silnika')
 pickle.dump(T,open('test.pkl','wb'))

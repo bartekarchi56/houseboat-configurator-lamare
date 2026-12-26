@@ -34,19 +34,21 @@ pl.sort(key=lambda s:(s['kind']!='large',list(FIL).index(s['col'])))
 def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
+LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
 def mf(path,plate,title,ranges=None):
     ids={}; res=[]; bld=[]
-    for i,r,x,y in plate['items']:
+    for nr,(i,r,x,y) in enumerate(plate['items']):
         p=P[i]
+        if ranges: ids.pop(i,None)                        # every piece its own object, so the range settings reach all of them
         if i not in ids:
-            ids[i]=len(ids)+2; res.append(f'<object id="{ids[i]}" type="model" name="{p["name"]}" pid="1" pindex="0"><mesh><vertices>'+''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%tuple(v) for v in p['V'])+'</vertices><triangles>'+''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%tuple(f) for f in p['F'])+'</triangles></mesh></object>')
+            ids[i]=nr+2; res.append(f'<object id="{ids[i]}" type="model" name="{p["name"]}" pid="1" pindex="0"><mesh><vertices>'+''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%tuple(v) for v in p['V'])+'</vertices><triangles>'+''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%tuple(f) for f in p['F'])+'</triangles></mesh></object>')
         w,h=p['V'][:,0].max(),p['V'][:,1].max(); m=f'1 0 0 0 1 0 0 0 1 {x:.3f} {y:.3f} 0' if not r else f'0 1 0 -1 0 0 0 0 1 {x+h:.3f} {y:.3f} 0'; bld.append(f'<item objectid="{ids[i]}" transform="{m}"/>')
     c=FIL[plate['col']]; x='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">'+title+f'</metadata><resources><basematerials id="1"><base name="{c[0]}" displaycolor="#{c[1].upper()}FF"/></basematerials>'+''.join(res)+'</resources><build>'+''.join(bld)+'</build></model>'
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
         z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
         z.writestr('3D/3dmodel.model',x)
-        if ranges: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">\n  <range min_z="%s" max_z="%s">\n'%ranges[:2]+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in ranges[2].items())+'  </range>\n </object>\n</objects>\n')
+        if ranges: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n'+''.join(f' <object id="{i+1}">\n  <range min_z="{ranges[0]}" max_z="{ranges[1]}">\n'+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in ranges[2].items())+'  </range>\n </object>\n' for i in range(len(plate['items'])))+'</objects>\n')
 def area(V,F): t=V[F]; return np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum()/2
 for p in P: sh=min(p['vol'],area(p['V'],p['F'])*1.2); p['g']=1.24e-3*(sh+.10*(p['vol']-sh))
 os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')
@@ -59,7 +61,7 @@ def testplate():
     mf(OUT+'/plyty-3mf/00_PROBA-PASOWANIA_drukuj-najpierw.3mf',dict(col='antracyt',items=it),'Proba pasowania'); del P[n0:]; print('test plate',round(x),'mm')
 testplate(); shutil.copy('../simf/base.ini',OUT+'/ustawienia-PrusaSlicer.ini')
 for n,s in enumerate(pl):
-    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if s['sw'] else None)
+    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if s['sw'] else LIGHT if n==0 else None)
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
 print('total g',round(sum(s['g'] for s in pl)),'parts',len(P),'pieces',sum(len(p['inst']) for p in P))
 # viewer data
