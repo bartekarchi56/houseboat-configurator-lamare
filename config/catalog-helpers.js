@@ -38,7 +38,7 @@ export function catalogGroup(cat, gid, opts = {}) {
 }
 
 /* Oven: an extra, none as standard. The catalogue has the four models, the order form one price for an electric
-   oven (`code`; without a code this boat's price list has none: price on request). A group id of its own:
+   oven (`code`). Modern 9 and 10 have a dash there: no oven, `always` and `never` in their config. A group id of its own:
    links made when the oven was drawn as standard carry `oven:…` and must not add an extra now. */
 export function ovenGroup(cat, { code, ...opts }) {
   const look = {
@@ -47,7 +47,7 @@ export function ovenGroup(cat, { code, ...opts }) {
   const g = catalogGroup(cat, 'oven', { id: 'builtinoven', type: 'variant', ...opts });
   g.desc = 'Extra, not part of the standard kitchen.';
   g.options = [{ id: 'none', name: 'Without oven', none: true, price: 0, show: ['CFG_Oven_Door'] },
-    ...g.options.map((o) => ({ ...o, ...(code ? { code } : { priceLabel: 'Price on request' }), show: ['CFG_Oven'], materials: [{ target: 'MAT_Oven', ...look[o.id] }] }))];
+    ...g.options.map((o) => ({ ...o, code, show: ['CFG_Oven'], materials: [{ target: 'MAT_Oven', ...look[o.id] }] }))];
   return g;
 }
 

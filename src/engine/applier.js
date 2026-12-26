@@ -114,6 +114,8 @@ export function createApplier(root, model, stage) {
         cfg.selectedOptions(g.id).forEach((o) => (o.show ?? []).forEach((n) => on.add(normName(n))));
       }
     }
+    for (const n of model.always ?? []) { all.add(normName(n)); on.add(normName(n)); }   // parts this model always has,
+    for (const n of model.never ?? []) all.add(normName(n));                               // or never has, without a choice
     for (const name of all) for (const obj of objects.get(name) ?? []) obj.visible = on.has(name) && !off.has(name);
     for (const name of hideAll) if (!all.has(name)) for (const obj of objects.get(name) ?? []) obj.visible = !off.has(name);
     for (const name of hideAll) all.add(name);

@@ -13,7 +13,7 @@
 import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
-import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
+import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
 
 const NONE = { map: 'none' };
 const SITE = 'modern-10-proline';
@@ -175,6 +175,7 @@ const model = {
     // Roof outside the roof terrace always keeps the grey membrane (grass only inside the railings)
     { match: '^MAT_Roof_Cover', color: '#c7c9ca', roughness: 0.75, metalness: 0, map: 'none' },
   ],
+  always: ['CFG_Oven_Door'], never: ['CFG_Oven'],      // no oven on the order form for this boat: a cabinet door in its place
   groups: [
     /* ---------------- Layout (shown in both steps): the extra room is part of the plan's price, code 22 ---------------- */
     {
@@ -260,7 +261,6 @@ const model = {
       'lagan-2-pola': { show: ['CFG_Hob_Lagan2'] }, 'gazowa-navy-load-2-palniki': { show: ['CFG_Hob_Gas2'] },
       'indukcja-grundad': { show: ['CFG_Hob_Grundad'] }, 'gazowa-navy-load-3-palniki': { show: ['CFG_Hob_Gas3'] },
       'dynacook-x2-gaz-bez-pomienia': { show: ['CFG_Hob_Gas2'] } } }),
-    ovenGroup(CAT, { camera: by(PLAN.fronts), siteModel: SITE }),
     catalogGroup(CAT, 'sink', { type: 'variant', camera: by(PLAN.sink), siteModel: SITE, items: { 'boholmen-4730': { show: ['CFG_Sink_Boholmen'] }, 'fyndig-4640': { show: ['CFG_Sink_Fyndig'] }, 'langudden-4646': { show: ['CFG_Sink_Langudden'] },
       'chichi-laveo-granit': { show: ['CFG_Sink_Chichi'] }, 'zorba-zqz-2513-granit': { show: ['CFG_Sink_Zorba2513'] }, 'zorba-zqz-g11a-granit': { show: ['CFG_Sink_ZorbaG11A'] } } }),
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: by(PLAN.sink), siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
@@ -512,7 +512,7 @@ model.steps = [
   { id: 'exterior', label: 'Exterior', camera: 'exterior' },
   { id: 'interior', label: 'Interior', camera: 'living' },
 ];
-const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'builtinoven', 'sink', 'ktap', 'fridge', 'bar',
+const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwall', 'hob', 'sink', 'ktap', 'fridge', 'bar',
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) if (g.id !== 'layout') g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';

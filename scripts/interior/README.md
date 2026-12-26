@@ -36,7 +36,7 @@ numbers, so a rebuild does not bring the old state back. After a rebuild of a ma
 The stern wall of Modern 16 differs per floor plan: after a change there look at it from outside and from the wardrobe
 room in every plan, with and without a roof terrace.
 
-The oven is an extra (`CFG_Oven`); without it the cabinet door behind it shows (`CFG_Oven_Door`). `make_layouts.sh` does this
+The oven is an extra (`CFG_Oven`; Modern 9 and 10 have none on the order form); without it the cabinet door behind it shows (`CFG_Oven_Door`). `make_layouts.sh` does this
 for its plans. After a rebuild of an interior file or of the Modern 11 plans run `scripts/fixes/oven_extra.py` on it, for the
 Modern 11 plans also `m11_oven_front.py`, and after a new bake of Modern 10 `m10_oven_door_ao.py`.
 

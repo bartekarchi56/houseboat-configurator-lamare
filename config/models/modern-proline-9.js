@@ -51,7 +51,7 @@ const CAM = { 'heating:ac': null, 'climate:ac25': null, 'living:walls': KIT.bedr
   'media:tv': KIT.tv, 'curtains:venetian': KIT.venetian, 'climate:oil': KIT.oil, 'kitchen:micro': 'kitchen' };
 const GROUP_CAM = { sink: KIT.sink, ktap: KIT.sink, bar: KIT.lamp, bathset: KIT.bath, toilet: KIT.wc, radiator: KIT.radiator,
   sockets: KIT.sockets, ceiling: KIT.ceiling, skirt: KIT.skirt, doors: KIT.door, fronts: KIT.fronts, handles: KIT.fronts,
-  worktop: KIT.fronts, hob: KIT.fronts, builtinoven: KIT.fronts, helm: helmCam, console: helmCam, wheel: helmCam,
+  worktop: KIT.fronts, hob: KIT.fronts, helm: helmCam, console: helmCam, wheel: helmCam,
   curtains: KIT.curtains, curtainfabric: KIT.curtains, plissecol: KIT.curtains, venetian: KIT.venetian };
 // Modern 10 parts that this boat does not have (dining sets, tall fridge, split AC, separate WC models)
 const NOT_HERE = /^CFG_(Dining_|DinA_|DinB_|Fridge_Tall|AC_Living|WC_|Microwave)/;
@@ -141,6 +141,7 @@ const model = {
     ...m10.fixedMaterials,
     { match: '^Farba - Ciemnoszary', color: '#6f6b66', roughness: 0.95, metalness: 0, map: 'none' },     // sofa fabric
   ],
+  always: ['CFG_Oven_Door'], never: ['CFG_Oven'],      // no oven on the order form for this boat: a cabinet door in its place
   groups,
 };
 model.steps = m10.steps;
