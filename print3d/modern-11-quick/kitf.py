@@ -159,6 +159,20 @@ ZL=-16.0; allf=flo+flo.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
 def cut_at(x): return unary_union([check.poly(allf.transform(np.array([[0,1,0,0],[0,0,1,0],[1,0,0,0]],float)).slice(x+q)) for q in (-5,-2.5,0,2.5,5)])
 sec=cut_at(xs_).union(cut_at(xr)); pf=sbox(-2.08*U,ZL,2.08*U,.12*U).difference(sec.buffer(.5)).difference(sbox(-.80*U,2,.76*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1)); pf=pf.difference(sbox(-.75*U,ZL+5,.71*U,-3.5).buffer(-1.5).buffer(1.5))
 add('Podstawka',place(ext(pf,-6,6),Y,Z,X,(xs_,0,0)),'darkgrey','-x',G2,inst=[(0,0,0),(xr-xs_,0,0)],note='Dwie sztuki. Unoszą łódź, żeby silniki nie dotykały blatu.')
+# ---------------------------------------------------------------- name plate in front of the bow, as in the detailed kit, on two glued feet
+from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
+def text(s,h,x,y,w='bold'):
+    tp=TextPath((0,0),s,size=20,prop=FontProperties(family='DejaVu Sans',weight=w)); g=Polygon()
+    for q in tp.to_polygons():
+        if len(q)>3: g=g.symmetric_difference(Polygon(q).buffer(0))
+    k=h/14.6; g=affinity.scale(g,k,k,origin=(0,0)); b=g.bounds; return affinity.translate(g,x-(b[0]+b[2])/2,y)
+sg=sbox(-70,0,70,30).buffer(-3).buffer(3); tx=text('MODERN 11 PROLINE',7.6,0,15.2).union(text('1:16',5.6,0,6)); assert tx.bounds[2]<65
+np_=ext(sg,0,2.4)+ext(clean(tx.buffer(.06)).union(sg.buffer(-1.6).difference(sg.buffer(-2.6))),2.3,3.3)
+for fx in (-45,45): np_-=bmm(fx-1.45,fx+1.45,6.7,15.3,-1,1.5)                          # pockets for the feet
+TA=math.radians(70); BD=np.array((-math.sin(TA),0,-math.cos(TA))); set_=lambda m: m.rotate((70,0,90)).translate((6.6*U,0,ZL))
+add('Tabliczka',set_(np_),'white',BD,G2,note='Napis MODERN 11 PROLINE. Pierwsze 2,4 mm antracyt, potem biały na litery. Stoi przed dziobem na dwóch nóżkach.'); part('Tabliczka')['swap']=(2.4,'darkgrey')
+ln=lambda t,d=0: (t*math.cos(TA)-d*math.sin(TA),t*math.sin(TA)+d*math.cos(TA)); ft=Polygon([ln(0),(16,0),(16,2),ln(22)]).union(Polygon([ln(7),ln(7,1.3),ln(15,1.3),ln(15)]).buffer(.01))
+add('Nozka_tabliczki',place(ext(clean(ft),-1.2,1.2),-X,Z,Y,(6.6*U,-45,ZL)),'darkgrey','-y',G2,inst=[(0,0,0),(0,90,0)],note='Dwie sztuki. Wklej w otwory z tyłu tabliczki.')
 # ---------------------------------------------------------------- closed cavities (slivers left by the booleans) are filled
 def novoid(m):
     import trimesh

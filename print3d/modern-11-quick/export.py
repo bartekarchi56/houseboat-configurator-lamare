@@ -27,10 +27,12 @@ def pack(L,bw,bh,gap,name,noz,col):
 for k,(nm,hx,cs) in FIL.items():
     for kind,noz,bw,gap,sel in (('large','0.6 mm',720,12,True),('fine','0.6 mm',386,5,False)):
       for sw in sorted({KEY(p) for p in P}):
-        L=[(i,float(p['V'][:,0].max()),float(p['V'][:,1].max())) for i,p in enumerate(P) if f_of[p['color']]==k and big(p)==sel and KEY(p)==sw for _ in p['inst']]
+        L=[(i,float(p['V'][:,0].max()),float(p['V'][:,1].max())) for i,p in enumerate(P) if 'abliczk' not in p['name'] and f_of[p['color']]==k and big(p)==sel and KEY(p)==sw for _ in p['inst']]
         B=bw
         if L: pack(L,B,B,gap,kind,noz,k)
 pl.sort(key=lambda s:(s['kind']!='large',list(FIL).index(s['col'])))
+k_=[next(i for i,p in enumerate(P) if p['name']==n) for n in ('Tabliczka','Nozka_tabliczki')]; tw,th=P[k_[0]]['V'][:,:2].max(0); nw,nh=P[k_[1]]['V'][:,:2].max(0)
+pl.append(dict(col='antracyt',noz='0.6 mm',kind='tabliczka',size=(float(tw),float(th+12+nh)),items=[(k_[0],0,0,0),(k_[1],0,0,float(th+12)),(k_[1],0,float(nw+12),float(th+12))]))          # name plate, anthracite up to 2.4 mm, then white
 def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
@@ -56,7 +58,7 @@ for i,p in enumerate(P):
     q=len(p['inst']); d=f"{OUT}/czesci-stl/{FIL[f_of[p['color']]][0].replace(' ','-').lower()}"; os.makedirs(d,exist_ok=True); p['file']=f"{p['name']}"+(f'_x{q}' if q>1 else '')+'.stl'; stl(f"{d}/{p['file']}",p['V'],p['F'])
 shutil.copy('../simf/base.ini',OUT+'/ustawienia-PrusaSlicer.ini')
 for n,s in enumerate(pl):
-    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if s['sw'] else LIGHT if n==0 else None)
+    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna',tabliczka='tabliczka')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if n==2 else LIGHT if n==0 else None)
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
 print('total g',round(sum(s['g'] for s in pl)),'parts',len(P),'pieces',sum(len(p['inst']) for p in P))
 # viewer data
