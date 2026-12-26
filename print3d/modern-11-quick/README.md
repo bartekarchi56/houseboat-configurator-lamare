@@ -1,6 +1,6 @@
 # Modern 11 ProLine, 1:16, quick version
 
-`La-Mare-Modern-11-szybka-1-16.zip` is the finished kit in Polish: 8 different parts, 10 pieces, 3 plates and a small fit test, about 123 hours and 3.8 kg (PrusaSlicer simulation, same speeds as the detailed kit, which needs 39 parts, 49 pieces, 13 plates, 256 hours and 5.7 kg). Nothing has been printed yet.
+`La-Mare-Modern-11-szybka-1-16.zip` is the finished kit in Polish: 8 different parts, 10 pieces, 3 plates, a fit test with two pieces of railing (plate 00) and a spare terrace railing as four flat panels (plate 04), about 123 hours and 3.8 kg (PrusaSlicer simulation, same speeds as the detailed kit, which needs 39 parts, 49 pieces, 13 plates, 256 hours and 5.7 kg). Nothing has been printed yet.
 
 One print, `Lodz`, holds the deck, the house with the kitchen, bed, wardrobe, boiler and washroom (no table, chairs, sofa, radiators or shower, at the client's request), the posts, the deck railings, the stairs and the console. The other parts are the roof, the terrace railing (one ring), the front frame, two floats, two engines and two stands. Closed stairs, air conditioner as a relief, solar panels as grooves, no name plate.
 
