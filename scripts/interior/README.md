@@ -33,6 +33,8 @@ After a new bake of Modern 10 run `scripts/fixes/drop_ao.py` (roof sheets): they
 numbers, so a rebuild does not bring the old state back. After a rebuild of a main model run `joint_faces.py` (light lines on the cladding, needs shapely) and
 `roof_stern.py` (roof edge at the stern, opening over the stairs of Modern 16) again. The floor plan pictures in
 `assets/layouts/` are screenshots from above: renew them when furniture moves.
+Modern 11 CAD file: `m11_sign.py` (LA MARE clear of the stern window) and `m11_stair_panel.py` (sloped panel ends at the
+inner wall face). Bathroom windows of the order-form plans reach the floor (`layout_windows.py`).
 The stern wall of Modern 16 differs per floor plan: after a change there look at it from outside and from the wardrobe
 room in every plan, with and without a roof terrace.
 

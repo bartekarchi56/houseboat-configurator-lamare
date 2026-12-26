@@ -11,7 +11,7 @@ for p in $P; do
    OUT=$T/p$p; job build_layouts.py -- ${M}_$p "$2" $D $T/p$p/x.gltf) &
 done; wait
 python3 pack_layouts.py $T/p${P%% *}/x.gltf $D/modern-proline-$N-$F.gltf.json $([ "$P" = "1 2" ] && echo +$T/p2/x.gltf) $(for p in $P; do echo CFG_Layout_$p=$T/f$p/x.gltf; done)
-# the small bathroom window: open it in the wall panels
+# bathroom windows that do not reach the floor (none at the moment): open them in the wall panels
 python3 ../fixes/merge_buffers.py $D/modern-proline-$N-$F.gltf.json
 python3 ../fixes/window_in_tiles.py $D/modern-proline-$N-$F.gltf.json $(for p in $P; do echo CFG_Layout_$p ${M}_$p; done)
 # the oven is an extra: its parts in a group of their own, a full cabinet door behind it
