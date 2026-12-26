@@ -260,17 +260,17 @@ export function createStage(container) {
   for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) window.addEventListener(e, rouse, { passive: true });
 
   // Adaptive quality: if moving frames are slow, drop ambient occlusion, then the moving water
-  const slow = []; let lastFrame = 0;
-  function watchSpeed(now, continuous) {
+  const slow = { move: [], waves: [] }; let lastFrame = 0;
+  function watchSpeed(now, kind) {             // kind: 'move' = every frame counts, 'waves' = the 30 a second of water alone
     if (!ADAPTIVE || still && !gtao?.enabled || document.visibilityState !== 'visible') return;
-    if (continuous && lastFrame) {
-      slow.push(now - lastFrame);
-      if (slow.length > 60) slow.shift();
-      if (slow.length === 60) {
-        const median = [...slow].sort((a, b) => a - b)[30];
-        if (median > 40) {
+    if (kind && lastFrame) {
+      const list = slow[kind]; list.push(now - lastFrame);
+      if (list.length > 60) list.shift();
+      if (list.length === 60) {
+        const median = [...list].sort((a, b) => a - b)[30];
+        if (median > (kind === 'move' ? 40 : 55)) {
           if (gtao?.enabled) gtao.enabled = false; else still = true;
-          slow.length = 0; console.info(`[stage] ${Math.round(median)} ms/frame: ${still ? 'still water' : 'ambient occlusion off'} for this device`);
+          slow.move.length = slow.waves.length = 0; console.info(`[stage] ${Math.round(median)} ms/frame: ${still ? 'still water' : 'ambient occlusion off'} for this device`);
         }
       }
     }
@@ -297,8 +297,8 @@ export function createStage(container) {
     const onLake = sceneKind === 'water';
     if (onLake && !interior && !walk) camera.position.y = Math.max(camera.position.y, waterline + 0.2);
     if (onLake) {
-      const go = !still && !reducedMotion() && now - lastUse < REST ? 1 : 0;
-      waterRate = Math.abs(go - waterRate) < 0.01 ? go : waterRate + (go - waterRate) * (1 - Math.exp(-dt * 1.5));
+      const idle = now - lastUse - REST, go = !still && !reducedMotion() && idle < 0 ? 1 : 0;
+      waterRate = Math.abs(go - waterRate) < 0.01 || idle > 4000 ? go : waterRate + (go - waterRate) * (1 - Math.exp(-dt * 1.5));
       lake.step(dt * waterRate);
     }
     if (capturing || paused) return;     // a photo capture is driving the renderer / stage hidden
@@ -314,7 +314,7 @@ export function createStage(container) {
     if (animating || dirty > 0 || waves) {
       photo?.cancel(now);                // any change drops the photoreal view
       draw(dt, animating || dirty > 0, busy || dirty > 0);
-      watchSpeed(now, animating); lastWater = now;
+      watchSpeed(now, animating ? 'move' : waves ? 'waves' : null); lastWater = now;
       if (!animating && dirty > 0) dirty--;
     } else {
       if (!waterRate || !onLake) { lastFrame = 0; photo?.frame(now); }      // at rest: refine into a photoreal still
@@ -459,7 +459,7 @@ export function createStage(container) {
       object3d.position.x -= c.x; object3d.position.z -= c.z;
     }
     // ground: stand the boat on the studio floor, at y = 0 or at the height given as a number (the floor
-    // follows, so cameras and plates measured on the boat stay right). Optional CFG_ parts
+    // follows, so cameras measured on the boat stay right). Optional CFG_ parts
     // (motor, ladders) are ignored so hiding them never leaves the boat hovering.
     if (t.ground && !box.isEmpty()) {
       object3d.updateMatrixWorld(true);
@@ -700,141 +700,25 @@ export function createStage(container) {
   }
 
   /* fit: centre the boat and let it fill this share of the frame (e.g. 0.8), same viewpoint */
-  /* plate: { img, waterY, margin } = a water-and-sky photo rendered in Blender from this same
-     camera position (scripts/plates), its frame `margin` times wider than the capture lens. The
-     boat is drawn on it: the plate is the background, a water plane at the waterline hides
-     what is under water and shows the plate plus the boat's rippled reflection. */
-  function snapshot(width = 2400, { fit = 0, plate = null } = {}) {
+  function snapshot(width = 2400, { fit = 0 } = {}) {
     const prev = { pr: renderer.getPixelRatio() };
     const height = frameForCapture(width);   // landscape photo framing
-    const onPlate = !!plate;    // on the water the floats are mostly under it: frame what shows
-    const r = fit && !interior ? visibleBounds(width, height, onPlate ? (plate.waterY ?? 0.4) - 0.4 : sceneKind === 'water' ? waterline - 0.4 : undefined) : null;
-    let win = [0, 0, width, height];
+    const r = fit && !interior ? visibleBounds(width, height, sceneKind === 'water' ? waterline - 0.4 : undefined) : null;
     if (r) {
       const cw = r[2] - r[0], ch = r[3] - r[1], aspect = width / height;
-      const room = onPlate ? plate.margin : Infinity;                                       // never past the edge of the plate
-      const w = Math.min(Math.max(cw / fit, (ch / fit) * aspect), room * width), h = w / aspect;
-      const keepIn = (at, len, full) => (onPlate ? Math.min(Math.max(at, -(room - 1) / 2 * full), (room + 1) / 2 * full - len) : at);
-      win = [keepIn((r[0] + r[2]) / 2 - w / 2, w, width), keepIn((r[1] + r[3]) / 2 - h / 2, h, height), w, h];
-      camera.setViewOffset(width, height, ...win);
+      const w = Math.max(cw / fit, (ch / fit) * aspect), h = w / aspect;
+      camera.setViewOffset(width, height, (r[0] + r[2]) / 2 - w / 2, (r[1] + r[3]) / 2 - h / 2, w, h);
       camera.updateProjectionMatrix();
     }
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);
     composer.setSize(width, height);
-    const undo = plate && !interior ? platePrepare(plate, width, height, win) : null;
-    undo ? (renderer.shadowMap.needsUpdate = true, composer.render(0)) : draw();                                  // same AO + anti-aliasing as on screen
+    draw();                                  // same AO + anti-aliasing as on screen
     const url = renderer.domElement.toDataURL('image/png');
-    undo?.();
     renderer.setPixelRatio(prev.pr);
     resize();
     return url;
-  }
-
-  // The plate crop for this exact frame, as linear values that the output tone mapping (ACES
-  // filmic + sRGB) turns back into the plate's own pixels
-  function plateTexture(img, margin, width, height, win) {
-    const c = document.createElement('canvas'); c.width = width; c.height = height;
-    const g = c.getContext('2d'), W = img.naturalWidth, H = img.naturalHeight;
-    const fw = W / margin, fh = H / margin, x0 = (W - fw) / 2, y0 = (H - fh) / 2;
-    g.drawImage(img, x0 + win[0] / width * fw, y0 + win[1] / height * fh, win[2] / width * fw, win[3] / height * fh, 0, 0, width, height);
-    const src = g.getImageData(0, 0, width, height).data, out = new Float32Array(width * height * 4);
-    const e = renderer.toneMappingExposure;
-    const lin = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-    const fitInv = (y) => {                  // solve RRTAndODTFit(v) = y
-      y = Math.min(y, 0.995);
-      const a = 0.983729 * y - 1, b = 0.432951 * y - 0.0245786, cc = 0.238081 * y + 0.000090537;
-      return Math.max(0, (-b - Math.sqrt(Math.max(0, b * b - 4 * a * cc))) / (2 * a));
-    };
-    // inverse of ACESOutputMat and of ACESInputMat (three.js tonemapping_pars_fragment)
-    const OI = [0.643038, 0.311187, 0.045775, 0.059269, 0.931436, 0.009295, 0.005962, 0.063929, 0.930118];
-    const II = [1.764741, -0.675778, -0.088963, -0.147028, 1.160252, -0.013224, -0.036337, -0.162436, 1.198773];
-    for (let y = 0; y < height; y++) {
-      const ro = (height - 1 - y) * width * 4;   // DataTexture rows start at the bottom
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4, o = ro + x * 4;
-        const r0 = lin[src[i]], g0 = lin[src[i + 1]], b0 = lin[src[i + 2]];
-        const r1 = fitInv(OI[0] * r0 + OI[1] * g0 + OI[2] * b0), g1 = fitInv(OI[3] * r0 + OI[4] * g0 + OI[5] * b0), b1 = fitInv(OI[6] * r0 + OI[7] * g0 + OI[8] * b0);
-        const k = 0.6 / e;
-        out[o] = Math.max(0, II[0] * r1 + II[1] * g1 + II[2] * b1) * k;
-        out[o + 1] = Math.max(0, II[3] * r1 + II[4] * g1 + II[5] * b1) * k;
-        out[o + 2] = Math.max(0, II[6] * r1 + II[7] * g1 + II[8] * b1) * k;
-        out[o + 3] = 1;
-      }
-    }
-    const t = new THREE.DataTexture(out, width, height, THREE.RGBAFormat, THREE.FloatType);
-    t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
-    return t;
-  }
-  const waterNormals = makeWaterNormalMap(); waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
-  let plateWater = null;
-  const WATER_FRAG = `
-    uniform sampler2D tBg, tRefl, tN; uniform vec2 res; uniform mat4 texMat; varying vec3 vW;
-    void main() {
-      vec3 V = normalize(cameraPosition - vW);
-      vec3 base = texture2D(tBg, gl_FragCoord.xy / res).rgb;
-      float dist = length(cameraPosition - vW);
-      vec2 n = texture2D(tN, vW.xz * 0.22).rg * 2.0 - 1.0;
-      n += (texture2D(tN, vW.xz * 0.9 + 0.37).rg * 2.0 - 1.0) * 0.5;
-      vec2 d = vec2(n.x * 0.5, n.y) * 0.014 * clamp(8.0 / dist, 0.3, 1.0);
-      vec4 r = vec4(0.0);
-      vec4 pr = texMat * vec4(vW, 1.0); vec2 ruv = pr.xy / pr.w;
-      for (int i = -2; i <= 2; i++) r += texture2D(tRefl, ruv + d + vec2(0.0, float(i) * 0.0022));   // calm-water streaks
-      r /= 5.0;
-      float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
-      float k = clamp(F * 1.7 + 0.06, 0.0, 0.85) * r.a;
-      vec3 rc = r.a > 0.0 ? r.rgb / max(r.a, 1e-3) : vec3(0.0);
-      gl_FragColor = vec4(mix(base, rc * 0.92 + base * 0.08, k), 1.0);
-    }`;
-  const WORLD_VERT = 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
-  function waterMesh() {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShaderMaterial({
-      uniforms: { tBg: { value: null }, tRefl: { value: null }, tN: { value: waterNormals }, res: { value: new THREE.Vector2() }, texMat: { value: new THREE.Matrix4() } },
-      vertexShader: WORLD_VERT, fragmentShader: WATER_FRAG,
-    }));
-    m.rotation.x = -Math.PI / 2; m.name = 'SYS_PlateWater';
-    return m;
-  }
-  function platePrepare(plate, width, height, win) {
-    const bgTex = plateTexture(plate.img, plate.margin, width, height, win);
-    const wy = plate.waterY ?? 0.4;
-    // 1. The boat seen from a camera mirrored in the waterline (as a reflection is), only what
-    //    is above water, into a target; the water samples it at each point's mirrored projection
-    const refl = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
-    const hidden = hideHelpers();
-    const keep = { bg: scene.background, clear: renderer.getClearAlpha() };
-    scene.background = null;
-    const mirror = (v) => new THREE.Vector3(v.x, 2 * wy - v.y, v.z);
-    camera.updateMatrixWorld();
-    const look = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);
-    const vcam = camera.clone();
-    vcam.position.copy(mirror(camera.position)); vcam.up.set(0, -1, 0); vcam.lookAt(mirror(look));
-    vcam.projectionMatrix.copy(camera.projectionMatrix); vcam.updateMatrixWorld();
-    const texMat = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
-      .multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
-    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -wy)];   // only what is above water
-    // Under the deck there is only light reflected off the water: dim the studio light that
-    // comes from below (environment and hemisphere ground), or the deck underside glows
-    const dim = []; boatRoot.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && 'envMapIntensity' in m) dim.push([m, m.envMapIntensity]); });
-    // glass seen from below mirrors the water, not the bright studio: much darker still
-    dim.forEach(([m, v]) => (m.envMapIntensity = v * (m.transmission > 0 || /szk|glass|glaz/i.test(m.name) ? 0.06 : 0.2)));
-    const hemiKeep = [hemi.intensity, hemi.groundColor.getHex()]; hemi.groundColor.set(0x0c1418);
-    renderer.setRenderTarget(refl); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, vcam);
-    dim.forEach(([m, v]) => (m.envMapIntensity = v)); hemi.intensity = hemiKeep[0]; hemi.groundColor.setHex(hemiKeep[1]);
-    renderer.setRenderTarget(null); renderer.setClearAlpha(keep.clear); renderer.clippingPlanes = [];
-    // 2. Plate behind everything; the water plane hides the hull under water and shows the plate
-    //    with the reflection on it (Fresnel for calm water, ripples from the water normal map)
-    scene.background = bgTex;
-    const water = plateWater ??= waterMesh();
-    water.material.uniforms.tBg.value = bgTex;
-    const mat = water.material;
-    mat.uniforms.tRefl.value = refl.texture; mat.uniforms.res.value.set(width, height); mat.uniforms.texMat.value.copy(texMat);
-    water.position.y = wy; scene.add(water);
-    return () => {
-      scene.remove(water); hidden(); scene.background = keep.bg;
-      bgTex.dispose(); refl.dispose();
-    };
   }
 
   // Scene content changed (option applied, model swapped, texture arrived): tell photo mode
@@ -907,34 +791,4 @@ function blobTexture() {
   g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c);
   return t;
-}
-
-/* Tileable procedural normal map for gentle lake ripples */
-function makeWaterNormalMap(size = 256) {
-  const h = new Float32Array(size * size);
-  const waves = [
-    [3, 1, 0.9, 0.3], [1, 4, 0.7, 1.7], [5, -2, 0.45, 2.4], [-2, 7, 0.35, 0.9],
-    [9, 3, 0.2, 4.1], [-7, -9, 0.15, 3.3], [13, -5, 0.1, 5.2],
-  ];
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let v = 0;
-    for (const [fx, fy, a, ph] of waves) v += a * Math.sin(2 * Math.PI * (fx * x + fy * y) / size + ph);
-    h[y * size + x] = v;
-  }
-  const data = new Uint8Array(size * size * 4);
-  const s = 2.2;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const l = h[y * size + ((x - 1 + size) % size)], r = h[y * size + ((x + 1) % size)];
-    const d = h[((y - 1 + size) % size) * size + x], u = h[((y + 1) % size) * size + x];
-    let nx = (l - r) * s, ny = (d - u) * s, nz = 1;
-    const len = Math.hypot(nx, ny, nz); nx /= len; ny /= len; nz /= len;
-    const i = (y * size + x) * 4;
-    data[i] = (nx * 0.5 + 0.5) * 255; data[i + 1] = (ny * 0.5 + 0.5) * 255; data[i + 2] = (nz * 0.5 + 0.5) * 255; data[i + 3] = 255;
-  }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.needsUpdate = true;
-  tex.generateMipmaps = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  return tex;
 }

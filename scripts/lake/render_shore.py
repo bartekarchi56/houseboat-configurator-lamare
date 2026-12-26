@@ -14,7 +14,7 @@ sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; s
 sc.cycles.use_denoising = False; sc.cycles.max_bounces = 2; sc.render.film_transparent = True
 sc.view_settings.view_transform = 'Standard'
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
-sun_dir = Vector((12, -8, 18)).normalized()                      # as render_plates.py
+sun_dir = Vector((12, -8, 18)).normalized()                      # the sun of the configurator
 az = math.atan2(sun_dir.y, sun_dir.x); el = math.asin(sun_dir.z) * 0.62
 S = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
 l = bpy.data.lights.new('Sun', 'SUN'); l.energy = 4.2; l.color = (1, 0.93, 0.82); l.angle = 0.02

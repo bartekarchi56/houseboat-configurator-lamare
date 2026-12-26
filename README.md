@@ -15,10 +15,14 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `index.html`: page shell
 - `src/engine/`: 3D stage, materials, configurator rules and pricing, photo mode (path tracer)
 - `src/ui/`: panel, spec sheet, 360° panoramas
+- `src/engine/lake.js`: the live lake (default scene; the button in the top bar changes to the studio, kept per browser).
+  Water look: `absorb` (darker, clearer), `scatter` (cloudier, lighter), `glow` (light in the water), `bed` (depth). Height of the
+  water on the boat: `waterline` in the model config (0.4 m). It moves while someone uses the page and then comes to rest.
+  Its images in `assets/lake/` come from `scripts/lake/` (`render_shore.py` in Blender, then `make_assets.py`)
 - `config/lamare.js`: brand settings (currency, quote e-mail or endpoint, HDRI)
 - `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
   (the outside views under the buttons, `cameras` without `inside`, only give the direction: `src/engine/frame.js` moves the camera
-  until the whole boat fills the free part of the screen; the PDF uses them as written, see `assets/plates/`)
+  until the whole boat fills the free part of the screen; the PDF uses them as written)
 - `models/`: glTF models and their textures
 - `assets/`: textures, Draco decoder, HDR environment, icons
 - `panoramas/`: interior 360° renders per ceiling finish

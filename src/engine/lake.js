@@ -119,7 +119,9 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
         if (i == 0) { c = vp * vec4(vW + R * L, 1.0); vec2 u2 = c.xy / c.w * 0.5 + 0.5;
           if (texture2D(tUnderZ, u2).r > 0.99999) break; uv = u2; }
       }
-      vec4 u = texture2D(tUnder, uv);                                // its alpha: how much of this pixel the part covers
+      vec2 px = 1.1 / vec2(textureSize(tUnder, 0)); vec4 u = vec4(0.0);     // alpha: how much of this pixel the part covers
+      for (int i = 0; i < 9; i++) u += texture2D(tUnder, uv + px * vec2(float(i % 3) - 1.0, float(i / 3) - 1.0));
+      u /= 9.0;
       if (hit && L < len && u.a > 0.02) {
         float dd = max(level - P.y, 0.0);
         vec3 part = u.rgb / u.a * exp(-absorb * dd) * (0.75 + 0.35 * net(P.xz + P.y * 0.7)) * mix(0.55, 1.0, near);

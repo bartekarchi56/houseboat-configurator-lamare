@@ -14,6 +14,8 @@ python3 pack_layouts.py $T/p${P%% *}/x.gltf $D/modern-proline-$N-$F.gltf.json $(
 # the small bathroom window: open it in the wall panels
 python3 ../fixes/merge_buffers.py $D/modern-proline-$N-$F.gltf.json
 python3 ../fixes/window_in_tiles.py $D/modern-proline-$N-$F.gltf.json $(for p in $P; do echo CFG_Layout_$p ${M}_$p; done)
+# the oven is an extra: its parts in a group of their own, a full cabinet door behind it
+"$PY" ../fixes/oven_extra.py $D/modern-proline-$N-$F.gltf.json
 # Modern 15: one file per plan, downloaded when chosen
 if [ $1 = m15 ]; then
   python3 split_layout.py $D/modern-proline-15-layouts.gltf.json CFG_Layout_1 $D/modern-proline-15-layout-two.gltf.json

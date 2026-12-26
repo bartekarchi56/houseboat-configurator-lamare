@@ -1,5 +1,6 @@
 """Images of the live lake (src/engine/lake.js):   python3 make_assets.py <band.png of render_shore.py>
-  assets/lake/sky.jpg     sky dome, straight up to a little under the horizon, from the PDF's 360° lake (assets/plates/pano.jpg)
+  assets/lake/sky.jpg     sky dome, straight up to a little under the horizon, from pano.jpg (a 360° sky rendered with
+                          Blender's Nishita sky; its script is in the history of this repository: scripts/plates/render_plates.py)
   assets/lake/shore.webp  the 360° shore band in four rows (clear above the trees)
   assets/lake/water.jpg   three grey tiles side by side: ripple slope x, slope z, and the light net on the bed"""
 import sys, os
@@ -8,7 +9,7 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); O = os.path.join(R, 'assets', 'lake'); os.makedirs(O, exist_ok=True)
 # --- sky: only the part above the old tree line is used; under it the last clean row is repeated
-p = np.asarray(Image.open(os.path.join(R, 'assets/plates/pano.jpg')).convert('RGB')).astype(np.float32); H, W = p.shape[:2]
+p = np.asarray(Image.open(os.path.join(R, 'scripts/lake/pano.jpg')).convert('RGB')).astype(np.float32); H, W = p.shape[:2]
 # its sun stands 56 degrees right of -Z; turned to the sun of the configurator (stage.js: x 12, z 8 = 123.7 degrees)
 top = np.roll(p[:H // 2 - 40], round((123.7 - 56) / 360 * W), 1); a = Image.fromarray(top.astype(np.uint8)).resize((2048, 640), Image.LANCZOS)
 a.save(os.path.join(O, 'sky.jpg'), quality=90, subsampling=0); print('sky covers', 90, 'to', round(40 / H * 180, 2), 'deg')
