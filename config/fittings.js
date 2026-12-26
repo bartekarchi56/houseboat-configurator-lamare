@@ -3,6 +3,7 @@
    stand in each boat and floor plan. Applied by src/engine/fittings.js.
    Coordinates are viewer metres: x towards the bow, z towards starboard; heights from the floor.
      at:    [part, configurator name, x, z, the way it faces, { y, len }]
+            sw: shift of the wall switch of the electric toilet along the wall (0.32 = over the toilet, clear of a window)
      doors: the bathroom door: middle of the wall opening, the way its hall side faces and the rail of
             the sliding version (from, to along the wall). Its leaf becomes CFG_Door_Hinged.
      cut:   CAD pieces that lie inside a box [x0, y0, z0, x1, y1, z1]; removed, or switchable with as: name
@@ -49,7 +50,7 @@ const FITTINGS = {
       { panels: [[-2.569, -0.95, -2.569, 0.94, 2.24], [-3.72, 0.94, -2.57, 0.94, 2.24], [-3.723, -0.95, -3.723, 0.94, 2.24], [-2.569, 1.04, -2.569, 2.40, 2.24], [-3.72, 1.04, -2.57, 1.04, 2.24]] }, fridge(-1.77, -2.35, S),
       micro(-0.65, -2.33, S, 0.945), { cut: [{ box: [-2.09, -0.02, -2.38, -1.45, 2.2, -1.74], as: 'CFG_Fridge_House' }] }, door(-3.16, -1.0, N, [-0.42, 0.60], true)),
     CFG_Layout_3: all(wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(-1.42, -1.436, N), fridge(0.40, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', -0.25)),
-    CFG_Layout_1: all(wc(-1.19, 2.392, N), wc(0.073, -1.32, W), towel(-0.50, 0.262, S), radiator(1.125, -0.846, S), fridge(1.80, 2.40, N), door(-1.238, 0.649, [-0.82, -0.572], [-0.42, 0.42], true), flip('x', 1.125)),
+    CFG_Layout_1: all(wc(-1.19, 2.392, N, { electric: [-1.19, 2.392, N, { sw: 0.32 }] }), wc(0.073, -1.32, W), towel(-0.50, 0.262, S), radiator(1.125, -0.846, S), fridge(1.80, 2.40, N), door(-1.238, 0.649, [-0.82, -0.572], [-0.42, 0.42], true), flip('x', 1.125)),
     CFG_Layout_2: all(wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(0.40, -1.436, N), fridge(2.39, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', 1.74)),
   } },
   'modern-proline-16': { floor: 1.40, parts: {

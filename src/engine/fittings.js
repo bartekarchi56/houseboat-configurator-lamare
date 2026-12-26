@@ -83,9 +83,15 @@ export function addFittings(root, spec) {
       const got = halves.get(name).flatMap((h) => carveOut(h, (p) => b.containsPoint(p), b));
       if (c.as && got.length) wrap(c.as, got); else got.forEach((m) => m.geometry.dispose());
     }
-    const place = (n, label, x, z, face, { y = 0, sx = 1, dx = 0 } = {}) => {
+    const place = (n, label, x, z, face, { y = 0, sx = 1, dx = 0, sw = 0 } = {}) => {
       const src = part(n); if (!src) return;
       const o = src.clone(true); o.name = n; o.userData = { name: n }; o.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; });
+      if (sw) o.traverse((q) => {                          // the wall switch is all that reaches above 0.9 m
+        if (!q.isMesh) return; const g = q.geometry = q.geometry.clone(), p = g.attributes.position; q.updateWorldMatrix(true, false);
+        const w = q.matrixWorld, inv = w.clone().invert();
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(w); if (v.y > 0.9) { v.x += sw; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); } }
+        g.computeBoundingBox(); g.computeBoundingSphere();
+      });
       M.makeRotationY(Math.atan2(face[0], face[1])); M.setPosition(x, floor + y, z);
       if (sx !== 1 || dx) M.multiply(new THREE.Matrix4().makeTranslation(dx, 0, 0)).multiply(new THREE.Matrix4().makeScale(sx, 1, 1));
       wrap(label, [o], M.clone());
