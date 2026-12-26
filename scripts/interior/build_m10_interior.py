@@ -77,7 +77,7 @@ for p in ro.data.polygons:
 # B (helm inside by the front doors): table moved aside, chairs on its north side.
 # All of them stay clear of the large fridge at x 86.95 .. 87.52, y 14.86 .. 15.53.
 DINING = {'A': (Vector((86.14, 15.50)), [('W', (85.70, 15.50), -90), ('E', (86.58, 15.50), 90)]),
-          'B': (Vector((86.62, 15.50)), [('N', (86.32, 16.02), 210), ('E', (86.96, 15.98), 145)])}
+          'B': (Vector((86.50, 15.50)), [('N', (86.20, 16.02), 210), ('E', (86.84, 15.98), 145)])}
 for tag, (dt, chairs) in DINING.items():
     G = f'CFG_Dining_{tag}'
     cyl(f'Dining{tag}_Top', (dt.x, dt.y, 0.735), 0.40, 0.03, M['tabletop'], G, segs=72, bevel=0.006)
