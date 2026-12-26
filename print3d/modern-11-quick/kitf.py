@@ -1,0 +1,157 @@
+"""Modern 11 ProLine 1:16, quick version: ten pieces on three plates. The hull, the house with its furniture, the posts, the
+deck railings and the stairs are one print; roof plate; terrace railing as one ring; front frame; floats, engines, stands.
+Uses the solids of kit11.py (few-parts version) and changes only how they are joined."""
+from kit11 import *
+import kit11, check
+G1,G2,G3='Duże bryły','Małe bryły','Relingi i front'
+LAY=.3; ZD=F0-63*LAY                                                          # bed side of the hull: the deck ends exactly on layer 63
+# ---------------------------------------------------------------- hull: platform with the side beams
+hu=[ext(TRIM,ZD,.88*U),ext(up_out,.87*U,F0),ext(BM2.intersection(TRIM.buffer(.01)),.88*U-.1,F0)]
+hc=list(gr)
+ln_=BM2.buffer(.35).difference(BM2.buffer(-.35)).intersection(up_out.buffer(-1.5)).difference(SLAB.buffer(2)); hc.append(ext(ln_,F0-.75,F0+1))       # line between beam and deck
+# ---------------------------------------------------------------- posts: four corner posts stand free, four grow out of the house walls
+pegs=[]; sock=[]; po=[]
+for v in PO:
+    z=v[:,2]; b=v[z<1.5*U].copy(); t=v[z>3*U].copy(); b[:,2]=1.115*U; t[:,2]=ZR*U; k=(t.mean(0)-b.mean(0))/(ZR*U-1.115*U)
+    lo=b+k*(F0-1-1.115*U); po.append(hull(np.r_[lo,t-k*.1]))
+    if abs(b[:,0].mean())>4.5*U:
+        c0=t.mean(0); q=c0+(t-c0)*.6; q2=c0+(t-c0)*.52; pegs.append(hull(np.r_[q-(0,0,1),q+(0,0,1.8),q2+(0,0,3.0)])); r=np.linalg.norm((t-c0)[:,:2],axis=1).mean(); s=c0+(t-c0)*(.6+.35*1.42/r); sock.append(hull(np.r_[s-(0,0,1),s+(0,0,3.6)]))
+    else:
+        x0,x1=b[:,0].min(),b[:,0].max(); s=np.sign(b[:,1].mean()); po.append(bmm(x0,x1,*sorted((s*(YO-1),s*2.37*U)),F0-1,ZR*U-.1))
+# ---------------------------------------------------------------- deck railings printed in place: a stanchion at least every 36 mm carries the bars
+SW=4.0; BW=3.0
+def rail(pts,zs,ends=(0,0),free=36,feet=True):
+    """line of stanchions with bars; ends 1 = that end runs into a wall or post, no stanchion there"""
+    r=[]; P_=[np.array(p,float) for p in pts]
+    for a,b in zip(P_,P_[1:]):
+        for z,h in zs: r.append(bar2(a,b,BW,z-h/2,z+h/2))
+        for q in (a,b): r+= [cyl(BW/2,h,(q[0],q[1],z-h/2),seg=24) for z,h in zs]
+    st=[]
+    for i,(a,b) in enumerate(zip(P_,P_[1:])):
+        L=np.linalg.norm(b-a); e0=ends[0] if i==0 else 0; e1=ends[1] if i==len(P_)-2 else 0; n=max(1,math.ceil((L-6*e0-6*e1)/free))
+        for j in range(n+1):
+            if (j==0 and (e0 or i>0)) or (j==n and e1): continue
+            st.append((a+(b-a)*j/n,math.degrees(math.atan2(*(b-a)[::-1]))))
+    top=max(z+h/2 for z,h in zs)
+    for q,an in st: r+=[bmm(-SW/2,SW/2,-SW/2,SW/2,F0-1,top).rotate((0,0,an)).translate((q[0],q[1],0))]+([hull([(x,y,F0-.5) for x in (-3.4,3.4) for y in (-3.4,3.4)]+[(x,y,F0+1.4) for x in (-SW/2,SW/2) for y in (-SW/2,SW/2)]).rotate((0,0,an)).translate((q[0],q[1],0))] if feet else [])
+    return r
+RH=((1.55*U,2.4),(2.015*U,3.0))
+bow=[A+np.array((0,-.2)),np.array((5.60*U,2.085*U))]; frn=[np.array((5.60*U,2.085*U)),np.array((5.60*U,.52*U))]
+rl=rail([bow[0],bow[1],frn[1]],RH)
+stn=[np.array((-3.98*U,2.33*U)),np.array((-5.25*U,2.17*U))]; rl+=rail(stn,RH,ends=(1,1))
+RL=U_(rl); RL+=mir(RL)
+# ---------------------------------------------------------------- stern door frame as part of the wall
+d0,d1=DOOR[0]*U-.3,DOOR[1]*U+.3; fz=3.17*U+.3; xf=XO+.2
+door=bmm(xf,XO+D+.2,d0,d1,F0-.5,fz)-bmm(-999,0,DOOR[0]*U+4.8,DOOR[1]*U-4.8,F0,3.17*U-4.8)
+hy_=DOOR[0]*U+2.4; door+=hull([(x,hy_+y,z) for x,g in ((xf+.1,0),(xf-1.4,1)) for y in (-.8,.8) for z in (2.0*U+(0 if g else -1.6),2.13*U)])
+door-=bmm(xf-.1,xf+.6,DOOR[0]*U+1.0,DOOR[1]*U-1.0,F0+1.2,3.17*U-1.0)-bmm(-999,0,DOOR[0]*U+1.7,DOOR[1]*U-1.7,0,3.17*U-1.7)
+door_hole=bmm(-999,XI+1,DOOR[0]*U+4.8,DOOR[1]*U-4.8,F0,3.17*U-4.8)
+# ---------------------------------------------------------------- stairs: closed below, printed upright
+LT0=-4.72*U; xw=XO+.5; TT=1.9
+low=[(-.99,1.32),(-1.14,1.545),(-1.29,1.77),(-1.44,2.00)]
+yz=lambda pg,x0,x1:place(ext(clean(pg),x0,x1),Y,Z,X,(0,0,0))
+prof=unary_union([sbox(y*U,F0-1,(y+.17)*U,z*U) for y,z in low]+[sbox(-2.02*U,F0-1,-1.42*U,2.23*U)]); st=yz(prof,LT0,xw)
+nose=unary_union([sbox(y*U-(1 if y<-1.4 else 0),z*U-TT-.5,(y+.17)*U+.01,z*U-TT+.1) for y,z in low]+[sbox(-2.03*U,2.23*U-TT-.5,-1.42*U,2.23*U-TT+.1)])
+st-=yz(nose,LT0-1,LT0+.7)
+for y,z in low+[(-1.59,2.23)]: st-=wedge('y',(y+.17)*U,1,LT0-1,xw-.6,z*U-TT+.1,.6)+bmm(LT0-1,xw-.6,(y+.17)*U-.6,(y+.17)*U+1,z*U-TT-.5,z*U-TT+.12)
+# the outdoor unit: a relief on the side of the stairs
+ay,az=-1.72*U,F0+14.5; un=lambda g,d_:place(ext(g,0,d_),Y,Z,X,(LT0-.02,ay,az)); fr_=sbox(-17,-12.5,17,12.5)
+fan=Point(-5,0).buffer(10,32).difference(Point(-5,0).buffer(2,24)); bars=unary_union([sbox(-20,y-.7,20,y+.7) for y in (-7.5,-4.5,-1.5,1.5,4.5,7.5)])
+st-=un(fr_.buffer(.4).difference(fr_.buffer(-.4)),.7)+un(fan.difference(bars),.8)+un(unary_union([sbox(9,y-.4,14.5,y+.4) for y in (-6,-3,0,3,6)]),.7)
+RX=LT0+1.9; SR=3.2; ys_=[-.90*U,-1.47*U,-1.985*U]; y0_,y1_,y2_=ys_; hz=((3.20,2.8),(2.985,2.4),(2.73,2.4),(2.48,2.4))
+sr=[bmm(RX-SR/2,RX+SR/2,y-SR/2,y+SR/2,z0*U-2,z1*U+1.4) for y,z0,z1 in ((y0_,1.32,2.38),(y1_,2.23,3.20),(y2_,2.23,3.20))]
+ln2=lambda p,q,w:yz(LineString([p,q]).buffer(w/2,cap_style=3),RX-1.3,RX+1.3)
+for z,h in hz: sr+=[ln2((y2_,z*U),(y1_,z*U),h),ln2((y1_,z*U),(y0_,(z-.82)*U),h),bmm(RX,XO+.4,y2_-1.3,y2_+1.3,z*U-h/2,z*U+h/2)]
+xl_=XL/U-.004
+N6=[(-4.12+.15*i,2.45+.2275*i) for i in range(6)]
+w6=unary_union([sbox(x*U,1*U,(x+.17)*U if i==5 else -3.2*U,z*U) for i,(x,z) in enumerate(N6)]).intersection(sbox(-99*U,0,-3.2*U,99*U))
+w6=w6.intersection(PM([(-4.12,2.40),(xl_,2.40),(xl_,up_(xl_)-.03),(xu(3.9),3.9-.03),(-4.12,3.9)]))
+ups=xz(clean(w6),-YI+.25,-1.425*U-.1)+(xz(clean(w6),-YI-.3,-1.40*U)^bmm(-999,0,-999,0,0,3.34*U))
+cw=lambda x,z:bmm(x*U-.1,x*U+.5,-999,0,z*U-TT-.5,z*U-TT+.1)+wedge('x',x*U,-1,-2.1*U,-1.3*U,z*U-TT+.1,.6)
+ups-=U_([cw(x,z) for x,z in N6[1:]])
+# ---------------------------------------------------------------- furniture that grows out of the floor and the walls
+fu=[]
+wt=bmm(-.13*U,1.51*U,1.38*U,YI+.1,1.95*U,2.01*U); wt+=hull([(x,y,z) for x in (-.13*U,1.51*U) for y,z in ((1.38*U,1.95*U),(1.43*U,1.95*U),(1.43*U,1.95*U-.05*U))])
+wt-=bmm(SK[0]-.2,SK[1]+.2,SK[2]-.2,SK[3]+.2,1.85*U,999); zt=2.01*U
+wt-=U_([cyl(r,2,(x*U,y*U,zt-.6))-cyl(r-.8,4,(x*U,y*U,zt-1)) for r,x,y in ((5.2,.165,1.86),(4.6,.165,1.60))])
+ty=1.953*U; tx=.765*U; tap=hull([(tx+a,ty+b_,z) for a in (-1.4,1.4) for b_ in (-1.3,1.3) for z in (zt-.2,zt+12)])+hull([(tx+a,ty+b_,zt+z) for a in (-1.4,1.4) for b_,z in ((1.3,7),(1.3,12),(-10,18.5),(-10,20.3),(-7.4,20.3))])
+fu+=[wt,tap]
+cd=.24*U; fu.append(place(ext(Polygon([(-(YI+.1),2.57*U-.1),(-YI,2.57*U),(-(YI-cd),2.57*U+cd),(-(YI-cd),3.20*U),(-(YI+.1),3.20*U)]),-.13*U,1.51*U),-Y,Z,X,(0,0,0)) if 0 else hull([(x,y,z) for x in (-.13*U,1.51*U) for y,z in ((YI+.1,2.57*U),(YI,2.57*U),(YI-cd,2.57*U+cd),(YI-cd,3.20*U),(YI+.1,3.20*U))])-U_([bmm(q*U-.35,q*U+.35,YI-cd-1,YI-cd+.6,2.4*U,999) for q in (.47,1.06)]))
+fb=F0-.3
+so=ext(rect(.70,2.68,-1.94,-1.24).union(rect(.70,1.39,-1.94,-.67)).buffer(-1).buffer(1),fb,1.49*U)+ext(rect(.54,.70,-1.95,-1.22).union(rect(2.68,2.84,-1.95,-1.22)).buffer(-1.5).buffer(1.5).union(rect(.60,.75,-1.90,-1.27)).union(rect(2.63,2.78,-1.90,-1.27)),fb,1.66*U)+ext(rect(.60,2.78,-1.95,-1.75).buffer(-1).buffer(1),fb,1.82*U)
+so-=U_([bmm(1.39*U-.4,1.39*U+.4,-1.75*U,-1.22*U,1.40*U,1.6*U),bmm(1.39*U-.4,1.39*U+.4,-1.951*U,-1.74*U,1.45*U,999),bmm(2.035*U-.4,2.035*U+.4,-1.75*U,-1.2*U,1.36*U,1.6*U)]); fu.append(so)
+bd=ext(rect(-3.32,-1.79,.01,1.99).buffer(-1).buffer(1),fb,1.42*U)+ext(rect(-3.28,-1.83,.05,1.90).buffer(-2).buffer(2),1.40*U,1.62*U)+ext(rect(-3.32,-1.79,1.86,1.99),fb,1.97*U)
+fu+=[bd]+[ext(rect(x0,x1,1.47,1.84).buffer(-2.5).buffer(2.5),1.6*U,1.68*U) for x0,x1 in ((-3.20,-2.60),(-2.51,-1.91))]
+rt=.44*U; zu=1.785*U; cz=lambda r0,r1,h,at:Manifold.cylinder(h,r0,r1,quality=48).translate(at); at=(2.335*U,.98*U)       # tulip table: the top opens at 45 degrees from the column
+fu+=[cz(rt,rt,2.3,(*at,zu)),cz(3.2,rt,rt-3.2,(*at,zu-rt+3.2+.01)),cz(3.2,3.2,zu-F0,(*at,F0)),cz(9.5,9.5,1.5,(*at,fb)),cz(9.5,3.2,6.3,(*at,fb+1.49))]
+ct_=lambda r:LineString([(1.94*U,-.56*U),(2.12*U,-.56*U)]).buffer(r,32).exterior.coords; z1=1.435*U
+fu+=[hull([(x,y,z) for x,y in ct_(15) for z in (z1,z1+2.2)]+[(x,y,z1-11) for x,y in ct_(4)]),ext(Polygon(ct_(4)),fb,z1-10.9),hull([(x,y,fb) for x,y in ct_(8)]+[(x,y,fb+4) for x,y in ct_(4)])]
+# console with its wheel
+con=U_(solids(107)); hy=1.555*U; hx=(6.77-1.968)*U; sx=4.955*U
+con+=place(ext(clean(Polygon([(hy-3,2.05*U),(hy+3,2.05*U),(hy+3,2.12*U),(1.68*U,2.12*U+1.68*U-hy-3),(1.68*U,2.31*U),(1.43*U,2.31*U),(1.43*U,2.12*U+1.68*U-hy-3),(hy-3,2.12*U)])),-1.2,1.2),Y,Z,X,(sx,0,0)); con-=bmm(0,sx-.7,1.46*U,1.65*U,2.20*U,2.28*U)
+cb=con.bounding_box(); con+=ext(sbox(cb[0]+1,cb[1]+1,cb[3]-1,cb[4]-1).intersection(check.poly(con.slice(1.12*U)).buffer(.01)),F0-.5,1.13*U)
+wh=Manifold.cylinder(2.2,12.0,9.8,quality=64)-Manifold.cylinder(2.3,8.4,10.4,quality=64).translate((0,0,.3))+U_([hull([(x,y,z) for x in (0,9.6) for y,z in ((-1.9,-.1),(1.9,-.1),(-.6,1.5),(.6,1.5))]).rotate((0,0,q)) for q in (90,210,330)])+Manifold.cylinder(2.0,3.4,1.6,quality=32)
+con+=wh.transform(mat((Y,Z,-X),(hx+.1,hy,1.79*U)))
+con=max(con.decompose(),key=lambda m:m.volume())
+# ---------------------------------------------------------------- everything into one solid
+flt=[(-3.2*U,yc+k) for k in (0,DYM)]+[(3.6*U,yc+k) for k in (0,DYM)]; PH=1.05                                      # pins: bits of 1.75 mm filament
+YE=-.515*U; DE=1.0*U; xT=-5.05*U; TG=(5.0,3.0)                               # engine tongue: 10 wide, 6 high
+eng=[(YE,1),(YE+DE,-1)]
+hc+=[cyl(PH,7.0,(x,y,ZD-1),seg=24) for x,y in flt]+[bmm(-5.043*U-2,-5.043*U+8.4,*sorted((y-q*(TG[0]+.25),y+q*(.13*U+.25))),.93*U-TG[1]-.25,.93*U+TG[1]+.25) for y,q in eng]
+HULL=U_(hu)-U_(hc)
+dom=kit11.DOM
+LODZ=U_([HULL,dom+door-door_hole,st,ups,*sr,*fu,*po,*pegs,RL,con])
+LODZ-=door_hole
+ps=sorted(LODZ.decompose(),key=lambda m:-m.volume()); print('kadlub z domem: kawalki',[(round(p.volume(),2),[round(x/U,2) for x in p.bounding_box()]) for p in ps[:6]]); LODZ=ps[0]
+def wood(m): return m
+add('Lodz',LODZ,'white','-z',G1,note='Pokład, dom z meblami, słupy, relingi pokładu i schody w jednym wydruku. Pierwsze 18,9 mm szare drewno, potem biały. Cztery żebra w oknie kuchennym wyłam po druku.')
+part('Lodz').update(swap=(63*LAY,'deck'),pm=LODZ+U_(KR))
+# ---------------------------------------------------------------- roof plate: no posts, terrace floor and solar panels as lines in the face on the bed
+ro=ext(OUT.difference(opn),3.53*U,RTOP)+ext(sbox(XO,-YO,XB,YO).difference(opn),ZC*U,RTOP)+ext(bm,ZR*U,RTOP)
+W1=1.0; DP=.75; V=[bmm(3.74*U,5.62*U,y*U-W1/2,y*U+W1/2,RTOP-DP,RTOP+1) for y in (1.79,-1.75)]+[bmm(3.70*U-W1/2,3.70*U+W1/2,-2.29*U,2.29*U,RTOP-DP,RTOP+1)]
+for x in (1.24,2.39):
+    for y in (-1.73,.01):
+        x0,y0=x*U+1.2,y*U+1.2; w,h=1.13*U-2.4,1.72*U-2.4
+        V+=[bmm(x0+w*i/6-W1/2,x0+w*i/6+W1/2,y0-W1/2,y0+h+W1/2,RTOP-DP,RTOP+1) for i in (0,2,4,6)]+[bmm(x0-W1/2,x0+w+W1/2,y0+h*i/8-W1/2,y0+h*i/8+W1/2,RTOP-DP,RTOP+1) for i in range(0,9,2)]
+ro=ro+NAD-U_(V)-U_(sock)-bmm(-999,0,-YI+.25-.4,-1.425*U+.3,0,3.5*U)
+# ---------------------------------------------------------------- terrace railing: one ring, open at the stairs, printed on its handrail
+yo=2.195*U; xs0=-4.07*U; xs1=-.72*U; HR=4.515*U; PG=5.0; w_=2.8
+path=[(xs0,-1.375*U),(xs0,yo),(xs1,yo),(xs1,-yo),(xs0,-yo)]; rg=[]; rs=[]
+for a,b in zip(path,path[1:]):
+    a,b=np.array(a),np.array(b); L=np.linalg.norm(b-a)
+    for z,h in ((3.80*U,2.4),(4.05*U,2.4),(4.30*U,2.4),(HR,3.0)): rg.append(bar2(a,b,w_ if z<HR else 3.4,z-h/2,z+h/2)); rg+=[cyl(w_/2 if z<HR else 1.7,h,(*q,z-h/2),seg=24) for q in (a,b)]
+    n=math.ceil(L/36)
+    for j in range(n+1):
+        if j==0 and not (a[0]==xs0 and a[1]<0 and b[1]>0): continue
+        q=a+(b-a)*j/n; rs.append(q); rg.append(bmm(q[0]-1.5,q[0]+1.5,q[1]-1.5,q[1]+1.5,RTOP,HR)); rg.append(hull([(q[0]+x,q[1]+y,RTOP+.01) for x in (-1.3,1.3) for y in (-1.3,1.3)]+[(q[0]+x,q[1]+y,RTOP-PG+k) for k,m_ in ((1,1.3),(0,.9)) for x in (-m_,m_) for y in (-m_,m_)]))
+ro-=U_([bmm(q[0]-1.65,q[0]+1.65,q[1]-1.65,q[1]+1.65,RTOP-PG-.5,RTOP+1) for q in rs])
+RING=U_(rg)
+ro=sorted(ro.decompose(),key=lambda m:-m.volume()); print('dach kawalki',[round(m.volume(),1) for m in ro[:4]]); ro=ro[0]
+add('Dach',ro,'darkgrey','+z',G1,note='Płaska płyta bez słupów, drukowana górą do stołu. Leży na słupach i ścianach, zdejmuje się bez kleju.')
+add('Reling_tarasu',RING,'darkgrey','+z',G3,note='Jeden pierścień, drukowany poręczą do stołu. Nóżki wchodzą 5 mm w dach.')
+# ---------------------------------------------------------------- front frame
+fz0,fz1=F0+.1,3.36*U; TH=XF-.2-XG; yw=YS-.3; mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
+fm=mkf(-yw,yw,fz0,fz1,0,TH); ys=(-1.90,-1.0,0,1.0,1.90); h3=3.6
+for i in range(4): fm-=mkf(ys[i]*U+(h3/2 if i else h3),ys[i+1]*U-(h3/2 if i<3 else h3),F0+h3,3.17*U-h3,-1,99)
+for s in (-1,1): fm+=bmm(XG+TH-.1,XG+TH+1.2,*sorted((s*.6,s*2.0)),2.0*U,2.28*U)
+fm-=bmm(XG+TH-.5,XG+TH+9,-.3,.3,F0+1,3.17*U-1)
+add('Front_z_drzwiami',fm,'darkgrey','-x',G3,note='Wsuwa się z góry w szczelinę za narożnymi słupkami domu.')
+# ---------------------------------------------------------------- floats with a flat top 0.15 mm lower, holes for filament pins
+flo=FLO.trim_by_plane((0,0,-1),-ZD)+U_([ext(Point(x*U,yc).buffer(DH/2+.3),ZD-13,ZD) for x in (-3.2,3.6)])-U_([cyl(PH,7.0,(x*U,yc,ZD-6),seg=24) for x in (-3.2,3.6)])
+add('Plywak',flo,'darkgrey','+z',G1,inst=[(0,0,0),(0,DYM,0)],note='Drukowany płaską górą do stołu. Dwa kawałki filamentu 1,75 mm długości 11 mm ustawiają go pod pokładem.')
+# ---------------------------------------------------------------- engine in one piece, on its side; the bed side looks at the other engine
+lm=[(p,t[(p[t][:,:,1].mean(1)<0)]) for p,t in sel('GearcaseModel_IFC_1|MidsectionModel_IFC_2|BracketModel_IFC_2|BracketModel_IFC_4|GearcaseModel_IFC_4|CowlingModel_IFC_[345]')]
+xp=(-7.55+2.061)*U-4.2; zp=.115*U
+def msh(m): q=m.to_mesh(); return np.array(q.vert_properties[:,:3],float),np.array(q.tri_verts)
+for k in range(3):
+    a=math.radians(90+120*k); u_=np.array((0,math.cos(a),math.sin(a))); v_=np.array((0,-math.sin(a),math.cos(a))); lm.append(msh(hull([np.array((xp+i*1.4,YE,zp))+u_*r+v_*j*w for i in (-1,1) for r,w in ((0,1.5),(5.5,2.6),(8.2,1.4)) for j in (-1,1)])))
+lm.append(msh(cyl(2.3,8.0,(xp-2.2,YE,zp),'x',32)))
+e0,e1=YE+.13*U,YE-.206*U; EN=layered(lm,1,e0,e1,LAY,1.5,clip=sbox(-9*U,-2*U,xT,9*U))
+EN+=place(ext(sbox(xT-.32*U,.80*U,xT,.985*U),0,e0-YE+7),X,Z,-Y,(0,e0,0)); EN+=bmm(xT-3,xT+8,YE-TG[0],e0,.93*U-TG[1],.93*U+TG[1])
+EN-=bmm(xT-3.01,xT+9,e0-.01,YE+99,-999,999); EN=max(EN.simplify(.02).decompose(),key=lambda m:m.volume())
+add('Silnik_prawy',EN,'darkgrey','+y',G2,note='Jeden kawałek ze śrubą. Czop wklej w prostokątny otwór w pawęży.'); add('Silnik_lewy',EN.mirror((0,1,0)).translate((0,2*YE+DE,0)),'darkgrey','-y',G2,note='Jeden kawałek ze śrubą. Czop wklej w prostokątny otwór w pawęży.')
+# ---------------------------------------------------------------- stands
+ZL=-16.0; allf=flo+flo.translate((0,DYM,0)); xs_=3.2*U; xr=-2.9*U
+def cut_at(x): return unary_union([check.poly(allf.transform(np.array([[0,1,0,0],[0,0,1,0],[1,0,0,0]],float)).slice(x+q)) for q in (-5,-2.5,0,2.5,5)])
+sec=cut_at(xs_).union(cut_at(xr)); pf=sbox(-2.08*U,ZL,2.08*U,.12*U).difference(sec.buffer(.5)).difference(sbox(-.80*U,2,.76*U,99)); pf=max(polys(pf),key=lambda p:p.area); pf=clean(pf.buffer(-1).buffer(1)); pf=pf.difference(sbox(-.75*U,ZL+5,.71*U,-3.5).buffer(-1.5).buffer(1.5))
+add('Podstawka',place(ext(pf,-6,6),Y,Z,X,(xs_,0,0)),'darkgrey','-x',G2,inst=[(0,0,0),(xr-xs_,0,0)],note='Dwie sztuki. Unoszą łódź, żeby silniki nie dotykały blatu.')
