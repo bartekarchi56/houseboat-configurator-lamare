@@ -91,8 +91,23 @@ def edit(p, vs, fn):
 # WallPatch: 3 mm in front of the wall and 1 cm over its edges, so no light line shows around it
 patch = lambda x, y, z, face: (face if x > face - .1 else x, y, z + (.01 if z > (-19.3 if model == '15' else -18.6) else -.01))
 
-if model == '16':
-    assert not any(n.get('name') == 'WallPatch' for n in g['nodes']), 'already done'
+# Modern 16: the opening differs per plan (open: CAD y 18.21 to 18.78, one and two: 18.065 to 18.896; the door frame of the open
+# plan starts at 18.91). Thin: the stair casing starts at x 160.43, a deeper box comes through the wall of the wardrobe room.
+# 11 mm in front of the wall: closer, the edges of the opening behind it flicker through.
+# A loose strip of cladding under the casing (CAD z 1.194) reached 20 cm into the wardrobe room: it goes.
+def loose_strip():
+    for n in g['nodes']:
+        if n.get('name') != '420-K Ściany' or 'mesh' not in n: continue
+        for p in g['meshes'][n['mesh']]['primitives']:
+            if g['materials'][p['material']]['name'] != 'MAT_Cabin_Cladding': continue
+            P = [(x, -y, -z) for x, y, z in read(p['attributes']['POSITION'])]; I = [i[0] for i in read(p['indices'])]
+            ts = [t for t in range(0, len(I), 3) if all(159.99 < P[i][0] < 160.27 and 18.18 < P[i][1] < 18.81 and abs(P[i][2] - 1.194) < .003 for i in I[t:t + 3])]
+            if ts: drop(p, ts); print('loose strip', len(ts), 'triangles')
+M16_PATCH = (160.440, 160.471, 18.055, 18.903, 1.08, 2.32)
+if model == '16' and any(n.get('name') == 'WallPatch' for n in g['nodes']):          # done before: only the wall patch again
+    node('WallPatch')['mesh'] = boxes('WallPatch', [M16_PATCH], 'MAT_Cabin_Cladding'); loose_strip(); print('wall patch renewed')
+elif model == '16':
+    loose_strip()
     X0, X1, Z0, Z1, Y0, Y1 = 160.448, 160.608, 2.293, 2.533, 18.20, 18.80      # stern beam; Y: the stair opening
     out = list(pieces('450-K Belki', (160.29, 14.5, 2.28), (160.62, 19.95, 2.54)))
     print('beam pieces', [len(t) for _, t, _ in out])
@@ -105,7 +120,7 @@ if model == '16':
     node('EXT_Roof_Sheet_6')['name'] = 'CFG_Roof_Sheet_Hatch'; closed['children'].append(idx['EXT_Roof_Sheet_6'])
     node('RoofPatch')['mesh'] = boxes('RoofPatch', [(159.56, X0, Y0, Y1, 2.41, 2.51)], 'MAT_Roof_Cover', 'MAT_Ceiling')
     new_node('BeamPatch', boxes('BeamPatch', [(X0, X1, Y0, Y1, Z0, Z1)], 'MAT_Frame'), 'CFG_Roof_Closed')
-    new_node('WallPatch', boxes('WallPatch', [(160.209, 160.46, 18.187, 18.805, 1.08, 2.32)], 'MAT_Cabin_Cladding'), 'CFG_Roof_Closed')
+    new_node('WallPatch', boxes('WallPatch', [M16_PATCH], 'MAT_Cabin_Cladding'), 'CFG_Roof_Closed')
 elif model == '15':
     out = list(pieces('450-K Belki', (159.20, 19.60, 2.28), (159.38, 19.90, 2.54)))
     print('beam pieces', [len(t) for _, t, _ in out])
