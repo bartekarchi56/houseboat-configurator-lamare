@@ -89,6 +89,7 @@ const PLAN = {
   door:     { one: cad([87.55, 15.95, 1.5], [88.0, 16.95, 1.3]), two: cad([86.55, 15.80, 1.55], [87.82, 16.55, 1.25]) },
   night:    { one: cad([89.4, 16.6, 1.55], [91.55, 15.6, 1.1]), two: { inside: true, pos: [-1.35, 2.5, 0.3], target: [-3.1, 2.45, 0.7] } },
 };
+const BUNKS = { inside: true, pos: [-1.21, 2.57, -0.01], target: [-2.81, 1.77, 1.12] };       // both bunks; PLAN.night.two looks at the lights
 const VIEW = {
   elevation: { pos: [4.5, 2.4, 10.5], target: [-0.3, 2.1, 0] },
   terrace:   { pos: [10, 6.5, 6],     target: [3.2, 1.0, 0] },
@@ -153,7 +154,7 @@ const model = {
     bathroom: { label: 'Bathroom', ...PLAN.bathroom.one, view: by(PLAN.bathroom) },
     bedroom:  { label: 'Bedroom', ...PLAN.bedroom.one, when: (cfg) => lay(cfg) === 'one' },
     wardrobe: { label: 'Wardrobe', ...cad([91.4, 17.1, 1.6], [90.2, 17.9, 0.9]), when: (cfg) => lay(cfg) === 'one' },
-    bunks:    { label: 'Bunk room', ...PLAN.night.two, when: (cfg) => lay(cfg) === 'two' },
+    bunks:    { label: 'Bunk room', ...BUNKS, when: (cfg) => lay(cfg) === 'two' },
     cabin:    { label: 'Stern cabin', pdf: false, inside: true, pos: [-1.11, 2.57, -0.43], target: [-3.01, 1.72, -1.18], when: (cfg) => lay(cfg) === 'two' },
   },
   /* Interior look from the reference renders: light oak parquet, walnut kitchen and
