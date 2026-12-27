@@ -2,7 +2,7 @@ from labels import L as LB,FN
 """plates, STL and 3MF files, viewer data"""
 import pickle,os,zipfile,json,struct,shutil,math; import numpy as np
 P=pickle.load(open('parts.pkl','rb')); OUT='kit_out/La-Mare-Modern-11-szybka-1-16'; shutil.rmtree('kit_out',ignore_errors=True)
-FIL={'antracyt':('Antracyt','383e42',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
+FIL={'antracyt':('Czarny','202124',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
 f_of={c:k for k,v in FIL.items() for c in v[2]}
 def big(p): return True
 KEY=lambda p: str((p.get('swap') or [None])[0])+(p['name'] if p['name']=='Dach' else '')
@@ -40,10 +40,10 @@ def rows(kind,col,name,*R):
         W=max(W,x-12); y+=h+12
     pl.append(dict(col=col,noz='0.6 mm',kind=kind,name=name,size=(float(W),float(y-12)),items=it))
 pl.clear()
-rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_antracyt',['Dach'],['Plywak'],['Plywak'])
+rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_czarny',['Dach'],['Plywak'],['Plywak'])
 rows('large','white','02_duza-drukarka_lodz_zmiana-koloru-18.9mm',['Lodz'])
-rows('mala','antracyt','03_mala-drukarka_reling-podstawka_antracyt',['Reling_tarasu'],['Podstawka'])
-rows('mala','antracyt','04_mala-drukarka_front-silniki-podstawka_antracyt',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
+rows('mala','antracyt','03_mala-drukarka_reling-podstawka_czarny',['Reling_tarasu'],['Podstawka'])
+rows('mala','antracyt','04_mala-drukarka_front-silniki-podstawka_czarny',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
 rows('mala','antracyt','05_mala-drukarka_tabliczka_zmiana-koloru-2.4mm',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
 assert sorted(i for s in pl for i,*_ in s['items'])==sorted(i for i,p in enumerate(P) for _ in p['inst'])
 for s in pl: assert max(s['size'])+10<=(300 if s['kind']=='mala' else 1040) and s['size'][1]+10<=650
