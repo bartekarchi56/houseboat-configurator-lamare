@@ -162,9 +162,9 @@ sg=sbox(-70,0,70,30).buffer(-3).buffer(3); tx=text('MODERN 11 PROLINE',7.6,0,15.
 np_=ext(sg,0,2.4)+ext(clean(tx.buffer(.06)).union(sg.buffer(-1.6).difference(sg.buffer(-2.6))),2.3,3.3)
 for fx in (-45,45): np_-=bmm(fx-1.45,fx+1.45,6.7,15.3,-1,1.5)                          # pockets for the feet
 TA=math.radians(70); BD=np.array((-math.sin(TA),0,-math.cos(TA))); set_=lambda m: m.rotate((70,0,90)).translate((6.6*U,0,ZL))
-add('Tabliczka',set_(np_),'white',BD,G2,note='Napis MODERN 11 PROLINE. Pierwsze 2,4 mm czarny, potem biały na litery. Stoi przed dziobem na dwóch nóżkach.'); part('Tabliczka')['swap']=(2.4,'darkgrey')
+add('Tabliczka',set_(np_),'white',BD,G2,note='Napis MODERN 11 PROLINE. Cała biała, litery i ramka są wypukłe o 0,9 mm, do pomalowania. Stoi przed dziobem na dwóch nóżkach.')
 ln=lambda t,d=0: (t*math.cos(TA)-d*math.sin(TA),t*math.sin(TA)+d*math.cos(TA)); ft=Polygon([ln(0),(16,0),(16,2),ln(22)]).union(Polygon([ln(7),ln(7,1.3),ln(15,1.3),ln(15)]).buffer(.01))
-add('Nozka_tabliczki',place(ext(clean(ft),-1.2,1.2),-X,Z,Y,(6.6*U,-45,ZL)),'darkgrey','-y',G2,inst=[(0,0,0),(0,90,0)],note='Dwie sztuki. Wklej w otwory z tyłu tabliczki.')
+add('Nozka_tabliczki',place(ext(clean(ft),-1.2,1.2),-X,Z,Y,(6.6*U,-45,ZL)),'white','-y',G2,inst=[(0,0,0),(0,90,0)],note='Dwie sztuki. Wklej w otwory z tyłu tabliczki.')
 # ---------------------------------------------------------------- closed cavities (slivers left by the booleans) are filled
 def novoid(m):
     import trimesh

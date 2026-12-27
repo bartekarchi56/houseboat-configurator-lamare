@@ -8,7 +8,7 @@ def sil(ms,z,x0,y0,W,H):
             c=0.5*np.sum(a[:,0]*np.roll(a[:,1],-1)-a[:,1]*np.roll(a[:,0],-1)); t=np.asarray(t)>0; im=im|t if c>0 else im&~t
     return im
 def go(f):
-    k=int(f[:2]); P,pl=pickle.load(open('../p11f/exp.pkl','rb'))[:2]; s=pl[k-1]; w,h=s['size']; ms=[]
+    k=int(f.split("/")[-1][:2]); P,pl=pickle.load(open('../p11f/exp.pkl','rb'))[:2]; s=pl[k-1]; w,h=s['size']; ms=[]
     # sizes: slicer centres the bounding box of the plate at 500,500
     for i,r,x,y in s['items']:
         p=P[i]; m=Manifold(m3.Mesh(p['V'].astype(np.float32),p['F'].astype(np.uint32))); 
@@ -39,4 +39,4 @@ def go(f):
         n=next((n for n,b in B if b[0]-1<=x<=b[3]+1 and b[1]-1<=y<=b[4]+1),'?'); g.setdefault((n,z,t,k_),[]).append((ln,round(x-500+w/2),round(y-500+h/2)))
     print('==',f)
     for (n,z,t,k_),v in sorted(g.items()): print(f'  {n:24} z{z:6} {t:20} {k_:9} x{len(v):4} max {max(v)}')
-go(sys.argv[1])
+if __name__=="__main__": go(sys.argv[1])

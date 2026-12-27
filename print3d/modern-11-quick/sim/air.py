@@ -3,7 +3,7 @@ import sys,re,numpy as np,json
 from PIL import Image,ImageDraw; from scipy.ndimage import binary_dilation
 S=5.0 # px per mm
 def layers(f):
-    x=y=0.; z=0.; typ=''; cur=[]; path=None; sx,sy=(-20,175) if f[:2] in ('01','02') else (350,350)      # plates sit in the middle of a 1040 x 650 or 300 x 300 bed, the checks expect 500,500
+    x=y=0.; z=0.; typ=''; cur=[]; path=None; sx,sy=(-20,175) if f.split('/')[-1][:2] in ('01','02') else (350,350)      # plates sit in the middle of a 1040 x 650 or 300 x 300 bed, the checks expect 500,500
     for l in open(f):
         if l[0]==';':
             if l.startswith(';TYPE:'): typ=l[6:].strip(); path=None

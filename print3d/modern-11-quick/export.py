@@ -38,7 +38,7 @@ def rows(kind,col,name,*R,gap=12):
         x=0; h=0
         for n in r: a,b=P[ix[n]]['V'][:,:2].max(0); it.append((ix[n],0,float(x),float(y))); x+=a+gap; h=max(h,b)
         W=max(W,x-gap); y+=h+gap
-    pl.append(dict(col=col,noz='0.6 mm',kind=kind,name=name,size=(float(W),float(y-gap)),items=it))
+    pl.append(dict(col=col,noz='0.8 mm' if kind=='large' else '0.5 mm',kind=kind,name=name,size=(float(W),float(y-gap)),items=it))
 pl.clear()
 rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_czarny',['Dach'],['Plywak'],['Plywak'])
 rows('large','white','02_duza-drukarka_lodz_bialy-szary-bialy',['Lodz'])
@@ -46,7 +46,7 @@ D_=lambda n:['Reling_'+n+'_lewy','Reling_'+n+'_prawy']
 rows('mala','antracyt','03_mala-drukarka_relingi-tarasu_czarny',['Reling_tarasu_dziob'],['Reling_tarasu_rufa'],['Reling_tarasu_lewy'],['Reling_tarasu_prawy'],gap=10)
 rows('mala','antracyt','04_mala-drukarka_relingi-pokladu-i-schodow_podstawka_czarny',['Podstawka'],D_('dziob_przod')+['Reling_podestu'],D_('dziob_bok')+['Reling_rufa_lewy'],['Reling_schodow','Reling_rufa_prawy'])
 rows('mala','antracyt','05_mala-drukarka_front-silniki-podstawka_czarny',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
-rows('mala','antracyt','06_mala-drukarka_tabliczka_czarny-bialy',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
+rows('mala','white','06_mala-drukarka_tabliczka_bialy',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
 assert sorted(i for s in pl for i,*_ in s['items'])==sorted(i for i,p in enumerate(P) for _ in p['inst'])
 for s in pl: assert max(s['size'])+10<=(300 if s['kind']=='mala' else 1040) and s['size'][1]+10<=650
 def stl(path,V,F):
@@ -54,7 +54,7 @@ def stl(path,V,F):
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
 LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
 RANGE={'Lodz':WALLS}|{n:LIGHT for n in ('Plywak','Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
-CC={2:((1.2,'C5C7C4'),(19.2,'F4F4F2')),6:((2.7,'F4F4F2'),)}          # first layer (its top) printed with the new spool
+CC={2:((1.2,'C5C7C4'),(19.2,'F4F4F2'))}          # first layer (its top) printed with the new spool
 def mf(path,plate,title):
     ids={}; res=[]; bld=[]
     for nr,(i,r,x,y) in enumerate(plate['items']):
@@ -77,7 +77,9 @@ os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')
 for i,p in enumerate(P):
     q=len(p['inst']); d=f"{OUT}/czesci-stl/{FIL[f_of[p['color']]][0].replace(' ','-').lower()}"; os.makedirs(d,exist_ok=True); p['file']=f"{p['name']}"+(f'_x{q}' if q>1 else '')+'.stl'; stl(f"{d}/{p['file']}",p['V'],p['F'])
 ini=open('../simf/base.ini').read()
-for nm,bed,hh in (('duza-drukarka','0x0,1040x0,1040x650,0x650',500),('mala-drukarka-30x30','0x0,300x0,300x300,0x300',300)): open(f'{OUT}/ustawienia-{nm}.ini','w').write(ini.replace('bed_shape = 0x0,1000x0,1000x1000,0x1000','bed_shape = '+bed).replace('max_print_height = 1000',f'max_print_height = {hh}'))
+import re
+for nm,bed,hh,nz_,wd in (('duza-drukarka-dysza-0.8','0x0,1040x0,1040x650,0x650',500,.8,.8),('mala-drukarka-dysza-0.5','0x0,300x0,300x300,0x300',300,.5,.55)):
+    t=ini.replace('bed_shape = 0x0,1000x0,1000x1000,0x1000','bed_shape = '+bed).replace('max_print_height = 1000',f'max_print_height = {hh}').replace('nozzle_diameter = 0.6',f'nozzle_diameter = {nz_}'); t,q=re.subn(r'(\w*extrusion_width) = 0\.6',rf'\1 = {wd}',t); assert q==7; open(f'{OUT}/ustawienia-{nm}.ini','w').write(t)
 for n,s in enumerate(pl):
     s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=s['name']+'.3mf'; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}")
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
