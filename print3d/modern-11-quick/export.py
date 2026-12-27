@@ -2,7 +2,7 @@ from labels import L as LB,FN
 """plates, STL and 3MF files, viewer data"""
 import pickle,os,zipfile,json,struct,shutil,math; import numpy as np
 P=pickle.load(open('parts.pkl','rb')); OUT='kit_out/La-Mare-Modern-11-szybka-1-16'; shutil.rmtree('kit_out',ignore_errors=True)
-FIL={'antracyt':('Czarny','202124',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Szare-drewno','a3a191',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
+FIL={'antracyt':('Czarny','202124',('darkgrey','navy')),'black':('Czarny','202124',('black','navyblack')),'white':('Bialy','f4f4f2',('white',)),'deck':('Jasny-szary','c5c7c4',('deck',)),'lightgrey':('Jasny-szary','c3c7ca',('silver','lightgrey','grey')),'wood':('Jasne-drewno','c9a878',('wood','floor','gold')),'beige':('Bezowy','b7aea2',('beige',))}
 f_of={c:k for k,v in FIL.items() for c in v[2]}
 def big(p): return True
 KEY=lambda p: str((p.get('swap') or [None])[0])+(p['name'] if p['name']=='Dach' else '')
@@ -32,26 +32,30 @@ for k,(nm,hx,cs) in FIL.items():
         if L: pack(L,B,B,gap,kind,noz,k)
 # two printers: the big one takes the roof with the floats and the hull, the 300 x 300 one everything else
 ix={p['name']:i for i,p in enumerate(P)}
-def rows(kind,col,name,*R):
+def rows(kind,col,name,*R,gap=12):
     y=0; W=0; it=[]
     for r in R:
         x=0; h=0
-        for n in r: a,b=P[ix[n]]['V'][:,:2].max(0); it.append((ix[n],0,float(x),float(y))); x+=a+12; h=max(h,b)
-        W=max(W,x-12); y+=h+12
-    pl.append(dict(col=col,noz='0.6 mm',kind=kind,name=name,size=(float(W),float(y-12)),items=it))
+        for n in r: a,b=P[ix[n]]['V'][:,:2].max(0); it.append((ix[n],0,float(x),float(y))); x+=a+gap; h=max(h,b)
+        W=max(W,x-gap); y+=h+gap
+    pl.append(dict(col=col,noz='0.6 mm',kind=kind,name=name,size=(float(W),float(y-gap)),items=it))
 pl.clear()
 rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_czarny',['Dach'],['Plywak'],['Plywak'])
-rows('large','white','02_duza-drukarka_lodz_zmiana-koloru-18.9mm',['Lodz'])
-rows('mala','antracyt','03_mala-drukarka_reling-podstawka_czarny',['Reling_tarasu'],['Podstawka'])
-rows('mala','antracyt','04_mala-drukarka_front-silniki-podstawka_czarny',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
-rows('mala','antracyt','05_mala-drukarka_tabliczka_zmiana-koloru-2.4mm',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
+rows('large','white','02_duza-drukarka_lodz_bialy-szary-bialy',['Lodz'])
+D_=lambda n:['Reling_'+n+'_lewy','Reling_'+n+'_prawy']
+rows('mala','antracyt','03_mala-drukarka_relingi-tarasu_czarny',['Reling_tarasu_dziob'],['Reling_tarasu_rufa'],['Reling_tarasu_lewy'],['Reling_tarasu_prawy'],gap=10)
+rows('mala','antracyt','04_mala-drukarka_relingi-pokladu-i-schodow_podstawka_czarny',['Podstawka'],D_('dziob_przod')+['Reling_podestu'],D_('dziob_bok')+['Reling_rufa_lewy'],['Reling_schodow','Reling_rufa_prawy'])
+rows('mala','antracyt','05_mala-drukarka_front-silniki-podstawka_czarny',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
+rows('mala','antracyt','06_mala-drukarka_tabliczka_czarny-bialy',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
 assert sorted(i for s in pl for i,*_ in s['items'])==sorted(i for i,p in enumerate(P) for _ in p['inst'])
 for s in pl: assert max(s['size'])+10<=(300 if s['kind']=='mala' else 1040) and s['size'][1]+10<=650
 def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
 LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
-RANGE={'Lodz':WALLS}|{n:LIGHT for n in ('Plywak','Reling_tarasu','Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
+COMB=(0,180,dict(extruder=0,fill_density='6%',fill_pattern='honeycomb',layer_height=.3))          # floats, not solid
+RANGE={'Lodz':WALLS,'Plywak':COMB}|{n:LIGHT for n in ('Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
+CC={2:((1.2,'C5C7C4'),(19.2,'F4F4F2')),6:((2.7,'F4F4F2'),)}          # first layer (its top) printed with the new spool
 def mf(path,plate,title):
     ids={}; res=[]; bld=[]
     for nr,(i,r,x,y) in enumerate(plate['items']):
@@ -67,6 +71,7 @@ def mf(path,plate,title):
         z.writestr('3D/3dmodel.model',x)
         g=[(nr+1,RANGE[P[i]['name']]) for nr,(i,*_) in enumerate(plate['items']) if P[i]['name'] in RANGE]
         if g: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n'+''.join(f' <object id="{n}">\n  <range min_z="{q[0]}" max_z="{q[1]}">\n'+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in q[2].items())+'  </range>\n </object>\n' for n,q in g)+'</objects>\n')
+        if plate['n'] in CC: z.writestr('Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml','<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_print_z>\n'+''.join(f'<code print_z="{h}" type="0" extruder="1" color="#{c_}" extra="" gcode="M600"/>\n' for h,c_ in CC[plate['n']])+'<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n')
 def area(V,F): t=V[F]; return np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum()/2
 for p in P: sh=min(p['vol'],area(p['V'],p['F'])*1.2); p['g']=1.24e-3*(sh+.10*(p['vol']-sh))
 os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')

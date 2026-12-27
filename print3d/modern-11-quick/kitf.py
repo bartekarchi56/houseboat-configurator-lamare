@@ -18,30 +18,27 @@ for v in PO:
         c0=t.mean(0); q=c0+(t-c0)*.6; q2=c0+(t-c0)*.52; pegs.append(hull(np.r_[q-(0,0,1),q+(0,0,1.8),q2+(0,0,3.0)])); r=np.linalg.norm((t-c0)[:,:2],axis=1).mean(); s=c0+(t-c0)*(.6+.35*1.42/r); sock.append(hull(np.r_[s-(0,0,1),s+(0,0,3.6)]))
     else:
         x0,x1=b[:,0].min(),b[:,0].max(); s=np.sign(b[:,1].mean()); po.append(bmm(x0,x1,*sorted((s*(YO-1),s*2.37*U)),F0-1,ZR*U-.1))
-# ---------------------------------------------------------------- deck railings printed in place: a stanchion at least every 36 mm carries the bars
-SW=4.0; BW=3.0
-def rail(pts,zs,ends=(0,0),free=36,feet=True):
-    """line of stanchions with bars; ends 1 = that end runs into a wall or post, no stanchion there"""
-    r=[]; P_=[np.array(p,float) for p in pts]
-    for a,b in zip(P_,P_[1:]):
-        for z,h in zs: r.append(bar2(a,b,BW,z-h/2,z+h/2))
-        for q in (a,b): r+= [cyl(BW/2,h,(q[0],q[1],z-h/2),seg=24) for z,h in zs]
-    st=[]; md=[]
-    for i,(a,b) in enumerate(zip(P_,P_[1:])):
-        L=np.linalg.norm(b-a); e0=ends[0] if i==0 else 0; e1=ends[1] if i==len(P_)-2 else 0; n=max(1,math.ceil((L-6*e0-6*e1)/free))
-        for j in range(n+1):
-            if (j==0 and (e0 or i>0)) or (j==n and e1): continue
-            st.append((a+(b-a)*j/n,math.degrees(math.atan2(*(b-a)[::-1]))))
-        for j in range(n): md.append((a+(b-a)*(j+.5)/n,math.degrees(math.atan2(*(b-a)[::-1]))))        # thin baluster half way, so no bar hangs over more than 17 mm
-    top=max(z+h/2 for z,h in zs)
-    for q,an in md: r.append(bmm(-1.5,1.5,-1.5,1.5,F0-1,top-.3).rotate((0,0,an)).translate((q[0],q[1],0)))
-    for q,an in st: r+=[bmm(-SW/2,SW/2,-SW/2,SW/2,F0-1,top).rotate((0,0,an)).translate((q[0],q[1],0))]+([hull([(x,y,F0-.5) for x in (-3.4,3.4) for y in (-3.4,3.4)]+[(x,y,F0+1.4) for x in (-SW/2,SW/2) for y in (-SW/2,SW/2)]).rotate((0,0,an)).translate((q[0],q[1],0))] if feet else [])
-    return r
-RH=((1.55*U,2.4),(2.015*U,3.0))
-bow=[A+np.array((0,-.2)),np.array((5.60*U,2.085*U))]; frn=[np.array((5.60*U,2.085*U)),np.array((5.60*U,.52*U))]
-rl=rail([bow[0],bow[1],frn[1]],RH)
-stn=[np.array((-3.98*U,2.33*U)),np.array((-5.25*U,2.17*U))]; rl+=rail(stn,RH,ends=(1,1))
-RL=U_(rl); RL+=mir(RL)
+# ---------------------------------------------------------------- railings: flat panels printed lying down, their posts end in pegs
+PT=3.0; PW=3.0; PD=5.0; RAILS=[]; SOCK=dict(deck=[],roof=[])
+def panel(name,a,b,st,bars,foot,into,note,slope=None):
+    """a,b: ends of the run (mm, plan); st: post positions along it; bars: (height, width); foot(s): height of the floor at s; slope(s,z): moves a bar down"""
+    a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); u=(b-a)/L; n=np.array((u[1],-u[0])); sl=slope or (lambda q:0.0); g=[]
+    br=sorted({0.0,L,*(slope.k if slope else [])}); top=max(z+h/2 for z,h in bars)
+    for z,h in bars:
+        for p,q in zip(br,br[1:]): g.append(Polygon([(p,z-sl(p)-h/2),(q,z-sl(q)-h/2),(q,z-sl(q)+h/2),(p,z-sl(p)+h/2)]))
+    for q in st:
+        f=foot(q); x0,x1=max(q-PW/2,0),min(q+PW/2,L); g+=[sbox(x0,f,x1,top-sl(q)),sbox(max(q-3,0),f,min(q+3,L),f+1.4),Polygon([(q-1.4,f+.5),(q+1.4,f+.5),(q+1.4,f-PD+1),(q+.9,f-PD),(q-.9,f-PD),(q-1.4,f-PD+1)])]
+        c=a+u*q; SOCK[into].append(bmm(-1.7,1.7,-PT/2-.25,PT/2+.25,-PD-.5,9).rotate((0,0,math.degrees(math.atan2(u[1],u[0])))).translate((c[0],c[1],f)))
+    m=place(ext(clean(unary_union(g)),-PT/2,PT/2),(*u,0),Z,(*n,0),(a[0],a[1],0)); RAILS.append((name,m,(*n,0),note)); return m
+ev=lambda L,n,e=1.5:[e+(L-2*e)*i/n for i in range(n+1)]
+RH=((1.55*U,2.4),(2.015*U,3.0)); dk=lambda q:F0; NT='Drukowany na leżąco. Nóżki wchodzą 5 mm w pokład, wklej.'
+off_=.125*U; a_=A+np.array((0,-.2)); c_=np.array((5.60*U,2.085*U)); d_=(c_-a_)/np.linalg.norm(c_-a_); n_=np.array((d_[1],-d_[0])); a_,c_=a_+n_*off_,c_+n_*off_        # just inside the slanted corner posts
+c_=c_-d_*((c_[0]-(5.60*U-PT/2-.55))/d_[0]); fy=c_[1]+PT/2
+for s_,nm in ((1,'lewy'),(-1,'prawy')):
+    q=lambda p:(p[0],p[1]*s_); L=float(np.linalg.norm(c_-a_)); panel('Reling_dziob_bok_'+nm,q(a_),q(c_),ev(L,2),RH,dk,'deck',NT)
+    panel('Reling_dziob_przod_'+nm,(5.60*U,fy*s_),(5.60*U,.52*U*s_),ev(fy-.52*U,2),RH,dk,'deck',NT)
+    p0,p1=np.array((-3.98*U,2.33*U)),np.array((-5.25*U,2.17*U)); f_=lambda x:p0+(p1-p0)*((x-p0[0])/(p1[0]-p0[0])); w0,w1=f_(-4.125*U),f_(-5.10*U)
+    panel('Reling_rufa_'+nm,q(w0),q(w1),ev(float(np.linalg.norm(w1-w0)),2),RH,dk,'deck',NT)
 # ---------------------------------------------------------------- stern door frame as part of the wall
 d0,d1=DOOR[0]*U-.3,DOOR[1]*U+.3; fz=3.17*U+.3; xf=XO+.2
 door=bmm(xf,XO+D+.2,d0,d1,F0-.5,fz)-bmm(-999,0,DOOR[0]*U+4.8,DOOR[1]*U-4.8,F0,3.17*U-4.8)
@@ -60,11 +57,13 @@ for y,z in low+[(-1.59,2.23)]: st-=wedge('y',(y+.17)*U,1,LT0-1,xw-.6,z*U-TT+.1,.
 ay,az=-1.72*U,F0+14.5; un=lambda g,d_:place(ext(g,0,d_),Y,Z,X,(LT0-.02,ay,az)); fr_=sbox(-17,-12.5,17,12.5)
 fan=Point(-5,0).buffer(10,32).difference(Point(-5,0).buffer(2,24)); bars=unary_union([sbox(-20,y-.7,20,y+.7) for y in (-7.5,-4.5,-1.5,1.5,4.5,7.5)])
 st-=un(fr_.buffer(.4).difference(fr_.buffer(-.4)),.7)+un(fan.difference(bars),.8)+un(unary_union([sbox(9,y-.4,14.5,y+.4) for y in (-6,-3,0,3,6)]),.7)
-RX=LT0+1.9; SR=3.2; ys_=[-.90*U,-1.47*U,-1.985*U]; y0_,y1_,y2_=ys_; hz=((3.20,2.8),(2.985,2.4),(2.73,2.4),(2.48,2.4))
-sr=[bmm(RX-SR/2,RX+SR/2,y-SR/2,y+SR/2,z0*U-2,z1*U+1.4) for y,z0,z1 in ((y0_,1.32,2.38),(y1_,2.23,3.20),(y2_,2.23,3.20))]
-ln2=lambda p,q,w:yz(LineString([p,q]).buffer(w/2,cap_style=3),RX-1.3,RX+1.3)
-for z,h in hz: sr+=[ln2((y2_,z*U),(y1_,z*U),h),ln2((y1_,z*U),(y0_,(z-.82)*U),h),bmm(RX,XO+.4,y2_-1.3,y2_+1.3,z*U-h/2,z*U+h/2)]
-sr+=[bmm(RX-1.3,RX+1.3,(y1_+y2_)/2-1.3,(y1_+y2_)/2+1.3,2.23*U-1,3.20*U),bmm((RX+XO)/2-1.3,(RX+XO)/2+1.3,y2_-1.3,y2_+1.3,2.23*U-1,3.20*U)]        # the same on the landing
+RX=LT0+3.7; ys_=[-.90*U,-1.47*U,-1.985*U+1.6]; y0_,y1_,y2_=ys_; hz=((3.20,2.8),(2.985,2.4),(2.73,2.4),(2.48,2.4))
+s1=y0_-y1_+1.5; s2=y0_-y2_+1.5; zh=[(z*U,h) for z,h in hz]                      # along the flight, down from the landing by .82
+class Sl:
+    k=[1.5,s1]
+    def __call__(s,q): return .82*U*min(1,max(0,(s1-q)/(s1-1.5)))
+panel('Reling_schodow',(RX,y0_+1.5),(RX,y2_-1.5),(1.5,s1,s2),zh,lambda q:1.32*U if q<9 else 2.23*U,'deck','Schody i bok podestu w jednym kawałku. Drukowany na leżąco. Nóżki wchodzą w stopień i w podest, wklej.',Sl())
+panel('Reling_podestu',(RX+PT/2+.2,y2_),(XO-.25,y2_),ev(XO-.25-RX-PT/2-.2,1),zh,lambda q:2.23*U,'deck','Tył podestu schodów, między relingiem schodów a ścianą. Drukowany na leżąco.')
 xl_=XL/U-.004
 N6=[(-4.12+.15*i,2.45+.2275*i) for i in range(6)]
 w6=unary_union([sbox(x*U,1*U,(x+.17)*U if i==5 else -3.2*U,z*U) for i,(x,z) in enumerate(N6)]).intersection(sbox(-99*U,0,-3.2*U,99*U))
@@ -103,11 +102,11 @@ eng=[(YE,1),(YE+DE,-1)]
 hc+=[cyl(PH,7.0,(x,y,ZD-1),seg=24) for x,y in flt]+[bmm(-5.043*U-2,-5.043*U+8.4,*sorted((y-q*(TG[0]+.4),y+q*(.13*U+.4))),.93*U-TG[1]-.35,.93*U+TG[1]+.45) for y,q in eng]
 HULL=U_(hu)-U_(hc)
 dom=kit11.DOM
-LODZ=U_([HULL,dom+door-door_hole,st,ups,*sr,*fu,*po,*pegs,RL,con])
-LODZ-=door_hole
+LODZ=U_([HULL,dom+door-door_hole,st,ups,*fu,*po,*pegs,con])
+LODZ-=door_hole; LODZ-=U_(SOCK['deck'])
 ps=sorted(LODZ.decompose(),key=lambda m:-m.volume()); print('kadlub z domem: kawalki',[(round(p.volume(),2),[round(x/U,2) for x in p.bounding_box()]) for p in ps[:6]]); LODZ=ps[0]
 def wood(m): return m
-add('Lodz',LODZ,'white','-z',G1,note='Pokład, dom z meblami, słupy, relingi pokładu i schody w jednym wydruku. Pierwsze 18,9 mm szare drewno, potem biały. Cztery żebra w oknie kuchennym wyłam po druku.')
+add('Lodz',LODZ,'white','-z',G1,note='Pokład, dom z meblami, słupy i schody w jednym wydruku. Relingi wkleja się osobno. Do 0,9 mm biały, do 18,9 mm jasnoszary, dalej biały. Cztery żebra w oknie kuchennym wyłam po druku.')
 part('Lodz').update(swap=(63*LAY,'deck'),pm=LODZ+U_(KR))
 # ---------------------------------------------------------------- roof plate: no posts, terrace floor and solar panels as lines in the face on the bed
 ro=ext(OUT.difference(opn),3.53*U,RTOP)+ext(sbox(XO,-YO,XB,YO).difference(opn),ZC*U,RTOP)+ext(bm,ZR*U,RTOP)
@@ -118,21 +117,14 @@ for x in (1.24,2.39):
         V+=[bmm(x0+w*i/6-W1/2,x0+w*i/6+W1/2,y0-W1/2,y0+h+W1/2,RTOP-DP,RTOP+1) for i in (0,2,4,6)]+[bmm(x0-W1/2,x0+w+W1/2,y0+h*i/8-W1/2,y0+h*i/8+W1/2,RTOP-DP,RTOP+1) for i in range(0,9,2)]
 ro=ro+NAD-U_(V)-U_(sock)-bmm(-999,0,-YI+.25-.4,-1.425*U+.3,0,3.5*U)
 # ---------------------------------------------------------------- terrace railing: one ring, open at the stairs, printed on its handrail
-yo=2.195*U; xs0=-4.07*U; xs1=-.72*U; HR=4.515*U; PG=5.0; w_=2.8
-path=[(xs0,-1.375*U),(xs0,yo),(xs1,yo),(xs1,-yo),(xs0,-yo)]; rg=[]; rs=[]
-for a,b in zip(path,path[1:]):
-    a,b=np.array(a),np.array(b); L=np.linalg.norm(b-a)
-    for z,h in ((3.80*U,2.4),(4.05*U,2.4),(4.30*U,2.4),(HR,3.0)): rg.append(bar2(a,b,w_ if z<HR else 3.4,z-h/2,z+h/2)); rg+=[cyl(w_/2 if z<HR else 1.7,h,(*q,z-h/2),seg=24) for q in (a,b)]
-    n=math.ceil(L/36)
-    for j in range(n): q=a+(b-a)*(j+.5)/n; rg.append(bmm(q[0]-1.4,q[0]+1.4,q[1]-1.4,q[1]+1.4,3.80*U-.9,HR))
-    for j in range(n+1):
-        if j==0 and not (a[0]==xs0 and a[1]<0 and b[1]>0): continue
-        q=a+(b-a)*j/n; rs.append(q); rg.append(bmm(q[0]-1.5,q[0]+1.5,q[1]-1.5,q[1]+1.5,RTOP,HR)); rg.append(hull([(q[0]+x,q[1]+y,RTOP+.01) for x in (-1.3,1.3) for y in (-1.3,1.3)]+[(q[0]+x,q[1]+y,RTOP-PG+k) for k,m_ in ((1,1.3),(0,.9)) for x in (-m_,m_) for y in (-m_,m_)]))
-ro-=U_([bmm(q[0]-1.65,q[0]+1.65,q[1]-1.65,q[1]+1.65,RTOP-PG-.5,RTOP+1) for q in rs])
-RING=U_(rg)
+yo=2.195*U; xs0=-4.07*U; xs1=-.72*U; HR=4.515*U; TB=((3.80*U,2.4),(4.05*U,2.4),(4.30*U,2.4),(HR,3.0)); rf=lambda q:RTOP; NR='Drukowany na leżąco. Nóżki wchodzą 5 mm w dach, wklej.'
+for s_,nm in ((1,'lewy'),(-1,'prawy')): panel('Reling_tarasu_'+nm,(xs0-PT/2,yo*s_),(xs1+PT/2,yo*s_),ev(xs1-xs0+PT,4),TB,rf,'roof',NR)
+yi_=yo-PT/2-.15
+panel('Reling_tarasu_dziob',(xs1,-yi_),(xs1,yi_),ev(2*yi_,5,3.6),TB,rf,'roof',NR); panel('Reling_tarasu_rufa',(xs0,-1.375*U-1.5),(xs0,yi_),[1.5]+ev(yi_+1.375*U+1.5,4,3.6)[1:],TB,rf,'roof',NR+' Otwarty bok przy schodach.')
+ro-=U_(SOCK['roof'])
 ro=sorted(ro.decompose(),key=lambda m:-m.volume()); print('dach kawalki',[round(m.volume(),1) for m in ro[:4]]); ro=ro[0]
 add('Dach',ro,'darkgrey','+z',G1,note='Płaska płyta bez słupów, drukowana górą do stołu. Leży na słupach i ścianach, zdejmuje się bez kleju.')
-add('Reling_tarasu',RING,'darkgrey','+z',G3,note='Jeden pierścień, drukowany poręczą do stołu. Nóżki wchodzą 5 mm w dach.')
+for nm,m,n,nt in RAILS: add(nm,m,'darkgrey',n,G3,note=nt)
 # ---------------------------------------------------------------- front frame
 fz0,fz1=F0+.2,3.36*U; TH=XF-.4-XG; yw=YS-.5; mkf=lambda a0,a1,z0,z1,t0,t1:bmm(XG+t0,XG+t1,a0,a1,z0,z1)
 fm=mkf(-yw,yw,fz0,fz1,0,TH); ys=(-1.90,-1.0,0,1.0,1.90); h3=3.6

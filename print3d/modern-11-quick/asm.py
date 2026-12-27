@@ -17,4 +17,6 @@ def go(mv,st,d,L,steps=24):
                 if v>.05: bad.setdefault((n,n2),[]).append((round(float(k),2),round(v,1)))
     print(mv[:40],'->',{k:(len(v),max(x[1] for x in v),v[:2]) for k,v in bad.items()} or 'OK')
 Z=(0,0,1)
-go('^Front','^Lodz',Z,170); go('^(Dach|Reling)','^(Lodz|Front)',Z,60); go('^Reling','^Dach',Z,8); go('^Silnik','^(Lodz|Plywak)',(-1,0,0),14); go('^Plywak','^(Lodz|Silnik|Podstawka)',(0,0,-1),3,3)
+go('^Front','^Lodz',Z,170); go('^Dach','^(Lodz|Front|Reling_(dz|r|s|p))',Z,60); go('^Reling_tarasu','^(Dach|Lodz)',Z,60)
+for n in [k for k in P if k.startswith('Reling_') and 'tarasu' not in k]: go('^'+n,'^(Lodz|Front)',Z,12)
+go('^Silnik','^(Lodz|Plywak)',(-1,0,0),14); go('^Plywak','^(Lodz|Silnik|Podstawka)',(0,0,-1),3,3)

@@ -168,7 +168,7 @@ KR=[]                                                                       # ri
 for x0,x1,z0,z1 in PORT:
     if z0 is None: continue
     a,b,lo,h=x0*U,x1*U,z0*U,z1*U
-    for q in (.2,.4,.6,.8): xq=a+(b-a)*q; KR+=[bmm(xq-.4,xq+.4,YI+.6,YS-.05,lo+LIP-.8,h-LIP+.35),bmm(xq-.4,xq+.4,YS-.1,YO-D-.01,lo+LIP-.3,h-LIP-.25),bmm(xq-.4,xq+.4,YO-D-.02,YO-.8,lo-.3,h-.25)]
+    for q in (.2,.4,.6,.8): xq=a+(b-a)*q; KR+=[bmm(xq-.6,xq+.6,YI+.6,YS-.05,lo+LIP-.8,h-LIP+.35),bmm(xq-.6,xq+.6,YS-.1,YO-D-.01,lo+LIP-.3,h-LIP-.25),bmm(xq-.6,xq+.6,YO-D-.02,YO-.8,lo-.3,h-.25)]
 # ================================================================ platform
 SB=[(-5.44,2.10),(-5.04,2.46),(4.42,2.455),(5.245,2.285),(5.21,2.13),(4.41,2.295),(-4.98,2.295),(-5.33,1.99)]
 BEAM=PM(SB)
