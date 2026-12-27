@@ -30,18 +30,33 @@ for k,(nm,hx,cs) in FIL.items():
         L=[(i,float(p['V'][:,0].max()),float(p['V'][:,1].max())) for i,p in enumerate(P) if 'abliczk' not in p['name'] and f_of[p['color']]==k and big(p)==sel and KEY(p)==sw for _ in p['inst']]
         B=bw
         if L: pack(L,B,B,gap,kind,noz,k)
-pl.sort(key=lambda s:(s['kind']!='large',list(FIL).index(s['col'])))
-k_=[next(i for i,p in enumerate(P) if p['name']==n) for n in ('Tabliczka','Nozka_tabliczki')]; tw,th=P[k_[0]]['V'][:,:2].max(0); nw,nh=P[k_[1]]['V'][:,:2].max(0)
-pl.append(dict(col='antracyt',noz='0.6 mm',kind='tabliczka',size=(float(tw),float(th+12+nh)),items=[(k_[0],0,0,0),(k_[1],0,0,float(th+12)),(k_[1],0,float(nw+12),float(th+12))]))          # name plate, anthracite up to 2.4 mm, then white
+# two printers: the big one takes the roof with the floats and the hull, the 300 x 300 one everything else
+ix={p['name']:i for i,p in enumerate(P)}
+def rows(kind,col,name,*R):
+    y=0; W=0; it=[]
+    for r in R:
+        x=0; h=0
+        for n in r: a,b=P[ix[n]]['V'][:,:2].max(0); it.append((ix[n],0,float(x),float(y))); x+=a+12; h=max(h,b)
+        W=max(W,x-12); y+=h+12
+    pl.append(dict(col=col,noz='0.6 mm',kind=kind,name=name,size=(float(W),float(y-12)),items=it))
+pl.clear()
+rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_antracyt',['Dach'],['Plywak'],['Plywak'])
+rows('large','white','02_duza-drukarka_lodz_zmiana-koloru-18.9mm',['Lodz'])
+rows('mala','antracyt','03_mala-drukarka_reling-podstawka_antracyt',['Reling_tarasu'],['Podstawka'])
+rows('mala','antracyt','04_mala-drukarka_front-silniki-podstawka_antracyt',['Front_z_drzwiami'],['Podstawka'],['Silnik_prawy','Silnik_lewy'])
+rows('mala','antracyt','05_mala-drukarka_tabliczka_zmiana-koloru-2.4mm',['Tabliczka'],['Nozka_tabliczki','Nozka_tabliczki'])
+assert sorted(i for s in pl for i,*_ in s['items'])==sorted(i for i,p in enumerate(P) for _ in p['inst'])
+for s in pl: assert max(s['size'])+10<=(300 if s['kind']=='mala' else 1040) and s['size'][1]+10<=650
 def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
 LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
-def mf(path,plate,title,ranges=None):
+RANGE={'Lodz':WALLS}|{n:LIGHT for n in ('Plywak','Reling_tarasu','Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
+def mf(path,plate,title):
     ids={}; res=[]; bld=[]
     for nr,(i,r,x,y) in enumerate(plate['items']):
         p=P[i]
-        if ranges: ids.pop(i,None)                        # every piece its own object, so the range settings reach all of them
+        ids.pop(i,None)                        # every piece its own object, so the range settings reach all of them
         if i not in ids:
             ids[i]=nr+2; res.append(f'<object id="{ids[i]}" type="model" name="{p["name"]}" pid="1" pindex="0"><mesh><vertices>'+''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%tuple(v) for v in p['V'])+'</vertices><triangles>'+''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%tuple(f) for f in p['F'])+'</triangles></mesh></object>')
         w,h=p['V'][:,0].max(),p['V'][:,1].max(); m=f'1 0 0 0 1 0 0 0 1 {x:.3f} {y:.3f} 0' if not r else f'0 1 0 -1 0 0 0 0 1 {x+h:.3f} {y:.3f} 0'; bld.append(f'<item objectid="{ids[i]}" transform="{m}"/>')
@@ -50,15 +65,17 @@ def mf(path,plate,title,ranges=None):
         z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
         z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
         z.writestr('3D/3dmodel.model',x)
-        if ranges: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n'+''.join(f' <object id="{i+1}">\n  <range min_z="{ranges[0]}" max_z="{ranges[1]}">\n'+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in ranges[2].items())+'  </range>\n </object>\n' for i in range(len(plate['items'])))+'</objects>\n')
+        g=[(nr+1,RANGE[P[i]['name']]) for nr,(i,*_) in enumerate(plate['items']) if P[i]['name'] in RANGE]
+        if g: z.writestr('Metadata/Prusa_Slicer_layer_config_ranges.xml','<?xml version="1.0" encoding="utf-8"?>\n<objects>\n'+''.join(f' <object id="{n}">\n  <range min_z="{q[0]}" max_z="{q[1]}">\n'+''.join(f'   <option opt_key="{k}">{v}</option>\n' for k,v in q[2].items())+'  </range>\n </object>\n' for n,q in g)+'</objects>\n')
 def area(V,F): t=V[F]; return np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum()/2
 for p in P: sh=min(p['vol'],area(p['V'],p['F'])*1.2); p['g']=1.24e-3*(sh+.10*(p['vol']-sh))
 os.makedirs(OUT+'/plyty-3mf'); os.makedirs(OUT+'/czesci-stl')
 for i,p in enumerate(P):
     q=len(p['inst']); d=f"{OUT}/czesci-stl/{FIL[f_of[p['color']]][0].replace(' ','-').lower()}"; os.makedirs(d,exist_ok=True); p['file']=f"{p['name']}"+(f'_x{q}' if q>1 else '')+'.stl'; stl(f"{d}/{p['file']}",p['V'],p['F'])
-shutil.copy('../simf/base.ini',OUT+'/ustawienia-PrusaSlicer.ini')
+ini=open('../simf/base.ini').read()
+for nm,bed,hh in (('duza-drukarka','0x0,1040x0,1040x650,0x650',500),('mala-drukarka-30x30','0x0,300x0,300x300,0x300',300)): open(f'{OUT}/ustawienia-{nm}.ini','w').write(ini.replace('bed_shape = 0x0,1000x0,1000x1000,0x1000','bed_shape = '+bed).replace('max_print_height = 1000',f'max_print_height = {hh}'))
 for n,s in enumerate(pl):
-    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=f"{n+1:02d}_{FIL[s['col']][0].replace(' ','-').lower()}_{dict(large='duza',fine='drobna',tabliczka='tabliczka')[s['kind']]}{'_zmiana-koloru-'+format(s['sw'][0],'.1f')+'mm' if s['sw'] else ''}.3mf"; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}",WALLS if n==2 else LIGHT if n==0 else None)
+    s['n']=n+1; sw=P[s['items'][0][0]].get('swap'); s['sw']=sw[0] if sw else None; s['file']=s['name']+'.3mf'; s['g']=sum(P[i]['g'] for i,*_ in s['items']); mf(f"{OUT}/plyty-3mf/{s['file']}",s,f"Modern 11 1:16, plyta {n+1}")
     print(s['file'],[round(v) for v in s['size']],len(s['items']),'parts',round(s['g']),'g',max(round(float(P[i]['V'][:,2].max())) for i,*_ in s['items']),'mm high')
 print('total g',round(sum(s['g'] for s in pl)),'parts',len(P),'pieces',sum(len(p['inst']) for p in P))
 # viewer data

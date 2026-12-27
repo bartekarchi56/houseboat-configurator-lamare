@@ -23,4 +23,8 @@ R("startsWith('Pin_')","startsWith('Kolek')"); R("The model did not load. Reload
 R('cam.aspect < 1 ? .86 : .76','cam.aspect < 1 ? .9 : .95')
 R("m.add(u); return m; }","m.add(u); if (p.x[5]) m.add(make1(k, 'x5', p.x[5], p.x[4])); return m; }")
 R("'Kliknij część, żeby","'Biały dom można pomalować. Kliknij część, żeby") if "'Kliknij część, żeby" in s else None
+R("b = big && Math.max(...s.s) > 380 ? 1000 : 400","b = s.k === 'mala' ? 300 : 1040, b2 = s.k === 'mala' ? 300 : 650"); R('m2 = (b - s.s[1]) / 2','m2 = (b2 - s.s[1]) / 2'); R('BoxGeometry(b, b, 4)','BoxGeometry(b, b2, 4)'); R("b = s.k === 'large' && Math.max(...s.s) > 380 ? 500 : 200","b = s.k === 'mala' ? 150 : 520, c = s.k === 'mala' ? 150 : 325"); R('B(-b, -b, -4, b, b, 20)','B(-b, -c, -4, b, c, 20)')
+R("`Płyta ${p.n} z ${D.plates.length}, dysza","`Płyta ${p.n} z ${D.plates.length}, ${p.k === 'mala' ? 'mała drukarka 30 × 30 cm' : 'duża drukarka'}, dysza"); R("`Płyta ${p.n}: ${D.fil[p.c][2]}, ${p.i.length} szt.`","`Płyta ${p.n}, ${p.k === 'mala' ? 'mała' : 'duża'} drukarka, ${p.i.length} szt.`")
+R("y + m2 - b / 2","y + m2 - b2 / 2")
+R("const gr = new THREE.GridHelper(b, b / 50, 0xb9c6cb, 0x84939a); gr.rotation.x = Math.PI / 2; gr.position.z = .02; plate.add(gr);","const gp = []; for (let q = 0; q <= b; q += 50) gp.push(q - b / 2, -b2 / 2, .02, q - b / 2, b2 / 2, .02); for (let q = 0; q <= b2; q += 50) gp.push(-b / 2, q - b2 / 2, .02, b / 2, q - b2 / 2, .02); const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); plate.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x84939a })));")
 open('view/index.html','w').write(s)
