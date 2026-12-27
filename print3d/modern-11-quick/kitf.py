@@ -83,8 +83,8 @@ cd=.24*U; fu.append(place(ext(Polygon([(-(YI+.1),2.57*U-.1),(-YI,2.57*U),(-(YI-c
 fb=F0-.3
 #- so=ext(rect(.70,2.68,-1.94,-1.24).union(rect(.70,1.39,-1.94,-.67)).buffer(-1).buffer(1),fb,1.49*U)+ext(rect(.54,.70,-1.95,-1.22).union(rect(2.68,2.84,-1.95,-1.22)).buffer(-1.5).buffer(1.5).union(rect(.60,.75,-1.90,-1.27)).union(rect(2.63,2.78,-1.90,-1.27)),fb,1.66*U)+ext(rect(.60,2.78,-1.95,-1.75).buffer(-1).buffer(1),fb,1.82*U)
 #- so-=U_([bmm(1.39*U-.4,1.39*U+.4,-1.75*U,-1.22*U,1.40*U,1.6*U),bmm(1.39*U-.4,1.39*U+.4,-1.951*U,-1.74*U,1.45*U,999),bmm(2.035*U-.4,2.035*U+.4,-1.75*U,-1.2*U,1.36*U,1.6*U)]); fu.append(so)
-bd=ext(rect(-3.32,-1.79,.01,1.99).buffer(-1).buffer(1),fb,1.42*U)+ext(rect(-3.28,-1.83,.05,1.90).buffer(-2).buffer(2),1.40*U,1.62*U)+ext(rect(-3.32,-1.79,1.86,1.99),fb,1.97*U)
-fu+=[bd]+[ext(rect(x0,x1,1.47,1.84).buffer(-2.5).buffer(2.5),1.6*U,1.68*U) for x0,x1 in ((-3.20,-2.60),(-2.51,-1.91))]
+#- bd=ext(rect(-3.32,-1.79,.01,1.99).buffer(-1).buffer(1),fb,1.42*U)+ext(rect(-3.28,-1.83,.05,1.90).buffer(-2).buffer(2),1.40*U,1.62*U)+ext(rect(-3.32,-1.79,1.86,1.99),fb,1.97*U)
+#- fu+=[bd]+[ext(rect(x0,x1,1.47,1.84).buffer(-2.5).buffer(2.5),1.6*U,1.68*U) for x0,x1 in ((-3.20,-2.60),(-2.51,-1.91))]
 rt=.44*U; zu=1.785*U; cz=lambda r0,r1,h,at:Manifold.cylinder(h,r0,r1,quality=48).translate(at); at=(2.335*U,.98*U)       # tulip table: the top opens at 45 degrees from the column
 #- fu+=[cz(rt,rt,2.3,(*at,zu)),cz(3.2,rt,rt-3.2,(*at,zu-rt+3.2+.01)),cz(3.2,3.2,zu-F0,(*at,F0)),cz(9.5,9.5,1.5,(*at,fb)),cz(9.5,3.2,6.3,(*at,fb+1.49))]
 ct_=lambda r:LineString([(1.94*U,-.56*U),(2.12*U,-.56*U)]).buffer(r,32).exterior.coords; z1=1.435*U
