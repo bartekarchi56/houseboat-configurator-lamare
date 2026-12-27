@@ -106,8 +106,8 @@ LODZ=U_([HULL,dom+door-door_hole,st,ups,*fu,*po,*pegs,con])
 LODZ-=door_hole; LODZ-=U_(SOCK['deck'])
 ps=sorted(LODZ.decompose(),key=lambda m:-m.volume()); print('kadlub z domem: kawalki',[(round(p.volume(),2),[round(x/U,2) for x in p.bounding_box()]) for p in ps[:6]]); LODZ=ps[0]
 def wood(m): return m
-add('Lodz',LODZ,'white','-z',G1,note='Pokład, dom z meblami, słupy i schody w jednym wydruku. Relingi wkleja się osobno. Do 0,9 mm biały, do 18,9 mm jasnoszary, dalej biały. Cztery żebra w oknie kuchennym wyłam po druku.')
-part('Lodz').update(swap=(63*LAY,'deck'),pm=LODZ+U_(KR))
+add('Lodz',LODZ,'white','-z',G1,note='Pokład, dom z meblami, słupy i schody w jednym wydruku. Relingi wkleja się osobno. Cała biała. Cztery żebra w oknie kuchennym wyłam po druku.')
+part('Lodz').update(pm=LODZ+U_(KR))
 # ---------------------------------------------------------------- roof plate: no posts, terrace floor and solar panels as lines in the face on the bed
 ro=ext(OUT.difference(opn),3.53*U,RTOP)+ext(sbox(XO,-YO,XB,YO).difference(opn),ZC*U,RTOP)+ext(bm,ZR*U,RTOP)
 W1=1.0; DP=.75; V=[bmm(3.74*U,5.62*U,y*U-W1/2,y*U+W1/2,RTOP-DP,RTOP+1) for y in (1.79,-1.75)]+[bmm(3.70*U-W1/2,3.70*U+W1/2,-2.29*U,2.29*U,RTOP-DP,RTOP+1)]

@@ -36,10 +36,9 @@ def make(fn,name,noz,wd,ret,lift,t1,t2,fan,inf,skirt,bed,start,post=''):
     assert '@' not in s; X.parseString(s); open(f'fff/{fn}.fff','w',newline='\n').write(s); return s
 GX="G28,; Wykonanie kreski z 50mm filamentu,G92 E0,G1 X15 Z0.6 F300,G1 F150 X75 E60 Z3,G92 E0,; pressure advance,M572 D0 S0.0,M201 X4100 Y4100 Z200 E4100,M566 X1000 Y1000 Z25 E1000,M204 P1000 T2000,G1 X120 F6000"
 MX="G28,; Wykonanie kreski z 50mm filamentu,G92 E0,G1 X15 Z0.1 F300,G1 F150 X75 E60 Z2,G92 E0,; pressure advance,M572 D0 S0.033,M201 X2000 Y2000 Z200 E2000,M566 X600 Y600 Z100 E900,M204 P1000 T1500,G1 X110 F6000"
-P='{REPLACE "Z = 1.200" "Z = 1.200\\nM226"},{REPLACE "Z = 19.200" "Z = 19.200\\nM226"}'
 g=(625,1020,500); m=(405,460,450)
 make('profil-plyta1-GX4-czarny','Modern11 plyta 1 GX4 czarny',.8,.8,.7,.4,225,220,70,6,6,g,GX)
-make('profil-plyta2-GX4-bialy-szary-bialy','Modern11 plyta 2 GX4 bialy szary bialy',.8,.8,.7,.4,225,220,70,8,6,g,GX,P)
+make('profil-plyta2-GX4-bialy','Modern11 plyta 2 GX4 bialy',.8,.8,.7,.4,225,220,70,8,6,g,GX)
 make('profil-plyty-3-4-5-MX3-czarny','Modern11 plyty 3 4 5 MX3 czarny',.5,.55,.5,.3,225,220,100,20,9,m,MX)
 s=make('profil-plyta6-MX3-bialy','Modern11 plyta 6 MX3 bialy',.5,.55,.5,.3,220,210,100,20,9,m,MX)
-print(s)
+

@@ -41,7 +41,7 @@ def rows(kind,col,name,*R,gap=12):
     pl.append(dict(col=col,noz='0.8 mm' if kind=='large' else '0.5 mm',kind=kind,name=name,size=(float(W),float(y-gap)),items=it))
 pl.clear()
 rows('large','antracyt','01_duza-drukarka_dach-i-plywaki_czarny',['Dach'],['Plywak'],['Plywak'])
-rows('large','white','02_duza-drukarka_lodz_bialy-szary-bialy',['Lodz'])
+rows('large','white','02_duza-drukarka_lodz_bialy',['Lodz'])
 D_=lambda n:['Reling_'+n+'_lewy','Reling_'+n+'_prawy']
 rows('mala','antracyt','03_mala-drukarka_relingi-tarasu_czarny',['Reling_tarasu_dziob'],['Reling_tarasu_rufa'],['Reling_tarasu_lewy'],['Reling_tarasu_prawy'],gap=10)
 rows('mala','antracyt','04_mala-drukarka_relingi-pokladu-i-schodow_podstawka_czarny',['Podstawka'],D_('dziob_przod')+['Reling_podestu'],D_('dziob_bok')+['Reling_rufa_lewy'],['Reling_schodow','Reling_rufa_prawy'])
@@ -54,7 +54,7 @@ def stl(path,V,F):
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
 LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
 RANGE={'Lodz':WALLS}|{n:LIGHT for n in ('Plywak','Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
-CC={2:((1.2,'C5C7C4'),(19.2,'F4F4F2'))}          # first layer (its top) printed with the new spool
+CC={}
 def mf(path,plate,title):
     ids={}; res=[]; bld=[]
     for nr,(i,r,x,y) in enumerate(plate['items']):

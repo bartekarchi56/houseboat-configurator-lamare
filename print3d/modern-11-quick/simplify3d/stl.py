@@ -2,7 +2,7 @@
 import sys,pickle,numpy as np; sys.path.insert(0,'/home/user/tools/spr')
 P,pl=pickle.load(open('/home/user/tools/p11f/exp.pkl','rb'))[:2]
 import os; os.makedirs('stl',exist_ok=True)
-N={1:'plyta1-dach-plywaki-CZARNY',2:'plyta2-lodz-BIALY-SZARY-BIALY',3:'plyta3-relingi-tarasu-CZARNY',4:'plyta4-relingi-pokladu-CZARNY',5:'plyta5-front-silniki-CZARNY',6:'plyta6-tabliczka-BIALY'}
+N={1:'plyta1-dach-plywaki-CZARNY',2:'plyta2-lodz-BIALY',3:'plyta3-relingi-tarasu-CZARNY',4:'plyta4-relingi-pokladu-CZARNY',5:'plyta5-front-silniki-CZARNY',6:'plyta6-tabliczka-BIALY'}
 for s in pl:
     k=s['n']; w,h=s['size']; bx,by=(625,1020) if k<3 else (405,460); T=[]
     for i,r,x,y in s['items']:
