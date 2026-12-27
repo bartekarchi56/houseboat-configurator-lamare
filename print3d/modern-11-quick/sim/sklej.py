@@ -16,6 +16,6 @@ for l in L[a:b]:
     if l.startswith('M600'): out.append(P); np_+=1; continue
     if l[:3] in ('G1 ','G0 '): l=re.sub(r'([XY])(-?[\d.]+)',mv,l); n+=1
     out.append(l+'\n')
-out.append(rd(en)); open(o,'w').write(''.join(out))
+out.append(rd(en)); out+=[l+'\n' for l in L[b:] if l.startswith(('; filament used [mm]','; estimated printing time (n','; layer_height =','; first_layer_height ='))]; open(o,'w').write(''.join(out))
 assert lo[0]>=0 and lo[1]>=0 and hi[0]<=bx and hi[1]<=by,(lo,hi)
 print(o,'ruchow',n,'zakres',lo,hi,'pauz',np_)
