@@ -2,8 +2,8 @@
 # the plate is turned by +90 degrees around its slicing centre cx,cy (long side along Y) and put in the middle of the bed; relative E
 import sys,re
 f,o,st,en,pa,*q=sys.argv[1:]; cx,cy,bx,by=map(float,q); rd=lambda p:open(p).read().rstrip()+'\n'
-T={'extruder0_temperature':'225','bed0_temperature':'60'}
-S=re.sub(r'\[(\w+)\]',lambda m:T[m[1]],rd(st)); P=rd(pa); L=open(f).read().split('\n')
+L=open(f).read().split('\n'); T={k:next(re.match(r'M1\d\d S(\d+)',l)[1] for l in L if l.startswith(c)) for k,c in (('extruder0_temperature','M109 S'),('bed0_temperature','M190 S'))}
+S=re.sub(r'\[(\w+)\]',lambda m:T[m[1]],rd(st)); P=rd(pa)
 a=next(i for i,l in enumerate(L) if l.startswith('M83'))+1; b=max(i for i,l in enumerate(L) if l.startswith('M104 S0'))
 assert next(l for l in L[a:b] if l.startswith(';Z:'))==';Z:0.3','first layer missing'
 lo=[1e9]*2; hi=[-1e9]*2; n=np_=0; out=[S+'G21\nG90\nM83\nG92 E0\n']

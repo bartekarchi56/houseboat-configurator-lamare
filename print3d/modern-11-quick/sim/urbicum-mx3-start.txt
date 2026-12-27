@@ -1,0 +1,22 @@
+G90
+M83
+M106 S0
+M140 S[bed0_temperature]
+M190 S[bed0_temperature]
+M104 S[extruder0_temperature] T0
+M109 S[extruder0_temperature] T0
+; Starting Script z profilu Urbicum MX_3 dysza 0.5mm
+G28
+; Wykonanie kreski z 50mm filamentu
+G92 E0
+G1 X15 Z0.1 F300
+G1 F150 X75 E60 Z2
+G92 E0
+; pressure advance
+M572 D0 S0.033
+M201 X2000 Y2000 Z200 E2000
+M566 X600 Y600 Z100 E900
+; koniec kodu z profilu
+M204 P1000 T1500
+G1 X110 F6000
+T0
