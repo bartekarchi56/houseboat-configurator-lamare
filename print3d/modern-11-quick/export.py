@@ -53,8 +53,7 @@ def stl(path,V,F):
     t=V[F].astype('<f4'); n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12); r=np.zeros(len(F),dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]); r['n']=n; r['v']=t; open(path,'wb').write(b'La Mare Modern 11 1:16'.ljust(80,b' ')+struct.pack('<I',len(F))+r.tobytes())
 WALLS=(18.9,180,dict(extruder=0,fill_density='5%',fill_pattern='honeycomb',layer_height=.3))      # honeycomb from the deck up, read by PrusaSlicer
 LIGHT=(0,180,dict(extruder=0,fill_density='12%',fill_pattern='lightning',layer_height=.3))          # floats and small parts
-COMB=(0,180,dict(extruder=0,fill_density='6%',fill_pattern='honeycomb',layer_height=.3))          # floats, not solid
-RANGE={'Lodz':WALLS,'Plywak':COMB}|{n:LIGHT for n in ('Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
+RANGE={'Lodz':WALLS}|{n:LIGHT for n in ('Plywak','Front_z_drzwiami','Podstawka','Silnik_prawy','Silnik_lewy')}      # roof and name plate: gyroid 7% from the settings
 CC={2:((1.2,'C5C7C4'),(19.2,'F4F4F2')),6:((2.7,'F4F4F2'),)}          # first layer (its top) printed with the new spool
 def mf(path,plate,title):
     ids={}; res=[]; bld=[]
