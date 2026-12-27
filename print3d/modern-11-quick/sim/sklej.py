@@ -1,14 +1,18 @@
-# printer's own start/end script around the sliced body: sklej.py in.gcode out.gcode start.txt end.txt pause.txt dx dy bedx bedy
+# printer's own start/end script around the sliced body: sklej.py in.gcode out.gcode start.txt end.txt pause.txt cx cy bedx bedy
+# the plate is turned by +90 degrees around its slicing centre cx,cy (long side along Y) and put in the middle of the bed; relative E
 import sys,re
-f,o,st,en,pa,dx,dy,bx,by=sys.argv[1:]; dx,dy,bx,by=map(float,(dx,dy,bx,by)); rd=lambda p:open(p).read().rstrip()+'\n'
+f,o,st,en,pa,*q=sys.argv[1:]; cx,cy,bx,by=map(float,q); rd=lambda p:open(p).read().rstrip()+'\n'
 T={'extruder0_temperature':'225','bed0_temperature':'60'}
 S=re.sub(r'\[(\w+)\]',lambda m:T[m[1]],rd(st)); P=rd(pa); L=open(f).read().split('\n')
-a=next(i for i,l in enumerate(L) if l.startswith('G92 E0'))+1; b=max(i for i,l in enumerate(L) if l.startswith('M104 S0'))
-lo=[1e9]*2; hi=[-1e9]*2; n=np_=0; out=[S+'G21\nG90\nM82\nG92 E0\n']
+a=next(i for i,l in enumerate(L) if l.startswith('M83'))+1; b=max(i for i,l in enumerate(L) if l.startswith('M104 S0'))
+assert next(l for l in L[a:b] if l.startswith(';Z:'))==';Z:0.3','first layer missing'
+lo=[1e9]*2; hi=[-1e9]*2; n=np_=0; out=[S+'G21\nG90\nM83\nG92 E0\n']
 def mv(m):
-    k='XY'.index(m[1]); v=float(m[2])+(dx,dy)[k]; lo[k]=min(lo[k],v); hi[k]=max(hi[k],v); return f'{m[1]}{v:.3f}'.rstrip('0').rstrip('.')
+    v=float(m[2]); k,v=(1,v-cx+by/2) if m[1]=='X' else (0,cy-v+bx/2)
+    lo[k]=min(lo[k],v); hi[k]=max(hi[k],v); return 'XY'[k]+f'{v:.3f}'.rstrip('0').rstrip('.')
 for l in L[a:b]:
     if l.startswith('M204'): continue
+    assert not l.startswith(('M82','G91','G2 ','G3 ')),l
     if l.startswith('M600'): out.append(P); np_+=1; continue
     if l[:3] in ('G1 ','G0 '): l=re.sub(r'([XY])(-?[\d.]+)',mv,l); n+=1
     out.append(l+'\n')
