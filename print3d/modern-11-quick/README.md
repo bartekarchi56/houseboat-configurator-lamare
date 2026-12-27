@@ -19,3 +19,5 @@ The first try of plate 1 failed on the big printer: the first layer of a float c
 Floats for the small printer: `simplify3d/Modern-11-plywaki-mala-drukarka.zip` (made by `polowki.py`): each float cut in a groove 361 mm from the stern, three 2.1 mm holes for filament pins, brim in the model. Slicer check: 15 h (0.3 mm) or 18 h (0.24 mm) and about 390 g for one float.
 
 Current floats and roof: `simplify3d/Modern-11-hook-floats-and-flat-roof.zip` (`zaczep.py`, `dach_gladki.py`). Float halves join with a hook (puzzle tab and pocket, 0.25 mm clearance) instead of filament pins; the roof has one closed first layer (the old one had 48 loose tiles there and failed on the printer), the solar panels are a separate 1.5 mm plate glued on top.
+
+`simplify3d/view_hook.py` puts the hook floats, the smooth roof and the solar panel plate into the data of the 3D viewer page (kit.json, kit.bin).
