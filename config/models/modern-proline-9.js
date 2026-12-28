@@ -118,6 +118,7 @@ const model = {
   name: 'Modern 9 ProLine',
   tagline: '8.80 × 3.75 m · house 5.60 × 3.40 m (19 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
   basePrice: 86750,
+  look: true,   // light volume in assets/look (scripts/look)
   glb: 'models/modern-proline-9.gltf.json',
   parts: ['models/modern-proline-9-interior.gltf.json', 'models/modern-proline-9-sills.gltf.json', 'models/modern-proline-9-emotor.gltf.json', 'models/modern-proline-9-floats.gltf.json'],
   ao: undefined,
@@ -126,6 +127,7 @@ const model = {
     { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },
     { match: '^Drewno - Mahoń', object: 'Umeblowanie', to: 'MAT_Kitchen_Front' },
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
+    { match: '^Metal - Aluminium', object: 'Umeblowanie', to: 'MAT_Bath_Fitting' },   // shower enclosure and column follow the bathroom set
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
   ],

@@ -232,6 +232,7 @@ export function createStage(container) {
   /* Lens for the shape of the free area. Outside: narrower than 7:5, the lens opens so the boat keeps
      its full width; in a low, wide area (above the bottom sheet) it closes, so the boat fills it. */
   const DEG = 180 / Math.PI, TAN = Math.tan(17.5 / DEG);
+  let closeLens = null, nearest = 5;            // close-ups: a longer lens, and nearer to the boat than usual
   function lensFor(aspect, inside = interior) {
     if (inside) return aspect < 1 ? Math.min(80, 64 + (1 - aspect) * 80) : Math.min(64, 2 * DEG * Math.atan(1.11 / aspect));
     if (aspect < 1.4) return Math.min(78, 2 * DEG * Math.atan(TAN * 1.4 / aspect));
@@ -291,9 +292,9 @@ export function createStage(container) {
       renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); invalidate();
     }
     // Lens eases between exterior and interior; exterior distance limits return after landing
-    const wantFov = lensFor(camera.aspect);
+    const wantFov = closeLens ? 2 * DEG * Math.atan(Math.tan(closeLens / DEG / 2) * Math.max(1, 1.2 / camera.aspect)) : lensFor(camera.aspect);
     if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); invalidate(); }
-    if (pendingExteriorLimits && !camSpring.active && !walk) { controls.minDistance = EXTERIOR.min; pendingExteriorLimits = false; }
+    if (pendingExteriorLimits && !camSpring.active && !walk) { controls.minDistance = nearest; pendingExteriorLimits = false; }
     const moved = controls.update();
     const onLake = sceneKind === 'water';
     if (onLake && !interior && !walk) camera.position.y = Math.max(camera.position.y, waterline + 0.2);
@@ -689,9 +690,11 @@ export function createStage(container) {
     const cut = !!walk;                                            // a walk through the door ends here, halfway
     walk = null; hull = null; fitMax = 0;                          // options may have changed what is on the boat
     fitted = preset.fit && !preset.inside ? preset : null;
-    preset = framed(preset);
+    preset = framed(preset); closeLens = preset.fov ?? null;
     const pos = new THREE.Vector3(...preset.pos);
     let target = new THREE.Vector3(...preset.target);
+    nearest = closeLens ? Math.min(EXTERIOR.min, pos.distanceTo(target) * 0.7) : EXTERIOR.min;
+    if (!preset.inside) { controls.minDistance = 0.01; pendingExteriorLimits = true; }
     if (cut || !!preset.inside !== interior) setInterior(!!preset.inside);      // cut: the walk had lifted the outside limits
     if (!preset.inside && (cut || !instant)) setDoors(false);      // out by another view than the walk (instant: a picture for the PDF)
     if (preset.inside) target = pos.clone().add(target.sub(pos).normalize().multiplyScalar(0.1));
@@ -755,7 +758,7 @@ export function createStage(container) {
 
   return {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
-    snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
+    waterline: () => waterline, snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
     setLook, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,

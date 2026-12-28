@@ -98,6 +98,7 @@ const model = {
   name: 'Modern 15 ProLine',
   tagline: '14.80 × 4.85 m · house 10.86 × 4.02 m (43.6 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
   basePrice: 207750,
+  look: true,   // light volume in assets/look (scripts/look)
   glb: 'models/modern-proline-15.gltf.json',
   // Catalogue details added to the Archicad/IFC interior (scripts/interior/build_m15_interior.py)
   layoutParts: { one: 'models/modern-proline-15-layout-one.gltf.json', two: 'models/modern-proline-15-layout-two.gltf.json', three: 'models/modern-proline-15-layout-three.gltf.json' },   // downloaded when the plan is chosen

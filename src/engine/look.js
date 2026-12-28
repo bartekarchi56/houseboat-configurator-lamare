@@ -1,5 +1,5 @@
 /* =========================================================================
-   Rich look (trial, ?look=rich): real sunlight, baked room light and surface detail
+   Rich look (off with ?look=plain): real sunlight, baked room light and surface detail
    1. Light volume: assets/look/<model>.light.bin holds, for a grid of points in and around the
       boat, the light arriving from six directions (sky, water and sun bounced around the rooms),
       made by scripts/look/bake.js. It replaces the even studio light on every surface.
@@ -14,6 +14,7 @@ export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // s
 /* name → detail: [texture, tiles per metre, bump, tone, roughness] */
 const DETAIL = [
   [/^Tkanina|MAT_Sofa/i, ['fabric', 7, 0.8, 1.0, 0.95]],
+  [/^INT_Bedding|^INT_Accent|^Tkanina - 02/, ['fabric', 11, 0.45, 0.35, 0.95]],
   [/^MAT_Chair/, ['leather', 9, 0.45, 0.3, 0.7]],
   [/^INT_Oak|INT_Coffee|Wood_Light/i, ['oak', 1.7, 0.35, 0.9, 0.5]],
   [/^Tynk|^Beton|^Farba - Królewski|^MAT_Ceiling/, ['plaster', 2.2, 0.5, 1.0, 0.93]],
@@ -94,10 +95,11 @@ export async function createLook(modelId) {
           vec3 at = vLookW + lookGeo * ${(meta.step * 0.75).toFixed(4)}, vol = lookLight(at, wn);
           iblIrradiance = vec3(0.0);
           // rooms with little daylight have their lamps on
-          irradiance = vol * lookDay + lookFill * (1.0 + 2.4 * exp(-9.0 * dot(vol, vec3(0.333))));
+          vec3 lamps = lookFill * 2.4 * exp(-9.0 * dot(vol, vec3(0.333)));
+          irradiance = vol * lookDay + lookFill + lamps * (0.72 + 0.3 * wn.y + 0.09 * wn.x - 0.05 * wn.z);
           #if defined(USE_ENVMAP)
             vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
-            vec3 seen = lookLight(at, rw) / lookOpen;                                  // rooms reflect the room, not the open sky
+            vec3 seen = (lookLight(at, rw) + lamps * (0.5 + 0.4 * rw.y)) / lookOpen;                                  // rooms reflect the room, not the open sky
             radiance *= clamp(mix(seen, vec3(dot(seen, vec3(0.333))), 0.4), 0.0, 1.4);
             #ifdef USE_CLEARCOAT
               clearcoatRadiance *= clamp(dot(seen, vec3(0.333)), 0.0, 1.2);

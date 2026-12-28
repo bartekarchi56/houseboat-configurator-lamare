@@ -12,6 +12,8 @@ import { addFittings, FITTINGS_FILE } from './engine/fittings.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
 import { createLook } from './engine/look.js';
+import { createCloseups } from './engine/closeups.js';
+import { openCloseups } from './ui/closeups.js';
 import { createPanoView } from './ui/panoview.js';
 import { t, initLang, getLang, setLang, LANGS, translateDom, localise } from './i18n.js';
 import { loadPanelPrices, applyPanelPrices } from './engine/prices.js';
@@ -173,6 +175,7 @@ async function boot() {
 
   /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
   function mount(root, m, { source, isGLB, dropped = false }) {
+    closeups?.close(true);
     stage.setScene(scenePref);
     const info = isGLB ? stage.normalize(root, m.transform) : null;
     // CAD materials → physical finishes (glass, metal, paint…) before the applier binds them
@@ -197,10 +200,10 @@ async function boot() {
     if (dev) showModelCheck(r, { source, info });
   }
 
-  /* Rich look (trial): ?look=rich, for models that have a light volume in assets/look */
-  let look = null, lookOf = null;
+  /* Rich look, switched off with ?look=plain; for models that have a light volume in assets/look */
+  let look = null, lookOf = null, closeups = null;
   async function dressUp(root, m) {
-    if (params.get('look') !== 'rich') return;
+    if (params.get('look') === 'plain') return;
     if (lookOf !== m.id) {
       look?.dispose(); look = null; lookOf = m.id; stage.setLook(null);
       if (!m.look) return;
@@ -349,6 +352,7 @@ async function boot() {
       const items = list.map(([id, c]) => ({ id, label: c.label }));
       // D5 360° panoramas: a "360°" button with the interior views (or always, without steps)
       if (m.panoramas?.length && (!steps || stepId === 'interior')) items.push({ id: 'pano', label: '360°' });
+      if (stage.boatRoot && !panoView) items.push({ id: 'closeups', label: t('Close-ups') });
       return items;
     };
     let roomIds = '';
@@ -358,6 +362,7 @@ async function boot() {
       cams = segmented($('#cams'), presetsFor(step), current, (id) => {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
+        if (id === 'closeups') { startCloseups(m, () => (steps ? steps.find((x) => x.id === step).camera : 'exterior')); return; }
         stage.flyTo(camOf(m, id));
       }, t('Camera view'));
     }
@@ -405,6 +410,7 @@ async function boot() {
 
     let stepSwitch = null;
     function setStep(id, { fly = true } = {}) {
+      closeups?.close(true);
       step = id;
       const s = steps.find((x) => x.id === id);
       $('#panel-body').querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== id; });
@@ -482,7 +488,20 @@ async function boot() {
     }
   }
 
+  /* Close-ups: detail after detail, with the chosen options as the caption */
+  const groupCamera = (m) => (id) => { let c = m.groups.find((g) => g.id === id)?.camera; if (typeof c === 'function') c = c(cfg, { inside: stage.isInterior() }); return typeof c === 'string' ? camOf(m, c) : c; };
+  function startCloseups(m, home) {
+    const inside = stage.isInterior(), kit = createCloseups(stage, groupCamera(m)), views = new Map();
+    const view = (s) => { if (!views.has(s.id)) views.set(s.id, kit.view(s, inside)); return views.get(s.id); };
+    const shots = kit.list(inside).filter(view).map((s) => ({ title: t(s.title), go: () => stage.flyTo(view(s)),
+      note: s.groups.filter((id) => m.groups.some((g) => g.id === id)).flatMap((id) => cfg.selectedOptions(id).map((o) => o.name)).join(' · ') }));
+    if (!shots.length) return;
+    closeups = openCloseups(shots, (silent) => { closeups = null; syncInsets(); if (!silent) { stage.flyTo(camOf(m, home())); cams?.set(home()); } });
+    syncInsets();
+  }
+
   function focusCamera(m, groupId, optionId) {
+    closeups?.close(true);
     if (panoView) return;            // interior shown as 360° renders: no 3D flights
     const g = m.groups.find((x) => x.id === groupId);
     if (!shownIn3d(g, g?.options.find((o) => o.id === optionId))) return;     // nothing to look at: stay where we are
@@ -617,7 +636,7 @@ async function boot() {
   let sheetShown = 0;
   function syncInsets() {
     // above the sheet, clear of the top bar; pulled right up, the boat keeps a strip of its own
-    if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });
+    if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : closeups ? 176 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });
     else setInsets({ right: innerWidth - $('.panel').getBoundingClientRect().left, top: COMPACT.matches ? 28 : 0, bottom: COMPACT.matches ? 36 : 0 });
   }
   /* The part of the screen for the boat in the outside views: clear of the panel or sheet, the top bar and the view buttons */

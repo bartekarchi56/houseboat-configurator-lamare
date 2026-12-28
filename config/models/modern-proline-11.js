@@ -89,7 +89,7 @@ const model = {
   // Rooms of the three layouts, catalogue details, sills, engines, floats (scripts/interior/build_m11_*.py)
   parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-layouts.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json', 'models/modern-proline-11-floats.gltf.json'],
   ao: undefined,
-  look: true,   // has a light volume for ?look=rich (assets/look, scripts/look)
+  look: true,   // light volume in assets/look (scripts/look)
   materialAliases: [
     // Ceiling edges inside carry the decking material in the CAD file: painted like the ceiling
     { match: '^MAT_Deck', object: 'Stropy', above: 1.2, to: 'MAT_Ceiling' },

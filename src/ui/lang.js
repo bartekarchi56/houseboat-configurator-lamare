@@ -50,4 +50,6 @@ export default {
   'Your houseboat': ['Twój dom na wodzie', 'Ihr Hausboot'], FINISHES: ['WYKOŃCZENIE', 'OBERFLÄCHEN'], '{0} (continued)': ['{0} (cd.)', '{0} (Fortsetzung)'], Details: ['Szczegóły', 'Details'], 'Your choices up close': ['Twój wybór z bliska', 'Ihre Auswahl aus der Nähe'], 'Houseboat configuration': ['Konfiguracja domu na wodzie', 'Hausboot-Konfiguration'],
   // close-up views
   'Close-ups': ['Detale', 'Details'], Previous: ['Poprzedni', 'Zurück'], Next: ['Następny', 'Weiter'],
+  'Stitched cushions': ['Przeszywane poduszki', 'Gesteppte Polster'], 'Dining area': ['Jadalnia', 'Essplatz'], Lamp: ['Lampa', 'Leuchte'], 'Sink and tap': ['Zlew i bateria', 'Spüle und Armatur'],
+  'Worktop and hob': ['Blat i płyta grzewcza', 'Arbeitsplatte und Kochfeld'], 'Bow terrace': ['Taras dziobowy', 'Bugterrasse'], Facade: ['Elewacja', 'Fassade'],
 };

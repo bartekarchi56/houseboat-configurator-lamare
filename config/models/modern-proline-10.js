@@ -117,6 +117,7 @@ const model = {
   name: 'Modern 10 ProLine',
   tagline: '10.00 × 4.00 m · house 7.00 × 3.65 m (25.5 m²) · draught 0.40–0.50 m · CE cat. D',
   basePrice: 107900,
+  look: true,   // light volume in assets/look (scripts/look)
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
   parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-layouts.gltf.json', 'models/modern-proline-10-wardrobe.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json', 'models/modern-proline-10-emotor.gltf.json', 'models/modern-proline-10-floats.gltf.json'],

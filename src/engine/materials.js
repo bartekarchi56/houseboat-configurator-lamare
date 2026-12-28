@@ -18,7 +18,10 @@ const DEFAULT_RULES = [
   { match: '^MAT_Frame$', finish: 'painted-metal' },
   { match: 'farba|paint|powder', finish: 'paint' },
   { match: 'drewno|wood|oak|dąb|deska|deski|plank', finish: 'wood' },
-  { match: 'tkanina|fabric|textile|tapicer', finish: 'fabric' },
+  { match: 'tkanina|fabric|textile|tapicer|upholstery', finish: 'fabric' },
+  // the CAD export calls everything without a texture a metal
+  { match: 'ceramika|porcel', finish: 'ceramic' },
+  { match: '^black( plastic)?$|rubber|hose|primer bulb|signal orange|plastik|plexi|laminat|hardboard|bamboo|^płytki|finger slot', finish: 'matte' },
 ];
 
 /* What each finish sets. `physical: true` upgrades the material type. */
@@ -36,6 +39,8 @@ const FINISHES = {
   'satin-metal':    () => ({ metalness: 1, roughness: 0.38, envMapIntensity: 1 }),
   'painted-metal':  () => ({ physical: true, metalness: 0.25, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.28 }),
   paint:            () => ({ metalness: 0, roughness: 0.55 }),
+  ceramic:          () => ({ metalness: 0, roughness: 0.14, envMapIntensity: 0.9 }),
+  matte:            () => ({ metalness: 0, roughness: 0.6 }),
   wood:             () => ({ metalness: 0, roughness: 0.72 }),
   fabric:           () => ({ physical: true, metalness: 0, roughness: 0.92, sheen: 0.6, sheenRoughness: 0.8 }),
 };

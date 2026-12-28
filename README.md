@@ -19,6 +19,12 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   Water look: `absorb` (darker, clearer), `scatter` (cloudier, lighter), `glow` (light in the water), `bed` (depth). Height of the
   water on the boat: `waterline` in the model config (0.4 m). It moves while someone uses the page and then comes to rest.
   Its images in `assets/lake/` come from `scripts/lake/` (`render_shore.py` in Blender, then `make_assets.py`)
+- `src/engine/look.js`: the rich look (on for models with `look: true`; `?look=plain` turns it off to compare). Sunlight and room
+  light come from `assets/look/<model>.light.bin`, one file per boat, made by `scripts/look/bake.js` and `pack.py`: make it again
+  after moving walls, windows or furniture. The standard floor plan is used for the light. Cloth, leather, oak and plaster get their
+  surface from small textures by material name (`DETAIL`). Sofas and beds come from `scripts/look/soften.py`
+- `src/engine/closeups.js`, `src/ui/closeups.js`: the "Close-ups" button: detail after detail with a caption of the chosen options.
+  Inside, the camera place is worked out in the browser, so it also works in new floor plans
 - `config/lamare.js`: brand settings (currency, quote e-mail or endpoint, HDRI)
 - `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
   (the outside views under the buttons, `cameras` without `inside`, only give the direction: `src/engine/frame.js` moves the camera
