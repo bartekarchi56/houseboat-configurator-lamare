@@ -11,6 +11,7 @@ import { SHEET, COMPACT, TOUCH } from './ui/viewport.js';
 import { addFittings, FITTINGS_FILE } from './engine/fittings.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
+import { createLook } from './engine/look.js';
 import { createPanoView } from './ui/panoview.js';
 
 /* D5 panorama file names: view__option-version__option-version.jpg
@@ -147,6 +148,7 @@ async function boot() {
     applier?.dispose();
     applier = createApplier(root, m, stage);
     applier.apply(cfg, { instant: true });
+    dressUp(root, m);
     const r = applier.report;
     const missing = [...r.materials, ...r.objects].filter((x) => !x.found).length;
     console.info('[configurator] model check', { source, ...info, ...r });
@@ -154,6 +156,21 @@ async function boot() {
     const dev = dropped || params.has('debug');
     if (dev && missing) toast(`${missing} configurable name(s) not found in the model — see Model check`, 4200);
     if (dev) showModelCheck(r, { source, info });
+  }
+
+  /* Rich look (trial): ?look=rich, for models that have a light volume in assets/look */
+  let look = null, lookOf = null;
+  async function dressUp(root, m) {
+    if (params.get('look') !== 'rich') return;
+    if (lookOf !== m.id) {
+      look?.dispose(); look = null; lookOf = m.id; stage.setLook(null);
+      if (!m.look) return;
+      const made = await createLook(m.id).catch((err) => (console.warn('[look] standard look for', m.id, err), null));
+      if (lookOf !== m.id) return made?.dispose();       // another boat was chosen meanwhile
+      look = made;
+    }
+    if (!look || !modelRoot) return;
+    look.apply(modelRoot); stage.setLook(look);
   }
 
   /* Floor plans in files of their own (m.layoutParts: { layout option id: file }) are downloaded when
@@ -174,7 +191,7 @@ async function boot() {
       root.add(...add); root.updateMatrixWorld(true);
       if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
       addFittings(root, m.fittings);
-      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true });
+      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); dressUp(root, m);
       stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
     } catch (err) {
       attached.delete(url); console.error(err);
@@ -663,19 +680,20 @@ function splitByHeight(o, rules, names, named) {
   const extra = new Map();   // rule -> material index
   for (const gr of groups) {
     const m = mats[gr.materialIndex];
-    const r = rules.find((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
-    const keep = [], moved = [];
+    const mine = rules.filter((x) => x.re.test(m?.name ?? '') && (!x.obj || names.some((n) => x.obj.test(n))));
+    const keep = [], moved = new Map();   // several bands may cut one surface: the first that fits takes the triangle
     for (let i = gr.start; i < gr.start + gr.count; i += 3) {
       let lo = Infinity, hi = -Infinity;
       for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(mw); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
-      const hit = r && (r.below == null || hi <= r.below + 1e-3) && (r.above == null || lo >= r.above - 1e-3);
-      (hit ? moved : keep).push(idx[i], idx[i + 1], idx[i + 2]);
+      const r = mine.find((x) => (x.below == null || hi <= x.below + 1e-3) && (x.above == null || lo >= x.above - 1e-3));
+      if (r && !moved.has(r)) moved.set(r, []);
+      (r ? moved.get(r) : keep).push(idx[i], idx[i + 1], idx[i + 2]);
     }
     if (keep.length) { newGroups.push({ start: out.length, count: keep.length, materialIndex: gr.materialIndex }); out.push(...keep); }
-    if (moved.length) {
+    for (const [r, tris] of moved) {
       if (!extra.has(r)) { extra.set(r, newMats.length); newMats.push(named(r, m)); }
-      newGroups.push({ start: out.length, count: moved.length, materialIndex: extra.get(r) });
-      out.push(...moved);
+      newGroups.push({ start: out.length, count: tris.length, materialIndex: extra.get(r) });
+      out.push(...tris);
     }
   }
   if (!extra.size) return;

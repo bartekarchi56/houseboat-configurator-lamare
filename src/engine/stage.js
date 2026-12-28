@@ -98,7 +98,7 @@ export function createStage(container) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 0.6);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff4e5, 2.2);
-  sun.position.set(12, 18, 8);
+  sun.position.set(12, 18, 8); const sunRest = sun.position.clone();
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 });
@@ -127,9 +127,9 @@ export function createStage(container) {
   /* ---------- Lake (engine/lake.js) or studio ----------
      'water' is shown once its pictures are there, until then (or without them) the studio. */
   const lake = createLake({ renderer, scene, camera, boatRoot, lights: [hemi, sun], high: HIGH_QUALITY, onReady: () => setScene(sceneWant) });
-  if (gtao) {                        // no occlusion on the sky
+  if (gtao) {                        // no occlusion on the sky; on the lake it read every wave as a crease and made the water black
     const render = gtao.render.bind(gtao);
-    gtao.render = (...a) => { const v = lake.sky.visible; lake.sky.visible = false; render(...a); lake.sky.visible = v; };
+    gtao.render = (...a) => { const v = lake.sky.visible, w = lake.water.visible; lake.sky.visible = lake.water.visible = false; render(...a); lake.sky.visible = v; lake.water.visible = w; };
   }
   let sceneKind = 'studio', sceneWant = 'studio', themeNow = 'dark';
   const studioBg = { dark: studioGradient(true), light: studioGradient(false) };
@@ -196,6 +196,7 @@ export function createStage(container) {
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
     exposureWant = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1) * (dark && sceneKind === 'water' && !interior ? 0.72 : 1);   // on the lake dark is dusk
+    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); exposureWant = (dark ? 0.8 : 0.95) * (interior ? 2.7 : 1); }
     if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.();
@@ -327,12 +328,32 @@ export function createStage(container) {
     if (boat) renderer.shadowMap.needsUpdate = true;
     if (sceneKind === 'water') {
       renderer.getDrawingBufferSize(_size); camera.updateMatrixWorld();
-      lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? 1.6 : 1), interior, changed: moved, boat });
+      lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? (look ? 1.8 : 1.6) : 1), interior, changed: moved, boat });
     }
     composer.render(dt);
   }
 
   /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
+  /* Rich look (engine/look.js, trial): the light volume replaces the even studio light, so the sun can be a real one */
+  let look = null, restWater = null;
+  function setLook(l) {
+    if (!l && !look) return;
+    look = l; const w = lake.uniforms;
+    restWater ??= ['sunDir', 'absorb', 'scatter'].map((k) => [k, w[k].value.clone()]);
+    if (l) {
+      const d = 34; sun.position.set(0.681 * d, 0.42 * d, 0.454 * d); sun.color.set(0xffeedb);
+      sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.012;
+      const c = sun.shadow.camera, h = Math.max(5, boatBox.getSize(new THREE.Vector3()).length() / 2); Object.assign(c, { left: -h, right: h, top: h * 0.6, bottom: -h * 0.6, near: 5, far: 70 }); c.updateProjectionMatrix();
+      if (gtao) { gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.2, thickness: 0.8, scale: 1.15, samples: 16 }); gtao.blendIntensity = 1; }
+      w.sunDir.value.set(0.681, 0.42, 0.454).normalize();       // deeper, bluer lake
+      w.absorb.value.set(0.50, 0.185, 0.115); w.scatter.value.set(0.030, 0.056, 0.082); w.glow.value = 0.2;
+    } else {
+      sun.position.copy(sunRest); sun.color.set(0xfff4e5); sun.shadow.normalBias = 0.02; sun.shadow.radius = 1;
+      restWater.forEach(([k, v]) => w[k].value.copy(v)); w.glow.value = 0.27; fitShadow();
+      if (gtao) { gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16 }); gtao.blendIntensity = 0.85; }
+    }
+    setTheme(themeNow); invalidate(4);
+  }
   let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
@@ -480,16 +501,18 @@ export function createStage(container) {
   }
 
   let waterline = 0.4;                         // m above the model's zero (its floats stand at -0.135)
+  function fitShadow() {
+    const half = Math.max(8, boatBox.getSize(new THREE.Vector3()).length() * 0.7);
+    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 60 });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
   function setModel(object3d, { waterline: wl = 0.4 } = {}) {
     boatRoot.clear();
     boatRoot.add(object3d);
     // Fit shadow camera to the model
     const box = new THREE.Box3().setFromObject(object3d);
     boatBox.copy(box); hull = null; waterline = wl; lake.setLevel(wl); lake.setBoat(box);
-    const size = box.getSize(new THREE.Vector3()).length();
-    const half = Math.max(8, size * 0.7);
-    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
-    sun.shadow.camera.updateProjectionMatrix();
+    fitShadow();
     // Contact shadow footprint: a little larger than the hull
     const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     blob.scale.set(s.x * 1.25, s.z * 1.6, 1);
@@ -729,7 +752,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    setLook, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

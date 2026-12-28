@@ -88,7 +88,10 @@ const model = {
   // Rooms of the three layouts, catalogue details, sills, engines, floats (scripts/interior/build_m11_*.py)
   parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-layouts.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json', 'models/modern-proline-11-floats.gltf.json'],
   ao: undefined,
+  look: true,   // has a light volume for ?look=rich (assets/look, scripts/look)
   materialAliases: [
+    // Ceiling edges inside carry the decking material in the CAD file: painted like the ceiling
+    { match: '^MAT_Deck', object: 'Stropy', above: 1.2, to: 'MAT_Ceiling' },
     // Terrace edge: the fascia board follows the decking choice, the lower strip stays darker wood
     { match: '^Drewno - Sosna', object: 'Belki', above: -0.245, to: 'MAT_Deck', uvTurn: true },
     { match: '^Drewno - Sosna', object: 'Belki', to: 'INT_Deck_Strip', tint: 0.62 },

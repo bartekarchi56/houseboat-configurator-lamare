@@ -1,0 +1,120 @@
+/* =========================================================================
+   Rich look (trial, ?look=rich): real sunlight, baked room light and surface detail
+   1. Light volume: assets/look/<model>.light.bin holds, for a grid of points in and around the
+      boat, the light arriving from six directions (sky, water and sun bounced around the rooms),
+      made by scripts/look/bake.js. It replaces the even studio light on every surface.
+   2. Surface detail: fabric, leather, oak and plaster drawn in world space (no UVs needed) on
+      materials that have no texture of their own (scripts/look/make_textures.py).
+   ========================================================================= */
+import * as THREE from 'three';
+
+export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
+export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
+
+/* name → detail: [texture, tiles per metre, bump, tone, roughness] */
+const DETAIL = [
+  [/^Tkanina|MAT_Sofa/i, ['fabric', 7, 0.8, 1.0, 0.95]],
+  [/^MAT_Chair/, ['leather', 9, 0.45, 0.3, 0.7]],
+  [/^INT_Oak|INT_Coffee|Wood_Light/i, ['oak', 1.7, 0.35, 0.9, 0.5]],
+  [/^Tynk|^Beton|^Farba - Królewski|^MAT_Ceiling/, ['plaster', 2.2, 0.5, 1.0, 0.93]],
+  [/^MAT_Hull_Paint|^MAT_Skirting/, ['plaster', 4, 0.4, 1.2, 0.6]],
+];
+
+const HEAD = /* glsl */`
+  varying vec3 vLookW; varying vec3 vLookN;
+  uniform highp sampler3D lookVol; uniform vec3 lookMin, lookSize, lookCells; uniform float lookOpen; uniform vec3 lookFill; uniform float lookDay;
+  vec3 lookSlice(vec3 q, float s) {                  // slab s of 6 along z, never blending into the next one
+    float z = clamp(q.z * lookCells.z, 0.5, lookCells.z - 0.5);
+    vec4 c = texture(lookVol, vec3(q.xy, (z + s * lookCells.z) / (6.0 * lookCells.z)));
+    return c.rgb * c.rgb * 8.0;
+  }
+  vec3 lookLight(vec3 p, vec3 n) {
+    vec3 q = clamp((p - lookMin) / lookSize, 0.0, 1.0), w = n * n;
+    return w.x * lookSlice(q, n.x > 0.0 ? 0.0 : 1.0) + w.y * lookSlice(q, n.y > 0.0 ? 2.0 : 3.0) + w.z * lookSlice(q, n.z > 0.0 ? 4.0 : 5.0);
+  }
+  #ifdef LOOK_DETAIL
+    uniform sampler2D lookTex; uniform vec4 lookK;   // tiles per metre, bump, tone
+    vec3 lookW3(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / (w.x + w.y + w.z); }
+  #endif`;
+
+const textures = new Map();
+function detailTex(name) {
+  if (!textures.has(name)) {
+    const t = new THREE.TextureLoader().load(new URL(`../../assets/look/${name}.png`, import.meta.url).href);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
+    textures.set(name, t);
+  }
+  return textures.get(name);
+}
+
+export async function createLook(modelId) {
+  const base = new URL('../../assets/look/', import.meta.url).href;
+  const [meta, buf] = await Promise.all([
+    fetch(`${base}${modelId}.light.json`).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.json(); }),
+    fetch(`${base}${modelId}.light.bin`).then((r) => r.arrayBuffer())]);
+  const [nx, ny, nz] = meta.cells;
+  const vol = new THREE.Data3DTexture(new Uint8Array(buf), nx, ny, nz * 6);
+  vol.format = THREE.RGBAFormat; vol.type = THREE.UnsignedByteType;
+  vol.minFilter = vol.magFilter = THREE.LinearFilter; vol.unpackAlignment = 1; vol.needsUpdate = true;
+  const U = {
+    lookVol: { value: vol }, lookMin: { value: new THREE.Vector3(...meta.min) },
+    lookSize: { value: new THREE.Vector3(...meta.cells).multiplyScalar(meta.step) }, lookCells: { value: new THREE.Vector3(nx, ny, nz) },
+    lookFill: { value: new THREE.Color(0.42, 0.415, 0.40) },   // lamps and light from other rooms
+    lookDay: { value: 1 }, lookOpen: { value: meta.open },                  // light on a level surface under the open sky
+  };
+  const done = new WeakSet();
+
+  function patch(m) {
+    if (!m?.isMeshStandardMaterial || done.has(m)) return;
+    done.add(m);
+    const kind = DETAIL.find(([re]) => re.test(m.name))?.[1];
+    const own = kind && { lookTex: { value: detailTex(kind[0]) }, lookK: { value: new THREE.Vector4(kind[1], kind[2], kind[3], 0) } };
+    if (kind) m.roughness = kind[4];
+    const detail = () => !!own && !m.normalMap;
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U, own);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
+        .replace('#include <fog_vertex>', `#include <fog_vertex>
+          vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
+      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${HEAD}`);
+      f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec3 lookGeo = inverseTransformDirection(normal, viewMatrix);
+        #ifdef LOOK_DETAIL
+        { vec3 gn = normalize(vLookN) * (dot(normalize(vLookN), lookGeo) < 0.0 ? -1.0 : 1.0), w = lookW3(gn), p = vLookW * lookK.x;
+          vec3 tx = texture2D(lookTex, p.zy).rgb, ty = texture2D(lookTex, p.xz).rgb, tz = texture2D(lookTex, p.xy).rgb;
+          float fade = clamp(1.3 - length(vViewPosition) * 0.2, 0.12, 1.0);          // far away it would only shimmer
+          vec2 sx = (tx.rg - 0.5) * 2.0, sy = (ty.rg - 0.5) * 2.0, sz = (tz.rg - 0.5) * 2.0;
+          vec3 b = vec3(0.0, sx.y, sx.x) * w.x + vec3(sy.x, 0.0, sy.y) * w.y + vec3(sz.x, sz.y, 0.0) * w.z;
+          vec3 nw = normalize(lookGeo + b * lookK.y * fade);
+          normal = normalize((viewMatrix * vec4(nw, 0.0)).xyz);
+          diffuseColor.rgb *= max(0.0, 1.0 + (dot(vec3(tx.b, ty.b, tz.b), w) - 0.5) * 2.0 * lookK.z); }
+        #endif`);
+      f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        { vec3 wn = inverseTransformDirection(normal, viewMatrix);
+          vec3 at = vLookW + lookGeo * ${(meta.step * 0.75).toFixed(4)}, vol = lookLight(at, wn);
+          iblIrradiance = vec3(0.0);
+          // rooms with little daylight have their lamps on
+          irradiance = vol * lookDay + lookFill * (1.0 + 2.4 * exp(-9.0 * dot(vol, vec3(0.333))));
+          #if defined(USE_ENVMAP)
+            vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
+            vec3 seen = lookLight(at, rw) / lookOpen;                                  // rooms reflect the room, not the open sky
+            radiance *= clamp(mix(seen, vec3(dot(seen, vec3(0.333))), 0.4), 0.0, 1.4);
+            #ifdef USE_CLEARCOAT
+              clearcoatRadiance *= clamp(dot(seen, vec3(0.333)), 0.0, 1.2);
+            #endif
+          #endif
+        }`);
+      // one broken pixel would spread through the blurred water mirror
+      f = f.replace('#include <opaque_fragment>', `if (!(dot(outgoingLight, vec3(1.0)) >= 0.0 && dot(outgoingLight, vec3(1.0)) < 300.0)) outgoingLight = vec3(0.0);
+        #include <opaque_fragment>`);
+      sh.fragmentShader = f;
+    };
+    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}`;
+    m.needsUpdate = true;
+  }
+  return {
+    apply(root) { root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach(patch); }); },
+    setDark(on) { U.lookDay.value = on ? 0.22 : 1; U.lookFill.value.set(...(on ? [0.46, 0.37, 0.27] : [0.42, 0.415, 0.40])); },   // evening: the lamps take over
+    dispose() { vol.dispose(); },
+  };
+}
