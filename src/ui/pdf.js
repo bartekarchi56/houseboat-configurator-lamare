@@ -9,6 +9,7 @@
    Latin incl. Polish by scripts/pdf/make-fonts.py.
    ========================================================================= */
 import { formatPrice } from '../engine/configurator.js';
+import { t, getLang } from '../i18n.js';
 
 const BASE = new URL('../../', import.meta.url).href;
 const INK = [17, 17, 17], MUTED = [110, 110, 110], LINE = [228, 226, 222], SOFT = [246, 245, 242];
@@ -75,11 +76,11 @@ function views(cfg) {
   // room views follow the choices (chosen layout), rooms it does not have are left out
   const cams = Object.fromEntries(Object.entries(cfg.model.cameras ?? {}).filter(([, c]) => !c.when || c.when(cfg)).map(([id, c]) => [id, c.view ? { ...c, ...c.view(cfg) } : c]));
   const ext = cams.exterior;
-  const stern = ext && { label: 'Stern', pos: [-ext.pos[0], ext.pos[1], -ext.pos[2]], target: [-ext.target[0], ext.target[1], -ext.target[2]] };
+  const stern = ext && { label: t('Stern'), pos: [-ext.pos[0], ext.pos[1], -ext.pos[2]], target: [-ext.target[0], ext.target[1], -ext.target[2]] };
   const pick = (id, label) => cams[id] && { id, label: label ?? cams[id].label, preset: cams[id] };
   return {
-    hero: pick('exterior', 'Exterior'),
-    exterior: [pick('side', 'Side'), pick('bow', 'Bow'), stern && { id: 'stern', label: 'Stern', preset: stern }].filter(Boolean),
+    hero: pick('exterior', t('Exterior')),
+    exterior: [pick('side'), pick('bow'), stern && { id: 'stern', label: stern.label, preset: stern }].filter(Boolean),
     interior: Object.entries(cams).filter(([, c]) => c.inside && c.pdf !== false).map(([id, c]) => ({ id, label: c.label, preset: c })),
   };
 }
@@ -140,7 +141,7 @@ async function swatches(items) {
 }
 
 export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProgress = () => {} }) {
-  onProgress('Preparing…', 0.02);
+  onProgress(t('Preparing…'), 0.02);
   await Promise.all([loadScript('assets/vendor/jspdf-2.5.1.umd.min.js'), loadScript('assets/vendor/qrcode-generator-1.4.4.js')]);
   const [regular, medium, semi] = await Promise.all(['Inter-Regular.ttf', 'Inter-Medium.ttf', 'Inter-SemiBold.ttf'].map(fontB64));
 
@@ -148,10 +149,11 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   const items = chosen(cfg);
   const det = details(cfg, items);
   const list = [v.hero, ...v.exterior, ...v.interior, ...det].filter(Boolean);
-  const shots = await capture(stage, list, (i, n) => onProgress(`Rendering view ${i} of ${n}`, 0.05 + 0.8 * (i / n)));
-  onProgress('Laying out the pages', 0.88);
+  const shots = await capture(stage, list, (i, n) => onProgress(t('Rendering view {0} of {1}', i, n), 0.05 + 0.8 * (i / n)));
+  onProgress(t('Laying out the pages'), 0.88);
   const sw = await swatches(items);
-  const eu = brand.euMark?.en?.png ? await toJpeg(BASE + brand.euMark.en.png, 0.92).catch(() => null) : null;
+  const mark = brand.euMark?.[getLang()] ?? brand.euMark?.en;
+  const eu = mark?.png ? await toJpeg(BASE + mark.png, 0.92).catch(() => null) : null;
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -179,13 +181,13 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   /* ---------- 1 · Cover ---------- */
   wordmark(M, 22, 13);
   font('Inter', 8.5, MUTED);
-  doc.text(['Configuration', ref], A4.w - M, 18.5, { align: 'right', lineHeightFactor: 1.5 });
+  doc.text([t('Configuration'), ref], A4.w - M, 18.5, { align: 'right', lineHeightFactor: 1.5 });
   font('InterSemi', 30); doc.text(model.name, M, 46);
   font('Inter', 11, MUTED); doc.text(doc.splitTextToSize(model.tagline ?? '', CW), M, 54);
   let y = 63;
   if (v.hero) y += image(shots.exterior, M, y, CW) + 10;
   // key facts
-  const facts = [['Approximate price', price(cfg.total), `Net of VAT. Final price confirmed by the ${brand.name} team`], ['Configuration', ref, 'Reference for your enquiry'], ['Date', date, 'Prices valid at this date']];
+  const facts = [[t('Approximate price'), price(cfg.total), t('Net of VAT. Final price confirmed by the {0} team', brand.name)], [t('Configuration'), ref, t('Reference for your enquiry')], [t('Date'), date, t('Prices valid at this date')]];
   const fw = CW / 3;
   facts.forEach(([k, val, sub], i) => {
     const x = M + i * fw;
@@ -203,7 +205,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     hl.forEach((it, i) => {
       const x = M + (i % 2) * (CW / 2), yy = y + Math.floor(i / 2) * 10;
       font('InterMedium', 7.5, MUTED); doc.text(it.group.title.toUpperCase(), x, yy, { charSpace: 0.35 });
-      font('Inter', 9.5); doc.text(doc.splitTextToSize(it.option.name.split(' · ')[0], CW / 2 - 6)[0], x, yy + 4.6);
+      font('Inter', 9.5); doc.text(doc.splitTextToSize(it.option.name.split(' · ')[0], CW / 2 - 6).slice(0, 2), x, yy + 4.6);
     });
   }
   // QR to reopen the configuration
@@ -211,8 +213,8 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   const n = qr.getModuleCount(), qs = 30, cell = qs / n, qx = A4.w - M - qs, qy = A4.h - M - qs - 4;
   doc.setFillColor(...INK);
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) doc.rect(qx + c * cell, qy + r * cell, cell + 0.02, cell + 0.02, 'F');
-  font('InterMedium', 9); doc.text('Open this configuration online', qx - 5, qy + 9, { align: 'right' });
-  font('Inter', 8, MUTED); doc.text(['Scan the code to continue designing,', 'or to share it with family and friends.'], qx - 5, qy + 14, { align: 'right', lineHeightFactor: 1.45 });
+  font('InterMedium', 9); doc.text(t('Open this configuration online'), qx - 5, qy + 9, { align: 'right' });
+  font('Inter', 8, MUTED); doc.text([t('Scan the code to continue designing,'), t('or to share it with family and friends.')], qx - 5, qy + 14, { align: 'right', lineHeightFactor: 1.45 });
 
   // EU funding mark, bottom left of the cover (links to the project page)
   if (eu) {
@@ -222,17 +224,17 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   }
 
   /* ---------- 2 · Specification (the configuration first, the renders after it) ---------- */
-  doc.addPage(); y = pageTitle('01', 'Specification', 'Your configuration');
+  doc.addPage(); y = pageTitle('01', t('Specification'), t('Your configuration'));
   const COL = { group: M, choice: M + 52, code: M + 136, price: A4.w - M };
   const head = () => {
     font('InterMedium', 7.5, MUTED);
-    doc.text('ITEM', COL.group, y, { charSpace: 0.4 }); doc.text('CHOICE', COL.choice, y, { charSpace: 0.4 });
-    doc.text('CODE', COL.code, y, { charSpace: 0.4 }); doc.text('PRICE', COL.price, y, { align: 'right', charSpace: 0.4 });
+    doc.text(t('ITEM'), COL.group, y, { charSpace: 0.4 }); doc.text(t('CHOICE'), COL.choice, y, { charSpace: 0.4 });
+    doc.text(t('CODE'), COL.code, y, { charSpace: 0.4 }); { const h = t('PRICE'); doc.text(h, COL.price - doc.getTextWidth(h) - 0.4 * (h.length - 1), y, { charSpace: 0.4 }); }
     y += 2.5; doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(M, y, A4.w - M, y); y += 5;
   };
   const room = (title, size = 8) => {
     if (y > A4.h - 40) { doc.addPage(); y = 26; head(); }
-    font('InterSemi', size, title === 'Exterior' || title === 'Interior' ? INK : accent.map((c) => c * 0.75));
+    font('InterSemi', size, title === t('Exterior') || title === t('Interior') ? INK : accent.map((c) => c * 0.75));
     doc.text(title.toUpperCase(), M, y + 1, { charSpace: 0.5 }); y += 5.5;
   };
   const row = (label, choice, code, p, swatch, plabel) => {
@@ -247,15 +249,15 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     font('Inter', 9.2); doc.text(lines, tx, y + 1, { lineHeightFactor: 1.4 });
     font('Inter', 8, MUTED); if (code) doc.text(String(code), COL.code, y + 1);
     if (p) { font('InterMedium', 9.2); doc.text(price(p), COL.price, y + 1, { align: 'right' }); }
-    else { font('Inter', 8.5, MUTED); doc.text(plabel ?? 'Included', COL.price, y + 1, { align: 'right' }); }
+    else { font('Inter', 8.5, MUTED); doc.text(plabel ?? t('Included'), COL.price, y + 1, { align: 'right' }); }
     y += h; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, y - 3, A4.w - M, y - 3); y += 1.2;
   };
   head();
-  room('Model', 8);
-  row('Base price', model.name, null, model.basePrice);
+  room(t('Model'), 8);
+  row(t('Base price'), model.name, null, model.basePrice);
   let section = null, lastRoom = null;
   for (const it of items) {
-    if (it.section !== section) { section = it.section; lastRoom = null; y += 3; room(section, 9); }
+    if (it.section !== section) { section = it.section; lastRoom = null; y += 3; room(t(section), 9); }
     if (it.room && it.room !== lastRoom) { lastRoom = it.room; room(it.room); }
     const o = it.option;
     const color = o.textures?.color ? null : hex(o.swatch ?? o.color);
@@ -267,20 +269,18 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   y += 4;
   doc.setFillColor(...SOFT); doc.rect(M, y, CW, 25, 'F');
   doc.setFillColor(...accent); doc.rect(M, y, 1.2, 25, 'F');
-  font('InterSemi', 11); doc.text('Approximate total price', M + 7, y + 9.5);
-  font('Inter', 8, MUTED); doc.text(`${brand.vatNote}. The ${brand.name} team will review your configuration and confirm the final price.`, M + 7, y + 15.5, { maxWidth: 118 });
+  font('InterSemi', 11); doc.text(t('Approximate total price'), M + 7, y + 9.5);
+  font('Inter', 8, MUTED); doc.text(t('{0}. The {1} team will review your configuration and confirm the final price.', brand.vatNote, brand.name), M + 7, y + 15.5, { maxWidth: 118 });
   font('InterSemi', 19); doc.text(price(cfg.total), A4.w - M - 6, y + 15, { align: 'right' });
   y += 34;
   font('Inter', 7.8, MUTED);
-  const note = `This document summarises configuration ${ref}, made in the ${brand.name} online configurator on ${date}. `
-    + `All prices are approximate: the ${brand.name} team reviews every configuration and confirms the final price. The images are visualisations of the 3D model; `
-    + 'materials, colours and details of the finished houseboat may differ slightly.';
+  const note = t('This document summarises configuration {0}, made in the {1} online configurator on {2}. All prices are approximate: the {1} team reviews every configuration and confirms the final price. The images are visualisations of the 3D model; materials, colours and details of the finished houseboat may differ slightly.', ref, brand.name, date);
   doc.text(doc.splitTextToSize(note, CW), M, y, { lineHeightFactor: 1.5 });
 
 
   /* ---------- 3 · Exterior ---------- */
   if (v.exterior.length) {
-    doc.addPage(); y = pageTitle('02', 'Your houseboat', 'Exterior');
+    doc.addPage(); y = pageTitle('02', t('Your houseboat'), t('Exterior'));
     const [first, ...rest] = v.exterior;
     y += image(shots[first.id], M, y, CW) + 4.5; caption(first.label, M, y); y += 7;
     const w2 = (CW - 6) / 2;
@@ -291,14 +291,14 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     const fin = items.filter((it) => it.section === 'Exterior' && it.group.type !== 'extras' && (it.option.photo ? sw.get(it.option.photo) : hex(it.option.swatch ?? it.option.color))).slice(0, 6);
     if (fin.length && y < A4.h - 45) {
       doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y, A4.w - M, y); y += 6;
-      font('InterMedium', 7.5, MUTED); doc.text('FINISHES', M, y, { charSpace: 0.5 }); y += 4;
+      font('InterMedium', 7.5, MUTED); doc.text(t('FINISHES'), M, y, { charSpace: 0.5 }); y += 4;
       const cw = CW / 6;
       fin.forEach((it, i) => {
         const x = M + i * cw, o = it.option, img = o.photo && sw.get(o.photo);
         if (img) doc.addImage(img.url, 'JPEG', x, y, 11, 11, undefined, 'FAST');
         else { doc.setFillColor(...hex(o.swatch ?? o.color)); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, y, 11, 11, 'FD'); }
-        font('InterMedium', 6.8, MUTED); doc.text(doc.splitTextToSize(it.group.title.toUpperCase(), cw - 3)[0], x, y + 15, { charSpace: 0.2 });
-        font('Inter', 8); doc.text(doc.splitTextToSize(o.name.split(' · ')[0], cw - 3).slice(0, 2), x, y + 19, { lineHeightFactor: 1.3 });
+        font('InterMedium', 6.8, MUTED); const tl = doc.splitTextToSize(it.group.title.toUpperCase(), cw - 7).slice(0, 2); doc.text(tl, x, y + 15, { charSpace: 0.2, lineHeightFactor: 1.35 });
+        font('Inter', 8); doc.text(doc.splitTextToSize(o.name.split(' · ')[0], cw - 3).slice(0, 3), x, y + 16 + tl.length * 3.2, { lineHeightFactor: 1.3 });
       });
     }
   }
@@ -307,7 +307,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   if (v.interior.length) {
     const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
     v.interior.forEach((s, i) => {
-      if (i % 6 === 0) { doc.addPage(); y = pageTitle('03', 'Inside', i ? 'Interior (continued)' : 'Interior'); }
+      if (i % 6 === 0) { doc.addPage(); y = pageTitle('03', t('Interior'), i ? t('{0} (continued)', t('Interior')) : t('Interior')); }
       const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 12);
       // one room alone on its row spans the full width
       const alone = k % 2 === 0 && i === v.interior.length - 1 && k < 4;
@@ -320,12 +320,13 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
   if (det.length) {
     const w2 = (CW - 6) / 2, h2 = w2 * 2 / 3;
     det.forEach((s, i) => {
-      if (i % 6 === 0) { doc.addPage(); y = pageTitle('04', 'Details', i ? 'Your choices up close (continued)' : 'Your choices up close'); }
-      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 15);
+      if (i % 6 === 0) { doc.addPage(); y = pageTitle('04', t('Details'), i ? t('{0} (continued)', t('Your choices up close')) : t('Your choices up close')); }
+      const k = i % 6, x = M + (k % 2) * (w2 + 6), yy = y + Math.floor(k / 2) * (h2 + 18);
       const h = image(shots[s.id], x, yy, w2);
       caption(s.label, x, yy + h + 4.5);
       const names = [s.name, ...s.more].join('  ·  ');
-      font('Inter', 8.5); doc.text(doc.splitTextToSize(names, w2)[0], x, yy + h + 9);
+      font('Inter', 8.5); const nl = doc.splitTextToSize(names, w2); if (nl.length > 2) nl[1] = `${nl[1].replace(/[\s·]+\S*$/, '')} …`;
+      doc.text(nl.slice(0, 2), x, yy + h + 9, { lineHeightFactor: 1.3 });
     });
   }
 
@@ -343,7 +344,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     doc.text(`${brand.name}  ·  ${model.name}  ·  ${date}`, M, A4.h - 8);
     doc.text(`${p} / ${pages}`, A4.w - M, A4.h - 8, { align: 'right' });
   }
-  doc.setProperties({ title: `${brand.name} ${model.name} · ${ref}`, subject: 'Houseboat configuration', creator: `${brand.name} configurator` });
-  onProgress('Done', 1);
+  doc.setProperties({ title: `${brand.name} ${model.name} · ${ref}`, subject: t('Houseboat configuration'), creator: `${brand.name} configurator` });
+  onProgress(t('Done'), 1);
   return { blob: doc.output('blob'), filename: `${brand.name}-${model.name}-${ref}.pdf`.replace(/\s+/g, '-') };
 }

@@ -46,6 +46,10 @@
       <button class="icon-btn" id="snap-btn" aria-label="Save image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="icon-btn" id="share-btn" aria-label="Share configuration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <button class="icon-btn" id="scene-btn" aria-label="Show in the studio"></button>
+      <div class="lang">
+        <button class="icon-btn" id="lang-btn" aria-label="Language" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span></span></button>
+        <div class="lang-menu glass-heavy" id="lang-menu" role="menu" hidden></div>
+      </div>
       <button class="icon-btn" id="theme-btn" aria-label="Change theme"></button>
     </div>
   </header>
@@ -66,7 +70,8 @@
     <div class="panel-foot">
       <div class="price-row">
         <span class="price-label">Total</span>
-        <div><div class="price-total" id="price-total" aria-live="polite"></div><div class="price-sub" id="price-sub"></div></div>
+        <div><div class="price-total" id="price-total" aria-live="polite"></div><div class="price-sub" id="price-sub"></div>
+          <button type="button" class="price-open" id="price-open" hidden>Show prices</button></div>
       </div>
       <div class="foot-actions">
         <button class="btn btn-primary" id="quote-btn">Request quote</button>

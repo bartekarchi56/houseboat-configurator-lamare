@@ -111,7 +111,7 @@ export function withFittings(model) {
   model.fittings = FITTINGS[model.id];
   show('toilet', { 'toaleta-24v-230v': ['CFG_WC_Electric'], 'toaleta-podwieszana': ['CFG_WC_Wall'], 'cinderella-standard': ['CFG_WC_Cinderella'], 'cinderella-comfort': ['CFG_WC_Cinderella'] });
   show('ladder', { elektryczny: ['CFG_Towel_Electric'], 'wodny-szer-30-lub-50-cm': ['CFG_Towel_Water'] });
-  show('doors', { 'vector-premium-model-e': ['CFG_Door_Hinged'], 'vector-premium-model-e-z-bulajem': ['CFG_Door_Hinged', 'CFG_Porthole'], 'drzwi-przesuwne-vector': ['CFG_Door_Slide'] });
+  show('doors', { 'vector-premium-model-e': ['CFG_Door_Hinged'], 'vector-premium-model-e-z-bulajem': ['CFG_Door_Hinged', 'CFG_Porthole'], 'drzwi-przesuwne-vector-przed-sciana': ['CFG_Door_Slide'], 'drzwi-przesuwne-vector-w-scianie': ['CFG_Door_Slide'] });
   if (/1[56]$/.test(model.id)) show('fridge', { 'maa-lodowka-pod-blatem': ['CFG_Fridge_House'], 'duza-lodowka-z-zamrazarka': ['CFG_Fridge_Tall'] });
   else if (!/9$/.test(model.id)) show('fridge', { 'duza-lodowka-z-zamrazarka': ['CFG_Fridge_Tall'] });
   if (group('radiator')) {
@@ -137,8 +137,6 @@ export function withFittings(model) {
     const s = z < 0 ? 1 : -1;
     return { inside: true, pos: [x - 0.95, floor + 1.55, z + s * 0.35], target: [x, floor + 0.72, z] }; };
   if (group('wheel')) group('wheel').camera = helm;
-  const pack = group('boat')?.options.find((o) => o.id === 'consolep');
-  if (pack) pack.camera = group('console')?.camera;
   // white gloss needs more than a low roughness to show: a little of the room in it (mirror), as on a stretch ceiling
   const gloss = { glossy: { roughness: 0.06, metalness: 0.2, mirror: 1 }, swhite: { roughness: 0.2, metalness: 0.12, mirror: 1 }, beige: { roughness: 0.2, metalness: 0.12, mirror: 1 }, black: { color: '#1d1d21', roughness: 0.14, metalness: 0.25, mirror: 1 } };
   group('ceiling')?.options.forEach((o) => Object.assign(o, gloss[o.id]));

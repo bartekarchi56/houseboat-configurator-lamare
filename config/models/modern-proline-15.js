@@ -12,6 +12,7 @@ import m10 from './modern-proline-10.js';
 import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
+import { completeExtras } from '../extras-lamare.js';
 import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
 import { planB, planOne } from '../plan-views.js';
 
@@ -167,7 +168,10 @@ const model = {
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
       desc: 'Catamaran, galvanised steel float construction, 12 × 1.2 m polyethylene floats per side.',
-      options: [ { id: 'pe', name: 'Polyethylene', price: 0, color: '#202124', roughness: 0.72, metalness: 0, ...NONE } ],
+      options: [
+        { id: 'pe', name: 'Polyethylene', price: 0, color: '#202124', roughness: 0.72, metalness: 0, ...NONE },
+        { ...m10.groups.find((g) => g.id === 'floats').options.find((o) => o.id === 'alu') },
+      ],
     },
     {
       id: 'heating', title: 'Heating', type: 'variant',
@@ -237,7 +241,7 @@ const model = {
     withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0 },
       catalogGroup(CAT, 'radiator', { type: 'variant', display: 'list', camera: 'living', siteModel: SITE, items: {
         'antracytowy': { code: 't1.8' }, 'czarny': { code: 't1.8' }, 'biay': { code: 't1.8' } },
-        desc: 'Standard: white wall radiator. Design radiator (Grzejnik ozdobny).' })),
+        desc: 'Standard: white wall radiator. Design radiator in the living room as an extra.' })),
 
     /* ---------------- Drive (items 3 – 8) ---------------- */
     {
@@ -270,11 +274,10 @@ const model = {
         { id: 'engines', code: '4',  name: 'Change engines: 2 × Yamaha 50 Hp High Thrust / Hidea 60 Hp', price: 7000, requires: ['package:floating'], note: 'Floating package' },
         { id: 'thruster', code: '5', name: 'Thruster',                     price: 8140 },
         { id: 'frame', code: '6',    name: 'Extra frame around engine',    price: 500 },
-        { id: 'bench', code: '7',    name: 'Engine enclosure — bench',     price: 3000 },
+        { id: 'bench', code: '7',    name: 'Engine enclosure as a bench',     price: 3000 },
         { id: 'opendeck', code: '8', name: 'Engine construction with opening terrace', price: 1400 },
         { id: 'woodline', code: '9', name: 'Added wood line around the houseboat', price: 1400 },
         { id: 'navsys', code: '10',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
-        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'], when: 'package:floating' },
         { id: 'box', code: '11',      name: 'Box in float (400 l)',         price: 850 },
       ],
     },
@@ -294,6 +297,7 @@ const model = {
       desc: 'Floor inside the roof-terrace railings. Standard: light-grey roofing membrane; artificial grass needs a roof terrace.',
       options: [
         { id: 'standard', name: 'Roofing membrane · light grey', price: 0, color: '#c7c9ca', roughness: 0.75, metalness: 0, ...NONE },
+        { id: 'vinyl', code: '19',    name: 'Marine vinyl flooring · brown (8 × 4.5 m)', price: 4900, color: '#6b4a32', roughness: 0.6, metalness: 0, ...NONE, requires: [TERRACE] },
         { id: 'grass', code: '20',    name: 'Artificial grass (8 × 4.5 m)', price: 2900, color: '#ffffff', roughness: 1, metalness: 0, textures: TEX.grass, requires: [TERRACE] },
       ],
     },
@@ -382,6 +386,7 @@ windowCoverings(model, CAT, { siteModel: SITE, camera: KIT.curtains, venCamera: 
 orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
+completeExtras(model, PRICES.models[SITE]);   // the rest of the additional-equipment sheet
 applySitePrices(model, PRICES.models[SITE]);
 
 // The layout is the first choice, in both steps

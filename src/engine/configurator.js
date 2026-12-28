@@ -2,6 +2,8 @@
    Configurator engine — pure state, rules, pricing, URL (no 3D, no DOM)
    ========================================================================= */
 
+import { t } from '../i18n.js';
+
 export class Configurator {
   constructor(model) {
     this.model = model;
@@ -42,8 +44,8 @@ export class Configurator {
   /* Why a greyed-out choice is locked: "Available with Drive package: Victron" or, for a
      '!group:a|b' ref, "Not available with Electric Floating package" */
   explain(ref) {
-    if (!ref.startsWith('!')) return `Available with ${this.describe(ref)}`;
-    return `Not available with ${this.blockers(ref).map(([, , n]) => n).join(' or ')}`;
+    if (!ref.startsWith('!')) return t('Available with {0}', this.describe(ref));
+    return t('Not available with {0}', this.blockers(ref).map(([, , n]) => n).join(t(' or ')));
   }
   /* The chosen options a '!group:a|b' ref is waiting to be rid of, as [groupId, optionId, name] */
   blockers(ref) {
@@ -67,10 +69,10 @@ export class Configurator {
     const parts = ref.split(',').map((part) => {
       const [g, alts] = part.split(':');
       const names = alts.split('|').map((o) => (this.option(g, o)?.name ?? o).split(' · ')[0]);   // short names
-      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')}${t(' or ')}${names.at(-1)}` : names[0];
       return `${this.groups.get(g)?.title ?? g}: ${list}`;
     });
-    return parts.join(' or ');
+    return parts.join(t(' or '));
   }
   /* The choice that satisfies a ref (its first alternative), as [groupId, optionId, name] */
   fix(ref) {
@@ -106,14 +108,14 @@ export class Configurator {
           const [rg, alts] = ref.split(',')[0].split(':');
           const ro = alts.split('|')[0];          // pick the first alternative (of the first group)
           this.#set(rg, ro, true);
-          notes.push(`${this.option(rg, ro).name} added: needed for ${opt.name}`);
+          notes.push(t('{0} added: needed for {1}', this.option(rg, ro).name, opt.name));
         }
       }
       for (const ref of opt.excludes ?? []) {
         const [rg, ro] = ref.split(':');
         if (this.isSelected(rg, ro)) {
           this.#set(rg, ro, false);
-          notes.push(`${this.option(rg, ro).name} removed: not available with ${opt.name}`);
+          notes.push(t('{0} removed: not available with {1}', this.option(rg, ro).name, opt.name));
         }
       }
     }
@@ -153,7 +155,7 @@ export class Configurator {
       // Not available any more (`when`): extras are dropped, single choices rest on the first option
       for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
         if (this.available(g.id, o.id)) continue;
-        if (g.type === 'extras') { this.state.get(g.id).delete(o.id); notes.push(`${o.name} removed`); changed = true; }
+        if (g.type === 'extras') { this.state.get(g.id).delete(o.id); notes.push(t('{0} removed', o.name)); changed = true; }
         else if (o.id !== g.options[0].id) { this.state.set(g.id, g.options[0].id); changed = true; }
       }
       for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
@@ -162,14 +164,14 @@ export class Configurator {
         if (!missing) continue;
         if (g.type === 'extras') {
           this.state.get(g.id).delete(o.id);
-          notes.push(`${o.name} removed: requires ${this.#label(missing)}`);
+          notes.push(t('{0} removed: requires {1}', o.name, this.#label(missing)));
           changed = true;
         } else {
           // Single choice: fall back to the first option whose requirements are met
           const ok = g.options.find((x) => (x.requires ?? []).every((ref) => this.#met(ref)));
           if (ok && ok.id !== o.id) {
             this.state.set(g.id, ok.id);
-            notes.push(`${g.title}: back to ${ok.name}: ${o.name} requires ${this.#label(missing)}`);
+            notes.push(t('{0}: back to {1}: {2} requires {3}', g.title, ok.name, o.name, this.#label(missing)));
             changed = true;
           } else if (!ok && o.id !== g.options[0].id) {
             this.state.set(g.id, g.options[0].id);   // nothing available: rest on the first option, inactive
@@ -188,7 +190,7 @@ export class Configurator {
     return sum;
   }
   lines() {
-    const out = [{ group: 'Model', name: this.model.name, price: this.model.basePrice }];
+    const out = [{ group: t('Model'), base: true, name: this.model.name, price: this.model.basePrice }];
     for (const g of this.model.groups) {
       const sel = this.selectedOptions(g.id);
       if (!this.available(g.id)) continue;

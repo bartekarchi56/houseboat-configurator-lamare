@@ -7,10 +7,12 @@ import { formatPrice } from '../engine/configurator.js';
 import { Spring } from '../engine/spring.js';
 import { reference } from './pdf.js';
 import { sendInquiry } from './inquiry.js';
+import { t } from '../i18n.js';
+import { pricesOpen, person, consentField, dialog } from './access.js';
 
 /* Price difference label: "+2 400 €", "−8 900 €", or "Included" */
-export const delta = (p, brand, zero = 'Included') =>
-  !p ? zero : `${p > 0 ? '+' : '−'}${formatPrice(Math.abs(p), brand)}`;
+export const delta = (p, brand, zero = t('Included')) =>
+  !p ? zero : !pricesOpen() ? t('Extra') : `${p > 0 ? '+' : '−'}${formatPrice(Math.abs(p), brand)}`;
 // Option price text: a price, or its label (e.g. a catalogue upgrade priced on request)
 const optPrice = (o, brand, zero) => (!o.price && o.priceLabel ? o.priceLabel : delta(o.price, brand, zero));
 
@@ -102,6 +104,7 @@ export function segmented(container, items, current, onPick, label) {
 /* ---------- Option panel ---------- */
 export function renderPanel(panelBody, cfg, brand, handlers) {
   const model = cfg.model;
+  const extraPrice = (o) => optPrice(o, brand, t('On request'));
   let lastRoom = null; const firstOfStep = new Set();
   panelBody.innerHTML = model.groups.map((g) => {
     let inner = '';
@@ -117,7 +120,7 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       inner = `<div class="swatches" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="swatch${o.none ? ' swatch-none' : ''}" role="radio" data-g="${g.id}" data-o="${o.id}"
           ${o.icon ? `style="background-image:url('${esc(o.icon)}');background-size:cover;background-position:center"` : ''}
-          aria-label="${esc(o.name)}, ${optPrice(o, brand, 'included')}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
+          aria-label="${esc(o.name)}, ${optPrice(o, brand)}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
     } else if (g.type === 'material') {
       inner = `<div class="swatches" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="swatch" role="radio" data-g="${g.id}" data-o="${o.id}"
@@ -125,11 +128,11 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
           ${o.photo ? `data-photo="${esc(o.photo)}"` : o.textures?.color ? `data-img="${esc(o.textures.color)}"`
             : o.textures ? `data-grooves="${Math.round(o.textures.rotation ?? 0) % 180 === 90 ? 'h' : 'v'}"`
             : (o.pattern || (o.swatch && o.map !== 'none') ? 'data-texture' : '')}
-          aria-label="${esc(o.name)}, ${optPrice(o, brand, 'included')}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
+          aria-label="${esc(o.name)}, ${optPrice(o, brand)}" title="${esc(o.name)}${o.price || o.priceLabel ? ' · ' + esc(optPrice(o, brand)) : ''}"></button>`).join('') + `</div>`;
     } else if (g.type === 'variant') {
       inner = `<div class="options" role="radiogroup" aria-label="${esc(g.title)}">` + g.options.map((o) => `
         <button type="button" class="opt" role="radio" data-g="${g.id}" data-o="${o.id}">
-          ${o.plan ? `<img class="opt-plan" src="${esc(o.plan)}" alt="Floor plan: ${esc(o.name)}" loading="lazy" width="1000" height="428">` : ''}
+          ${o.plan ? `<img class="opt-plan" src="${esc(o.plan)}" alt="${esc(t('Floor plan: {0}', o.name))}" loading="lazy" width="1000" height="428">` : ''}
           <span class="opt-name">${esc(o.name)}</span>
           <span class="opt-price">${esc(optPrice(o, brand))}</span>
           ${o.desc ? `<span class="opt-desc">${esc(o.desc)}</span>` : ''}
@@ -140,14 +143,14 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       const extra = (o) => `
         <button type="button" class="opt" data-g="${g.id}" data-o="${o.id}" aria-pressed="false">
           <span class="opt-row"><span class="check">${icons.check}</span><span class="opt-name">${esc(o.name)}</span></span>
-          <span class="opt-price">${o.price ? '+' + formatPrice(o.price, brand) : esc(o.priceLabel ?? 'On request')}</span>
+          <span class="opt-price">${esc(extraPrice(o))}</span>
           ${o.desc ? `<span class="opt-desc">${esc(o.desc)}</span>` : ''}
           ${o.note ? `<span class="opt-note">${esc(o.note)}</span>` : ''}
         </button>`;
       const head = g.options.slice(0, LIMIT), rest = g.options.slice(LIMIT);
       inner = `<div class="options">${head.map(extra).join('')}</div>` + (rest.length ? `
         <div class="options more" id="more-${g.id}" hidden>${rest.map(extra).join('')}</div>
-        <button type="button" class="btn btn-glass more-btn" data-action="more" data-target="more-${g.id}" aria-expanded="false" aria-controls="more-${g.id}">Show all ${g.options.length}</button>` : '');
+        <button type="button" class="btn btn-glass more-btn" data-action="more" data-target="more-${g.id}" aria-expanded="false" aria-controls="more-${g.id}">${esc(t('Show all {0}', g.options.length))}</button>` : '');
     }
     return `${roomHead}<section class="group" aria-labelledby="g-${g.id}"${g.step ? ` data-step="${esc(g.step)}"` : ''}>
       <div class="group-head"><h3 class="group-title" id="g-${g.id}">${esc(g.title)}</h3><span class="group-value" data-value="${g.id}"></span></div>
@@ -190,7 +193,7 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       const open = box.hidden;
       box.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      b.textContent = open ? 'Show fewer' : `Show all ${box.parentElement.querySelectorAll('.opt').length}`;
+      b.textContent = open ? t('Show fewer') : t('Show all {0}', box.parentElement.querySelectorAll('.opt').length);
       return;
     }
     if (b.dataset.g && b.getAttribute('aria-disabled') === 'true') return handlers.onLocked?.(b.dataset.g, b.dataset.o);
@@ -236,13 +239,23 @@ export function renderPanel(panelBody, cfg, brand, handlers) {
       });
       const v = panelBody.querySelector(`[data-value="${g.id}"]`);
       if (gNeeds) v.textContent = '';
-      else if (g.type === 'extras') v.textContent = sel.filter((o) => cfg.available(g.id, o.id)).length ? `${sel.filter((o) => cfg.available(g.id, o.id)).length} selected` : 'None';
-      else if (!cfg.isActive(g.id, sel[0].id)) v.textContent = 'None';
+      else if (g.type === 'extras') v.textContent = sel.filter((o) => cfg.available(g.id, o.id)).length ? t('{0} selected', sel.filter((o) => cfg.available(g.id, o.id)).length) : t('None');
+      else if (!cfg.isActive(g.id, sel[0].id)) v.textContent = t('None');
       else v.textContent = `${sel[0].name}${sel[0].price ? ' · ' + delta(sel[0].price, brand) : ''}`;
     }
   }
   sync();
-  return { sync };
+  /* The contact form was filled in: write the prices into the list */
+  function showPrices() {
+    for (const g of model.groups) for (const o of g.options) {
+      const b = panelBody.querySelector(`[data-g="${g.id}"][data-o="${o.id}"]`); if (!b) continue;
+      const p = g.type === 'extras' ? extraPrice(o) : optPrice(o, brand), el = b.querySelector('.opt-price');
+      if (el) el.textContent = p;
+      else { b.title = o.name + (o.price || o.priceLabel ? ` · ${p}` : ''); b.setAttribute('aria-label', `${o.name}, ${p}`); }
+    }
+    sync();
+  }
+  return { sync, showPrices };
 }
 
 /* ---------- Animated price (spring count) ---------- */
@@ -263,71 +276,52 @@ export function priceTicker(el, brand) {
 }
 
 /* ---------- Quote modal ---------- */
-export function openQuote(cfg, brand, { snapshot, shareUrl }) {
-  const prev = document.activeElement;
-  const root = document.createElement('div');
-  root.className = 'modal-root';
-  const lines = cfg.lines();
-  root.innerHTML = `
-    <div class="scrim"></div>
-    <div class="modal glass-heavy" role="dialog" aria-modal="true" aria-labelledby="q-title">
-      <button class="icon-btn close" aria-label="Close">${icons.close}</button>
+export function openQuote(cfg, brand, { shareUrl }) {
+  const lines = cfg.lines(), price = (p) => esc(delta(p, brand));
+  const { root, close } = dialog(`
       <h2 id="q-title">Request a quote</h2>
-      <p class="sub">${esc(cfg.model.name)} · your configuration is attached.</p>
-      <details class="summary-more"${TOUCH.matches || SHEET.matches ? '' : ' open'}><summary>Your choices (${lines.length})</summary>
+      <p class="sub">${esc(t('{0} · your configuration is attached.', cfg.model.name))}</p>
+      <details class="summary-more"${TOUCH.matches || SHEET.matches ? '' : ' open'}><summary>${esc(t('Your choices ({0})', lines.length))}</summary>
       <ul class="summary">
-        ${lines.map((l) => `<li><span class="k">${esc(l.group)}</span><span class="v">${esc(l.name)}${l.price && l.group !== 'Model' ? ` · ${delta(l.price, brand)}` : ''}</span></li>`).join('')}
+        ${lines.map((l) => `<li><span class="k">${esc(l.group)}</span><span class="v">${esc(l.name)}${l.price && !l.base ? ` · ${price(l.price)}` : ''}</span></li>`).join('')}
       </ul></details>
-      <ul class="summary">
+      ${pricesOpen() ? `<ul class="summary">
         <li class="total"><span>Total</span><span>${formatPrice(cfg.total, brand)}</span></li>
-      </ul>
+      </ul>` : ''}
       <form novalidate>
         <div class="field-row">
-          <div class="field"><label for="q-name">Name</label><input id="q-name" name="name" autocomplete="name" required></div>
-          <div class="field"><label for="q-phone">Phone</label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="q-name">Name</label><input id="q-name" name="name" autocomplete="name" value="${esc(person.name)}" required></div>
+          <div class="field"><label for="q-phone">Phone</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" value="${esc(person.phone)}"></div>
         </div>
-        <div class="field"><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" value="${esc(person.email)}" required></div>
         <div class="field"><label for="q-place">Location (optional)</label><input id="q-place" name="place" autocomplete="address-level2" placeholder="Town, marina or lake"></div>
         <input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="field"><label for="q-msg">Message (optional)</label><textarea id="q-msg" name="message" rows="3" placeholder="Timing, questions…"></textarea></div>
+        ${consentField(brand)}
+        <p class="form-error" role="alert" hidden></p>
         <button class="btn btn-primary btn-block" type="submit">Send request</button>
-        <p class="form-note">${esc(brand.vatNote)}. Prices are indicative until confirmed by ${esc(brand.name)}.${brand.privacy ? ` Your details are used only to prepare the quote. <a href="${esc(brand.privacy)}" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a>` : ''}</p>
-      </form>
-    </div>`;
-  document.body.appendChild(root);
-  const close = () => { root.remove(); removeEventListener('keydown', onKey); prev?.focus?.(); };
-  const onKey = (e) => {
-    if (e.key === 'Escape') close();
-    if (e.key === 'Tab') {   // focus trap
-      const f = [...root.querySelectorAll('button, summary, input:not([tabindex="-1"]), textarea')];
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
-      else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
-    }
-  };
-  addEventListener('keydown', onKey);
-  root.querySelector('.scrim').addEventListener('click', close);
-  root.querySelector('.close').addEventListener('click', close);
+        <p class="form-note">${esc(brand.vatNote)}. ${esc(t('Prices are indicative until confirmed by {0}.', brand.name))}</p>
+      </form>`, 'q-title');
   // on touch screens the keyboard would cover the form before it is seen
   root.querySelector(TOUCH.matches ? '.close' : '#q-name').focus({ preventScroll: true });
 
   root.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
+    const form = e.currentTarget, err = root.querySelector('.form-error');
     const data = Object.fromEntries(new FormData(form));
-    if (!data.name?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) {
-      form.querySelectorAll('[required]').forEach((i) => { if (!i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value))) i.setAttribute('aria-invalid', 'true'); });
-      toast('Please enter your name and a valid e-mail');
-      return;
-    }
+    const stop = (msg, field) => { err.textContent = t(msg); err.hidden = false; form.elements[field].focus(); };
+    err.hidden = true;
+    if (!data.name?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) return stop('Please enter your name and a valid e-mail', data.name?.trim() ? 'email' : 'name');
+    if (!data.consent) return stop('Please tick the data processing consent.', 'consent');
     const link = shareUrl(), ref = reference(cfg, brand.refPrefix ?? brand.name.slice(0, 2).toUpperCase());
-    if (data._honey) { toast('Request sent'); close(); return; }   // filled only by bots
+    if (data._honey) { toast(t('Request sent')); close(); return; }   // filled only by bots
     const byMail = () => {
-      const body = [`Name: ${data.name}`, `E-mail: ${data.email}`, `Phone: ${data.phone || '-'}`, `Location: ${data.place || '-'}`, `Reference: ${ref}`, '',
-        ...lines.map((l) => `${l.group}: ${l.name}`), `Total: ${formatPrice(cfg.total, brand)}`, '', `Configuration link: ${link}`, '', data.message || ''].join('\n');
-      location.href = `mailto:${brand.quoteEmail}?subject=${encodeURIComponent(`Quote request: ${cfg.model.name} (${ref})`)}&body=${encodeURIComponent(body)}`;
+      const body = [`${t('Name')}: ${data.name}`, `${t('E-mail')}: ${data.email}`, `${t('Phone')}: ${data.phone || '-'}`, `${t('Location')}: ${data.place || '-'}`, `${t('Reference')}: ${ref}`, '',
+        ...lines.map((l) => `${l.group}: ${l.name}`), `${t('Total')}: ${formatPrice(cfg.total, brand)}`, '', `${t('Configuration link')}: ${link}`, '', data.message || ''].join('\n');
+      location.href = `mailto:${brand.quoteEmail}?subject=${encodeURIComponent(t('Quote request: {0} ({1})', cfg.model.name, ref))}&body=${encodeURIComponent(body)}`;
     };
     const btn = form.querySelector('[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Sending…';
+    btn.disabled = true; btn.textContent = t('Sending…');
     try {
       if (brand.inquiry) {
         const r = await sendInquiry({ cfg, brand, data, ref, link });
@@ -336,12 +330,12 @@ export function openQuote(cfg, brand, { snapshot, shareUrl }) {
         const r = await fetch(brand.quoteEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           ...data, brand: brand.id, model: cfg.model.id, reference: ref, total: cfg.total, currency: brand.currency, configuration: lines, link }) });
         if (!r.ok) throw new Error(r.status);
-      } else { byMail(); close(); toast('Opening your e-mail app…'); return; }
+      } else { byMail(); close(); toast(t('Opening your e-mail app…')); return; }
       close();
-      toast(`Request sent. Your reference: ${ref}`, 7000);
+      toast(t('Request sent. Your reference: {0}', ref), 7000);
     } catch {
-      btn.disabled = false; btn.textContent = 'Send request';
-      toast('Couldn’t send the request', 12000, { label: 'Send by e-mail', run: byMail });
+      btn.disabled = false; btn.textContent = t('Send request');
+      toast(t('Couldn’t send the request'), 12000, { label: t('Send by e-mail'), run: byMail });
     }
   });
 }

@@ -17,7 +17,7 @@ const SITE = 'modern-9-proline';
 const CODE = {
   13: '14', 14: 't1.57', 15: '16', 16: '17', 17: '18', 18: '19', 19: '20', 20: '21', 21: '22', 22: 't1.3',
   27: '26', 29: '27', 30: '28', 31: '29', 32: '30', 33: '31', 34: '32', 35: '33', 36: '34', 37: '35', 38: '36',
-  39: '37', 40: '38', 41: '39', 42: '40', 43: '41', 44: '42', 45: '43', 't1.59': 't1.92',
+  39: '37', 40: '38', 41: '39', 42: '40', 43: '41', 44: '42', 45: '43',
 };
 const DROP = new Set(['26', '28']);          // dishwasher: not on the Modern 9 sheet
 
@@ -107,6 +107,7 @@ for (const o of byId('roofterrace').options) { o.name = o.name.replace(' 3.5 × 
 { const el = byId('package').options.find((o) => o.id === 'electric');
   el.show = el.show.filter((n) => n !== 'CFG_Solar_B'); el.hide = [...(el.hide ?? []), 'CFG_Solar_Up'];
   const s10 = byId('energy').options.find((o) => o.id === 'solar10'); s10.hide = [...(s10.hide ?? []), 'CFG_Solar_Up']; }
+{ const rc = byId('roofcover'); rc.options = rc.options.filter((o) => o.id !== 'vinyl'); }
 byId('roofcover').options.splice(1, 0, { id: 'vinyl', code: '21', name: 'Marine vinyl flooring · brown', price: 2000, color: '#6b4a32', roughness: 0.6, metalness: 0, map: 'none',
   requires: ['roofterrace:ladder|stairs'] });
 byId('package').options.find((o) => o.id === 'victron').name = 'Victron Floating package · outboard';

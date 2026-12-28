@@ -11,6 +11,7 @@ import m10 from './modern-proline-10.js';
 import { withFittings } from '../fittings.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
+import { completeExtras } from '../extras-lamare.js';
 import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
 
 const SITE = 'modern-11-proline';          // this model's id on lamare.pl (prices, catalogue)
@@ -145,7 +146,10 @@ const model = {
     {
       id: 'floats', title: 'Floats', type: 'material', target: 'MAT_Hull_Paint', camera: VIEW.floats,
       desc: 'Catamaran, galvanised steel float construction, polyethylene floats, 9 × 1.2 m per side. Walls, floor and roof 12 cm PIR (U = 0.18).',
-      options: [ { id: 'pe', name: 'Polyethylene', price: 0, color: '#202124', roughness: 0.72, metalness: 0, ...NONE } ],
+      options: [
+        { id: 'pe', name: 'Polyethylene', price: 0, color: '#202124', roughness: 0.72, metalness: 0, ...NONE },
+        { ...m10.groups.find((g) => g.id === 'floats').options.find((o) => o.id === 'alu') },
+      ],
     },
     {
       id: 'heating', title: 'Heating', type: 'variant',
@@ -211,7 +215,7 @@ const model = {
     catalogGroup(CAT, 'ladder', { type: 'variant', display: 'list', camera: by(PLAN.bath), siteModel: SITE }),
     catalogGroup(CAT, 'doors', { type: 'variant', display: 'list', camera: by(PLAN.door), siteModel: SITE, items: {
       'vector-premium-model-e': { show: [] }, 'vector-premium-model-e-z-bulajem': { show: ['CFG_Porthole'] },
-      'drzwi-przesuwne-vector': { show: [] } } }),
+      'drzwi-przesuwne-vector-przed-sciana': { show: [] }, 'drzwi-przesuwne-vector-w-scianie': { show: [] } } }),
     catalogGroup(CAT, 'sockets', { target: 'MAT_Socket', camera: KIT.sockets, siteModel: SITE, items: {
       'antracytowe': { color: '#3a3b3e', roughness: 0.4 }, 'biae': { color: '#f2f2f0', roughness: 0.3 } } }),
     withFirst({ id: 'standard', name: 'Standard wall radiator (white)', price: 0, show: ['CFG_Radiator_Std'] },
@@ -219,7 +223,7 @@ const model = {
         'antracytowy': { show: ['CFG_Radiator_Design'], code: 't1.8', materials: [{ target: 'MAT_Radiator', color: '#3a3b3e', roughness: 0.45, metalness: 0.3, map: 'none' }] },
         'czarny':      { show: ['CFG_Radiator_Design'], code: 't1.8', materials: [{ target: 'MAT_Radiator', color: '#161618', roughness: 0.45, metalness: 0.3, map: 'none' }] },
         'biay':        { show: ['CFG_Radiator_Design'], code: 't1.8', materials: [{ target: 'MAT_Radiator', color: '#f0f0ee', roughness: 0.4, metalness: 0.1, map: 'none' }] } },
-        desc: 'Standard: white wall radiator. Design radiator in the living room (Grzejnik ozdobny).' })),
+        desc: 'Standard: white wall radiator. Design radiator in the living room as an extra.' })),
 
     /* ---------------- Drive (items 3 – 8) ---------------- */
     {
@@ -258,11 +262,10 @@ const model = {
         { id: 'engines', code: '4',  name: 'Change engines: 2 × Hidea 50 Hp / Yamaha 30 Hp', price: 4400, requires: ['package:floating'], note: 'Floating package' },
         { id: 'thruster', code: '9', name: 'Thruster',                     price: 8140 },
         { id: 'frame', code: '12',    name: 'Extra frame around engine',    price: 500 },
-        { id: 'bench', code: '13',    name: 'Engine enclosure — bench',     price: 3000 },
+        { id: 'bench', code: '13',    name: 'Engine enclosure as a bench',     price: 3000 },
         { id: 'opendeck', code: '14', name: 'Engine construction with opening terrace', price: 1400 },
         { id: 'woodline', code: '15', name: 'Added wood line around the houseboat', price: 1400 },
         { id: 'navsys', code: '16',   name: 'Navigation Raymarine AXIOM+ 9″, 3 × CAM300, sonar', price: 5900 },
-        { id: 'consolep', code: 't1.18', name: 'Steering console pack: grey console, 3 cameras, 70 l tank, horn, engine frame, cable duct', price: 6000, show: ['CFG_Console'], when: 'package:floating|hybrid|electric' },
         { id: 'box', code: '19',      name: 'Box in float (400 l)',         price: 850 },
         { id: 'tanks', code: '10',    name: 'Water and waste tanks 1000 l each', price: 1500 },
       ],
@@ -365,6 +368,7 @@ windowCoverings(model, CAT, { siteModel: SITE, camera: KIT.curtains, venCamera: 
 orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
+completeExtras(model, PRICES.models[SITE]);   // the rest of the additional-equipment sheet
 applySitePrices(model, PRICES.models[SITE]);
 
 export default withFittings(model);

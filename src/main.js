@@ -13,6 +13,9 @@ import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
 import { createLook } from './engine/look.js';
 import { createPanoView } from './ui/panoview.js';
+import { t, initLang, getLang, setLang, LANGS, translateDom, localise } from './i18n.js';
+import { loadPanelPrices, applyPanelPrices } from './engine/prices.js';
+import { initAccess, pricesOpen, onPrices, askForPrices } from './ui/access.js';
 
 /* D5 panorama file names: view__option-version__option-version.jpg
    An option left out of the name means that option's standard (first) choice. */
@@ -70,16 +73,28 @@ async function boot() {
   const { brand } = config;
   progress(0.2);
 
+  /* Language, prices of the panel, contact form */
+  const words = await import(`../config/lang-${brandId}.js`).then((m) => m.default, () => ({}));
+  initLang(words);
+  translateDom(document.body);
+  document.querySelector('meta[name="description"]').content = t('Configure your houseboat in 3D.');
+  brand.vatNote = t(brand.vatNote);
+  brand.docLocale = { pl: 'pl-PL', en: 'en-GB', de: 'de-DE' }[getLang()];
+  const panelPrices = Promise.all([loadPanelPrices(brand.inquiry?.supabase), initAccess(brand)]).then(([ovr]) => {
+    for (const m of config.models) applyPanelPrices(m, m.sitePrices, ovr);
+    localise(config.models);
+  });
+
   /* Brand */
   document.documentElement.style.setProperty('--accent', brand.accent);
   document.documentElement.style.setProperty('--accent-contrast', brand.accentContrast);
-  document.title = `${brand.name} Configurator · abit.`;
+  document.title = t('{0} Configurator · abit.', brand.name);
   document.querySelectorAll('.brand-mark').forEach((el) => (el.textContent = brand.name));
   if (brand.euMark) {   // EU funding mark under the panel buttons
-    const lang = (params.get('lang') || navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en';
+    const lang = getLang() === 'pl' ? 'pl' : 'en';
     const m = brand.euMark[lang] ?? brand.euMark.en, a = $('#eu-mark');
     a.href = brand.euMark.href;
-    a.title = lang === 'pl' ? 'Projekt dofinansowany ze środków UE' : 'Project co-funded by the European Union';
+    a.title = t('Project co-funded by the European Union');
     a.innerHTML = `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" decoding="async">`;
     a.hidden = false;
   }
@@ -96,40 +111,63 @@ async function boot() {
   const themeBtn = $('#theme-btn');
   const mqDark = matchMedia('(prefers-color-scheme: dark)');
   let themePref = store.get('theme') || 'auto';
+  const themeName = () => t({ auto: 'Automatic', light: 'Light', dark: 'Dark' }[themePref]);
   const applyTheme = () => {
-    const t = themePref === 'auto' ? (mqDark.matches ? 'dark' : 'light') : themePref;
-    document.documentElement.dataset.theme = t;
-    stage.setTheme(t);
+    const mode = themePref === 'auto' ? (mqDark.matches ? 'dark' : 'light') : themePref;
+    document.documentElement.dataset.theme = mode;
+    stage.setTheme(mode);
     themeBtn.innerHTML = icons[themePref === 'auto' ? 'auto' : themePref === 'light' ? 'sun' : 'moon'];
-    themeBtn.setAttribute('aria-label', `Theme: ${themePref}. Change theme`);
+    themeBtn.setAttribute('aria-label', `${t('Theme: {0}', themeName())}. ${t('Change theme')}`);
   };
   themeBtn.addEventListener('click', () => {
     themePref = { auto: 'light', light: 'dark', dark: 'auto' }[themePref];
-    store.set('theme', themePref); applyTheme(); toast(`Theme: ${themePref === 'auto' ? 'Automatic' : themePref === 'light' ? 'Light' : 'Dark'}`, 1400);
+    store.set('theme', themePref); applyTheme(); toast(t('Theme: {0}', themeName()), 1400);
   });
   mqDark.addEventListener('change', applyTheme);
   applyTheme();
+
+  /* Language: PL, EN, DE */
+  const langBtn = $('#lang-btn'), langMenu = $('#lang-menu');
+  langBtn.firstElementChild.textContent = getLang().toUpperCase();
+  langMenu.innerHTML = LANGS.map((l) => `<button type="button" role="menuitemradio" lang="${l}" data-lang="${l}" aria-checked="${l === getLang()}">${{ pl: 'Polski', en: 'English', de: 'Deutsch' }[l]}</button>`).join('');
+  const openLang = (on) => { langMenu.hidden = !on; langBtn.setAttribute('aria-expanded', String(on)); };
+  langBtn.addEventListener('click', () => openLang(langMenu.hidden));
+  langMenu.addEventListener('click', (e) => { const l = e.target.closest('[data-lang]')?.dataset.lang; if (l && l !== getLang()) setLang(l); openLang(false); });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.lang')) openLang(false); });
+  langMenu.parentElement.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openLang(false); langBtn.focus(); } });
 
   /* On the lake or in the studio (the whole boat, floats and all, in neutral light) */
   const sceneBtn = $('#scene-btn');
   let scenePref = store.get('scene') === 'studio' ? 'studio' : 'water';
   const applyScene = () => {
     stage.setScene(scenePref); const onLake = scenePref === 'water';
-    sceneBtn.innerHTML = icons[onLake ? 'studio' : 'water']; sceneBtn.title = onLake ? 'Show in the studio' : 'Show on the water';
+    sceneBtn.innerHTML = icons[onLake ? 'studio' : 'water']; sceneBtn.title = t(onLake ? 'Show in the studio' : 'Show on the water');
     sceneBtn.setAttribute('aria-label', sceneBtn.title);
   };
   sceneBtn.addEventListener('click', () => {
     scenePref = scenePref === 'water' ? 'studio' : 'water';
-    store.set('scene', scenePref); applyScene(); toast(scenePref === 'water' ? 'On the water' : 'In the studio', 1400);
+    store.set('scene', scenePref); applyScene(); toast(t(scenePref === 'water' ? 'On the water' : 'In the studio'), 1400);
   });
   applyScene();
 
   /* Model */
+  await panelPrices;
   const hashParams = new URLSearchParams(location.hash.slice(1));
   let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0];
   let cfg, applier, panel, cams;
   let panoView = null;              // interior 360° view, when the model has D5 panoramas
-  const setPrice = priceTicker($('#price-total'), brand);
+  const ticker = priceTicker($('#price-total'), brand);
+  // the total, or the base price until the contact form is filled in
+  const setPrice = (total) => {
+    const all = pricesOpen();
+    ticker(all ? total : model.basePrice);
+    $('.price-label').textContent = t(all ? 'Total' : 'Base price');
+    $('#price-sub').textContent = brand.vatNote;
+    $('#price-open').hidden = all;
+  };
+  const withPrices = (then) => askForPrices(brand, model, { toast, then });
+  $('#price-open').addEventListener('click', () => withPrices());
+  onPrices(() => { if (!cfg) return; panel?.showPrices(); setPrice(cfg.total); });
   const shareUrl = () => `${location.origin}${location.pathname}${location.search}#${cfg.encode()}`;
 
   /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
@@ -181,7 +219,7 @@ async function boot() {
     const url = layoutPart(m);
     if (!url || attached.has(url) || !modelRoot) return;
     attached.add(url);
-    const root = modelRoot, veil = busy('Loading the floor plan'); progress(0);
+    const root = modelRoot, veil = busy(t('Loading the floor plan')); progress(0);
     try {
       const part = await stage.loadGLB(url, (p) => progress(p * 0.9));
       if (root !== modelRoot) return;              // another model was chosen meanwhile
@@ -195,7 +233,7 @@ async function boot() {
       stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
     } catch (err) {
       attached.delete(url); console.error(err);
-      toast('The floor plan could not be loaded. Please check your connection and choose it again.', 5000);
+      toast(t('The floor plan could not be loaded. Please check your connection and choose it again.'), 5000);
     } finally { veil.close(); }
   }
   /* Free the graphics memory of a model that leaves the stage */
@@ -207,8 +245,8 @@ async function boot() {
     });
   }
   /* Never show half a boat without a word: say it and offer to load again (the choices stay in the address) */
-  const incomplete = () => setTimeout(() => toast('Part of the boat did not download.', 30000,
-    { label: 'Load again', run: () => location.reload() }), 600);
+  const incomplete = () => setTimeout(() => toast(t('Part of the boat did not download.'), 30000,
+    { label: t('Load again'), run: () => location.reload() }), 600);
   const busy = (text) => {
     const el = document.createElement('div'); el.className = 'model-busy';
     el.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>${text}</span></div>`;
@@ -260,7 +298,6 @@ async function boot() {
     $('#model-name').textContent = m.name;
     $('#model-tagline').textContent = m.tagline;
     $('#brand-model').textContent = m.name;
-    $('#price-sub').textContent = brand.vatNote;
 
     // Fresh nodes on every model load so old click handlers don't stack up
     for (const sel of ['#panel-body', '#cams']) { const el = $(sel); el.replaceWith(el.cloneNode(false)); }
@@ -271,16 +308,16 @@ async function boot() {
         const ref = cfg.needs(g, o); if (!ref) return;
         const name = o ? cfg.option(g, o)?.name : cfg.groups.get(g)?.title;
         if (ref.startsWith('!')) {
-          const names = cfg.blockers(ref).map(([, , n]) => n).join(' and ');
-          toast(`${name} is not available with ${names}`, 6000, {
-            label: `Remove ${names}`,
+          const names = cfg.blockers(ref).map(([, , n]) => n).join(t(' and '));
+          toast(t('{0} is not available with {1}', name, names), 6000, {
+            label: t('Remove {0}', names),
             run: () => { cfg.clear(ref); if (cfg.available(g, o)) cfg.select(g, o); else cfg.emit(); focusCamera(m, g, o); },
           });
           return;
         }
         const [fg, fo, fname] = cfg.fix(ref);
-        toast(`To choose ${name}, first choose ${cfg.describe(ref)}`, 6000, {
-          label: `Choose ${fname}`,
+        toast(t('To choose {0}, first choose {1}', name, cfg.describe(ref)), 6000, {
+          label: t('Choose {0}', fname),
           run: () => { cfg.select(fg, fo); if (cfg.available(g, o)) { cfg.select(g, o); focusCamera(m, g, o); } else focusCamera(m, fg, fo); },
         });
       },
@@ -321,7 +358,7 @@ async function boot() {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
         stage.flyTo(camOf(m, id));
-      }, 'Camera view');
+      }, t('Camera view'));
     }
     /* Interior as D5 360° panoramas (m.panoramaSet): the view shows the render that
        matches the chosen options and swaps when they change. Without files for this
@@ -346,7 +383,7 @@ async function boot() {
       cams = segmented($('#cams'), rooms.map((r) => ({ id: r.id, label: r.name })), panoRoom, (id) => {
         panoRoom = id;
         const url = panoUrl(id); if (url) panoView?.show(url, { lookAt: rooms.find((r) => r.id === id).startLon ?? 180 });
-      }, 'Room');
+      }, t('Room'));
     }
     async function enterPano() {
       await loadPanoList();
@@ -394,14 +431,14 @@ async function boot() {
     { const host = $('#step-switch'); host.replaceWith(host.cloneNode(false)); }
     if (steps) {
       const host = $('#step-switch'); host.hidden = false;
-      stepSwitch = segmented(host, steps.map((s, i) => ({ id: s.id, label: `${i + 1} · ${s.label}` })), step, (id) => setStep(id), 'Configuration step');
+      stepSwitch = segmented(host, steps.map((s, i) => ({ id: s.id, label: `${i + 1} · ${s.label}` })), step, (id) => setStep(id), t('Configuration step'));
       // Continue / back at the end of each step
       steps.forEach((s, i) => {
         const nav = document.createElement('div');
         nav.className = 'step-nav'; nav.dataset.step = s.id;
         const next = steps[i + 1], prev = steps[i - 1];
-        if (next) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-primary btn-block" data-to="${next.id}">Continue to ${next.label.toLowerCase()} →</button>`);
-        if (prev) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-glass btn-block" data-to="${prev.id}">← Back to ${prev.label.toLowerCase()}</button>`);
+        if (next) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-primary btn-block" data-to="${next.id}">${t('Continue to interior')} →</button>`);
+        if (prev) nav.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-glass btn-block" data-to="${prev.id}">← ${t('Back to exterior')}</button>`);
         nav.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) setStep(b.dataset.to); });
         $('#panel-body').appendChild(nav);
       });
@@ -437,7 +474,7 @@ async function boot() {
     for (const g of m.groups) for (const o of g.options) {
       const el = document.querySelector(`#panel-body .opt[data-g="${g.id}"][data-o="${o.id}"]`); if (!el) continue;
       let tag = el.querySelector('.opt-flat'); const flat = !!(o.price || o.priceLabel) && !shownIn3d(g, o);
-      const text = flat ? 'Extra option, not shown in 3D' : o.schematic ? 'Schematic in 3D: size and stairs may differ' : '';
+      const text = flat ? t('Extra option, not shown in 3D') : o.schematic ? t('Schematic in 3D: size and stairs may differ') : '';
       if (!text) { tag?.remove(); continue; }
       if (!tag) { tag = document.createElement('span'); tag.className = 'opt-note opt-flat'; el.append(tag); }
       if (tag.textContent !== text) tag.textContent = text;
@@ -485,7 +522,7 @@ async function boot() {
     document.querySelector('.model-busy')?.remove();
     const veil = document.createElement('div');
     veil.className = 'model-busy';
-    veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>Loading ${m.name}</span></div>`;
+    veil.innerHTML = `<div class="model-busy-card glass-heavy" role="status"><div class="sun-loader" aria-hidden="true"><i></i></div><span>${t('Loading {0}', m.name)}</span></div>`;
     document.body.appendChild(veil);
     requestAnimationFrame(() => veil.classList.add('on'));
     progress(0);                                   // the sun starts under the water
@@ -506,7 +543,7 @@ async function boot() {
       const m = config.models.find((x) => x.id === id);
       history.replaceState(null, '', '#');
       switchModel(m);
-    }, 'Model');
+    }, t('Model'));
   }
 
   await loadModel(model);
@@ -537,8 +574,8 @@ async function boot() {
   $('#share-btn').addEventListener('click', async () => {
     const url = shareUrl();
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${model.name} — my configuration`, url });
-      else { await navigator.clipboard.writeText(url); toast('Link copied — anyone with it sees this configuration'); }
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: t('{0}: my configuration', model.name), url });
+      else { await navigator.clipboard.writeText(url); toast(t('Link copied. Anyone with it sees this configuration')); }
     } catch { /* user cancelled share sheet */ }
   });
   let busyPicture = false;
@@ -549,15 +586,15 @@ async function boot() {
       // Instant screenshot of the current view (same render as on screen, 2400 px wide);
       // the slower photoreal path tracing is kept for the PDF.
       a.href = stage.snapshot(2400); a.download = `${model.id}-configuration.png`; a.click();
-      toast('Image saved');
+      toast(t('Image saved'));
     } finally { busyPicture = false; }
   });
   /* PDF of the configuration: exterior and interior views from the 3D model + specification */
-  $('#spec-btn').addEventListener('click', async () => {
+  $('#spec-btn').addEventListener('click', () => withPrices(async () => {
     if (busyPicture) return; busyPicture = true;
     const veil = document.createElement('div');
     veil.className = 'pdf-busy';
-    veil.innerHTML = `<div class="pdf-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${abitLogoParts()}</div><strong>Creating your PDF</strong><span>Preparing…</span><i><b></b></i></div>`;
+    veil.innerHTML = `<div class="pdf-card glass-heavy" role="status"><div class="pdf-logo" aria-hidden="true">${abitLogoParts()}</div><strong>${t('Creating your PDF')}</strong><span>${t('Preparing…')}</span><i><b></b></i></div>`;
     document.body.appendChild(veil);
     const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
     try {
@@ -566,11 +603,11 @@ async function boot() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      toast('PDF saved');
+      toast(t('PDF saved'));
     } catch (err) {
-      console.error(err); toast('Sorry, the PDF could not be created');
+      console.error(err); toast(t('Sorry, the PDF could not be created'));
     } finally { veil.remove(); busyPicture = false; }
-  });
+  }));
   $('#quote-btn').addEventListener('click', () => openQuote(cfg, brand, { shareUrl }));
 
 
@@ -735,5 +772,5 @@ function showModelCheck(r, { source, info }) {
 
 boot().catch((err) => {
   console.error(err);
-  document.querySelector('.loader-inner').insertAdjacentHTML('beforeend', `<p style="color:var(--text-2);margin-top:1rem">Couldn’t start the configurator. ${String(err.message || err)}</p>`);
+  document.querySelector('.loader-inner').insertAdjacentHTML('beforeend', `<p style="color:var(--text-2);margin-top:1rem">${t('Couldn’t start the configurator.')} ${String(err.message || err)}</p>`);
 });

@@ -9,455 +9,773 @@ export default {
    "items": {
     "1a": {
      "price": 10900,
-     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "en": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "de": ""
     },
     "1b": {
      "price": 13100,
-     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "en": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "de": ""
     },
     "2": {
      "price": 550,
-     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A",
+     "en": "Additional 230 V 16 A shore socket with 15 m power cable, or one 380 V 32 A connection",
+     "de": "Zusätzliche Landanschlussdose 230 V 16 A mit 15 m Stromkabel oder ein Anschluss 380 V 32 A"
     },
     "30": {
      "price": 400,
-     "pl": "2 gniazda na słupach narożnych"
+     "cat": "energy",
+     "pl": "2 gniazda na słupach narożnych",
+     "en": "2 sockets on the corner posts",
+     "de": "2 Steckdosen an den Eckpfosten"
     },
     "33": {
      "price": 100,
-     "pl": "1 x Gniazdo TV"
+     "cat": "energy",
+     "pl": "1 x Gniazdo TV",
+     "en": "1 x TV socket",
+     "de": "1 x TV-Anschluss"
     },
     "t1.28": {
      "price": 100,
-     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne",
+     "en": "Added 230V socket, or TV antena socket",
+     "de": "Zusätzliche Steckdose 230V oder Antennendose innen"
     },
     "t1.29": {
      "price": 250,
-     "pl": "Gniazdo 230V zewnętrzne"
+     "cat": "energy",
+     "pl": "Gniazdo 230V zewnętrzne",
+     "en": "Outside socket 230V",
+     "de": "Außensteckdose 230V"
     },
     "t1.38": {
      "price": 550,
-     "pl": "2 dodatkowe panele fotowoltaiczne"
+     "cat": "energy",
+     "pl": "2 dodatkowe panele fotowoltaiczne",
+     "en": "2 extra solarpanels",
+     "de": "2 zusätzliche Solarmodule"
     },
     "t1.39": {
      "price": 1900,
-     "pl": "Dodatkowy magazyn energii 5 kWh"
+     "cat": "energy",
+     "pl": "Dodatkowy magazyn energii 5 kWh",
+     "en": "Added energy storage 5 kWh",
+     "de": "Zusätzlicher Energiespeicher 5 kWh"
     },
     "t1.40": {
      "price": 350,
-     "pl": "Licznik energii elektrycznej"
+     "cat": "energy",
+     "pl": "Licznik energii elektrycznej",
+     "en": "Electric meter",
+     "de": "Stromzähler"
     },
     "3": {
      "price": 26900,
-     "pl": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…"
+     "cat": "floating",
+     "pl": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…",
+     "en": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…",
+     "de": ""
     },
     "4": {
      "price": 2200,
-     "pl": "Zmień na silnik: Honda 20 kM or Merkury 15kM or HIDEA 30kM"
+     "cat": "floating",
+     "pl": "Zmień na silnik: Honda 20 kM or Merkury 15kM or HIDEA 30kM",
+     "en": "Change engine: Honda 20 HP or Mercury 15 HP or HIDEA 30 HP",
+     "de": "Motor wechseln: Honda 20 PS oder Mercury 15 PS oder HIDEA 30 PS"
     },
     "5": {
      "price": 26900,
-     "pl": "Pakiet pływający elektryczny: silnik elektryczny, pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 48…"
+     "cat": "floating",
+     "pl": "Pakiet pływający elektryczny: silnik elektryczny, pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 48…",
+     "en": "Pakiet pływający elektryczny: silnik elektryczny, pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 48…",
+     "de": ""
     },
     "6": {
      "price": 8140,
-     "pl": "Ster strumieniowy"
+     "cat": "floating",
+     "pl": "Ster strumieniowy",
+     "en": "Bow thruster",
+     "de": "Bugstrahlruder"
     },
     "7": {
      "price": 500,
-     "pl": "Dodatkowa obudowa silnika stalowa"
+     "cat": "floating",
+     "pl": "Dodatkowa obudowa silnika stalowa",
+     "en": "Additional steel engine cover",
+     "de": "Zusätzliche Motorverkleidung aus Stahl"
     },
     "8": {
      "price": 2500,
-     "pl": "Zabudowa silnika typu - ławka"
+     "cat": "floating",
+     "pl": "Zabudowa silnika typu - ławka",
+     "en": "Engine enclosure as a bench",
+     "de": "Motorverkleidung als Sitzbank"
     },
     "9": {
      "price": 1400,
-     "pl": "Belka silnikowa z otwieranym tarasem"
+     "cat": "floating",
+     "pl": "Belka silnikowa z otwieranym tarasem",
+     "en": "Engine beam with opening deck",
+     "de": "Motorträger mit aufklappbarer Terrasse"
     },
     "11": {
      "price": 5900,
-     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+     "cat": "floating",
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer",
+     "en": "Raymarine AXIOM+ 9 navigation system – 9” MFD, 3 × CAM300 camera, echo sounder, remote camera view",
+     "de": "Raymarine AXIOM+ 9 Navigationssystem – 9” MFD, 3 × Kamera CAM300, Echolot, Kamera-Fernansicht"
     },
     "12": {
      "price": 850,
-     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+     "cat": "floating",
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt.",
+     "en": "Storage compartment in the float (400 l) / 1 pc",
+     "de": "Stauraum im Schwimmkörper (400 l) / 1 Stk."
     },
     "t1.12": {
      "price": 20000,
-     "pl": "Pływaki aluminiowe"
+     "cat": "floating",
+     "pl": "Pływaki aluminiowe",
+     "en": "Aluminium floats",
+     "de": "Aluminium-Schwimmkörper"
     },
     "t1.15": {
      "price": 2800,
-     "pl": "Trimaran"
+     "cat": "floating",
+     "pl": "Trimaran",
+     "en": "Trimaran",
+     "de": ""
     },
     "t1.17": {
      "price": 1500,
-     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
-    },
-    "t1.18": {
-     "price": 6000,
-     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
-    },
-    "t1.36": {
-     "price": 500,
-     "pl": "Lampy nawigacyjne"
+     "cat": "floating",
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki",
+     "en": "Additional engine enclosure(s) in the form of a bench",
+     "de": "Zusätzliche Motorverkleidung(en) als Sitzbank"
     },
     "t1.37": {
      "price": 1000,
-     "pl": "Lampy nawigacyjne z homologajcą BSH"
+     "cat": "floating",
+     "pl": "Lampy nawigacyjne z homologajcą BSH",
+     "en": "BSH navigation lamp",
+     "de": "Navigationslichter mit BSH-Zulassung"
     },
     "t1.86": {
      "price": 500,
-     "pl": "Pokrowiec na sterówkę"
+     "cat": "floating",
+     "pl": "Pokrowiec na sterówkę",
+     "en": "Stering console cover",
+     "de": "Abdeckung für den Steuerstand"
     },
     "t1.89": {
      "price": 400,
-     "pl": "Filtr paliwa z separatorem wody"
+     "cat": "floating",
+     "pl": "Filtr paliwa z separatorem wody",
+     "en": "fuel filter with water separator",
+     "de": "Kraftstofffilter mit Wasserabscheider"
     },
     "t1.90": {
      "price": 250,
-     "pl": "Zbiornik paliwa 100l"
+     "cat": "floating",
+     "pl": "Zbiornik paliwa 100l",
+     "en": "Fuel tank 100 l",
+     "de": "Kraftstofftank 100 l"
     },
     "10": {
      "price": 1500,
-     "pl": "Dodatkowa listwa maskująca drewniana"
+     "cat": "exterior",
+     "pl": "Dodatkowa listwa maskująca drewniana",
+     "en": "Additional wooden trim strip",
+     "de": "Zusätzliche Holzabdeckleiste"
     },
     "17": {
      "price": 7000,
-     "pl": "Okna 3 szybowe"
+     "cat": "exterior",
+     "pl": "Okna 3 szybowe",
+     "en": "Triple-glazed windows",
+     "de": "Dreifach verglaste Fenster"
     },
     "t1.6": {
      "price": 1200,
-     "pl": "Elewacja drewniana"
+     "cat": "exterior",
+     "pl": "Elewacja drewniana",
+     "en": "Wooden elevation",
+     "de": "Holzfassade"
     },
     "t1.41": {
      "price": 750,
-     "pl": "Zamek elektroniczny w drzwiach"
+     "cat": "exterior",
+     "pl": "Zamek elektroniczny w drzwiach",
+     "en": "Electronic smart lock door",
+     "de": "Elektronisches Türschloss"
     },
     "t1.52": {
      "price": 1375,
-     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+     "cat": "exterior",
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe",
+     "en": "Added site windows or round windows",
+     "de": "Zusätzliches Fensterelement oder Rundfenster"
     },
     "t1.88": {
      "price": 200,
-     "pl": "Logo jak La Mare x 2"
+     "cat": "exterior",
+     "pl": "Logo jak La Mare x 2",
+     "en": "Logo like La Mare x 2",
+     "de": "La Mare Logo x 2"
     },
     "t1.94": {
      "price": 10000,
-     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+     "cat": "exterior",
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…",
+     "en": "Wheelchair Pack: outside back door and inside doors W-90cm, special shower, special bathroom handles and basin",
+     "de": ""
     },
     "13": {
      "price": 3400,
-     "pl": "Ściany, pianka izolacyjna cm"
+     "cat": "walls",
+     "pl": "Ściany, pianka izolacyjna cm",
+     "en": "Walls, insulating foam cm",
+     "de": "Wände, Isolierschaum cm"
     },
     "23": {
      "price": 700,
-     "pl": "Ściany materiałowe w sypialni"
+     "cat": "walls",
+     "pl": "Ściany materiałowe w sypialni",
+     "en": "Fabric walls in the bedroom",
+     "de": "Stoffwände im Schlafzimmer"
     },
     "24": {
      "price": 1500,
-     "pl": "Sufit napinany"
+     "cat": "walls",
+     "pl": "Sufit napinany",
+     "en": "Stretch ceiling",
+     "de": "Spanndecke"
     },
     "t1.97": {
      "price": 3000,
-     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+     "cat": "walls",
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)",
+     "en": "Japanese' design package (wallpapers, carbon panels)",
+     "de": "Designpaket Japanese (Tapeten, Carbonplatten)"
     },
     "t1.98": {
      "price": 500,
-     "pl": "Podłoga ułożona w jodełkę"
+     "cat": "walls",
+     "pl": "Podłoga ułożona w jodełkę",
+     "en": "Herringbone flooring style",
+     "de": "Fischgrätboden"
     },
     "14": {
      "price": 1000,
-     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków",
+     "en": "Winter pack: heating cables in the tanks and at the water and waste connections",
+     "de": "Winterpaket: Heizkabel in den Tanks und an den Wasser- und Abwasseranschlüssen"
     },
     "15": {
      "price": 1500,
-     "pl": "Pakiet zimowy: dodatkowa izolacja rur wodnych w ścianach, kable grzewcze w zbiornikach i na wyjściu złącza wody i ściek…"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: dodatkowa izolacja rur wodnych w ścianach, kable grzewcze w zbiornikach i na wyjściu złącza wody i ściek…",
+     "en": "Pakiet zimowy: dodatkowa izolacja rur wodnych w ścianach, kable grzewcze w zbiornikach i na wyjściu złącza wody i ściek…",
+     "de": ""
     },
     "16": {
      "price": 1000,
-     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+     "cat": "heating",
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)",
+     "en": "PURMO electric oil-filled radiators (30% lower energy use)",
+     "de": "PURMO Elektro-Ölradiatoren (30 % weniger Energieverbrauch)"
     },
     "42": {
      "price": 1920,
-     "pl": "Ogrzewanie powietrzne Diesel"
+     "cat": "heating",
+     "pl": "Ogrzewanie powietrzne Diesel",
+     "en": "Diesel air heating",
+     "de": "Diesel-Luftheizung"
     },
     "t1.8": {
      "price": 490,
-     "pl": "Grzejnik ozdobny"
+     "cat": "heating",
+     "pl": "Grzejnik ozdobny",
+     "en": "Design radiator",
+     "de": "Design-Heizkörper"
     },
     "t1.21": {
      "price": 3000,
-     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+     "cat": "heating",
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)",
+     "en": "Aircondition 2,5 KW for livingroom (only when GAS choice)",
+     "de": ""
     },
     "t1.22": {
      "price": 3000,
-     "pl": "Klimatyzacja kanałowa"
+     "cat": "heating",
+     "pl": "Klimatyzacja kanałowa",
+     "en": "Canal AC",
+     "de": "Kanal-Klimaanlage"
     },
     "t1.23": {
      "price": 5900,
-     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+     "cat": "heating",
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody",
+     "en": "Heat pomp Ferroli 3.2 + 100l worm water tank",
+     "de": "Wärmepumpe Ferroli 3.2 + 100-l-Warmwasserspeicher"
     },
     "t1.24": {
      "price": 1920,
-     "pl": "Dodatkowa klimatyzacja w sypialni"
+     "cat": "heating",
+     "pl": "Dodatkowa klimatyzacja w sypialni",
+     "en": "Added aircondition in bedroom",
+     "de": "Zusätzliche Klimaanlage im Schlafzimmer"
     },
     "t1.25": {
      "price": 1920,
-     "pl": "Klimatyzacja ukryta w suficie"
+     "cat": "heating",
+     "pl": "Klimatyzacja ukryta w suficie",
+     "en": "aircondition in ceiling",
+     "de": "In der Decke verdeckte Klimaanlage"
     },
     "t1.27": {
      "price": 3900,
-     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+     "cat": "heating",
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)",
+     "en": "Floor heating (water system), (electric/diesel)",
+     "de": "Wasser-Fußbodenheizung (elektrisch, Diesel)"
     },
     "t1.58": {
      "price": 450,
-     "pl": "Boiler 80l"
+     "cat": "heating",
+     "pl": "Boiler 80l",
+     "en": "Boiler 80l",
+     "de": ""
     },
     "t1.59": {
      "price": 450,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Boiler 50l WIFi",
+     "en": "Boiler 50l WIFI",
+     "de": ""
     },
     "t1.80": {
      "price": 450,
-     "pl": "Przełącznik do butli gazowych"
+     "cat": "heating",
+     "pl": "Przełącznik do butli gazowych",
+     "en": "Switch for automatical change gas bottle",
+     "de": "Umschaltventil für Gasflaschen"
     },
     "t1.87": {
      "price": 800,
-     "pl": "Skrzynia na butle laminowana"
-    },
-    "t1.92": {
-     "price": 400,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Skrzynia na butle laminowana",
+     "en": "Gas bottles box laminate anthracite",
+     "de": "Laminierter Gasflaschenkasten"
     },
     "18": {
      "price": 6000,
-     "pl": "Taras na dachu, składane relingi dachowe, drabina"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, drabina",
+     "en": "Roof terrace, folding roof railings, ladder",
+     "de": "Dachterrasse, klappbare Dachreling, Leiter"
     },
     "19": {
      "price": 9000,
-     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody",
+     "en": "Roof terrace, folding roof railings, comfortable stairs",
+     "de": "Dachterrasse, klappbare Dachreling, bequeme Treppe"
     },
     "20": {
      "price": 2500,
-     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+     "cat": "roof",
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne",
+     "en": "Adjustable electric roof slats above the bow terrace, shading, watertight",
+     "de": "Verstellbare elektrische Dachlamellen über der Bugterrasse, beschattend, wasserdicht"
     },
     "21": {
      "price": 2000,
-     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+     "cat": "roof",
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach",
+     "en": "Marine vinyl flooring for the roof",
+     "de": "Marine-Vinylbodenbelag für das Dach"
     },
     "22": {
      "price": 1000,
-     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+     "cat": "roof",
+     "pl": "Wykładzina na dachu ( sztuczna trawa)",
+     "en": "Roof covering (artificial grass)",
+     "de": "Dachbelag (Kunstrasen)"
     },
     "41": {
      "price": 7700,
-     "pl": "Sauna 2 osobowa"
+     "cat": "roof",
+     "pl": "Sauna 2 osobowa",
+     "en": "Sauna for 2 people",
+     "de": "Sauna für 2 Personen"
     },
     "t1.11": {
      "price": 1200.0,
-     "pl": "Aluminiowe legary pod tarasy"
+     "cat": "roof",
+     "pl": "Aluminiowe legary pod tarasy",
+     "en": "Aluminum joists under the decking board",
+     "de": "Aluminium-Unterkonstruktion für die Terrassen"
     },
     "t1.43": {
      "price": 2000,
-     "pl": "Schody okrągłe"
+     "cat": "roof",
+     "pl": "Schody okrągłe",
+     "en": "Round stairs",
+     "de": "Wendeltreppe"
     },
     "t1.44": {
      "price": 850,
-     "pl": "Schody na przednim tarasie"
+     "cat": "roof",
+     "pl": "Schody na przednim tarasie",
+     "en": "Stairs on front terrace",
+     "de": "Treppe auf der vorderen Terrasse"
     },
     "t1.46": {
      "price": 600,
-     "pl": "Uchwyt na huśtawkę"
+     "cat": "roof",
+     "pl": "Uchwyt na huśtawkę",
+     "en": "Outside hook for chair",
+     "de": "Halterung für Hängesessel"
     },
     "t1.48": {
      "price": 1650,
-     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad salonem",
+     "en": "Stronger roof construction above the living room",
+     "de": "Verstärkte Dachkonstruktion über dem Wohnraum"
     },
     "t1.49": {
      "price": 3100,
-     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem",
+     "en": "Stronger roof construction above all house",
+     "de": "Verstärkte Dachkonstruktion über dem ganzen Haus"
     },
     "t1.50": {
      "price": 3000,
-     "pl": "Zadaczenie nad górnym tarasem"
+     "cat": "roof",
+     "pl": "Zadaczenie nad górnym tarasem",
+     "en": "Roof terrace roofing",
+     "de": "Überdachung der oberen Terrasse"
     },
     "t1.51": {
      "price": 2400,
-     "pl": "Dach przedni dłuższy o 1m z podporami"
+     "cat": "roof",
+     "pl": "Dach przedni dłuższy o 1m z podporami",
+     "en": "1 m longer front teracce roof",
+     "de": "Vorderes Dach 1 m länger, mit Stützen"
     },
     "t1.81": {
      "price": 1400,
-     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+     "cat": "roof",
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego",
+     "en": "Added site realings without floating pack",
+     "de": "Zusätzliche Reling an den Seitenwänden ohne Fahrpaket"
     },
     "t1.82": {
      "price": 0,
-     "pl": "Stal 316 na barierki górne i schody"
+     "cat": "roof",
+     "pl": "Stal 316 na barierki górne i schody",
+     "en": "Steel 316 for roof terrace",
+     "de": "Edelstahl 316 für obere Reling und Treppe"
     },
     "t1.83": {
      "price": 1000,
-     "pl": "Stal 316 dla dolnych barierek"
+     "cat": "roof",
+     "pl": "Stal 316 dla dolnych barierek",
+     "en": "Steel 316 for downstairs realings",
+     "de": "Edelstahl 316 für die untere Reling"
     },
     "t1.91": {
      "price": 1000,
-     "pl": "System rynnowy"
+     "cat": "roof",
+     "pl": "System rynnowy",
+     "en": "Gutter system",
+     "de": "Regenrinnensystem"
     },
     "25": {
      "price": 1000,
-     "pl": "Umeblowanie sypialni; podwójne łóżko"
+     "cat": "layout",
+     "pl": "Umeblowanie sypialni; podwójne łóżko",
+     "en": "Umeblowanie sypialni; podwójne łóżko",
+     "de": ""
     },
     "t1.3": {
      "price": 2750,
-     "pl": "Dodatkowa sypialnia"
+     "cat": "layout",
+     "pl": "Dodatkowa sypialnia",
+     "en": "Additional bedroom",
+     "de": "Zusätzliches Schlafzimmer"
     },
     "t1.84": {
      "price": 550,
-     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+     "cat": "layout",
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja",
+     "en": "Interior slide door without bulai",
+     "de": "Innenschiebetür ohne Bullauge"
     },
     "t1.85": {
      "price": 450,
-     "pl": "Drzwi 70cm wewnetrzne"
+     "cat": "layout",
+     "pl": "Drzwi 70cm wewnetrzne",
+     "en": "Interior door 70cm",
+     "de": "Innentür 70 cm"
     },
     "26": {
      "price": 600,
-     "pl": "Mikrofalówka"
+     "cat": "kitchen",
+     "pl": "Mikrofalówka",
+     "en": "Microwave",
+     "de": "Mikrowelle"
     },
     "t1.62": {
      "price": 1000,
-     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+     "cat": "kitchen",
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)",
+     "en": "Drinking water filter in the kitchen (reverse osmosis)",
+     "de": "Trinkwasserfilter in der Küche (Umkehrosmose)"
     },
     "t1.68": {
      "price": 2100,
-     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+     "cat": "kitchen",
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny",
+     "en": "Sintered quartz kitchen countertop with recessed sink and wall plinth",
+     "de": "Arbeitsplatte aus Sinterstein auf Holzunterbau mit Unterbauspüle, Wandsockel"
     },
     "t1.69": {
      "price": 490,
-     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa",
+     "en": "Gas cooker without flame 2-plate",
+     "de": "Flammenloser Gaskocher, 2 Flammen"
     },
     "27": {
      "price": 400,
-     "pl": "Lampki nocne"
+     "cat": "smart",
+     "pl": "Lampki nocne",
+     "en": "Bedside lamps",
+     "de": "Nachttischlampen"
     },
     "28": {
      "price": 550,
-     "pl": "Lampki nocne z USB"
+     "cat": "smart",
+     "pl": "Lampki nocne z USB",
+     "en": "Bedside lamps with USB",
+     "de": "Nachttischlampen mit USB"
     },
     "29": {
      "price": 350,
-     "pl": "Zciemniacz w salonie"
+     "cat": "smart",
+     "pl": "Zciemniacz w salonie",
+     "en": "Dimmer in the living room",
+     "de": "Dimmer im Wohnzimmer"
     },
     "31": {
      "price": 800,
-     "pl": "Radio z 2 głośnikami"
+     "cat": "smart",
+     "pl": "Radio z 2 głośnikami",
+     "en": "Radio with 2 speakers",
+     "de": "Radio mit 2 Lautsprechern"
     },
     "32": {
      "price": 250,
-     "pl": "1 x gniazdo TV + antena TV DVBT"
+     "cat": "smart",
+     "pl": "1 x gniazdo TV + antena TV DVBT",
+     "en": "1 x TV socket + DVB-T TV aerial",
+     "de": "1 x TV-Anschluss + DVB-T-Antenne"
     },
     "34": {
      "price": 1200,
-     "pl": "Telewizor Smart  z uchwytem"
+     "cat": "smart",
+     "pl": "Telewizor Smart  z uchwytem",
+     "en": "Telewizor Smart  z uchwytem",
+     "de": ""
     },
     "t1.30": {
      "price": 600,
-     "pl": "2 głośniki zewnętrzne ( czarne)"
+     "cat": "smart",
+     "pl": "2 głośniki zewnętrzne ( czarne)",
+     "en": "Outside 2 speakers (black)",
+     "de": "2 Außenlautsprecher (schwarz)"
     },
     "t1.31": {
      "price": 1400,
-     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+     "cat": "smart",
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena",
+     "en": "Ajax Security Alarm with 2 sensors, KeyPad, siren",
+     "de": "Ajax-Alarmanlage mit 2 Bewegungsmeldern, Tastatur, Sirene"
     },
     "t1.32": {
      "price": 350,
-     "pl": "Antena TV Glomex"
+     "cat": "smart",
+     "pl": "Antena TV Glomex",
+     "en": "Tv Antena Glomex",
+     "de": "TV-Antenne Glomex"
     },
     "t1.33": {
      "price": 400,
-     "pl": "Czujnik dymu"
+     "cat": "smart",
+     "pl": "Czujnik dymu",
+     "en": "smoke sensor",
+     "de": "Rauchmelder"
     },
     "t1.34": {
      "price": 400,
-     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+     "cat": "smart",
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD",
+     "en": "Outside rotating camera IP WIFI Full HD",
+     "de": "Drehbare IP-WLAN-Außenkamera Full HD"
     },
     "t1.35": {
      "price": 250,
-     "pl": "Switch hotel by card"
+     "cat": "smart",
+     "pl": "Switch hotel by card",
+     "en": "Wyłącznik hotelowy na kartę",
+     "de": ""
     },
     "t1.42": {
      "price": 2100,
-     "pl": "System wysuwanego tv + szafka ( bez tv)"
+     "cat": "smart",
+     "pl": "System wysuwanego tv + szafka ( bez tv)",
+     "en": "Pop-Up TV lift + wardrobe ( without tv)",
+     "de": "Ausfahrbarer TV-Lift + Schrank (ohne TV)"
     },
     "t1.79": {
      "price": 300,
-     "pl": "Instalacja głosnikowa"
+     "cat": "smart",
+     "pl": "Instalacja głosnikowa",
+     "en": "Speakers instalation",
+     "de": "Lautsprecheranlage"
     },
     "35": {
      "price": 1500,
-     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+     "cat": "windows",
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:",
+     "en": "Zasłony okienne na wszystkich oknach - kolor:",
+     "de": ""
     },
     "36": {
      "price": 600,
-     "pl": "Zasłony na drzwiach przednich- kolor:"
+     "cat": "windows",
+     "pl": "Zasłony na drzwiach przednich- kolor:",
+     "en": "Zasłony na drzwiach przednich- kolor:",
+     "de": ""
     },
     "37": {
      "price": 1700,
-     "pl": "Żaluzje wewnętrzne do witryn okiennych - kolor:"
+     "cat": "windows",
+     "pl": "Żaluzje wewnętrzne do witryn okiennych - kolor:",
+     "en": "Interior blinds for the window fronts - colour:",
+     "de": "Innenjalousien für die Fensterfronten - Farbe:"
     },
     "38": {
      "price": 2600,
-     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+     "cat": "windows",
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym",
+     "en": "External blinds for side windows with wall switch",
+     "de": "Außenjalousien für die Seitenfenster mit Wandschalter"
     },
     "39": {
      "price": 2200,
-     "pl": "Moskitiera na drzwiach przednich i tylnych"
+     "cat": "windows",
+     "pl": "Moskitiera na drzwiach przednich i tylnych",
+     "en": "Insect screen on front and rear doors",
+     "de": "Insektenschutz an Vorder- und Hintertür"
     },
     "40": {
      "price": 1100,
-     "pl": "Moskitiery na okna"
+     "cat": "windows",
+     "pl": "Moskitiery na okna",
+     "en": "Insect screens for windows",
+     "de": "Insektenschutz für Fenster"
     },
     "t1.95": {
      "price": 3000,
-     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+     "cat": "windows",
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem",
+     "en": "External blind for side windows with remote control",
+     "de": ""
     },
     "43": {
      "price": 6000,
-     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+     "cat": "install",
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących",
+     "en": "Additional full 2nd-year warranty – for rental operators",
+     "de": "Zusätzliche volle Garantie im 2. Jahr – für Vermieter"
     },
     "t1.1": {
      "price": 450,
-     "pl": "Nie standardowe materiały"
+     "cat": "install",
+     "pl": "Nie standardowe materiały",
+     "en": "Out of standard material",
+     "de": "Nicht standardmäßige Materialien"
     },
     "t1.2": {
      "price": 600,
-     "pl": "Późna zmiana"
+     "cat": "install",
+     "pl": "Późna zmiana",
+     "en": "Late change",
+     "de": "Späte Änderung"
     },
     "t1.93": {
      "price": 400,
-     "pl": "Rejestracja w Polsce"
+     "cat": "install",
+     "pl": "Rejestracja w Polsce",
+     "en": "Polish registration documents",
+     "de": "Registrierung in Polen"
     },
     "t1.57": {
      "price": 700,
-     "pl": "Większe WC - ścienne"
+     "cat": "bathroom",
+     "pl": "Większe WC - ścienne",
+     "en": "Bigger WC - on wall",
+     "de": "Größeres Wand-WC"
     },
     "t1.60": {
      "price": 350,
-     "pl": "Bateria termostatyczna"
+     "cat": "bathroom",
+     "pl": "Bateria termostatyczna",
+     "en": "Thermostatic tap",
+     "de": "Thermostatarmatur"
     },
     "t1.61": {
      "price": 18000,
-     "pl": "Oczyszczalnia ścieków dla 4 osób"
+     "cat": "bathroom",
+     "pl": "Oczyszczalnia ścieków dla 4 osób",
+     "en": "Sewage treatment plant for 4 people",
+     "de": "Kläranlage für 4 Personen"
     },
     "t1.63": {
      "price": 5900,
-     "pl": "Toaleta Cindirella model Classic electric"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Classic electric",
+     "en": "Cindirella toilet Classic Electric",
+     "de": "Cinderella Classic Elektro-Toilette"
     },
     "t1.64": {
      "price": 6400,
-     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna",
+     "en": "Cindirella toilet Models Comfort GAS or Electric",
+     "de": "Cinderella Comfort Toilette, Gas oder elektrisch"
     },
     "t1.78": {
      "price": 850,
-     "pl": "Prysznic pod tarasem"
+     "cat": "bathroom",
+     "pl": "Prysznic pod tarasem",
+     "en": "Shower under terrace",
+     "de": "Dusche unter der Terrasse"
     }
    }
   },
@@ -467,455 +785,773 @@ export default {
    "items": {
     "1a": {
      "price": 10900,
-     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "en": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "de": ""
     },
     "1b": {
      "price": 13100,
-     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "en": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "de": ""
     },
     "2": {
      "price": 550,
-     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A",
+     "en": "Additional 230 V 16 A shore socket with 15 m power cable, or one 380 V 32 A connection",
+     "de": "Zusätzliche Landanschlussdose 230 V 16 A mit 15 m Stromkabel oder ein Anschluss 380 V 32 A"
     },
     "32": {
      "price": 400,
-     "pl": "2 gniazda na słupach narożnych"
+     "cat": "energy",
+     "pl": "2 gniazda na słupach narożnych",
+     "en": "2 sockets on the corner posts",
+     "de": "2 Steckdosen an den Eckpfosten"
     },
     "35": {
      "price": 100,
-     "pl": "1 x Gniazdo TV"
+     "cat": "energy",
+     "pl": "1 x Gniazdo TV",
+     "en": "1 x TV socket",
+     "de": "1 x TV-Anschluss"
     },
     "t1.28": {
      "price": 100,
-     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne",
+     "en": "Added 230V socket, or TV antena socket",
+     "de": "Zusätzliche Steckdose 230V oder Antennendose innen"
     },
     "t1.29": {
      "price": 250,
-     "pl": "Gniazdo 230V zewnętrzne"
+     "cat": "energy",
+     "pl": "Gniazdo 230V zewnętrzne",
+     "en": "Outside socket 230V",
+     "de": "Außensteckdose 230V"
     },
     "t1.38": {
      "price": 550,
-     "pl": "2 dodatkowe panele fotowoltaiczne"
+     "cat": "energy",
+     "pl": "2 dodatkowe panele fotowoltaiczne",
+     "en": "2 extra solarpanels",
+     "de": "2 zusätzliche Solarmodule"
     },
     "t1.39": {
      "price": 1900,
-     "pl": "Dodatkowy magazyn energii 5 kWh"
+     "cat": "energy",
+     "pl": "Dodatkowy magazyn energii 5 kWh",
+     "en": "Added energy storage 5 kWh",
+     "de": "Zusätzlicher Energiespeicher 5 kWh"
     },
     "t1.40": {
      "price": 350,
-     "pl": "Licznik energii elektrycznej"
+     "cat": "energy",
+     "pl": "Licznik energii elektrycznej",
+     "en": "Electric meter",
+     "de": "Stromzähler"
     },
     "3": {
      "price": 26900,
-     "pl": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…"
+     "cat": "floating",
+     "pl": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…",
+     "en": "Pakiet pływający Victron- silnik zaburtowy, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło…",
+     "de": ""
     },
     "4": {
      "price": 2200,
-     "pl": "Zmień na silnik: Honda 20 kM or Merkury 15kM or HIDEA 30kM"
+     "cat": "floating",
+     "pl": "Zmień na silnik: Honda 20 kM or Merkury 15kM or HIDEA 30kM",
+     "en": "Change engine: Honda 20 HP or Mercury 15 HP or HIDEA 30 HP",
+     "de": "Motor wechseln: Honda 20 PS oder Mercury 15 PS oder HIDEA 30 PS"
     },
     "5": {
      "price": 26900,
-     "pl": "Pakiet pływający elektryczny: silnik elektryczny,; pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 4…"
+     "cat": "floating",
+     "pl": "Pakiet pływający elektryczny: silnik elektryczny,; pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 4…",
+     "en": "Pakiet pływający elektryczny: silnik elektryczny,; pakiet paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW - 4…",
+     "de": ""
     },
     "6": {
      "price": 8140,
-     "pl": "Ster strumieniowy"
+     "cat": "floating",
+     "pl": "Ster strumieniowy",
+     "en": "Bow thruster",
+     "de": "Bugstrahlruder"
     },
     "7": {
      "price": 500,
-     "pl": "Dodatkowa obudowa silnika stalowa"
+     "cat": "floating",
+     "pl": "Dodatkowa obudowa silnika stalowa",
+     "en": "Additional steel engine cover",
+     "de": "Zusätzliche Motorverkleidung aus Stahl"
     },
     "8": {
      "price": 2500,
-     "pl": "Zabudowa silnika typu - ławka"
+     "cat": "floating",
+     "pl": "Zabudowa silnika typu - ławka",
+     "en": "Engine enclosure as a bench",
+     "de": "Motorverkleidung als Sitzbank"
     },
     "9": {
      "price": 1400,
-     "pl": "Belka silnikowa z otwieranym tarasem"
+     "cat": "floating",
+     "pl": "Belka silnikowa z otwieranym tarasem",
+     "en": "Engine beam with opening deck",
+     "de": "Motorträger mit aufklappbarer Terrasse"
     },
     "11": {
      "price": 5900,
-     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+     "cat": "floating",
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer",
+     "en": "Raymarine AXIOM+ 9 navigation system – 9” MFD, 3 × CAM300 camera, echo sounder, remote camera view",
+     "de": "Raymarine AXIOM+ 9 Navigationssystem – 9” MFD, 3 × Kamera CAM300, Echolot, Kamera-Fernansicht"
     },
     "12": {
      "price": 850,
-     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+     "cat": "floating",
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt.",
+     "en": "Storage compartment in the float (400 l) / 1 pc",
+     "de": "Stauraum im Schwimmkörper (400 l) / 1 Stk."
     },
     "t1.12": {
      "price": 20000,
-     "pl": "Pływaki aluminiowe"
+     "cat": "floating",
+     "pl": "Pływaki aluminiowe",
+     "en": "Aluminium floats",
+     "de": "Aluminium-Schwimmkörper"
     },
     "t1.15": {
      "price": 2800,
-     "pl": "Trimaran"
+     "cat": "floating",
+     "pl": "Trimaran",
+     "en": "Trimaran",
+     "de": ""
     },
     "t1.17": {
      "price": 1500,
-     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
-    },
-    "t1.18": {
-     "price": 6000,
-     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
-    },
-    "t1.36": {
-     "price": 500,
-     "pl": "Lampy nawigacyjne"
+     "cat": "floating",
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki",
+     "en": "Additional engine enclosure(s) in the form of a bench",
+     "de": "Zusätzliche Motorverkleidung(en) als Sitzbank"
     },
     "t1.37": {
      "price": 1000,
-     "pl": "Lampy nawigacyjne z homologajcą BSH"
+     "cat": "floating",
+     "pl": "Lampy nawigacyjne z homologajcą BSH",
+     "en": "BSH navigation lamp",
+     "de": "Navigationslichter mit BSH-Zulassung"
     },
     "t1.86": {
      "price": 500,
-     "pl": "Pokrowiec na sterówkę"
+     "cat": "floating",
+     "pl": "Pokrowiec na sterówkę",
+     "en": "Stering console cover",
+     "de": "Abdeckung für den Steuerstand"
     },
     "t1.89": {
      "price": 400,
-     "pl": "Filtr paliwa z separatorem wody"
+     "cat": "floating",
+     "pl": "Filtr paliwa z separatorem wody",
+     "en": "fuel filter with water separator",
+     "de": "Kraftstofffilter mit Wasserabscheider"
     },
     "t1.90": {
      "price": 250,
-     "pl": "Zbiornik paliwa 100l"
+     "cat": "floating",
+     "pl": "Zbiornik paliwa 100l",
+     "en": "Fuel tank 100 l",
+     "de": "Kraftstofftank 100 l"
     },
     "10": {
      "price": 1500,
-     "pl": "Dodatkowa listwa maskująca drewniana"
+     "cat": "exterior",
+     "pl": "Dodatkowa listwa maskująca drewniana",
+     "en": "Additional wooden trim strip",
+     "de": "Zusätzliche Holzabdeckleiste"
     },
     "16": {
      "price": 7000,
-     "pl": "Okna 3 szybowe"
+     "cat": "exterior",
+     "pl": "Okna 3 szybowe",
+     "en": "Triple-glazed windows",
+     "de": "Dreifach verglaste Fenster"
     },
     "t1.6": {
      "price": 1200,
-     "pl": "Elewacja drewniana"
+     "cat": "exterior",
+     "pl": "Elewacja drewniana",
+     "en": "Wooden elevation",
+     "de": "Holzfassade"
     },
     "t1.41": {
      "price": 750,
-     "pl": "Zamek elektroniczny w drzwiach"
+     "cat": "exterior",
+     "pl": "Zamek elektroniczny w drzwiach",
+     "en": "Electronic smart lock door",
+     "de": "Elektronisches Türschloss"
     },
     "t1.52": {
      "price": 1375,
-     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+     "cat": "exterior",
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe",
+     "en": "Added site windows or round windows",
+     "de": "Zusätzliches Fensterelement oder Rundfenster"
     },
     "t1.88": {
      "price": 200,
-     "pl": "Logo jak La Mare x 2"
+     "cat": "exterior",
+     "pl": "Logo jak La Mare x 2",
+     "en": "Logo like La Mare x 2",
+     "de": "La Mare Logo x 2"
     },
     "t1.94": {
      "price": 10000,
-     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+     "cat": "exterior",
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…",
+     "en": "Wheelchair Pack: outside back door and inside doors W-90cm, special shower, special bathroom handles and basin",
+     "de": ""
     },
     "13": {
      "price": 1000,
-     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków",
+     "en": "Winter pack: heating cables in the tanks and at the water and waste connections",
+     "de": "Winterpaket: Heizkabel in den Tanks und an den Wasser- und Abwasseranschlüssen"
     },
     "15": {
      "price": 1000,
-     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+     "cat": "heating",
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)",
+     "en": "PURMO electric oil-filled radiators (30% lower energy use)",
+     "de": "PURMO Elektro-Ölradiatoren (30 % weniger Energieverbrauch)"
     },
     "44": {
      "price": 1920,
-     "pl": "Ogrzewanie powietrzne Diesel"
+     "cat": "heating",
+     "pl": "Ogrzewanie powietrzne Diesel",
+     "en": "Diesel air heating",
+     "de": "Diesel-Luftheizung"
     },
     "t1.8": {
      "price": 490,
-     "pl": "Grzejnik ozdobny"
+     "cat": "heating",
+     "pl": "Grzejnik ozdobny",
+     "en": "Design radiator",
+     "de": "Design-Heizkörper"
     },
     "t1.21": {
      "price": 3000,
-     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+     "cat": "heating",
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)",
+     "en": "Aircondition 2,5 KW for livingroom (only when GAS choice)",
+     "de": ""
     },
     "t1.22": {
      "price": 3000,
-     "pl": "Klimatyzacja kanałowa"
+     "cat": "heating",
+     "pl": "Klimatyzacja kanałowa",
+     "en": "Canal AC",
+     "de": "Kanal-Klimaanlage"
     },
     "t1.23": {
      "price": 5900,
-     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+     "cat": "heating",
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody",
+     "en": "Heat pomp Ferroli 3.2 + 100l worm water tank",
+     "de": "Wärmepumpe Ferroli 3.2 + 100-l-Warmwasserspeicher"
     },
     "t1.24": {
      "price": 1920,
-     "pl": "Dodatkowa klimatyzacja w sypialni"
+     "cat": "heating",
+     "pl": "Dodatkowa klimatyzacja w sypialni",
+     "en": "Added aircondition in bedroom",
+     "de": "Zusätzliche Klimaanlage im Schlafzimmer"
     },
     "t1.25": {
      "price": 1920,
-     "pl": "Klimatyzacja ukryta w suficie"
+     "cat": "heating",
+     "pl": "Klimatyzacja ukryta w suficie",
+     "en": "aircondition in ceiling",
+     "de": "In der Decke verdeckte Klimaanlage"
     },
     "t1.27": {
      "price": 3900,
-     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+     "cat": "heating",
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)",
+     "en": "Floor heating (water system), (electric/diesel)",
+     "de": "Wasser-Fußbodenheizung (elektrisch, Diesel)"
     },
     "t1.58": {
      "price": 450,
-     "pl": "Boiler 80l"
+     "cat": "heating",
+     "pl": "Boiler 80l",
+     "en": "Boiler 80l",
+     "de": ""
     },
     "t1.59": {
      "price": 450,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Boiler 50l WIFi",
+     "en": "Boiler 50l WIFI",
+     "de": ""
     },
     "t1.80": {
      "price": 450,
-     "pl": "Przełącznik do butli gazowych"
+     "cat": "heating",
+     "pl": "Przełącznik do butli gazowych",
+     "en": "Switch for automatical change gas bottle",
+     "de": "Umschaltventil für Gasflaschen"
     },
     "t1.87": {
      "price": 800,
-     "pl": "Skrzynia na butle laminowana"
-    },
-    "t1.92": {
-     "price": 400,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Skrzynia na butle laminowana",
+     "en": "Gas bottles box laminate anthracite",
+     "de": "Laminierter Gasflaschenkasten"
     },
     "14": {
      "price": 800,
-     "pl": "Większe WC - ścienne"
+     "cat": "bathroom",
+     "pl": "Większe WC - ścienne",
+     "en": "Bigger wall-hung WC",
+     "de": "Größeres Wand-WC"
     },
     "t1.60": {
      "price": 350,
-     "pl": "Bateria termostatyczna"
+     "cat": "bathroom",
+     "pl": "Bateria termostatyczna",
+     "en": "Thermostatic tap",
+     "de": "Thermostatarmatur"
     },
     "t1.61": {
      "price": 18000,
-     "pl": "Oczyszczalnia ścieków dla 4 osób"
+     "cat": "bathroom",
+     "pl": "Oczyszczalnia ścieków dla 4 osób",
+     "en": "Sewage treatment plant for 4 people",
+     "de": "Kläranlage für 4 Personen"
     },
     "t1.63": {
      "price": 5900,
-     "pl": "Toaleta Cindirella model Classic electric"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Classic electric",
+     "en": "Cindirella toilet Classic Electric",
+     "de": "Cinderella Classic Elektro-Toilette"
     },
     "t1.64": {
      "price": 6400,
-     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna",
+     "en": "Cindirella toilet Models Comfort GAS or Electric",
+     "de": "Cinderella Comfort Toilette, Gas oder elektrisch"
     },
     "t1.78": {
      "price": 850,
-     "pl": "Prysznic pod tarasem"
+     "cat": "bathroom",
+     "pl": "Prysznic pod tarasem",
+     "en": "Shower under terrace",
+     "de": "Dusche unter der Terrasse"
     },
     "17": {
      "price": 7000,
-     "pl": "Taras na dachu, składane relingi dachowe, drabina"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, drabina",
+     "en": "Roof terrace, folding roof railings, ladder",
+     "de": "Dachterrasse, klappbare Dachreling, Leiter"
     },
     "18": {
      "price": 10000,
-     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody",
+     "en": "Roof terrace, folding roof railings, comfortable stairs",
+     "de": "Dachterrasse, klappbare Dachreling, bequeme Treppe"
     },
     "19": {
      "price": 2500,
-     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+     "cat": "roof",
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne",
+     "en": "Adjustable electric roof slats above the bow terrace, shading, watertight",
+     "de": "Verstellbare elektrische Dachlamellen über der Bugterrasse, beschattend, wasserdicht"
     },
     "20": {
      "price": 2800,
-     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+     "cat": "roof",
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach",
+     "en": "Marine vinyl flooring for the roof",
+     "de": "Marine-Vinylbodenbelag für das Dach"
     },
     "21": {
      "price": 1400,
-     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+     "cat": "roof",
+     "pl": "Wykładzina na dachu ( sztuczna trawa)",
+     "en": "Roof covering (artificial grass)",
+     "de": "Dachbelag (Kunstrasen)"
     },
     "43": {
      "price": 7700,
-     "pl": "Sauna 2 osobowa"
+     "cat": "roof",
+     "pl": "Sauna 2 osobowa",
+     "en": "Sauna for 2 people",
+     "de": "Sauna für 2 Personen"
     },
     "t1.11": {
      "price": 1200.0,
-     "pl": "Aluminiowe legary pod tarasy"
+     "cat": "roof",
+     "pl": "Aluminiowe legary pod tarasy",
+     "en": "Aluminum joists under the decking board",
+     "de": "Aluminium-Unterkonstruktion für die Terrassen"
     },
     "t1.43": {
      "price": 2000,
-     "pl": "Schody okrągłe"
+     "cat": "roof",
+     "pl": "Schody okrągłe",
+     "en": "Round stairs",
+     "de": "Wendeltreppe"
     },
     "t1.44": {
      "price": 850,
-     "pl": "Schody na przednim tarasie"
+     "cat": "roof",
+     "pl": "Schody na przednim tarasie",
+     "en": "Stairs on front terrace",
+     "de": "Treppe auf der vorderen Terrasse"
     },
     "t1.46": {
      "price": 600,
-     "pl": "Uchwyt na huśtawkę"
+     "cat": "roof",
+     "pl": "Uchwyt na huśtawkę",
+     "en": "Outside hook for chair",
+     "de": "Halterung für Hängesessel"
     },
     "t1.48": {
      "price": 1650,
-     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad salonem",
+     "en": "Stronger roof construction above the living room",
+     "de": "Verstärkte Dachkonstruktion über dem Wohnraum"
     },
     "t1.49": {
      "price": 3100,
-     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem",
+     "en": "Stronger roof construction above all house",
+     "de": "Verstärkte Dachkonstruktion über dem ganzen Haus"
     },
     "t1.50": {
      "price": 3000,
-     "pl": "Zadaczenie nad górnym tarasem"
+     "cat": "roof",
+     "pl": "Zadaczenie nad górnym tarasem",
+     "en": "Roof terrace roofing",
+     "de": "Überdachung der oberen Terrasse"
     },
     "t1.51": {
      "price": 2400,
-     "pl": "Dach przedni dłuższy o 1m z podporami"
+     "cat": "roof",
+     "pl": "Dach przedni dłuższy o 1m z podporami",
+     "en": "1 m longer front teracce roof",
+     "de": "Vorderes Dach 1 m länger, mit Stützen"
     },
     "t1.81": {
      "price": 1400,
-     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+     "cat": "roof",
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego",
+     "en": "Added site realings without floating pack",
+     "de": "Zusätzliche Reling an den Seitenwänden ohne Fahrpaket"
     },
     "t1.82": {
      "price": 0,
-     "pl": "Stal 316 na barierki górne i schody"
+     "cat": "roof",
+     "pl": "Stal 316 na barierki górne i schody",
+     "en": "Steel 316 for roof terrace",
+     "de": "Edelstahl 316 für obere Reling und Treppe"
     },
     "t1.83": {
      "price": 1000,
-     "pl": "Stal 316 dla dolnych barierek"
+     "cat": "roof",
+     "pl": "Stal 316 dla dolnych barierek",
+     "en": "Steel 316 for downstairs realings",
+     "de": "Edelstahl 316 für die untere Reling"
     },
     "t1.91": {
      "price": 1000,
-     "pl": "System rynnowy"
+     "cat": "roof",
+     "pl": "System rynnowy",
+     "en": "Gutter system",
+     "de": "Regenrinnensystem"
     },
     "22": {
      "price": 2750,
-     "pl": "Dodatkowa sypialnia"
+     "cat": "layout",
+     "pl": "Dodatkowa sypialnia",
+     "en": "Extra bedroom",
+     "de": "Zusätzliches Schlafzimmer"
     },
     "25": {
      "price": 1000,
-     "pl": "Umeblowanie sypialni; podwójne łóżko"
+     "cat": "layout",
+     "pl": "Umeblowanie sypialni; podwójne łóżko",
+     "en": "Umeblowanie sypialni; podwójne łóżko",
+     "de": ""
     },
     "t1.84": {
      "price": 550,
-     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+     "cat": "layout",
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja",
+     "en": "Interior slide door without bulai",
+     "de": "Innenschiebetür ohne Bullauge"
     },
     "t1.85": {
      "price": 450,
-     "pl": "Drzwi 70cm wewnetrzne"
+     "cat": "layout",
+     "pl": "Drzwi 70cm wewnetrzne",
+     "en": "Interior door 70cm",
+     "de": "Innentür 70 cm"
     },
     "23": {
      "price": 700,
-     "pl": "Ściany materiałowe w sypialni"
+     "cat": "walls",
+     "pl": "Ściany materiałowe w sypialni",
+     "en": "Fabric walls in the bedroom",
+     "de": "Stoffwände im Schlafzimmer"
     },
     "24": {
      "price": 1700,
-     "pl": "Sufit napinany"
+     "cat": "walls",
+     "pl": "Sufit napinany",
+     "en": "Stretch ceiling",
+     "de": "Spanndecke"
     },
     "t1.97": {
      "price": 3000,
-     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+     "cat": "walls",
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)",
+     "en": "Japanese' design package (wallpapers, carbon panels)",
+     "de": "Designpaket Japanese (Tapeten, Carbonplatten)"
     },
     "t1.98": {
      "price": 500,
-     "pl": "Podłoga ułożona w jodełkę"
+     "cat": "walls",
+     "pl": "Podłoga ułożona w jodełkę",
+     "en": "Herringbone flooring style",
+     "de": "Fischgrätboden"
     },
     "26": {
      "price": 950,
-     "pl": "Zmywarka"
+     "cat": "kitchen",
+     "pl": "Zmywarka",
+     "en": "Dishwasher",
+     "de": "Geschirrspüler"
     },
     "27": {
      "price": 600,
-     "pl": "Mikrofalówka"
+     "cat": "kitchen",
+     "pl": "Mikrofalówka",
+     "en": "Microwave",
+     "de": "Mikrowelle"
     },
     "28": {
      "price": 950,
-     "pl": "Zmywarka"
+     "cat": "kitchen",
+     "pl": "Zmywarka",
+     "en": "Dishwasher",
+     "de": "Geschirrspüler"
     },
     "t1.62": {
      "price": 1000,
-     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+     "cat": "kitchen",
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)",
+     "en": "Drinking water filter in the kitchen (reverse osmosis)",
+     "de": "Trinkwasserfilter in der Küche (Umkehrosmose)"
     },
     "t1.68": {
      "price": 2100,
-     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+     "cat": "kitchen",
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny",
+     "en": "Sintered quartz kitchen countertop with recessed sink and wall plinth",
+     "de": "Arbeitsplatte aus Sinterstein auf Holzunterbau mit Unterbauspüle, Wandsockel"
     },
     "t1.69": {
      "price": 490,
-     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa",
+     "en": "Gas cooker without flame 2-plate",
+     "de": "Flammenloser Gaskocher, 2 Flammen"
     },
     "29": {
      "price": 400,
-     "pl": "Lampki nocne"
+     "cat": "smart",
+     "pl": "Lampki nocne",
+     "en": "Bedside lamps",
+     "de": "Nachttischlampen"
     },
     "30": {
      "price": 550,
-     "pl": "Lampki nocne z USB"
+     "cat": "smart",
+     "pl": "Lampki nocne z USB",
+     "en": "Bedside lamps with USB",
+     "de": "Nachttischlampen mit USB"
     },
     "31": {
      "price": 350,
-     "pl": "Zciemniacz w salonie"
+     "cat": "smart",
+     "pl": "Zciemniacz w salonie",
+     "en": "Dimmer in the living room",
+     "de": "Dimmer im Wohnzimmer"
     },
     "33": {
      "price": 800,
-     "pl": "Radio z 2 głośnikami"
+     "cat": "smart",
+     "pl": "Radio z 2 głośnikami",
+     "en": "Radio with 2 speakers",
+     "de": "Radio mit 2 Lautsprechern"
     },
     "34": {
      "price": 250,
-     "pl": "1 x gniazdo TV + antena TV DVBT"
+     "cat": "smart",
+     "pl": "1 x gniazdo TV + antena TV DVBT",
+     "en": "1 x TV socket + DVB-T TV aerial",
+     "de": "1 x TV-Anschluss + DVB-T-Antenne"
     },
     "36": {
      "price": 1400,
-     "pl": "Telewizor Smart  z uchwytem"
+     "cat": "smart",
+     "pl": "Telewizor Smart  z uchwytem",
+     "en": "Telewizor Smart  z uchwytem",
+     "de": ""
     },
     "t1.30": {
      "price": 600,
-     "pl": "2 głośniki zewnętrzne ( czarne)"
+     "cat": "smart",
+     "pl": "2 głośniki zewnętrzne ( czarne)",
+     "en": "Outside 2 speakers (black)",
+     "de": "2 Außenlautsprecher (schwarz)"
     },
     "t1.31": {
      "price": 1400,
-     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+     "cat": "smart",
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena",
+     "en": "Ajax Security Alarm with 2 sensors, KeyPad, siren",
+     "de": "Ajax-Alarmanlage mit 2 Bewegungsmeldern, Tastatur, Sirene"
     },
     "t1.32": {
      "price": 350,
-     "pl": "Antena TV Glomex"
+     "cat": "smart",
+     "pl": "Antena TV Glomex",
+     "en": "Tv Antena Glomex",
+     "de": "TV-Antenne Glomex"
     },
     "t1.33": {
      "price": 400,
-     "pl": "Czujnik dymu"
+     "cat": "smart",
+     "pl": "Czujnik dymu",
+     "en": "smoke sensor",
+     "de": "Rauchmelder"
     },
     "t1.34": {
      "price": 400,
-     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+     "cat": "smart",
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD",
+     "en": "Outside rotating camera IP WIFI Full HD",
+     "de": "Drehbare IP-WLAN-Außenkamera Full HD"
     },
     "t1.35": {
      "price": 250,
-     "pl": "Switch hotel by card"
+     "cat": "smart",
+     "pl": "Switch hotel by card",
+     "en": "Wyłącznik hotelowy na kartę",
+     "de": ""
     },
     "t1.42": {
      "price": 2100,
-     "pl": "System wysuwanego tv + szafka ( bez tv)"
+     "cat": "smart",
+     "pl": "System wysuwanego tv + szafka ( bez tv)",
+     "en": "Pop-Up TV lift + wardrobe ( without tv)",
+     "de": "Ausfahrbarer TV-Lift + Schrank (ohne TV)"
     },
     "t1.79": {
      "price": 300,
-     "pl": "Instalacja głosnikowa"
+     "cat": "smart",
+     "pl": "Instalacja głosnikowa",
+     "en": "Speakers instalation",
+     "de": "Lautsprecheranlage"
     },
     "37": {
      "price": 1500,
-     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+     "cat": "windows",
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:",
+     "en": "Zasłony okienne na wszystkich oknach - kolor:",
+     "de": ""
     },
     "38": {
      "price": 600,
-     "pl": "Zasłony na drzwiach przednich- kolor:"
+     "cat": "windows",
+     "pl": "Zasłony na drzwiach przednich- kolor:",
+     "en": "Zasłony na drzwiach przednich- kolor:",
+     "de": ""
     },
     "39": {
      "price": 2000,
-     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:"
+     "cat": "windows",
+     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "en": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "de": ""
     },
     "40": {
      "price": 2600,
-     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+     "cat": "windows",
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym",
+     "en": "External blinds for side windows with wall switch",
+     "de": "Außenjalousien für die Seitenfenster mit Wandschalter"
     },
     "41": {
      "price": 2200,
-     "pl": "Moskitiera na drzwiach przednich i tylnych"
+     "cat": "windows",
+     "pl": "Moskitiera na drzwiach przednich i tylnych",
+     "en": "Insect screen on front and rear doors",
+     "de": "Insektenschutz an Vorder- und Hintertür"
     },
     "42": {
      "price": 1100,
-     "pl": "Moskitiery na okna"
+     "cat": "windows",
+     "pl": "Moskitiery na okna",
+     "en": "Insect screens for windows",
+     "de": "Insektenschutz für Fenster"
     },
     "t1.95": {
      "price": 3000,
-     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+     "cat": "windows",
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem",
+     "en": "External blind for side windows with remote control",
+     "de": ""
     },
     "45": {
      "price": 6000,
-     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+     "cat": "install",
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących",
+     "en": "Additional full 2nd-year warranty – for rental operators",
+     "de": "Zusätzliche volle Garantie im 2. Jahr – für Vermieter"
     },
     "t1.1": {
      "price": 450,
-     "pl": "Nie standardowe materiały"
+     "cat": "install",
+     "pl": "Nie standardowe materiały",
+     "en": "Out of standard material",
+     "de": "Nicht standardmäßige Materialien"
     },
     "t1.2": {
      "price": 600,
-     "pl": "Późna zmiana"
+     "cat": "install",
+     "pl": "Późna zmiana",
+     "en": "Late change",
+     "de": "Späte Änderung"
     },
     "t1.93": {
      "price": 400,
-     "pl": "Rejestracja w Polsce"
+     "cat": "install",
+     "pl": "Rejestracja w Polsce",
+     "en": "Polish registration documents",
+     "de": "Registrierung in Polen"
     }
    }
   },
@@ -925,571 +1561,976 @@ export default {
    "items": {
     "1a": {
      "price": 10900,
-     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "en": "Pakiet Solar Victron 5kWh dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >1600 W;  inwertera Victron 5kW - 4…",
+     "de": ""
     },
     "1b": {
      "price": 13100,
-     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "en": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "de": ""
     },
     "2": {
      "price": 550,
-     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A",
+     "en": "Additional 230 V 16 A shore socket with 15 m power cable, or one 380 V 32 A connection",
+     "de": "Zusätzliche Landanschlussdose 230 V 16 A mit 15 m Stromkabel oder ein Anschluss 380 V 32 A"
     },
     "36": {
      "price": 400,
-     "pl": "2 gniazda na słupach narożnych"
+     "cat": "energy",
+     "pl": "2 gniazda na słupach narożnych",
+     "en": "2 sockets on the corner posts",
+     "de": "2 Steckdosen an den Eckpfosten"
     },
     "39": {
      "price": 100,
-     "pl": "1 x Gniazdo TV"
+     "cat": "energy",
+     "pl": "1 x Gniazdo TV",
+     "en": "1 x TV socket",
+     "de": "1 x TV-Anschluss"
     },
     "t1.28": {
      "price": 100,
-     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne",
+     "en": "Added 230V socket, or TV antena socket",
+     "de": "Zusätzliche Steckdose 230V oder Antennendose innen"
     },
     "t1.29": {
      "price": 250,
-     "pl": "Gniazdo 230V zewnętrzne"
+     "cat": "energy",
+     "pl": "Gniazdo 230V zewnętrzne",
+     "en": "Outside socket 230V",
+     "de": "Außensteckdose 230V"
     },
     "t1.38": {
      "price": 550,
-     "pl": "2 dodatkowe panele fotowoltaiczne"
+     "cat": "energy",
+     "pl": "2 dodatkowe panele fotowoltaiczne",
+     "en": "2 extra solarpanels",
+     "de": "2 zusätzliche Solarmodule"
     },
     "t1.39": {
      "price": 1900,
-     "pl": "Dodatkowy magazyn energii 5 kWh"
+     "cat": "energy",
+     "pl": "Dodatkowy magazyn energii 5 kWh",
+     "en": "Added energy storage 5 kWh",
+     "de": "Zusätzlicher Energiespeicher 5 kWh"
     },
     "t1.40": {
      "price": 350,
-     "pl": "Licznik energii elektrycznej"
+     "cat": "energy",
+     "pl": "Licznik energii elektrycznej",
+     "en": "Electric meter",
+     "de": "Stromzähler"
     },
     "3": {
      "price": 35500,
-     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…"
+     "cat": "floating",
+     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "en": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "de": ""
     },
     "4": {
      "price": 4400,
-     "pl": "Zmień na silniki:"
+     "cat": "floating",
+     "pl": "Zmień na silniki:",
+     "en": "Zmień na silniki:",
+     "de": ""
     },
     "5": {
      "price": 35500,
-     "pl": "Pakiet pływający hybrydowy Victron:1 x silnik zaburtowy , akumulator rozruchowy 40Ah z 70-litrowym zbiornikiem paliwa,…"
+     "cat": "floating",
+     "pl": "Pakiet pływający hybrydowy Victron:1 x silnik zaburtowy , akumulator rozruchowy 40Ah z 70-litrowym zbiornikiem paliwa,…",
+     "en": "Pakiet pływający hybrydowy Victron:1 x silnik zaburtowy , akumulator rozruchowy 40Ah z 70-litrowym zbiornikiem paliwa,…",
+     "de": ""
     },
     "6": {
      "price": 0,
-     "pl": "Konsola sterownicza:"
+     "cat": "floating",
+     "pl": "Konsola sterownicza:",
+     "en": "Konsola sterownicza:",
+     "de": ""
     },
     "7": {
      "price": 39500,
-     "pl": "Pakiet pływający elektryczny: silniki elektryczne,; pakiet  paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW -…"
+     "cat": "floating",
+     "pl": "Pakiet pływający elektryczny: silniki elektryczne,; pakiet  paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW -…",
+     "en": "Pakiet pływający elektryczny: silniki elektryczne,; pakiet  paneli słonecznych o mocy >3200 W;  inwertera Victron 5kW -…",
+     "de": ""
     },
     "8": {
      "price": 0,
-     "pl": "Konsola sterownicza:"
+     "cat": "floating",
+     "pl": "Konsola sterownicza:",
+     "en": "Konsola sterownicza:",
+     "de": ""
     },
     "9": {
      "price": 8140,
-     "pl": "Ster strumieniowy"
+     "cat": "floating",
+     "pl": "Ster strumieniowy",
+     "en": "Bow thruster",
+     "de": "Bugstrahlruder"
     },
     "12": {
      "price": 500,
-     "pl": "Dodatkowa obudowa silnika stalowa"
+     "cat": "floating",
+     "pl": "Dodatkowa obudowa silnika stalowa",
+     "en": "Additional steel engine cover",
+     "de": "Zusätzliche Motorverkleidung aus Stahl"
     },
     "13": {
      "price": 3000,
-     "pl": "Zabudowa silnika typu - ławka"
+     "cat": "floating",
+     "pl": "Zabudowa silnika typu - ławka",
+     "en": "Engine enclosure as a bench",
+     "de": "Motorverkleidung als Sitzbank"
     },
     "14": {
      "price": 1400,
-     "pl": "Belka silnikowa z otwieranym tarasem"
+     "cat": "floating",
+     "pl": "Belka silnikowa z otwieranym tarasem",
+     "en": "Engine beam with opening deck",
+     "de": "Motorträger mit aufklappbarer Terrasse"
     },
     "16": {
      "price": 5900,
-     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+     "cat": "floating",
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer",
+     "en": "Raymarine AXIOM+ 9 navigation system – 9” MFD, 3 × CAM300 camera, echo sounder, remote camera view",
+     "de": "Raymarine AXIOM+ 9 Navigationssystem – 9” MFD, 3 × Kamera CAM300, Echolot, Kamera-Fernansicht"
     },
     "19": {
      "price": 850,
-     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+     "cat": "floating",
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt.",
+     "en": "Storage compartment in the float (400 l) / 1 pc",
+     "de": "Stauraum im Schwimmkörper (400 l) / 1 Stk."
     },
     "t1.9": {
      "price": 900,
-     "pl": "Specjalne knagi"
+     "cat": "floating",
+     "pl": "Specjalne knagi",
+     "en": "Special cleats",
+     "de": "Spezielle Klampen"
     },
     "t1.10": {
      "price": 500,
-     "pl": "Dodatkowe 2 knagi"
+     "cat": "floating",
+     "pl": "Dodatkowe 2 knagi",
+     "en": "2 added cleats",
+     "de": "2 zusätzliche Klampen"
     },
     "t1.12": {
      "price": 23000,
-     "pl": "Pływaki aluminiowe"
+     "cat": "floating",
+     "pl": "Pływaki aluminiowe",
+     "en": "Aluminium floats",
+     "de": "Aluminium-Schwimmkörper"
     },
     "t1.14": {
      "price": 1400,
-     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)"
+     "cat": "floating",
+     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)",
+     "en": "2 added floats on middle",
+     "de": "2 zusätzliche Schwimmkörper in der Mitte (Position 2 und 3)"
     },
     "t1.15": {
      "price": 4200,
-     "pl": "Trimaran"
+     "cat": "floating",
+     "pl": "Trimaran",
+     "en": "Trimaran",
+     "de": ""
     },
     "t1.17": {
      "price": 1500,
-     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
-    },
-    "t1.18": {
-     "price": 6000,
-     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
+     "cat": "floating",
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki",
+     "en": "Additional engine enclosure(s) in the form of a bench",
+     "de": "Zusätzliche Motorverkleidung(en) als Sitzbank"
     },
     "t1.19": {
      "price": 4700,
-     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie"
+     "cat": "floating",
+     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie",
+     "en": "Manual anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Manueller Anker unter der Terrasse, 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.20": {
      "price": 5700,
-     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie"
-    },
-    "t1.36": {
-     "price": 500,
-     "pl": "Lampy nawigacyjne"
+     "cat": "floating",
+     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie",
+     "en": "Electric anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Elektrischer Anker unter der vorderen Terrasse mit 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.37": {
      "price": 1000,
-     "pl": "Lampy nawigacyjne z homologajcą BSH"
+     "cat": "floating",
+     "pl": "Lampy nawigacyjne z homologajcą BSH",
+     "en": "BSH navigation lamp",
+     "de": "Navigationslichter mit BSH-Zulassung"
     },
     "t1.86": {
      "price": 500,
-     "pl": "Pokrowiec na sterówkę"
+     "cat": "floating",
+     "pl": "Pokrowiec na sterówkę",
+     "en": "Stering console cover",
+     "de": "Abdeckung für den Steuerstand"
     },
     "t1.89": {
      "price": 400,
-     "pl": "Filtr paliwa z separatorem wody"
+     "cat": "floating",
+     "pl": "Filtr paliwa z separatorem wody",
+     "en": "fuel filter with water separator",
+     "de": "Kraftstofffilter mit Wasserabscheider"
     },
     "t1.90": {
      "price": 250,
-     "pl": "Zbiornik paliwa 100l"
+     "cat": "floating",
+     "pl": "Zbiornik paliwa 100l",
+     "en": "Fuel tank 100 l",
+     "de": "Kraftstofftank 100 l"
     },
     "10": {
      "price": 1500,
-     "pl": "Wymiana zbiorników  na wodę i fekalia na 1000 l każdy"
+     "cat": "bathroom",
+     "pl": "Wymiana zbiorników  na wodę i fekalia na 1000 l każdy",
+     "en": "Wymiana zbiorników  na wodę i fekalia na 1000 l każdy",
+     "de": ""
     },
     "18": {
      "price": 800,
-     "pl": "Większe WC - ścienne"
+     "cat": "bathroom",
+     "pl": "Większe WC - ścienne",
+     "en": "Bigger wall-hung WC",
+     "de": "Größeres Wand-WC"
     },
     "t1.4": {
      "price": 4500,
-     "pl": "Dodatkowa łazienka"
+     "cat": "bathroom",
+     "pl": "Dodatkowa łazienka",
+     "en": "additional bathroom",
+     "de": "Zusätzliches Bad"
     },
     "t1.5": {
      "price": 3000,
-     "pl": "Dodatkowe WC ( Toilet)"
+     "cat": "bathroom",
+     "pl": "Dodatkowe WC ( Toilet)",
+     "en": "Additional toilet",
+     "de": "Zusätzliches WC (Toilette)"
     },
     "t1.55": {
      "price": 800,
-     "pl": "Większy prysznic od 115cm długości"
+     "cat": "bathroom",
+     "pl": "Większy prysznic od 115cm długości",
+     "en": "Bigger shower from 115cm long",
+     "de": "Größere Dusche ab 115 cm Länge"
     },
     "t1.56": {
      "price": 400,
-     "pl": "Większa umywalka od 80cm długości"
+     "cat": "bathroom",
+     "pl": "Większa umywalka od 80cm długości",
+     "en": "Bigger basin from 80cm long",
+     "de": "Größeres Waschbecken ab 80 cm Länge"
     },
     "t1.57a": {
      "price": 4500,
-     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L"
+     "cat": "bathroom",
+     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L",
+     "en": "Bathtub with whirlpool + bathtub faucet+ boiler 150l",
+     "de": "Whirlpool-Badewanne + Wannenarmatur + 150-l-Boiler"
     },
     "t1.60": {
      "price": 350,
-     "pl": "Bateria termostatyczna"
+     "cat": "bathroom",
+     "pl": "Bateria termostatyczna",
+     "en": "Thermostatic tap",
+     "de": "Thermostatarmatur"
     },
     "t1.61": {
      "price": 18000,
-     "pl": "Oczyszczalnia ścieków dla 4 osób"
+     "cat": "bathroom",
+     "pl": "Oczyszczalnia ścieków dla 4 osób",
+     "en": "Sewage treatment plant for 4 people",
+     "de": "Kläranlage für 4 Personen"
     },
     "t1.63": {
      "price": 5900,
-     "pl": "Toaleta Cindirella model Classic electric"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Classic electric",
+     "en": "Cindirella toilet Classic Electric",
+     "de": "Cinderella Classic Elektro-Toilette"
     },
     "t1.64": {
      "price": 6400,
-     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna",
+     "en": "Cindirella toilet Models Comfort GAS or Electric",
+     "de": "Cinderella Comfort Toilette, Gas oder elektrisch"
     },
     "t1.76": {
      "price": 1200,
-     "pl": "Pralka"
+     "cat": "bathroom",
+     "pl": "Pralka",
+     "en": "Washing machine",
+     "de": "Waschmaschine"
     },
     "t1.77": {
      "price": 500,
-     "pl": "Przyłącze pralki"
+     "cat": "bathroom",
+     "pl": "Przyłącze pralki",
+     "en": "Waching machine connection",
+     "de": "Waschmaschinenanschluss"
     },
     "t1.78": {
      "price": 850,
-     "pl": "Prysznic pod tarasem"
+     "cat": "bathroom",
+     "pl": "Prysznic pod tarasem",
+     "en": "Shower under terrace",
+     "de": "Dusche unter der Terrasse"
     },
     "11": {
      "price": 3500,
-     "pl": "Dodatkowe ogrzewanie podłogowe ( mata grzewcza) w salonie, łazience i sypialniach"
+     "cat": "heating",
+     "pl": "Dodatkowe ogrzewanie podłogowe ( mata grzewcza) w salonie, łazience i sypialniach",
+     "en": "Additional underfloor heating (heating mat) in the living room, bathroom and bedrooms",
+     "de": "Zusätzliche Fußbodenheizung (Heizmatte) in Wohnzimmer, Bad und Schlafzimmern"
     },
     "17": {
      "price": 1000,
-     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków",
+     "en": "Winter pack: heating cables in the tanks and at the water and waste connections",
+     "de": "Winterpaket: Heizkabel in den Tanks und an den Wasser- und Abwasseranschlüssen"
     },
     "20": {
      "price": 1000,
-     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+     "cat": "heating",
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)",
+     "en": "PURMO electric oil-filled radiators (30% lower energy use)",
+     "de": "PURMO Elektro-Ölradiatoren (30 % weniger Energieverbrauch)"
     },
     "48": {
      "price": 2400,
-     "pl": "Ogrzewanie powietrzne Diesel"
+     "cat": "heating",
+     "pl": "Ogrzewanie powietrzne Diesel",
+     "en": "Diesel air heating",
+     "de": "Diesel-Luftheizung"
     },
     "t1.8": {
      "price": 490,
-     "pl": "Grzejnik ozdobny"
+     "cat": "heating",
+     "pl": "Grzejnik ozdobny",
+     "en": "Design radiator",
+     "de": "Design-Heizkörper"
     },
     "t1.21": {
      "price": 3000,
-     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+     "cat": "heating",
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)",
+     "en": "Aircondition 2,5 KW for livingroom (only when GAS choice)",
+     "de": ""
     },
     "t1.22": {
      "price": 3000,
-     "pl": "Klimatyzacja kanałowa"
+     "cat": "heating",
+     "pl": "Klimatyzacja kanałowa",
+     "en": "Canal AC",
+     "de": "Kanal-Klimaanlage"
     },
     "t1.23": {
      "price": 5900,
-     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+     "cat": "heating",
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody",
+     "en": "Heat pomp Ferroli 3.2 + 100l worm water tank",
+     "de": "Wärmepumpe Ferroli 3.2 + 100-l-Warmwasserspeicher"
     },
     "t1.24": {
      "price": 1920,
-     "pl": "Dodatkowa klimatyzacja w sypialni"
+     "cat": "heating",
+     "pl": "Dodatkowa klimatyzacja w sypialni",
+     "en": "Added aircondition in bedroom",
+     "de": "Zusätzliche Klimaanlage im Schlafzimmer"
     },
     "t1.25": {
      "price": 1920,
-     "pl": "Klimatyzacja ukryta w suficie"
+     "cat": "heating",
+     "pl": "Klimatyzacja ukryta w suficie",
+     "en": "aircondition in ceiling",
+     "de": "In der Decke verdeckte Klimaanlage"
     },
     "t1.27": {
      "price": 4700,
-     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+     "cat": "heating",
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)",
+     "en": "Floor heating (water system), (electric/diesel)",
+     "de": "Wasser-Fußbodenheizung (elektrisch, Diesel)"
     },
     "t1.58": {
      "price": 450,
-     "pl": "Boiler 80l"
+     "cat": "heating",
+     "pl": "Boiler 80l",
+     "en": "Boiler 80l",
+     "de": ""
     },
     "t1.59": {
      "price": 450,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Boiler 50l WIFi",
+     "en": "Boiler 50l WIFI",
+     "de": ""
     },
     "t1.80": {
      "price": 450,
-     "pl": "Przełącznik do butli gazowych"
+     "cat": "heating",
+     "pl": "Przełącznik do butli gazowych",
+     "en": "Switch for automatical change gas bottle",
+     "de": "Umschaltventil für Gasflaschen"
     },
     "t1.87": {
      "price": 800,
-     "pl": "Skrzynia na butle laminowana"
-    },
-    "t1.92": {
-     "price": 400,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Skrzynia na butle laminowana",
+     "en": "Gas bottles box laminate anthracite",
+     "de": "Laminierter Gasflaschenkasten"
     },
     "15": {
      "price": 1400,
-     "pl": "Dodatkowa listwa maskująca drewniana"
+     "cat": "exterior",
+     "pl": "Dodatkowa listwa maskująca drewniana",
+     "en": "Additional wooden trim strip",
+     "de": "Zusätzliche Holzabdeckleiste"
     },
     "21": {
      "price": 7000,
-     "pl": "Okna 3 szybowe"
+     "cat": "exterior",
+     "pl": "Okna 3 szybowe",
+     "en": "Triple-glazed windows",
+     "de": "Dreifach verglaste Fenster"
     },
     "t1.6": {
      "price": 1500,
-     "pl": "Elewacja drewniana"
+     "cat": "exterior",
+     "pl": "Elewacja drewniana",
+     "en": "Wooden elevation",
+     "de": "Holzfassade"
     },
     "t1.41": {
      "price": 750,
-     "pl": "Zamek elektroniczny w drzwiach"
+     "cat": "exterior",
+     "pl": "Zamek elektroniczny w drzwiach",
+     "en": "Electronic smart lock door",
+     "de": "Elektronisches Türschloss"
     },
     "t1.52": {
      "price": 1375,
-     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+     "cat": "exterior",
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe",
+     "en": "Added site windows or round windows",
+     "de": "Zusätzliches Fensterelement oder Rundfenster"
     },
     "t1.53": {
      "price": 2300,
-     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt."
+     "cat": "exterior",
+     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt.",
+     "en": "Slide door on back or side min. 130cm/ 1 ps",
+     "de": "Schiebetür hinten oder seitlich 130 cm / 1 Stk."
     },
     "t1.54": {
      "price": 800,
-     "pl": "Drzwi tylne 90cm"
+     "cat": "exterior",
+     "pl": "Drzwi tylne 90cm",
+     "en": "Back door 90cm",
+     "de": "Hintertür 90 cm"
     },
     "t1.88": {
      "price": 200,
-     "pl": "Logo jak La Mare x 2"
+     "cat": "exterior",
+     "pl": "Logo jak La Mare x 2",
+     "en": "Logo like La Mare x 2",
+     "de": "La Mare Logo x 2"
     },
     "t1.94": {
      "price": 10000,
-     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+     "cat": "exterior",
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…",
+     "en": "Wheelchair Pack: outside back door and inside doors W-90cm, special shower, special bathroom handles and basin",
+     "de": ""
     },
     "22": {
      "price": 12000,
-     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody",
+     "en": "Roof terrace, folding roof railings, comfortable stairs",
+     "de": "Dachterrasse, klappbare Dachreling, bequeme Treppe"
     },
     "23": {
      "price": 12000,
-     "pl": "Taras na dachu,składane relingi dachowe, schody proste od przodu"
+     "cat": "roof",
+     "pl": "Taras na dachu,składane relingi dachowe, schody proste od przodu",
+     "en": "Roof terrace, folding roof railings, straight stairs at the front",
+     "de": "Dachterrasse, klappbare Dachreling, gerade Treppe vorne"
     },
     "24": {
      "price": 2500,
-     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+     "cat": "roof",
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne",
+     "en": "Adjustable electric roof slats above the bow terrace, shading, watertight",
+     "de": "Verstellbare elektrische Dachlamellen über der Bugterrasse, beschattend, wasserdicht"
     },
     "25": {
      "price": 3000,
-     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+     "cat": "roof",
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach",
+     "en": "Marine vinyl flooring for the roof",
+     "de": "Marine-Vinylbodenbelag für das Dach"
     },
     "26": {
      "price": 1600,
-     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+     "cat": "roof",
+     "pl": "Wykładzina na dachu ( sztuczna trawa)",
+     "en": "Roof covering (artificial grass)",
+     "de": "Dachbelag (Kunstrasen)"
     },
     "47": {
      "price": 7700,
-     "pl": "Sauna 2 osobowa"
+     "cat": "roof",
+     "pl": "Sauna 2 osobowa",
+     "en": "Sauna for 2 people",
+     "de": "Sauna für 2 Personen"
     },
     "t1.11": {
      "price": 1400,
-     "pl": "Aluminiowe legary pod tarasy"
+     "cat": "roof",
+     "pl": "Aluminiowe legary pod tarasy",
+     "en": "Aluminum joists under the decking board",
+     "de": "Aluminium-Unterkonstruktion für die Terrassen"
     },
     "t1.43": {
      "price": 2000,
-     "pl": "Schody okrągłe"
+     "cat": "roof",
+     "pl": "Schody okrągłe",
+     "en": "Round stairs",
+     "de": "Wendeltreppe"
     },
     "t1.44": {
      "price": 850,
-     "pl": "Schody na przednim tarasie"
+     "cat": "roof",
+     "pl": "Schody na przednim tarasie",
+     "en": "Stairs on front terrace",
+     "de": "Treppe auf der vorderen Terrasse"
     },
     "t1.45": {
      "price": 3500,
-     "pl": "Wygodne schody"
+     "cat": "roof",
+     "pl": "Wygodne schody",
+     "en": "Comfortable stairs",
+     "de": "Bequeme Treppe"
     },
     "t1.46": {
      "price": 600,
-     "pl": "Uchwyt na huśtawkę"
+     "cat": "roof",
+     "pl": "Uchwyt na huśtawkę",
+     "en": "Outside hook for chair",
+     "de": "Halterung für Hängesessel"
     },
     "t1.47": {
      "price": 3600,
-     "pl": "Dodatkowy taras na bokach 25cm"
+     "cat": "roof",
+     "pl": "Dodatkowy taras na bokach 25cm",
+     "en": "Added terrace on sides 25cm",
+     "de": "Zusätzliche Terrasse 25 cm an den Seiten"
     },
     "t1.48": {
      "price": 1900,
-     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad salonem",
+     "en": "Stronger roof construction above the living room",
+     "de": "Verstärkte Dachkonstruktion über dem Wohnraum"
     },
     "t1.49": {
      "price": 3500,
-     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem",
+     "en": "Stronger roof construction above all house",
+     "de": "Verstärkte Dachkonstruktion über dem ganzen Haus"
     },
     "t1.50": {
      "price": 4000,
-     "pl": "Zadaczenie nad górnym tarasem"
+     "cat": "roof",
+     "pl": "Zadaczenie nad górnym tarasem",
+     "en": "Roof terrace roofing",
+     "de": "Überdachung der oberen Terrasse"
     },
     "t1.51": {
      "price": 2400,
-     "pl": "Dach przedni dłuższy o 1m z podporami"
+     "cat": "roof",
+     "pl": "Dach przedni dłuższy o 1m z podporami",
+     "en": "1 m longer front teracce roof",
+     "de": "Vorderes Dach 1 m länger, mit Stützen"
     },
     "t1.81": {
      "price": 1800,
-     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+     "cat": "roof",
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego",
+     "en": "Added site realings without floating pack",
+     "de": "Zusätzliche Reling an den Seitenwänden ohne Fahrpaket"
     },
     "t1.82": {
      "price": 0,
-     "pl": "Stal 316 na barierki górne i schody"
+     "cat": "roof",
+     "pl": "Stal 316 na barierki górne i schody",
+     "en": "Steel 316 for roof terrace",
+     "de": "Edelstahl 316 für obere Reling und Treppe"
     },
     "t1.83": {
      "price": 1200,
-     "pl": "Stal 316 dla dolnych barierek"
+     "cat": "roof",
+     "pl": "Stal 316 dla dolnych barierek",
+     "en": "Steel 316 for downstairs realings",
+     "de": "Edelstahl 316 für die untere Reling"
     },
     "t1.91": {
      "price": 1300,
-     "pl": "System rynnowy"
+     "cat": "roof",
+     "pl": "System rynnowy",
+     "en": "Gutter system",
+     "de": "Regenrinnensystem"
     },
     "27": {
      "price": 2750,
-     "pl": "Dodatkowa sypialnia"
+     "cat": "layout",
+     "pl": "Dodatkowa sypialnia",
+     "en": "Extra bedroom",
+     "de": "Zusätzliches Schlafzimmer"
     },
     "30": {
      "price": 3000,
-     "pl": "Umeblowanie sypialni; podwójne łóżko , szafa PAX"
+     "cat": "layout",
+     "pl": "Umeblowanie sypialni; podwójne łóżko , szafa PAX",
+     "en": "Umeblowanie sypialni; podwójne łóżko , szafa PAX",
+     "de": ""
     },
     "t1.84": {
      "price": 550,
-     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+     "cat": "layout",
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja",
+     "en": "Interior slide door without bulai",
+     "de": "Innenschiebetür ohne Bullauge"
     },
     "t1.85": {
      "price": 450,
-     "pl": "Drzwi 70cm wewnetrzne"
+     "cat": "layout",
+     "pl": "Drzwi 70cm wewnetrzne",
+     "en": "Interior door 70cm",
+     "de": "Innentür 70 cm"
     },
     "28": {
      "price": 1000,
-     "pl": "Ściany materiałowe w sypialniach"
+     "cat": "walls",
+     "pl": "Ściany materiałowe w sypialniach",
+     "en": "Fabric walls in the bedrooms",
+     "de": "Stoffwände in den Schlafzimmern"
     },
     "29": {
      "price": 2300,
-     "pl": "Sufit napinany"
+     "cat": "walls",
+     "pl": "Sufit napinany",
+     "en": "Stretch ceiling",
+     "de": "Spanndecke"
     },
     "t1.97": {
      "price": 4000,
-     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+     "cat": "walls",
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)",
+     "en": "Japanese' design package (wallpapers, carbon panels)",
+     "de": "Designpaket Japanese (Tapeten, Carbonplatten)"
     },
     "t1.98": {
      "price": 1000,
-     "pl": "Podłoga ułożona w jodełkę"
+     "cat": "walls",
+     "pl": "Podłoga ułożona w jodełkę",
+     "en": "Herringbone flooring style",
+     "de": "Fischgrätboden"
     },
     "31": {
      "price": 600,
-     "pl": "Mikrofalówka"
+     "cat": "kitchen",
+     "pl": "Mikrofalówka",
+     "en": "Microwave",
+     "de": "Mikrowelle"
     },
     "32": {
      "price": 950,
-     "pl": "Zmywarka"
+     "cat": "kitchen",
+     "pl": "Zmywarka",
+     "en": "Dishwasher",
+     "de": "Geschirrspüler"
     },
     "t1.62": {
      "price": 1000,
-     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+     "cat": "kitchen",
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)",
+     "en": "Drinking water filter in the kitchen (reverse osmosis)",
+     "de": "Trinkwasserfilter in der Küche (Umkehrosmose)"
     },
     "t1.65": {
      "price": 250,
-     "pl": "Większy zlew w kuchni"
+     "cat": "kitchen",
+     "pl": "Większy zlew w kuchni",
+     "en": "Bigger sink in kitchen",
+     "de": "Größere Küchenspüle"
     },
     "t1.66": {
      "price": 1000,
-     "pl": "Barek kuchenny"
+     "cat": "kitchen",
+     "pl": "Barek kuchenny",
+     "en": "Bar in kitchen",
+     "de": "Küchenbar"
     },
     "t1.67": {
      "price": 500,
-     "pl": "Lampa barowa"
+     "cat": "kitchen",
+     "pl": "Lampa barowa",
+     "en": "Bar lamp",
+     "de": "Barleuchte"
     },
     "t1.68": {
      "price": 2600,
-     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+     "cat": "kitchen",
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny",
+     "en": "Sintered quartz kitchen countertop with recessed sink and wall plinth",
+     "de": "Arbeitsplatte aus Sinterstein auf Holzunterbau mit Unterbauspüle, Wandsockel"
     },
     "t1.69": {
      "price": 490,
-     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa",
+     "en": "Gas cooker without flame 2-plate",
+     "de": "Flammenloser Gaskocher, 2 Flammen"
     },
     "t1.70": {
      "price": 800,
-     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa",
+     "en": "Gas cooker without flame 4-",
+     "de": "Flammenloser Gaskocher, 4 Flammen"
     },
     "t1.71": {
      "price": 650,
-     "pl": "Pochłaniacz"
+     "cat": "kitchen",
+     "pl": "Pochłaniacz",
+     "en": "kitchen absorber",
+     "de": "Dunstabzugshaube"
     },
     "t1.72": {
      "price": 600,
-     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa"
+     "cat": "kitchen",
+     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa",
+     "en": "4 plate induction/gas cooker",
+     "de": "Induktions- / Gaskochfeld mit 4 Kochstellen"
     },
     "t1.73": {
      "price": 1000,
-     "pl": "Piec elektryczny kuchenny"
+     "cat": "kitchen",
+     "pl": "Piec elektryczny kuchenny",
+     "en": "Electric kitchen stove",
+     "de": "Elektrischer Backofen"
     },
     "t1.74": {
      "price": 2500,
-     "pl": "Kuchnia narożna"
+     "cat": "kitchen",
+     "pl": "Kuchnia narożna",
+     "en": "Corner kitchen",
+     "de": "Eckküche"
     },
     "t1.75": {
      "price": 1200,
-     "pl": "Większa kuchnia o każde 60cm"
+     "cat": "kitchen",
+     "pl": "Większa kuchnia o każde 60cm",
+     "en": "Bigger kitchen each 60cm more",
+     "de": "Größere Küche, je 60 cm mehr"
     },
     "33": {
      "price": 400,
-     "pl": "Lampki nocne"
+     "cat": "smart",
+     "pl": "Lampki nocne",
+     "en": "Bedside lamps",
+     "de": "Nachttischlampen"
     },
     "34": {
      "price": 550,
-     "pl": "Lampki nocne z USB"
+     "cat": "smart",
+     "pl": "Lampki nocne z USB",
+     "en": "Bedside lamps with USB",
+     "de": "Nachttischlampen mit USB"
     },
     "35": {
      "price": 350,
-     "pl": "Zciemniacz w salonie"
+     "cat": "smart",
+     "pl": "Zciemniacz w salonie",
+     "en": "Dimmer in the living room",
+     "de": "Dimmer im Wohnzimmer"
     },
     "37": {
      "price": 800,
-     "pl": "Radio z 2 głośnikami"
+     "cat": "smart",
+     "pl": "Radio z 2 głośnikami",
+     "en": "Radio with 2 speakers",
+     "de": "Radio mit 2 Lautsprechern"
     },
     "38": {
      "price": 250,
-     "pl": "1 x gniazdo TV + antena TV DVBT"
+     "cat": "smart",
+     "pl": "1 x gniazdo TV + antena TV DVBT",
+     "en": "1 x TV socket + DVB-T TV aerial",
+     "de": "1 x TV-Anschluss + DVB-T-Antenne"
     },
     "40": {
      "price": 1400,
-     "pl": "Telewizor Smart  z uchwytem"
+     "cat": "smart",
+     "pl": "Telewizor Smart  z uchwytem",
+     "en": "Telewizor Smart  z uchwytem",
+     "de": ""
     },
     "t1.30": {
      "price": 600,
-     "pl": "2 głośniki zewnętrzne ( czarne)"
+     "cat": "smart",
+     "pl": "2 głośniki zewnętrzne ( czarne)",
+     "en": "Outside 2 speakers (black)",
+     "de": "2 Außenlautsprecher (schwarz)"
     },
     "t1.31": {
      "price": 1400,
-     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+     "cat": "smart",
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena",
+     "en": "Ajax Security Alarm with 2 sensors, KeyPad, siren",
+     "de": "Ajax-Alarmanlage mit 2 Bewegungsmeldern, Tastatur, Sirene"
     },
     "t1.32": {
      "price": 350,
-     "pl": "Antena TV Glomex"
+     "cat": "smart",
+     "pl": "Antena TV Glomex",
+     "en": "Tv Antena Glomex",
+     "de": "TV-Antenne Glomex"
     },
     "t1.33": {
      "price": 400,
-     "pl": "Czujnik dymu"
+     "cat": "smart",
+     "pl": "Czujnik dymu",
+     "en": "smoke sensor",
+     "de": "Rauchmelder"
     },
     "t1.34": {
      "price": 400,
-     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+     "cat": "smart",
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD",
+     "en": "Outside rotating camera IP WIFI Full HD",
+     "de": "Drehbare IP-WLAN-Außenkamera Full HD"
     },
     "t1.35": {
      "price": 250,
-     "pl": "Switch hotel by card"
+     "cat": "smart",
+     "pl": "Switch hotel by card",
+     "en": "Wyłącznik hotelowy na kartę",
+     "de": ""
     },
     "t1.42": {
      "price": 2100,
-     "pl": "System wysuwanego tv + szafka ( bez tv)"
+     "cat": "smart",
+     "pl": "System wysuwanego tv + szafka ( bez tv)",
+     "en": "Pop-Up TV lift + wardrobe ( without tv)",
+     "de": "Ausfahrbarer TV-Lift + Schrank (ohne TV)"
     },
     "t1.79": {
      "price": 300,
-     "pl": "Instalacja głosnikowa"
+     "cat": "smart",
+     "pl": "Instalacja głosnikowa",
+     "en": "Speakers instalation",
+     "de": "Lautsprecheranlage"
     },
     "41": {
      "price": 1500,
-     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+     "cat": "windows",
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:",
+     "en": "Zasłony okienne na wszystkich oknach - kolor:",
+     "de": ""
     },
     "42": {
      "price": 600,
-     "pl": "Zasłony na drzwiach przednich- kolor:"
+     "cat": "windows",
+     "pl": "Zasłony na drzwiach przednich- kolor:",
+     "en": "Zasłony na drzwiach przednich- kolor:",
+     "de": ""
     },
     "43": {
      "price": 2000,
-     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:"
+     "cat": "windows",
+     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "en": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "de": ""
     },
     "44": {
      "price": 2600,
-     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+     "cat": "windows",
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym",
+     "en": "External blinds for side windows with wall switch",
+     "de": "Außenjalousien für die Seitenfenster mit Wandschalter"
     },
     "45": {
      "price": 2200,
-     "pl": "Moskitiera na drzwiach przednich i tylnych"
+     "cat": "windows",
+     "pl": "Moskitiera na drzwiach przednich i tylnych",
+     "en": "Insect screen on front and rear doors",
+     "de": "Insektenschutz an Vorder- und Hintertür"
     },
     "46": {
      "price": 1100,
-     "pl": "Moskitiery na okna"
+     "cat": "windows",
+     "pl": "Moskitiery na okna",
+     "en": "Insect screens for windows",
+     "de": "Insektenschutz für Fenster"
     },
     "t1.95": {
      "price": 3500,
-     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+     "cat": "windows",
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem",
+     "en": "External blind for side windows with remote control",
+     "de": ""
     },
     "49": {
      "price": 7000,
-     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+     "cat": "install",
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących",
+     "en": "Additional full 2nd-year warranty – for rental operators",
+     "de": "Zusätzliche volle Garantie im 2. Jahr – für Vermieter"
     },
     "t1.1": {
      "price": 450,
-     "pl": "Nie standardowe materiały"
+     "cat": "install",
+     "pl": "Nie standardowe materiały",
+     "en": "Out of standard material",
+     "de": "Nicht standardmäßige Materialien"
     },
     "t1.2": {
      "price": 600,
-     "pl": "Późna zmiana"
+     "cat": "install",
+     "pl": "Późna zmiana",
+     "en": "Late change",
+     "de": "Späte Änderung"
     },
     "t1.93": {
      "price": 400,
-     "pl": "Rejestracja w Polsce"
+     "cat": "install",
+     "pl": "Rejestracja w Polsce",
+     "en": "Polish registration documents",
+     "de": "Registrierung in Polen"
     }
    }
   },
@@ -1499,547 +2540,934 @@ export default {
    "items": {
     "1": {
      "price": 13100,
-     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "en": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "de": ""
     },
     "2": {
      "price": 550,
-     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A",
+     "en": "Additional 230 V 16 A shore socket with 15 m power cable, or one 380 V 32 A connection",
+     "de": "Zusätzliche Landanschlussdose 230 V 16 A mit 15 m Stromkabel oder ein Anschluss 380 V 32 A"
     },
     "30": {
      "price": 400,
-     "pl": "2 gniazda na słupach narożnych"
+     "cat": "energy",
+     "pl": "2 gniazda na słupach narożnych",
+     "en": "2 sockets on the corner posts",
+     "de": "2 Steckdosen an den Eckpfosten"
     },
     "33": {
      "price": 100,
-     "pl": "1 x Gniazdo TV"
+     "cat": "energy",
+     "pl": "1 x Gniazdo TV",
+     "en": "1 x TV socket",
+     "de": "1 x TV-Anschluss"
     },
     "t1.28": {
      "price": 100,
-     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne",
+     "en": "Added 230V socket, or TV antena socket",
+     "de": "Zusätzliche Steckdose 230V oder Antennendose innen"
     },
     "t1.29": {
      "price": 250,
-     "pl": "Gniazdo 230V zewnętrzne"
+     "cat": "energy",
+     "pl": "Gniazdo 230V zewnętrzne",
+     "en": "Outside socket 230V",
+     "de": "Außensteckdose 230V"
     },
     "t1.38": {
      "price": 550,
-     "pl": "2 dodatkowe panele fotowoltaiczne"
+     "cat": "energy",
+     "pl": "2 dodatkowe panele fotowoltaiczne",
+     "en": "2 extra solarpanels",
+     "de": "2 zusätzliche Solarmodule"
     },
     "t1.39": {
      "price": 1900,
-     "pl": "Dodatkowy magazyn energii 5 kWh"
+     "cat": "energy",
+     "pl": "Dodatkowy magazyn energii 5 kWh",
+     "en": "Added energy storage 5 kWh",
+     "de": "Zusätzlicher Energiespeicher 5 kWh"
     },
     "t1.40": {
      "price": 350,
-     "pl": "Licznik energii elektrycznej"
+     "cat": "energy",
+     "pl": "Licznik energii elektrycznej",
+     "en": "Electric meter",
+     "de": "Stromzähler"
     },
     "3": {
      "price": 41500,
-     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…"
+     "cat": "floating",
+     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "en": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "de": ""
     },
     "4": {
      "price": 7000,
-     "pl": "Zmień na silniki:2 x Yamaha 50kM High Trust/ Hidea 60kM"
+     "cat": "floating",
+     "pl": "Zmień na silniki:2 x Yamaha 50kM High Trust/ Hidea 60kM",
+     "en": "Change engines: 2 x Yamaha 50 HP High Thrust / Hidea 60 HP",
+     "de": "Motoren wechseln: 2 x Yamaha 50 PS High Thrust / Hidea 60 PS"
     },
     "5": {
      "price": 8140,
-     "pl": "Ster strumieniowy"
+     "cat": "floating",
+     "pl": "Ster strumieniowy",
+     "en": "Bow thruster",
+     "de": "Bugstrahlruder"
     },
     "6": {
      "price": 500,
-     "pl": "Dodatkowa obudowa silnika stalowa"
+     "cat": "floating",
+     "pl": "Dodatkowa obudowa silnika stalowa",
+     "en": "Additional steel engine cover",
+     "de": "Zusätzliche Motorverkleidung aus Stahl"
     },
     "7": {
      "price": 3000,
-     "pl": "Zabudowa silnika typu - ławka"
+     "cat": "floating",
+     "pl": "Zabudowa silnika typu - ławka",
+     "en": "Engine enclosure as a bench",
+     "de": "Motorverkleidung als Sitzbank"
     },
     "8": {
      "price": 1400,
-     "pl": "Belka silnikowa z otwieranym tarasem"
+     "cat": "floating",
+     "pl": "Belka silnikowa z otwieranym tarasem",
+     "en": "Engine beam with opening deck",
+     "de": "Motorträger mit aufklappbarer Terrasse"
     },
     "10": {
      "price": 5900,
-     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+     "cat": "floating",
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer",
+     "en": "Raymarine AXIOM+ 9 navigation system – 9” MFD, 3 × CAM300 camera, echo sounder, remote camera view",
+     "de": "Raymarine AXIOM+ 9 Navigationssystem – 9” MFD, 3 × Kamera CAM300, Echolot, Kamera-Fernansicht"
     },
     "11": {
      "price": 850,
-     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+     "cat": "floating",
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt.",
+     "en": "Storage compartment in the float (400 l) / 1 pc",
+     "de": "Stauraum im Schwimmkörper (400 l) / 1 Stk."
     },
     "t1.9": {
      "price": 1000,
-     "pl": "Specjalne knagi"
+     "cat": "floating",
+     "pl": "Specjalne knagi",
+     "en": "Special cleats",
+     "de": "Spezielle Klampen"
     },
     "t1.10": {
      "price": 500,
-     "pl": "Dodatkowe 2 knagi"
+     "cat": "floating",
+     "pl": "Dodatkowe 2 knagi",
+     "en": "2 added cleats",
+     "de": "2 zusätzliche Klampen"
     },
     "t1.12": {
      "price": 35000,
-     "pl": "Pływaki aluminiowe"
+     "cat": "floating",
+     "pl": "Pływaki aluminiowe",
+     "en": "Aluminium floats",
+     "de": "Aluminium-Schwimmkörper"
     },
     "t1.13": {
      "price": 80000,
-     "pl": "Pływak stalowy"
+     "cat": "floating",
+     "pl": "Pływak stalowy",
+     "en": "Steel float",
+     "de": "Stahlschwimmkörper"
     },
     "t1.14": {
      "price": 1400,
-     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)"
+     "cat": "floating",
+     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)",
+     "en": "2 added floats on middle",
+     "de": "2 zusätzliche Schwimmkörper in der Mitte (Position 2 und 3)"
     },
     "t1.15": {
      "price": 6300,
-     "pl": "Trimaran"
+     "cat": "floating",
+     "pl": "Trimaran",
+     "en": "Trimaran",
+     "de": ""
     },
     "t1.17": {
      "price": 1500,
-     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
-    },
-    "t1.18": {
-     "price": 6000,
-     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
+     "cat": "floating",
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki",
+     "en": "Additional engine enclosure(s) in the form of a bench",
+     "de": "Zusätzliche Motorverkleidung(en) als Sitzbank"
     },
     "t1.19": {
      "price": 4700,
-     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie"
+     "cat": "floating",
+     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie",
+     "en": "Manual anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Manueller Anker unter der Terrasse, 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.20": {
      "price": 5700,
-     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie"
-    },
-    "t1.36": {
-     "price": 500,
-     "pl": "Lampy nawigacyjne"
+     "cat": "floating",
+     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie",
+     "en": "Electric anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Elektrischer Anker unter der vorderen Terrasse mit 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.37": {
      "price": 1000,
-     "pl": "Lampy nawigacyjne z homologajcą BSH"
+     "cat": "floating",
+     "pl": "Lampy nawigacyjne z homologajcą BSH",
+     "en": "BSH navigation lamp",
+     "de": "Navigationslichter mit BSH-Zulassung"
     },
     "t1.86": {
      "price": 500,
-     "pl": "Pokrowiec na sterówkę"
+     "cat": "floating",
+     "pl": "Pokrowiec na sterówkę",
+     "en": "Stering console cover",
+     "de": "Abdeckung für den Steuerstand"
     },
     "t1.89": {
      "price": 400,
-     "pl": "Filtr paliwa z separatorem wody"
+     "cat": "floating",
+     "pl": "Filtr paliwa z separatorem wody",
+     "en": "fuel filter with water separator",
+     "de": "Kraftstofffilter mit Wasserabscheider"
     },
     "t1.90": {
      "price": 250,
-     "pl": "Zbiornik paliwa 100l"
+     "cat": "floating",
+     "pl": "Zbiornik paliwa 100l",
+     "en": "Fuel tank 100 l",
+     "de": "Kraftstofftank 100 l"
     },
     "9": {
      "price": 1400,
-     "pl": "Dodatkowa listwa maskująca drewniana"
+     "cat": "exterior",
+     "pl": "Dodatkowa listwa maskująca drewniana",
+     "en": "Additional wooden trim strip",
+     "de": "Zusätzliche Holzabdeckleiste"
     },
     "15": {
      "price": 7000,
-     "pl": "Okna 3 szybowe"
+     "cat": "exterior",
+     "pl": "Okna 3 szybowe",
+     "en": "Triple-glazed windows",
+     "de": "Dreifach verglaste Fenster"
     },
     "t1.6": {
      "price": 2800,
-     "pl": "Elewacja drewniana"
+     "cat": "exterior",
+     "pl": "Elewacja drewniana",
+     "en": "Wooden elevation",
+     "de": "Holzfassade"
     },
     "t1.41": {
      "price": 750,
-     "pl": "Zamek elektroniczny w drzwiach"
+     "cat": "exterior",
+     "pl": "Zamek elektroniczny w drzwiach",
+     "en": "Electronic smart lock door",
+     "de": "Elektronisches Türschloss"
     },
     "t1.52": {
      "price": 1375,
-     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+     "cat": "exterior",
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe",
+     "en": "Added site windows or round windows",
+     "de": "Zusätzliches Fensterelement oder Rundfenster"
     },
     "t1.53": {
      "price": 2300,
-     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt."
+     "cat": "exterior",
+     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt.",
+     "en": "Slide door on back or side min. 130cm/ 1 ps",
+     "de": "Schiebetür hinten oder seitlich 130 cm / 1 Stk."
     },
     "t1.54": {
      "price": 800,
-     "pl": "Drzwi tylne 90cm"
+     "cat": "exterior",
+     "pl": "Drzwi tylne 90cm",
+     "en": "Back door 90cm",
+     "de": "Hintertür 90 cm"
     },
     "t1.88": {
      "price": 200,
-     "pl": "Logo jak La Mare x 2"
+     "cat": "exterior",
+     "pl": "Logo jak La Mare x 2",
+     "en": "Logo like La Mare x 2",
+     "de": "La Mare Logo x 2"
     },
     "t1.94": {
      "price": 10000,
-     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+     "cat": "exterior",
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…",
+     "en": "Wheelchair Pack: outside back door and inside doors W-90cm, special shower, special bathroom handles and basin",
+     "de": ""
     },
     "12": {
      "price": 1000,
-     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków",
+     "en": "Winter pack: heating cables in the tanks and at the water and waste connections",
+     "de": "Winterpaket: Heizkabel in den Tanks und an den Wasser- und Abwasseranschlüssen"
     },
     "14": {
      "price": 1500,
-     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+     "cat": "heating",
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)",
+     "en": "PURMO electric oil-filled radiators (30% lower energy use)",
+     "de": "PURMO Elektro-Ölradiatoren (30 % weniger Energieverbrauch)"
     },
     "42": {
      "price": 3700,
-     "pl": "Ogrzewanie powietrzne Diesel"
+     "cat": "heating",
+     "pl": "Ogrzewanie powietrzne Diesel",
+     "en": "Diesel air heating",
+     "de": "Diesel-Luftheizung"
     },
     "t1.8": {
      "price": 490,
-     "pl": "Grzejnik ozdobny"
+     "cat": "heating",
+     "pl": "Grzejnik ozdobny",
+     "en": "Design radiator",
+     "de": "Design-Heizkörper"
     },
     "t1.21": {
      "price": 3000,
-     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+     "cat": "heating",
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)",
+     "en": "Aircondition 2,5 KW for livingroom (only when GAS choice)",
+     "de": ""
     },
     "t1.22": {
      "price": 4000,
-     "pl": "Klimatyzacja kanałowa"
+     "cat": "heating",
+     "pl": "Klimatyzacja kanałowa",
+     "en": "Canal AC",
+     "de": "Kanal-Klimaanlage"
     },
     "t1.23": {
      "price": 5900,
-     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+     "cat": "heating",
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody",
+     "en": "Heat pomp Ferroli 3.2 + 100l worm water tank",
+     "de": "Wärmepumpe Ferroli 3.2 + 100-l-Warmwasserspeicher"
     },
     "t1.24": {
      "price": 1920,
-     "pl": "Dodatkowa klimatyzacja w sypialni"
+     "cat": "heating",
+     "pl": "Dodatkowa klimatyzacja w sypialni",
+     "en": "Added aircondition in bedroom",
+     "de": "Zusätzliche Klimaanlage im Schlafzimmer"
     },
     "t1.25": {
      "price": 1920,
-     "pl": "Klimatyzacja ukryta w suficie"
+     "cat": "heating",
+     "pl": "Klimatyzacja ukryta w suficie",
+     "en": "aircondition in ceiling",
+     "de": "In der Decke verdeckte Klimaanlage"
     },
     "t1.27": {
      "price": 7400,
-     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+     "cat": "heating",
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)",
+     "en": "Floor heating (water system), (electric/diesel)",
+     "de": "Wasser-Fußbodenheizung (elektrisch, Diesel)"
     },
     "t1.58": {
      "price": 450,
-     "pl": "Boiler 80l"
+     "cat": "heating",
+     "pl": "Boiler 80l",
+     "en": "Boiler 80l",
+     "de": ""
     },
     "t1.59": {
      "price": 450,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Boiler 50l WIFi",
+     "en": "Boiler 50l WIFI",
+     "de": ""
     },
     "t1.80": {
      "price": 450,
-     "pl": "Przełącznik do butli gazowych"
+     "cat": "heating",
+     "pl": "Przełącznik do butli gazowych",
+     "en": "Switch for automatical change gas bottle",
+     "de": "Umschaltventil für Gasflaschen"
     },
     "t1.87": {
      "price": 800,
-     "pl": "Skrzynia na butle laminowana"
-    },
-    "t1.92": {
-     "price": 400,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Skrzynia na butle laminowana",
+     "en": "Gas bottles box laminate anthracite",
+     "de": "Laminierter Gasflaschenkasten"
     },
     "13": {
      "price": 800,
-     "pl": "Większe WC - ścienne"
+     "cat": "bathroom",
+     "pl": "Większe WC - ścienne",
+     "en": "Bigger wall-hung WC",
+     "de": "Größeres Wand-WC"
     },
     "t1.4": {
      "price": 4500,
-     "pl": "Dodatkowa łazienka"
+     "cat": "bathroom",
+     "pl": "Dodatkowa łazienka",
+     "en": "additional bathroom",
+     "de": "Zusätzliches Bad"
     },
     "t1.5": {
      "price": 3000,
-     "pl": "Dodatkowe WC ( Toilet)"
+     "cat": "bathroom",
+     "pl": "Dodatkowe WC ( Toilet)",
+     "en": "Additional toilet",
+     "de": "Zusätzliches WC (Toilette)"
     },
     "t1.55": {
      "price": 800,
-     "pl": "Większy prysznic od 115cm długości"
+     "cat": "bathroom",
+     "pl": "Większy prysznic od 115cm długości",
+     "en": "Bigger shower from 115cm long",
+     "de": "Größere Dusche ab 115 cm Länge"
     },
     "t1.56": {
      "price": 400,
-     "pl": "Większa umywalka od 80cm długości"
+     "cat": "bathroom",
+     "pl": "Większa umywalka od 80cm długości",
+     "en": "Bigger basin from 80cm long",
+     "de": "Größeres Waschbecken ab 80 cm Länge"
     },
     "t1.57a": {
      "price": 4500,
-     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L"
+     "cat": "bathroom",
+     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L",
+     "en": "Bathtub with whirlpool + bathtub faucet+ boiler 150l",
+     "de": "Whirlpool-Badewanne + Wannenarmatur + 150-l-Boiler"
     },
     "t1.60": {
      "price": 350,
-     "pl": "Bateria termostatyczna"
+     "cat": "bathroom",
+     "pl": "Bateria termostatyczna",
+     "en": "Thermostatic tap",
+     "de": "Thermostatarmatur"
     },
     "t1.61": {
      "price": 18000,
-     "pl": "Oczyszczalnia ścieków dla 4 osób"
+     "cat": "bathroom",
+     "pl": "Oczyszczalnia ścieków dla 4 osób",
+     "en": "Sewage treatment plant for 4 people",
+     "de": "Kläranlage für 4 Personen"
     },
     "t1.63": {
      "price": 5900,
-     "pl": "Toaleta Cindirella model Classic electric"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Classic electric",
+     "en": "Cindirella toilet Classic Electric",
+     "de": "Cinderella Classic Elektro-Toilette"
     },
     "t1.64": {
      "price": 6400,
-     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna",
+     "en": "Cindirella toilet Models Comfort GAS or Electric",
+     "de": "Cinderella Comfort Toilette, Gas oder elektrisch"
     },
     "t1.76": {
      "price": 1200,
-     "pl": "Pralka"
+     "cat": "bathroom",
+     "pl": "Pralka",
+     "en": "Washing machine",
+     "de": "Waschmaschine"
     },
     "t1.77": {
      "price": 500,
-     "pl": "Przyłącze pralki"
+     "cat": "bathroom",
+     "pl": "Przyłącze pralki",
+     "en": "Waching machine connection",
+     "de": "Waschmaschinenanschluss"
     },
     "t1.78": {
      "price": 850,
-     "pl": "Prysznic pod tarasem"
+     "cat": "bathroom",
+     "pl": "Prysznic pod tarasem",
+     "en": "Shower under terrace",
+     "de": "Dusche unter der Terrasse"
     },
     "16": {
      "price": 18000,
-     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody",
+     "en": "Roof terrace, folding roof railings, comfortable stairs",
+     "de": "Dachterrasse, klappbare Dachreling, bequeme Treppe"
     },
     "17": {
      "price": 18000,
-     "pl": "Taras na dachu, składane relingi dachowe, schody proste od przodu"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, schody proste od przodu",
+     "en": "Roof terrace, folding roof railings, straight stairs at the front",
+     "de": "Dachterrasse, klappbare Dachreling, gerade Treppe vorne"
     },
     "18": {
      "price": 2500,
-     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+     "cat": "roof",
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne",
+     "en": "Adjustable electric roof slats above the bow terrace, shading, watertight",
+     "de": "Verstellbare elektrische Dachlamellen über der Bugterrasse, beschattend, wasserdicht"
     },
     "19": {
      "price": 4900,
-     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+     "cat": "roof",
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach",
+     "en": "Marine vinyl flooring for the roof",
+     "de": "Marine-Vinylbodenbelag für das Dach"
     },
     "20": {
      "price": 2900,
-     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+     "cat": "roof",
+     "pl": "Wykładzina na dachu ( sztuczna trawa)",
+     "en": "Roof covering (artificial grass)",
+     "de": "Dachbelag (Kunstrasen)"
     },
     "41": {
      "price": 7700,
-     "pl": "Sauna 2 osobowa"
+     "cat": "roof",
+     "pl": "Sauna 2 osobowa",
+     "en": "Sauna for 2 people",
+     "de": "Sauna für 2 Personen"
     },
     "t1.11": {
      "price": 1600,
-     "pl": "Aluminiowe legary pod tarasy"
+     "cat": "roof",
+     "pl": "Aluminiowe legary pod tarasy",
+     "en": "Aluminum joists under the decking board",
+     "de": "Aluminium-Unterkonstruktion für die Terrassen"
     },
     "t1.43": {
      "price": 2000,
-     "pl": "Schody okrągłe"
+     "cat": "roof",
+     "pl": "Schody okrągłe",
+     "en": "Round stairs",
+     "de": "Wendeltreppe"
     },
     "t1.44": {
      "price": 850,
-     "pl": "Schody na przednim tarasie"
+     "cat": "roof",
+     "pl": "Schody na przednim tarasie",
+     "en": "Stairs on front terrace",
+     "de": "Treppe auf der vorderen Terrasse"
     },
     "t1.45": {
      "price": 3500,
-     "pl": "Wygodne schody"
+     "cat": "roof",
+     "pl": "Wygodne schody",
+     "en": "Comfortable stairs",
+     "de": "Bequeme Treppe"
     },
     "t1.46": {
      "price": 600,
-     "pl": "Uchwyt na huśtawkę"
+     "cat": "roof",
+     "pl": "Uchwyt na huśtawkę",
+     "en": "Outside hook for chair",
+     "de": "Halterung für Hängesessel"
     },
     "t1.47": {
      "price": 4500,
-     "pl": "Dodatkowy taras na bokach 25cm"
+     "cat": "roof",
+     "pl": "Dodatkowy taras na bokach 25cm",
+     "en": "Added terrace on sides 25cm",
+     "de": "Zusätzliche Terrasse 25 cm an den Seiten"
     },
     "t1.48": {
      "price": 3900,
-     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad salonem",
+     "en": "Stronger roof construction above the living room",
+     "de": "Verstärkte Dachkonstruktion über dem Wohnraum"
     },
     "t1.49": {
      "price": 6000,
-     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem",
+     "en": "Stronger roof construction above all house",
+     "de": "Verstärkte Dachkonstruktion über dem ganzen Haus"
     },
     "t1.50": {
      "price": 6000,
-     "pl": "Zadaczenie nad górnym tarasem"
+     "cat": "roof",
+     "pl": "Zadaczenie nad górnym tarasem",
+     "en": "Roof terrace roofing",
+     "de": "Überdachung der oberen Terrasse"
     },
     "t1.51": {
      "price": 3000,
-     "pl": "Dach przedni dłuższy o 1m z podporami"
+     "cat": "roof",
+     "pl": "Dach przedni dłuższy o 1m z podporami",
+     "en": "1 m longer front teracce roof",
+     "de": "Vorderes Dach 1 m länger, mit Stützen"
     },
     "t1.81": {
      "price": 2600,
-     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+     "cat": "roof",
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego",
+     "en": "Added site realings without floating pack",
+     "de": "Zusätzliche Reling an den Seitenwänden ohne Fahrpaket"
     },
     "t1.82": {
      "price": 0,
-     "pl": "Stal 316 na barierki górne i schody"
+     "cat": "roof",
+     "pl": "Stal 316 na barierki górne i schody",
+     "en": "Steel 316 for roof terrace",
+     "de": "Edelstahl 316 für obere Reling und Treppe"
     },
     "t1.83": {
      "price": 2000,
-     "pl": "Stal 316 dla dolnych barierek"
+     "cat": "roof",
+     "pl": "Stal 316 dla dolnych barierek",
+     "en": "Steel 316 for downstairs realings",
+     "de": "Edelstahl 316 für die untere Reling"
     },
     "t1.91": {
      "price": 1900,
-     "pl": "System rynnowy"
+     "cat": "roof",
+     "pl": "System rynnowy",
+     "en": "Gutter system",
+     "de": "Regenrinnensystem"
     },
     "21": {
      "price": 2750,
-     "pl": "Dodatkowa sypialnia"
+     "cat": "layout",
+     "pl": "Dodatkowa sypialnia",
+     "en": "Extra bedroom",
+     "de": "Zusätzliches Schlafzimmer"
     },
     "24": {
      "price": 3000,
-     "pl": "Umeblowanie sypialni; podwójne łóżko"
+     "cat": "layout",
+     "pl": "Umeblowanie sypialni; podwójne łóżko",
+     "en": "Umeblowanie sypialni; podwójne łóżko",
+     "de": ""
     },
     "t1.84": {
      "price": 550,
-     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+     "cat": "layout",
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja",
+     "en": "Interior slide door without bulai",
+     "de": "Innenschiebetür ohne Bullauge"
     },
     "t1.85": {
      "price": 450,
-     "pl": "Drzwi 70cm wewnetrzne"
+     "cat": "layout",
+     "pl": "Drzwi 70cm wewnetrzne",
+     "en": "Interior door 70cm",
+     "de": "Innentür 70 cm"
     },
     "22": {
      "price": 1200,
-     "pl": "Ściany materiałowe w sypialniach"
+     "cat": "walls",
+     "pl": "Ściany materiałowe w sypialniach",
+     "en": "Fabric walls in the bedrooms",
+     "de": "Stoffwände in den Schlafzimmern"
     },
     "23": {
      "price": 3900,
-     "pl": "Sufit napinany"
+     "cat": "walls",
+     "pl": "Sufit napinany",
+     "en": "Stretch ceiling",
+     "de": "Spanndecke"
     },
     "t1.97": {
      "price": 5000,
-     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+     "cat": "walls",
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)",
+     "en": "Japanese' design package (wallpapers, carbon panels)",
+     "de": "Designpaket Japanese (Tapeten, Carbonplatten)"
     },
     "t1.98": {
      "price": 1900,
-     "pl": "Podłoga ułożona w jodełkę"
+     "cat": "walls",
+     "pl": "Podłoga ułożona w jodełkę",
+     "en": "Herringbone flooring style",
+     "de": "Fischgrätboden"
     },
     "25": {
      "price": 600,
-     "pl": "Mikrofalówka"
+     "cat": "kitchen",
+     "pl": "Mikrofalówka",
+     "en": "Microwave",
+     "de": "Mikrowelle"
     },
     "26": {
      "price": 950,
-     "pl": "Zmywarka"
+     "cat": "kitchen",
+     "pl": "Zmywarka",
+     "en": "Dishwasher",
+     "de": "Geschirrspüler"
     },
     "t1.62": {
      "price": 1000,
-     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+     "cat": "kitchen",
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)",
+     "en": "Drinking water filter in the kitchen (reverse osmosis)",
+     "de": "Trinkwasserfilter in der Küche (Umkehrosmose)"
     },
     "t1.65": {
      "price": 250,
-     "pl": "Większy zlew w kuchni"
+     "cat": "kitchen",
+     "pl": "Większy zlew w kuchni",
+     "en": "Bigger sink in kitchen",
+     "de": "Größere Küchenspüle"
     },
     "t1.66": {
      "price": 1000,
-     "pl": "Barek kuchenny"
+     "cat": "kitchen",
+     "pl": "Barek kuchenny",
+     "en": "Bar in kitchen",
+     "de": "Küchenbar"
     },
     "t1.67": {
      "price": 500,
-     "pl": "Lampa barowa"
+     "cat": "kitchen",
+     "pl": "Lampa barowa",
+     "en": "Bar lamp",
+     "de": "Barleuchte"
     },
     "t1.68": {
      "price": 3600,
-     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+     "cat": "kitchen",
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny",
+     "en": "Sintered quartz kitchen countertop with recessed sink and wall plinth",
+     "de": "Arbeitsplatte aus Sinterstein auf Holzunterbau mit Unterbauspüle, Wandsockel"
     },
     "t1.69": {
      "price": 490,
-     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa",
+     "en": "Gas cooker without flame 2-plate",
+     "de": "Flammenloser Gaskocher, 2 Flammen"
     },
     "t1.70": {
      "price": 800,
-     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa",
+     "en": "Gas cooker without flame 4-",
+     "de": "Flammenloser Gaskocher, 4 Flammen"
     },
     "t1.71": {
      "price": 650,
-     "pl": "Pochłaniacz"
+     "cat": "kitchen",
+     "pl": "Pochłaniacz",
+     "en": "kitchen absorber",
+     "de": "Dunstabzugshaube"
     },
     "t1.72": {
      "price": 600,
-     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa"
+     "cat": "kitchen",
+     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa",
+     "en": "4 plate induction/gas cooker",
+     "de": "Induktions- / Gaskochfeld mit 4 Kochstellen"
     },
     "t1.73": {
      "price": 1000,
-     "pl": "Piec elektryczny kuchenny"
+     "cat": "kitchen",
+     "pl": "Piec elektryczny kuchenny",
+     "en": "Electric kitchen stove",
+     "de": "Elektrischer Backofen"
     },
     "t1.74": {
      "price": 2500,
-     "pl": "Kuchnia narożna"
+     "cat": "kitchen",
+     "pl": "Kuchnia narożna",
+     "en": "Corner kitchen",
+     "de": "Eckküche"
     },
     "t1.75": {
      "price": 1200,
-     "pl": "Większa kuchnia o każde 60cm"
+     "cat": "kitchen",
+     "pl": "Większa kuchnia o każde 60cm",
+     "en": "Bigger kitchen each 60cm more",
+     "de": "Größere Küche, je 60 cm mehr"
     },
     "27": {
      "price": 400,
-     "pl": "Lampki nocne"
+     "cat": "smart",
+     "pl": "Lampki nocne",
+     "en": "Bedside lamps",
+     "de": "Nachttischlampen"
     },
     "28": {
      "price": 1100,
-     "pl": "Lampki nocne z USB"
+     "cat": "smart",
+     "pl": "Lampki nocne z USB",
+     "en": "Bedside lamps with USB",
+     "de": "Nachttischlampen mit USB"
     },
     "29": {
      "price": 350,
-     "pl": "Zciemniacz w salonie"
+     "cat": "smart",
+     "pl": "Zciemniacz w salonie",
+     "en": "Dimmer in the living room",
+     "de": "Dimmer im Wohnzimmer"
     },
     "31": {
      "price": 800,
-     "pl": "Radio z 2 głośnikami"
+     "cat": "smart",
+     "pl": "Radio z 2 głośnikami",
+     "en": "Radio with 2 speakers",
+     "de": "Radio mit 2 Lautsprechern"
     },
     "32": {
      "price": 250,
-     "pl": "1 x gniazdo TV + antena TV DVBT"
+     "cat": "smart",
+     "pl": "1 x gniazdo TV + antena TV DVBT",
+     "en": "1 x TV socket + DVB-T TV aerial",
+     "de": "1 x TV-Anschluss + DVB-T-Antenne"
     },
     "34": {
      "price": 1600,
-     "pl": "Telewizor Smart  z uchwytem"
+     "cat": "smart",
+     "pl": "Telewizor Smart  z uchwytem",
+     "en": "Telewizor Smart  z uchwytem",
+     "de": ""
     },
     "t1.30": {
      "price": 600,
-     "pl": "2 głośniki zewnętrzne ( czarne)"
+     "cat": "smart",
+     "pl": "2 głośniki zewnętrzne ( czarne)",
+     "en": "Outside 2 speakers (black)",
+     "de": "2 Außenlautsprecher (schwarz)"
     },
     "t1.31": {
      "price": 1400,
-     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+     "cat": "smart",
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena",
+     "en": "Ajax Security Alarm with 2 sensors, KeyPad, siren",
+     "de": "Ajax-Alarmanlage mit 2 Bewegungsmeldern, Tastatur, Sirene"
     },
     "t1.32": {
      "price": 350,
-     "pl": "Antena TV Glomex"
+     "cat": "smart",
+     "pl": "Antena TV Glomex",
+     "en": "Tv Antena Glomex",
+     "de": "TV-Antenne Glomex"
     },
     "t1.33": {
      "price": 500,
-     "pl": "Czujnik dymu"
+     "cat": "smart",
+     "pl": "Czujnik dymu",
+     "en": "smoke sensor",
+     "de": "Rauchmelder"
     },
     "t1.34": {
      "price": 400,
-     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+     "cat": "smart",
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD",
+     "en": "Outside rotating camera IP WIFI Full HD",
+     "de": "Drehbare IP-WLAN-Außenkamera Full HD"
     },
     "t1.35": {
      "price": 250,
-     "pl": "Switch hotel by card"
+     "cat": "smart",
+     "pl": "Switch hotel by card",
+     "en": "Wyłącznik hotelowy na kartę",
+     "de": ""
     },
     "t1.42": {
      "price": 2100,
-     "pl": "System wysuwanego tv + szafka ( bez tv)"
+     "cat": "smart",
+     "pl": "System wysuwanego tv + szafka ( bez tv)",
+     "en": "Pop-Up TV lift + wardrobe ( without tv)",
+     "de": "Ausfahrbarer TV-Lift + Schrank (ohne TV)"
     },
     "t1.79": {
      "price": 300,
-     "pl": "Instalacja głosnikowa"
+     "cat": "smart",
+     "pl": "Instalacja głosnikowa",
+     "en": "Speakers instalation",
+     "de": "Lautsprecheranlage"
     },
     "35": {
      "price": 2000,
-     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+     "cat": "windows",
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:",
+     "en": "Zasłony okienne na wszystkich oknach - kolor:",
+     "de": ""
     },
     "36": {
      "price": 800,
-     "pl": "Zasłony na drzwiach przednich- kolor:"
+     "cat": "windows",
+     "pl": "Zasłony na drzwiach przednich- kolor:",
+     "en": "Zasłony na drzwiach przednich- kolor:",
+     "de": ""
     },
     "37": {
      "price": 2000,
-     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:"
+     "cat": "windows",
+     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "en": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "de": ""
     },
     "38": {
      "price": 3500,
-     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+     "cat": "windows",
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym",
+     "en": "External blinds for side windows with wall switch",
+     "de": "Außenjalousien für die Seitenfenster mit Wandschalter"
     },
     "39": {
      "price": 2200,
-     "pl": "Moskitiera na drzwiach przednich i tylnych"
+     "cat": "windows",
+     "pl": "Moskitiera na drzwiach przednich i tylnych",
+     "en": "Insect screen on front and rear doors",
+     "de": "Insektenschutz an Vorder- und Hintertür"
     },
     "40": {
      "price": 1100,
-     "pl": "Moskitiery na okna"
+     "cat": "windows",
+     "pl": "Moskitiery na okna",
+     "en": "Insect screens for windows",
+     "de": "Insektenschutz für Fenster"
     },
     "t1.95": {
      "price": 4000,
-     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+     "cat": "windows",
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem",
+     "en": "External blind for side windows with remote control",
+     "de": ""
     },
     "43": {
      "price": 9000,
-     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+     "cat": "install",
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących",
+     "en": "Additional full 2nd-year warranty – for rental operators",
+     "de": "Zusätzliche volle Garantie im 2. Jahr – für Vermieter"
     },
     "t1.1": {
      "price": 450,
-     "pl": "Nie standardowe materiały"
+     "cat": "install",
+     "pl": "Nie standardowe materiały",
+     "en": "Out of standard material",
+     "de": "Nicht standardmäßige Materialien"
     },
     "t1.2": {
      "price": 600,
-     "pl": "Późna zmiana"
+     "cat": "install",
+     "pl": "Późna zmiana",
+     "en": "Late change",
+     "de": "Späte Änderung"
     },
     "t1.93": {
      "price": 400,
-     "pl": "Rejestracja w Polsce"
+     "cat": "install",
+     "pl": "Rejestracja w Polsce",
+     "en": "Polish registration documents",
+     "de": "Registrierung in Polen"
     }
    }
   },
@@ -2049,547 +3477,934 @@ export default {
    "items": {
     "1": {
      "price": 13100,
-     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…"
+     "cat": "energy",
+     "pl": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "en": "Pakiet Solar Victron 10kWh: dla domów stacjonarnych: Pakiet paneli słonecznych o mocy >2400 W;  inwertera 5kW - 48V, ma…",
+     "de": ""
     },
     "2": {
      "price": 550,
-     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo lądowe 230V 16 A z 15m z przewodem zasilającym lub jedno przyłącze 380V 32A",
+     "en": "Additional 230 V 16 A shore socket with 15 m power cable, or one 380 V 32 A connection",
+     "de": "Zusätzliche Landanschlussdose 230 V 16 A mit 15 m Stromkabel oder ein Anschluss 380 V 32 A"
     },
     "30": {
      "price": 400,
-     "pl": "2 gniazda na słupach narożnych"
+     "cat": "energy",
+     "pl": "2 gniazda na słupach narożnych",
+     "en": "2 sockets on the corner posts",
+     "de": "2 Steckdosen an den Eckpfosten"
     },
     "33": {
      "price": 100,
-     "pl": "1 x Gniazdo TV"
+     "cat": "energy",
+     "pl": "1 x Gniazdo TV",
+     "en": "1 x TV socket",
+     "de": "1 x TV-Anschluss"
     },
     "t1.28": {
      "price": 100,
-     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne"
+     "cat": "energy",
+     "pl": "Dodatkowe gniazdo 230V lub antenowe wewnętrzne",
+     "en": "Added 230V socket, or TV antena socket",
+     "de": "Zusätzliche Steckdose 230V oder Antennendose innen"
     },
     "t1.29": {
      "price": 250,
-     "pl": "Gniazdo 230V zewnętrzne"
+     "cat": "energy",
+     "pl": "Gniazdo 230V zewnętrzne",
+     "en": "Outside socket 230V",
+     "de": "Außensteckdose 230V"
     },
     "t1.38": {
      "price": 550,
-     "pl": "2 dodatkowe panele fotowoltaiczne"
+     "cat": "energy",
+     "pl": "2 dodatkowe panele fotowoltaiczne",
+     "en": "2 extra solarpanels",
+     "de": "2 zusätzliche Solarmodule"
     },
     "t1.39": {
      "price": 1900,
-     "pl": "Dodatkowy magazyn energii 5 kWh"
+     "cat": "energy",
+     "pl": "Dodatkowy magazyn energii 5 kWh",
+     "en": "Added energy storage 5 kWh",
+     "de": "Zusätzlicher Energiespeicher 5 kWh"
     },
     "t1.40": {
      "price": 350,
-     "pl": "Licznik energii elektrycznej"
+     "cat": "energy",
+     "pl": "Licznik energii elektrycznej",
+     "en": "Electric meter",
+     "de": "Stromzähler"
     },
     "3": {
      "price": 48500,
-     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…"
+     "cat": "floating",
+     "pl": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "en": "Pakiet pływający: 2 silniki zaburtowe, akumulator rozruchowy 60Ah z 70-litrowym zbiornikiem paliwa, sterówka, koło ster…",
+     "de": ""
     },
     "4": {
      "price": 7000,
-     "pl": "Zmień na silniki:2 x Yamaha 60kM High Trust"
+     "cat": "floating",
+     "pl": "Zmień na silniki:2 x Yamaha 60kM High Trust",
+     "en": "Zmień na silniki:2 x Yamaha 60kM High Trust",
+     "de": ""
     },
     "5": {
      "price": 8140,
-     "pl": "Ster strumieniowy"
+     "cat": "floating",
+     "pl": "Ster strumieniowy",
+     "en": "Bow thruster",
+     "de": "Bugstrahlruder"
     },
     "6": {
      "price": 500,
-     "pl": "Dodatkowa obudowa silnika stalowa"
+     "cat": "floating",
+     "pl": "Dodatkowa obudowa silnika stalowa",
+     "en": "Additional steel engine cover",
+     "de": "Zusätzliche Motorverkleidung aus Stahl"
     },
     "7": {
      "price": 3000,
-     "pl": "Zabudowa silnika typu - ławka"
+     "cat": "floating",
+     "pl": "Zabudowa silnika typu - ławka",
+     "en": "Engine enclosure as a bench",
+     "de": "Motorverkleidung als Sitzbank"
     },
     "8": {
      "price": 1400,
-     "pl": "Belka silnikowa z otwieranym tarasem"
+     "cat": "floating",
+     "pl": "Belka silnikowa z otwieranym tarasem",
+     "en": "Engine beam with opening deck",
+     "de": "Motorträger mit aufklappbarer Terrasse"
     },
     "10": {
      "price": 5900,
-     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer"
+     "cat": "floating",
+     "pl": "System nawigacyjny Raymarine AXIOM+9- 9” MFD, 3 x kamera CAM300, echosonda, zdalny podgląd kamer",
+     "en": "Raymarine AXIOM+ 9 navigation system – 9” MFD, 3 × CAM300 camera, echo sounder, remote camera view",
+     "de": "Raymarine AXIOM+ 9 Navigationssystem – 9” MFD, 3 × Kamera CAM300, Echolot, Kamera-Fernansicht"
     },
     "11": {
      "price": 850,
-     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt."
+     "cat": "floating",
+     "pl": "Schowek w pływaku ( pojemność 400 l)/ 1 szt.",
+     "en": "Storage compartment in the float (400 l) / 1 pc",
+     "de": "Stauraum im Schwimmkörper (400 l) / 1 Stk."
     },
     "t1.9": {
      "price": 1000,
-     "pl": "Specjalne knagi"
+     "cat": "floating",
+     "pl": "Specjalne knagi",
+     "en": "Special cleats",
+     "de": "Spezielle Klampen"
     },
     "t1.10": {
      "price": 500,
-     "pl": "Dodatkowe 2 knagi"
+     "cat": "floating",
+     "pl": "Dodatkowe 2 knagi",
+     "en": "2 added cleats",
+     "de": "2 zusätzliche Klampen"
     },
     "t1.12": {
      "price": 35000,
-     "pl": "Pływaki aluminiowe"
+     "cat": "floating",
+     "pl": "Pływaki aluminiowe",
+     "en": "Aluminium floats",
+     "de": "Aluminium-Schwimmkörper"
     },
     "t1.13": {
      "price": 80000,
-     "pl": "Pływak stalowy"
+     "cat": "floating",
+     "pl": "Pływak stalowy",
+     "en": "Steel float",
+     "de": "Stahlschwimmkörper"
     },
     "t1.14": {
      "price": 1400,
-     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)"
+     "cat": "floating",
+     "pl": "2 dodatkowe pływaki po środku (pozycja 2i3)",
+     "en": "2 added floats on middle",
+     "de": "2 zusätzliche Schwimmkörper in der Mitte (Position 2 und 3)"
     },
     "t1.15": {
      "price": 6300,
-     "pl": "Trimaran"
+     "cat": "floating",
+     "pl": "Trimaran",
+     "en": "Trimaran",
+     "de": ""
     },
     "t1.17": {
      "price": 1500,
-     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki"
-    },
-    "t1.18": {
-     "price": 6000,
-     "pl": "Konsola sterownicza, 3 kamery, Zbiornik paliwa 70l, sygnał dźwiękowy, rama na silnik i listwa na kable pod houseboatem"
+     "cat": "floating",
+     "pl": "Dodatkowa zabudowa silnika/ów w formie ławki",
+     "en": "Additional engine enclosure(s) in the form of a bench",
+     "de": "Zusätzliche Motorverkleidung(en) als Sitzbank"
     },
     "t1.19": {
      "price": 4700,
-     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie"
+     "cat": "floating",
+     "pl": "Kotwica manualna pod tarasem, łańcuch 25m + 2 pływaki w środkowym rzędzie",
+     "en": "Manual anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Manueller Anker unter der Terrasse, 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.20": {
      "price": 5700,
-     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie"
-    },
-    "t1.36": {
-     "price": 500,
-     "pl": "Lampy nawigacyjne"
+     "cat": "floating",
+     "pl": "Kotwica elektyczna pod przednim tarasem i 25m łańcucha + 2 pływaki w środkowym rzędzie",
+     "en": "Electric anchor under front terrase, 25m chain + 2 floats in middle row",
+     "de": "Elektrischer Anker unter der vorderen Terrasse mit 25 m Kette + 2 Schwimmkörper in der mittleren Reihe"
     },
     "t1.37": {
      "price": 1000,
-     "pl": "Lampy nawigacyjne z homologajcą BSH"
+     "cat": "floating",
+     "pl": "Lampy nawigacyjne z homologajcą BSH",
+     "en": "BSH navigation lamp",
+     "de": "Navigationslichter mit BSH-Zulassung"
     },
     "t1.86": {
      "price": 500,
-     "pl": "Pokrowiec na sterówkę"
+     "cat": "floating",
+     "pl": "Pokrowiec na sterówkę",
+     "en": "Stering console cover",
+     "de": "Abdeckung für den Steuerstand"
     },
     "t1.89": {
      "price": 400,
-     "pl": "Filtr paliwa z separatorem wody"
+     "cat": "floating",
+     "pl": "Filtr paliwa z separatorem wody",
+     "en": "fuel filter with water separator",
+     "de": "Kraftstofffilter mit Wasserabscheider"
     },
     "t1.90": {
      "price": 250,
-     "pl": "Zbiornik paliwa 100l"
+     "cat": "floating",
+     "pl": "Zbiornik paliwa 100l",
+     "en": "Fuel tank 100 l",
+     "de": "Kraftstofftank 100 l"
     },
     "9": {
      "price": 1400,
-     "pl": "Dodatkowa listwa maskująca drewniana"
+     "cat": "exterior",
+     "pl": "Dodatkowa listwa maskująca drewniana",
+     "en": "Additional wooden trim strip",
+     "de": "Zusätzliche Holzabdeckleiste"
     },
     "15": {
      "price": 8000,
-     "pl": "Okna 3 szybowe"
+     "cat": "exterior",
+     "pl": "Okna 3 szybowe",
+     "en": "Triple-glazed windows",
+     "de": "Dreifach verglaste Fenster"
     },
     "t1.6": {
      "price": 2800,
-     "pl": "Elewacja drewniana"
+     "cat": "exterior",
+     "pl": "Elewacja drewniana",
+     "en": "Wooden elevation",
+     "de": "Holzfassade"
     },
     "t1.41": {
      "price": 750,
-     "pl": "Zamek elektroniczny w drzwiach"
+     "cat": "exterior",
+     "pl": "Zamek elektroniczny w drzwiach",
+     "en": "Electronic smart lock door",
+     "de": "Elektronisches Türschloss"
     },
     "t1.52": {
      "price": 1375,
-     "pl": "Dodatkowa witryna okienna lub okno okrągłe"
+     "cat": "exterior",
+     "pl": "Dodatkowa witryna okienna lub okno okrągłe",
+     "en": "Added site windows or round windows",
+     "de": "Zusätzliches Fensterelement oder Rundfenster"
     },
     "t1.53": {
      "price": 2300,
-     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt."
+     "cat": "exterior",
+     "pl": "Przesuwne drzwi tylne lub na bocznych witrynach 130cm/1 szt.",
+     "en": "Slide door on back or side min. 130cm/ 1 ps",
+     "de": "Schiebetür hinten oder seitlich 130 cm / 1 Stk."
     },
     "t1.54": {
      "price": 800,
-     "pl": "Drzwi tylne 90cm"
+     "cat": "exterior",
+     "pl": "Drzwi tylne 90cm",
+     "en": "Back door 90cm",
+     "de": "Hintertür 90 cm"
     },
     "t1.88": {
      "price": 200,
-     "pl": "Logo jak La Mare x 2"
+     "cat": "exterior",
+     "pl": "Logo jak La Mare x 2",
+     "en": "Logo like La Mare x 2",
+     "de": "La Mare Logo x 2"
     },
     "t1.94": {
      "price": 10000,
-     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…"
+     "cat": "exterior",
+     "pl": "Pakiet Inwalida: drzwi zewnętrzne tylne, drzwi wewnętrzne do sypialni i łazienki 90 cm,  prysznic bezbrodzikowy, zasłon…",
+     "en": "Wheelchair Pack: outside back door and inside doors W-90cm, special shower, special bathroom handles and basin",
+     "de": ""
     },
     "12": {
      "price": 1000,
-     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków"
+     "cat": "heating",
+     "pl": "Pakiet zimowy: kable grzewcze w zbiornikach i na wyjściu złącza wody i ścieków",
+     "en": "Winter pack: heating cables in the tanks and at the water and waste connections",
+     "de": "Winterpaket: Heizkabel in den Tanks und an den Wasser- und Abwasseranschlüssen"
     },
     "14": {
      "price": 2500,
-     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)"
+     "cat": "heating",
+     "pl": "Grzejniki elektryczne olejowe PURMO ( 30% mniejsze zużycie energii)",
+     "en": "PURMO electric oil-filled radiators (30% lower energy use)",
+     "de": "PURMO Elektro-Ölradiatoren (30 % weniger Energieverbrauch)"
     },
     "42": {
      "price": 4200,
-     "pl": "Ogrzewanie powietrzne Diesel"
+     "cat": "heating",
+     "pl": "Ogrzewanie powietrzne Diesel",
+     "en": "Diesel air heating",
+     "de": "Diesel-Luftheizung"
     },
     "t1.8": {
      "price": 490,
-     "pl": "Grzejnik ozdobny"
+     "cat": "heating",
+     "pl": "Grzejnik ozdobny",
+     "en": "Design radiator",
+     "de": "Design-Heizkörper"
     },
     "t1.21": {
      "price": 3000,
-     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)"
+     "cat": "heating",
+     "pl": "Klimatyzacja  2,5kW do salonu ( tylko przy wyborze Gaz)",
+     "en": "Aircondition 2,5 KW for livingroom (only when GAS choice)",
+     "de": ""
     },
     "t1.22": {
      "price": 4000,
-     "pl": "Klimatyzacja kanałowa"
+     "cat": "heating",
+     "pl": "Klimatyzacja kanałowa",
+     "en": "Canal AC",
+     "de": "Kanal-Klimaanlage"
     },
     "t1.23": {
      "price": 5900,
-     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody"
+     "cat": "heating",
+     "pl": "Pompa ciepła Ferroli 3.2 + 100l zbiornik ciepłej wody",
+     "en": "Heat pomp Ferroli 3.2 + 100l worm water tank",
+     "de": "Wärmepumpe Ferroli 3.2 + 100-l-Warmwasserspeicher"
     },
     "t1.24": {
      "price": 1920,
-     "pl": "Dodatkowa klimatyzacja w sypialni"
+     "cat": "heating",
+     "pl": "Dodatkowa klimatyzacja w sypialni",
+     "en": "Added aircondition in bedroom",
+     "de": "Zusätzliche Klimaanlage im Schlafzimmer"
     },
     "t1.25": {
      "price": 1920,
-     "pl": "Klimatyzacja ukryta w suficie"
+     "cat": "heating",
+     "pl": "Klimatyzacja ukryta w suficie",
+     "en": "aircondition in ceiling",
+     "de": "In der Decke verdeckte Klimaanlage"
     },
     "t1.27": {
      "price": 7400,
-     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)"
+     "cat": "heating",
+     "pl": "Wodne ogrzewanie podłogowe ( elektryczne, diesel)",
+     "en": "Floor heating (water system), (electric/diesel)",
+     "de": "Wasser-Fußbodenheizung (elektrisch, Diesel)"
     },
     "t1.58": {
      "price": 450,
-     "pl": "Boiler 80l"
+     "cat": "heating",
+     "pl": "Boiler 80l",
+     "en": "Boiler 80l",
+     "de": ""
     },
     "t1.59": {
      "price": 450,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Boiler 50l WIFi",
+     "en": "Boiler 50l WIFI",
+     "de": ""
     },
     "t1.80": {
      "price": 450,
-     "pl": "Przełącznik do butli gazowych"
+     "cat": "heating",
+     "pl": "Przełącznik do butli gazowych",
+     "en": "Switch for automatical change gas bottle",
+     "de": "Umschaltventil für Gasflaschen"
     },
     "t1.87": {
      "price": 800,
-     "pl": "Skrzynia na butle laminowana"
-    },
-    "t1.92": {
-     "price": 400,
-     "pl": "Boiler 50l WIFi"
+     "cat": "heating",
+     "pl": "Skrzynia na butle laminowana",
+     "en": "Gas bottles box laminate anthracite",
+     "de": "Laminierter Gasflaschenkasten"
     },
     "13": {
      "price": 800,
-     "pl": "Większe WC - ścienne"
+     "cat": "bathroom",
+     "pl": "Większe WC - ścienne",
+     "en": "Bigger wall-hung WC",
+     "de": "Größeres Wand-WC"
     },
     "t1.4": {
      "price": 4500,
-     "pl": "Dodatkowa łazienka"
+     "cat": "bathroom",
+     "pl": "Dodatkowa łazienka",
+     "en": "additional bathroom",
+     "de": "Zusätzliches Bad"
     },
     "t1.5": {
      "price": 3000,
-     "pl": "Dodatkowe WC ( Toilet)"
+     "cat": "bathroom",
+     "pl": "Dodatkowe WC ( Toilet)",
+     "en": "Additional toilet",
+     "de": "Zusätzliches WC (Toilette)"
     },
     "t1.55": {
      "price": 800,
-     "pl": "Większy prysznic od 115cm długości"
+     "cat": "bathroom",
+     "pl": "Większy prysznic od 115cm długości",
+     "en": "Bigger shower from 115cm long",
+     "de": "Größere Dusche ab 115 cm Länge"
     },
     "t1.56": {
      "price": 400,
-     "pl": "Większa umywalka od 80cm długości"
+     "cat": "bathroom",
+     "pl": "Większa umywalka od 80cm długości",
+     "en": "Bigger basin from 80cm long",
+     "de": "Größeres Waschbecken ab 80 cm Länge"
     },
     "t1.57a": {
      "price": 4500,
-     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L"
+     "cat": "bathroom",
+     "pl": "Wanna z jakuzzi + bateria wannowa + boiler 150L",
+     "en": "Bathtub with whirlpool + bathtub faucet+ boiler 150l",
+     "de": "Whirlpool-Badewanne + Wannenarmatur + 150-l-Boiler"
     },
     "t1.60": {
      "price": 350,
-     "pl": "Bateria termostatyczna"
+     "cat": "bathroom",
+     "pl": "Bateria termostatyczna",
+     "en": "Thermostatic tap",
+     "de": "Thermostatarmatur"
     },
     "t1.61": {
      "price": 18000,
-     "pl": "Oczyszczalnia ścieków dla 4 osób"
+     "cat": "bathroom",
+     "pl": "Oczyszczalnia ścieków dla 4 osób",
+     "en": "Sewage treatment plant for 4 people",
+     "de": "Kläranlage für 4 Personen"
     },
     "t1.63": {
      "price": 5900,
-     "pl": "Toaleta Cindirella model Classic electric"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Classic electric",
+     "en": "Cindirella toilet Classic Electric",
+     "de": "Cinderella Classic Elektro-Toilette"
     },
     "t1.64": {
      "price": 6400,
-     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna"
+     "cat": "bathroom",
+     "pl": "Toaleta Cindirella model Comfort gazowa lub elektryczna",
+     "en": "Cindirella toilet Models Comfort GAS or Electric",
+     "de": "Cinderella Comfort Toilette, Gas oder elektrisch"
     },
     "t1.76": {
      "price": 1200,
-     "pl": "Pralka"
+     "cat": "bathroom",
+     "pl": "Pralka",
+     "en": "Washing machine",
+     "de": "Waschmaschine"
     },
     "t1.77": {
      "price": 500,
-     "pl": "Przyłącze pralki"
+     "cat": "bathroom",
+     "pl": "Przyłącze pralki",
+     "en": "Waching machine connection",
+     "de": "Waschmaschinenanschluss"
     },
     "t1.78": {
      "price": 850,
-     "pl": "Prysznic pod tarasem"
+     "cat": "bathroom",
+     "pl": "Prysznic pod tarasem",
+     "en": "Shower under terrace",
+     "de": "Dusche unter der Terrasse"
     },
     "16": {
      "price": 19900,
-     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, wygodne schody",
+     "en": "Roof terrace, folding roof railings, comfortable stairs",
+     "de": "Dachterrasse, klappbare Dachreling, bequeme Treppe"
     },
     "17": {
      "price": 19900,
-     "pl": "Taras na dachu, składane relingi dachowe, schody proste od przodu"
+     "cat": "roof",
+     "pl": "Taras na dachu, składane relingi dachowe, schody proste od przodu",
+     "en": "Roof terrace, folding roof railings, straight stairs at the front",
+     "de": "Dachterrasse, klappbare Dachreling, gerade Treppe vorne"
     },
     "18": {
      "price": 2500,
-     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne"
+     "cat": "roof",
+     "pl": "Lamele dachowe nad tarasem dziobowym ruchome, elektryczne, zacieniające,wodoszczelne",
+     "en": "Adjustable electric roof slats above the bow terrace, shading, watertight",
+     "de": "Verstellbare elektrische Dachlamellen über der Bugterrasse, beschattend, wasserdicht"
     },
     "19": {
      "price": 5300,
-     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach"
+     "cat": "roof",
+     "pl": "Winylowa wykładzina podłogowa typu „marine” na dach",
+     "en": "Marine vinyl flooring for the roof",
+     "de": "Marine-Vinylbodenbelag für das Dach"
     },
     "20": {
      "price": 3200,
-     "pl": "Wykładzina na dachu ( sztuczna trawa)"
+     "cat": "roof",
+     "pl": "Wykładzina na dachu ( sztuczna trawa)",
+     "en": "Roof covering (artificial grass)",
+     "de": "Dachbelag (Kunstrasen)"
     },
     "41": {
      "price": 7700,
-     "pl": "Sauna 2 osobowa"
+     "cat": "roof",
+     "pl": "Sauna 2 osobowa",
+     "en": "Sauna for 2 people",
+     "de": "Sauna für 2 Personen"
     },
     "t1.11": {
      "price": 1600,
-     "pl": "Aluminiowe legary pod tarasy"
+     "cat": "roof",
+     "pl": "Aluminiowe legary pod tarasy",
+     "en": "Aluminum joists under the decking board",
+     "de": "Aluminium-Unterkonstruktion für die Terrassen"
     },
     "t1.43": {
      "price": 2000,
-     "pl": "Schody okrągłe"
+     "cat": "roof",
+     "pl": "Schody okrągłe",
+     "en": "Round stairs",
+     "de": "Wendeltreppe"
     },
     "t1.44": {
      "price": 850,
-     "pl": "Schody na przednim tarasie"
+     "cat": "roof",
+     "pl": "Schody na przednim tarasie",
+     "en": "Stairs on front terrace",
+     "de": "Treppe auf der vorderen Terrasse"
     },
     "t1.45": {
      "price": 3500,
-     "pl": "Wygodne schody"
+     "cat": "roof",
+     "pl": "Wygodne schody",
+     "en": "Comfortable stairs",
+     "de": "Bequeme Treppe"
     },
     "t1.46": {
      "price": 600,
-     "pl": "Uchwyt na huśtawkę"
+     "cat": "roof",
+     "pl": "Uchwyt na huśtawkę",
+     "en": "Outside hook for chair",
+     "de": "Halterung für Hängesessel"
     },
     "t1.47": {
      "price": 4500,
-     "pl": "Dodatkowy taras na bokach 25cm"
+     "cat": "roof",
+     "pl": "Dodatkowy taras na bokach 25cm",
+     "en": "Added terrace on sides 25cm",
+     "de": "Zusätzliche Terrasse 25 cm an den Seiten"
     },
     "t1.48": {
      "price": 3900,
-     "pl": "Mocniejsza konstrukcja dachu nad salonem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad salonem",
+     "en": "Stronger roof construction above the living room",
+     "de": "Verstärkte Dachkonstruktion über dem Wohnraum"
     },
     "t1.49": {
      "price": 6000,
-     "pl": "Mocniejsza konstrukcja dachu nad całym domem"
+     "cat": "roof",
+     "pl": "Mocniejsza konstrukcja dachu nad całym domem",
+     "en": "Stronger roof construction above all house",
+     "de": "Verstärkte Dachkonstruktion über dem ganzen Haus"
     },
     "t1.50": {
      "price": 6000,
-     "pl": "Zadaczenie nad górnym tarasem"
+     "cat": "roof",
+     "pl": "Zadaczenie nad górnym tarasem",
+     "en": "Roof terrace roofing",
+     "de": "Überdachung der oberen Terrasse"
     },
     "t1.51": {
      "price": 3000,
-     "pl": "Dach przedni dłuższy o 1m z podporami"
+     "cat": "roof",
+     "pl": "Dach przedni dłuższy o 1m z podporami",
+     "en": "1 m longer front teracce roof",
+     "de": "Vorderes Dach 1 m länger, mit Stützen"
     },
     "t1.81": {
      "price": 2600,
-     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego"
+     "cat": "roof",
+     "pl": "Dodatkowe relingi na ścianach bocznych bez pakietu pływającego",
+     "en": "Added site realings without floating pack",
+     "de": "Zusätzliche Reling an den Seitenwänden ohne Fahrpaket"
     },
     "t1.82": {
      "price": 0,
-     "pl": "Stal 316 na barierki górne i schody"
+     "cat": "roof",
+     "pl": "Stal 316 na barierki górne i schody",
+     "en": "Steel 316 for roof terrace",
+     "de": "Edelstahl 316 für obere Reling und Treppe"
     },
     "t1.83": {
      "price": 2000,
-     "pl": "Stal 316 dla dolnych barierek"
+     "cat": "roof",
+     "pl": "Stal 316 dla dolnych barierek",
+     "en": "Steel 316 for downstairs realings",
+     "de": "Edelstahl 316 für die untere Reling"
     },
     "t1.91": {
      "price": 1900,
-     "pl": "System rynnowy"
+     "cat": "roof",
+     "pl": "System rynnowy",
+     "en": "Gutter system",
+     "de": "Regenrinnensystem"
     },
     "21": {
      "price": 2750,
-     "pl": "Dodatkowa sypialnia"
+     "cat": "layout",
+     "pl": "Dodatkowa sypialnia",
+     "en": "Extra bedroom",
+     "de": "Zusätzliches Schlafzimmer"
     },
     "24": {
      "price": 3000,
-     "pl": "Umeblowanie sypialni; podwójne łóżko"
+     "cat": "layout",
+     "pl": "Umeblowanie sypialni; podwójne łóżko",
+     "en": "Umeblowanie sypialni; podwójne łóżko",
+     "de": ""
     },
     "t1.84": {
      "price": 550,
-     "pl": "Drzwi przesuwne wewnetrzne bez bulaja"
+     "cat": "layout",
+     "pl": "Drzwi przesuwne wewnetrzne bez bulaja",
+     "en": "Interior slide door without bulai",
+     "de": "Innenschiebetür ohne Bullauge"
     },
     "t1.85": {
      "price": 450,
-     "pl": "Drzwi 70cm wewnetrzne"
+     "cat": "layout",
+     "pl": "Drzwi 70cm wewnetrzne",
+     "en": "Interior door 70cm",
+     "de": "Innentür 70 cm"
     },
     "22": {
      "price": 1200,
-     "pl": "Ściany materiałowe w sypialniach"
+     "cat": "walls",
+     "pl": "Ściany materiałowe w sypialniach",
+     "en": "Fabric walls in the bedrooms",
+     "de": "Stoffwände in den Schlafzimmern"
     },
     "23": {
      "price": 4300,
-     "pl": "Sufit napinany"
+     "cat": "walls",
+     "pl": "Sufit napinany",
+     "en": "Stretch ceiling",
+     "de": "Spanndecke"
     },
     "t1.97": {
      "price": 5000,
-     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)"
+     "cat": "walls",
+     "pl": "Pakiet design Japanese ( tapety,płyty węglowe)",
+     "en": "Japanese' design package (wallpapers, carbon panels)",
+     "de": "Designpaket Japanese (Tapeten, Carbonplatten)"
     },
     "t1.98": {
      "price": 1900,
-     "pl": "Podłoga ułożona w jodełkę"
+     "cat": "walls",
+     "pl": "Podłoga ułożona w jodełkę",
+     "en": "Herringbone flooring style",
+     "de": "Fischgrätboden"
     },
     "25": {
      "price": 600,
-     "pl": "Mikrofalówka"
+     "cat": "kitchen",
+     "pl": "Mikrofalówka",
+     "en": "Microwave",
+     "de": "Mikrowelle"
     },
     "26": {
      "price": 950,
-     "pl": "Zmywarka"
+     "cat": "kitchen",
+     "pl": "Zmywarka",
+     "en": "Dishwasher",
+     "de": "Geschirrspüler"
     },
     "t1.62": {
      "price": 1000,
-     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)"
+     "cat": "kitchen",
+     "pl": "Filtr wody pitnej w kuchni ( odwrócona osmoza)",
+     "en": "Drinking water filter in the kitchen (reverse osmosis)",
+     "de": "Trinkwasserfilter in der Küche (Umkehrosmose)"
     },
     "t1.65": {
      "price": 250,
-     "pl": "Większy zlew w kuchni"
+     "cat": "kitchen",
+     "pl": "Większy zlew w kuchni",
+     "en": "Bigger sink in kitchen",
+     "de": "Größere Küchenspüle"
     },
     "t1.66": {
      "price": 1000,
-     "pl": "Barek kuchenny"
+     "cat": "kitchen",
+     "pl": "Barek kuchenny",
+     "en": "Bar in kitchen",
+     "de": "Küchenbar"
     },
     "t1.67": {
      "price": 500,
-     "pl": "Lampa barowa"
+     "cat": "kitchen",
+     "pl": "Lampa barowa",
+     "en": "Bar lamp",
+     "de": "Barleuchte"
     },
     "t1.68": {
      "price": 3600,
-     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny"
+     "cat": "kitchen",
+     "pl": "Blat kuchenny ze spieku na podbudowie drewnianej i zlew podblatowy, cokół naścienny",
+     "en": "Sintered quartz kitchen countertop with recessed sink and wall plinth",
+     "de": "Arbeitsplatte aus Sinterstein auf Holzunterbau mit Unterbauspüle, Wandsockel"
     },
     "t1.69": {
      "price": 490,
-     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 2 palnikowa",
+     "en": "Gas cooker without flame 2-plate",
+     "de": "Flammenloser Gaskocher, 2 Flammen"
     },
     "t1.70": {
      "price": 800,
-     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa"
+     "cat": "kitchen",
+     "pl": "Kuchenka gazowa bez płomienia 4 palnikowa",
+     "en": "Gas cooker without flame 4-",
+     "de": "Flammenloser Gaskocher, 4 Flammen"
     },
     "t1.71": {
      "price": 650,
-     "pl": "Pochłaniacz"
+     "cat": "kitchen",
+     "pl": "Pochłaniacz",
+     "en": "kitchen absorber",
+     "de": "Dunstabzugshaube"
     },
     "t1.72": {
      "price": 600,
-     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa"
+     "cat": "kitchen",
+     "pl": "4 palnikowa kuchenka indukcyjna/ gazowa",
+     "en": "4 plate induction/gas cooker",
+     "de": "Induktions- / Gaskochfeld mit 4 Kochstellen"
     },
     "t1.73": {
      "price": 1000,
-     "pl": "Piec elektryczny kuchenny"
+     "cat": "kitchen",
+     "pl": "Piec elektryczny kuchenny",
+     "en": "Electric kitchen stove",
+     "de": "Elektrischer Backofen"
     },
     "t1.74": {
      "price": 2500,
-     "pl": "Kuchnia narożna"
+     "cat": "kitchen",
+     "pl": "Kuchnia narożna",
+     "en": "Corner kitchen",
+     "de": "Eckküche"
     },
     "t1.75": {
      "price": 1200,
-     "pl": "Większa kuchnia o każde 60cm"
+     "cat": "kitchen",
+     "pl": "Większa kuchnia o każde 60cm",
+     "en": "Bigger kitchen each 60cm more",
+     "de": "Größere Küche, je 60 cm mehr"
     },
     "27": {
      "price": 400,
-     "pl": "Lampki nocne"
+     "cat": "smart",
+     "pl": "Lampki nocne",
+     "en": "Bedside lamps",
+     "de": "Nachttischlampen"
     },
     "28": {
      "price": 1100,
-     "pl": "Lampki nocne z USB"
+     "cat": "smart",
+     "pl": "Lampki nocne z USB",
+     "en": "Bedside lamps with USB",
+     "de": "Nachttischlampen mit USB"
     },
     "29": {
      "price": 350,
-     "pl": "Zciemniacz w salonie"
+     "cat": "smart",
+     "pl": "Zciemniacz w salonie",
+     "en": "Dimmer in the living room",
+     "de": "Dimmer im Wohnzimmer"
     },
     "31": {
      "price": 800,
-     "pl": "Radio z 2 głośnikami"
+     "cat": "smart",
+     "pl": "Radio z 2 głośnikami",
+     "en": "Radio with 2 speakers",
+     "de": "Radio mit 2 Lautsprechern"
     },
     "32": {
      "price": 250,
-     "pl": "1 x gniazdo TV + antena TV DVBT"
+     "cat": "smart",
+     "pl": "1 x gniazdo TV + antena TV DVBT",
+     "en": "1 x TV socket + DVB-T TV aerial",
+     "de": "1 x TV-Anschluss + DVB-T-Antenne"
     },
     "34": {
      "price": 1600,
-     "pl": "Telewizor Smart  z uchwytem"
+     "cat": "smart",
+     "pl": "Telewizor Smart  z uchwytem",
+     "en": "Telewizor Smart  z uchwytem",
+     "de": ""
     },
     "t1.30": {
      "price": 600,
-     "pl": "2 głośniki zewnętrzne ( czarne)"
+     "cat": "smart",
+     "pl": "2 głośniki zewnętrzne ( czarne)",
+     "en": "Outside 2 speakers (black)",
+     "de": "2 Außenlautsprecher (schwarz)"
     },
     "t1.31": {
      "price": 1400,
-     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena"
+     "cat": "smart",
+     "pl": "Alarm Ajax z 2 x czujnik ruchu, klawiatura, syrena",
+     "en": "Ajax Security Alarm with 2 sensors, KeyPad, siren",
+     "de": "Ajax-Alarmanlage mit 2 Bewegungsmeldern, Tastatur, Sirene"
     },
     "t1.32": {
      "price": 350,
-     "pl": "Antena TV Glomex"
+     "cat": "smart",
+     "pl": "Antena TV Glomex",
+     "en": "Tv Antena Glomex",
+     "de": "TV-Antenne Glomex"
     },
     "t1.33": {
      "price": 500,
-     "pl": "Czujnik dymu"
+     "cat": "smart",
+     "pl": "Czujnik dymu",
+     "en": "smoke sensor",
+     "de": "Rauchmelder"
     },
     "t1.34": {
      "price": 400,
-     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD"
+     "cat": "smart",
+     "pl": "Kamera zewnętrzna, obrotowa IP WIFI Full HD",
+     "en": "Outside rotating camera IP WIFI Full HD",
+     "de": "Drehbare IP-WLAN-Außenkamera Full HD"
     },
     "t1.35": {
      "price": 250,
-     "pl": "Switch hotel by card"
+     "cat": "smart",
+     "pl": "Switch hotel by card",
+     "en": "Wyłącznik hotelowy na kartę",
+     "de": ""
     },
     "t1.42": {
      "price": 2100,
-     "pl": "System wysuwanego tv + szafka ( bez tv)"
+     "cat": "smart",
+     "pl": "System wysuwanego tv + szafka ( bez tv)",
+     "en": "Pop-Up TV lift + wardrobe ( without tv)",
+     "de": "Ausfahrbarer TV-Lift + Schrank (ohne TV)"
     },
     "t1.79": {
      "price": 300,
-     "pl": "Instalacja głosnikowa"
+     "cat": "smart",
+     "pl": "Instalacja głosnikowa",
+     "en": "Speakers instalation",
+     "de": "Lautsprecheranlage"
     },
     "35": {
      "price": 2000,
-     "pl": "Zasłony okienne na wszystkich oknach - kolor:"
+     "cat": "windows",
+     "pl": "Zasłony okienne na wszystkich oknach - kolor:",
+     "en": "Zasłony okienne na wszystkich oknach - kolor:",
+     "de": ""
     },
     "36": {
      "price": 800,
-     "pl": "Zasłony na drzwiach przednich- kolor:"
+     "cat": "windows",
+     "pl": "Zasłony na drzwiach przednich- kolor:",
+     "en": "Zasłony na drzwiach przednich- kolor:",
+     "de": ""
     },
     "37": {
      "price": 2000,
-     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:"
+     "cat": "windows",
+     "pl": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "en": "Żaluzje wewnętrzne witryn okiennych, okien i drzwi tylnych - kolor:",
+     "de": ""
     },
     "38": {
      "price": 3500,
-     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym"
+     "cat": "windows",
+     "pl": "Żaluzje zewnętrzne na witryny boczne z włącznikiem ściennym",
+     "en": "External blinds for side windows with wall switch",
+     "de": "Außenjalousien für die Seitenfenster mit Wandschalter"
     },
     "39": {
      "price": 2200,
-     "pl": "Moskitiera na drzwiach przednich i tylnych"
+     "cat": "windows",
+     "pl": "Moskitiera na drzwiach przednich i tylnych",
+     "en": "Insect screen on front and rear doors",
+     "de": "Insektenschutz an Vorder- und Hintertür"
     },
     "40": {
      "price": 1100,
-     "pl": "Moskitiery na okna"
+     "cat": "windows",
+     "pl": "Moskitiery na okna",
+     "en": "Insect screens for windows",
+     "de": "Insektenschutz für Fenster"
     },
     "t1.95": {
      "price": 4000,
-     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem"
+     "cat": "windows",
+     "pl": "Żaluzja zewnętrzna na witryny boczne  z pilotem",
+     "en": "External blind for side windows with remote control",
+     "de": ""
     },
     "43": {
      "price": 9900,
-     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących"
+     "cat": "install",
+     "pl": "Dodatkowa pełna gwarancja na 2 rok - dla wynajmujących",
+     "en": "Additional full 2nd-year warranty – for rental operators",
+     "de": "Zusätzliche volle Garantie im 2. Jahr – für Vermieter"
     },
     "t1.1": {
      "price": 450,
-     "pl": "Nie standardowe materiały"
+     "cat": "install",
+     "pl": "Nie standardowe materiały",
+     "en": "Out of standard material",
+     "de": "Nicht standardmäßige Materialien"
     },
     "t1.2": {
      "price": 600,
-     "pl": "Późna zmiana"
+     "cat": "install",
+     "pl": "Późna zmiana",
+     "en": "Late change",
+     "de": "Späte Änderung"
     },
     "t1.93": {
      "price": 400,
-     "pl": "Rejestracja w Polsce"
+     "cat": "install",
+     "pl": "Rejestracja w Polsce",
+     "en": "Polish registration documents",
+     "de": "Registrierung in Polen"
     }
    }
   }

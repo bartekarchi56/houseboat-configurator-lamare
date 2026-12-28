@@ -25,6 +25,7 @@ import modernProLine10 from './models/modern-proline-10.js';
 import modernProLine11 from './models/modern-proline-11.js';
 import modernProLine15 from './models/modern-proline-15.js';
 import modernProLine16 from './models/modern-proline-16.js';
+import PRICES from './prices-lamare.js';
 
 const config = {
   brand: {
@@ -36,7 +37,6 @@ const config = {
     locale: 'pl-PL',
     vatNote: 'Net price EUR, VAT not included',
     refPrefix: 'LM',            // PDF configuration number, e.g. LM-261205-7F3A
-    docLocale: 'en-GB',         // dates in the PDF
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
     environment: 'assets/env/studio_small_09_1k.hdr.json',   // packed HDR (scripts/pack-web.mjs)
     // Quote requests: set an HTTPS endpoint (form service / CRM webhook) to POST JSON.
@@ -46,11 +46,14 @@ const config = {
       supabase: { url: 'https://zndretwlsclkbytjlasz.supabase.co', key: 'sb_publishable_1ptMhXJQpHw00FWmboqreA_U1LuGPH_' },
       mail: 'information.lamare@gmail.com',
     },
+    // Prices after the contact form of lamare.pl/konfigurator (same token, same table in the panel). Works only on
+    // lamare.pl; elsewhere (preview) the form opens the prices and sends nothing.
+    leadGate: { endpoint: '/api/configurator-lead', key: 'lamare.lead', hosts: /(^|\.)lamare\.pl$/, mail: 'information.lamare@gmail.com', phone: '+48 536 005 999', login: '/strefa-klienta' },
     privacy: 'https://lamare.pl/polityka-prywatnosci',
     quoteEndpoint: '',
     quoteEmail: 'biuro@lamare.pl',     // when sending fails: the visitor's own e-mail app, addressed here
     // EU funding mark (required on all promotional material): under the panel buttons and on the PDF cover.
-    // Polish image for ?lang=pl or a Polish browser, English otherwise; the PDF is English.
+    // Polish image on the Polish version, English on the English and German ones.
     euMark: {
       href: 'https://lamare.pl/assets/EU-project-LaMare.pdf',
       pl: { src: 'assets/eu/oznakowanie-pl.webp', png: 'assets/eu/oznakowanie-pl.png', w: 1944, h: 185,
@@ -75,6 +78,8 @@ const config = {
 const FIRST = ['package', 'helm', 'console', 'wheel'];
 for (const m of config.models) {
   const head = FIRST.map((id) => m.groups.find((g) => g.id === id)).filter(Boolean);
+  m.siteModel = m.id.replace(/^modern-proline-(\d+)$/, 'modern-$1-proline');      // its id in the price list and panel of lamare.pl
+  m.sitePrices = PRICES.models[m.siteModel];
   m.groups = [...head, ...m.groups.filter((g) => !head.includes(g))];
 }
 export default config;

@@ -4,15 +4,52 @@
 export default {
  "version": "2026.1.1",
  "groups": {
+  "heat": {
+   "title": "Heating included as standard",
+   "titlePl": "Ogrzewanie w standardzie",
+   "titleDe": "Heizung im Standard",
+   "series": "all",
+   "items": [
+    {
+     "key": "piec-gazowy-ogrzewanie-gazowe",
+     "name": "Gas heater (gas heating)",
+     "namePl": "Piec gazowy (ogrzewanie gazowe)",
+     "nameDe": "Gasheizung (Gasofen)",
+     "photo": "assets/catalog/opcja-skrzynia-na-butle.webp",
+     "color": "#6a7072",
+     "swatch": "assets/catalog/sw/opcja-skrzynia-na-butle.jpg"
+    },
+    {
+     "key": "klimatyzacja-z-funkcja-grzania",
+     "name": "Air conditioning with heating function",
+     "namePl": "Klimatyzacja z funkcją grzania",
+     "nameDe": "Klimaanlage mit Heizfunktion",
+     "photo": "assets/catalog/opcja-klimatyzacja-klimatyzacja-w-sypialni.webp",
+     "color": "#dddddb",
+     "swatch": "assets/catalog/sw/opcja-klimatyzacja-klimatyzacja-w-sypialni.jpg"
+    },
+    {
+     "key": "grzejniki-elektryczne",
+     "name": "Electric radiators",
+     "namePl": "Grzejniki elektryczne",
+     "nameDe": "Elektroheizkörper",
+     "photo": "assets/catalog/opcja-grzejniki-elektryczne-olejowe.webp",
+     "color": "#e1e1e1",
+     "swatch": "assets/catalog/sw/opcja-grzejniki-elektryczne-olejowe.jpg"
+    }
+   ]
+  },
   "elev": {
    "title": "Facade cladding",
    "titlePl": "Elewacja",
+   "titleDe": "Fassade",
    "series": "apart",
    "items": [
     {
      "key": "vox-modern-wood-white",
      "name": "VOX Modern Wood, White",
      "namePl": "VOX Modern Wood, White",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-white.webp",
      "color": "#e6e2d5",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-white.jpg"
@@ -21,6 +58,7 @@ export default {
      "key": "vox-modern-wood-claystone",
      "name": "VOX Modern Wood, Claystone",
      "namePl": "VOX Modern Wood, Claystone",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-claystone.webp",
      "color": "#d5cdbb",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-claystone.jpg"
@@ -29,6 +67,7 @@ export default {
      "key": "vox-modern-wood-anthracite-fs-302",
      "name": "VOX Modern Wood, Anthracite (FS-302)",
      "namePl": "VOX Modern Wood, Anthracite (FS-302)",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-anthracite-fs-302.webp",
      "color": "#404851",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-anthracite-fs-302.jpg"
@@ -37,6 +76,7 @@ export default {
      "key": "vox-modern-wood-ivory",
      "name": "VOX Modern Wood, Ivory",
      "namePl": "VOX Modern Wood, Ivory",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-ivory.webp",
      "color": "#f0ebde",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-ivory.jpg"
@@ -45,6 +85,7 @@ export default {
      "key": "vox-modern-wood-pearl-grey",
      "name": "VOX Modern Wood, Pearl Grey",
      "namePl": "VOX Modern Wood, Pearl Grey",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-pearl-grey.webp",
      "color": "#d8d9d2",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-pearl-grey.jpg"
@@ -53,6 +94,7 @@ export default {
      "key": "vox-modern-wood-quartz-grey",
      "name": "VOX Modern Wood, Quartz Grey",
      "namePl": "VOX Modern Wood, Quartz Grey",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-modern-wood-quartz-grey.webp",
      "color": "#7f8487",
      "swatch": "assets/catalog/sw/elev-vox-modern-wood-quartz-grey.jpg"
@@ -61,6 +103,7 @@ export default {
      "key": "vox-concrete-oak-fs-304",
      "name": "VOX Concrete Oak FS-304",
      "namePl": "VOX Concrete Oak FS-304",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-concrete-oak-fs-304.webp",
      "color": "#83868f",
      "swatch": "assets/catalog/sw/elev-vox-concrete-oak-fs-304.jpg"
@@ -69,6 +112,7 @@ export default {
      "key": "vox-malt-oak-fs-304",
      "name": "VOX Malt Oak FS-304",
      "namePl": "VOX Malt Oak FS-304",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vox-malt-oak-fs-304.webp",
      "color": "#968166",
      "swatch": "assets/catalog/sw/elev-vox-malt-oak-fs-304.jpg"
@@ -77,6 +121,7 @@ export default {
      "key": "vinylit-sheffield-concrete-oak-with-shadow",
      "name": "Vinylit Sheffield Concrete Oak with Shadow",
      "namePl": "Vinylit Sheffield Concrete Oak with Shadow",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vinylit-sheffield-concrete-oak-with-shadow.webp",
      "color": "#a89f9c",
      "swatch": "assets/catalog/sw/elev-vinylit-sheffield-concrete-oak-with-shadow.jpg",
@@ -91,12 +136,23 @@ export default {
       "apart-xl": 3200,
       "apart-el": 3200,
       "apart-xxl": 3200
+     },
+     "codes": {
+      "apart-xs": "32",
+      "apart-m": "37",
+      "apart-m-max": "27",
+      "apart-l": "47",
+      "apart-l-long": "44",
+      "apart-xl": "40",
+      "apart-el": "40",
+      "apart-xxl": "40"
      }
     },
     {
      "key": "vinylit-turner-malt-oak-with-shadow",
      "name": "Vinylit Turner Malt Oak with Shadow",
      "namePl": "Vinylit Turner Malt Oak with Shadow",
+     "nameDe": "",
      "photo": "assets/catalog/elev-vinylit-turner-malt-oak-with-shadow.webp",
      "color": "#bd9762",
      "swatch": "assets/catalog/sw/elev-vinylit-turner-malt-oak-with-shadow.jpg",
@@ -111,19 +167,71 @@ export default {
       "apart-xl": 3200,
       "apart-el": 3200,
       "apart-xxl": 3200
+     },
+     "codes": {
+      "apart-xs": "32",
+      "apart-m": "37",
+      "apart-m-max": "27",
+      "apart-l": "47",
+      "apart-l-long": "44",
+      "apart-xl": "40",
+      "apart-el": "40",
+      "apart-xxl": "40"
      }
+    },
+    {
+     "key": "elewacja-metalowa-anthracite-ral-7016",
+     "name": "Metal facade Anthracite | RAL 7016",
+     "namePl": "Elewacja metalowa Anthracite | RAL 7016",
+     "nameDe": "Metallfassade Anthracite | RAL 7016",
+     "photo": "assets/catalog/mpanel-anthracite-ral-7016.webp",
+     "color": "#383e43",
+     "swatch": "assets/catalog/sw/mpanel-anthracite-ral-7016.jpg",
+     "upgrade": true
+    },
+    {
+     "key": "elewacja-metalowa-black-ral-9005",
+     "name": "Metal facade Black | RAL 9005",
+     "namePl": "Elewacja metalowa Black | RAL 9005",
+     "nameDe": "Metallfassade Black | RAL 9005",
+     "photo": "assets/catalog/mpanel-black-ral-9005.webp",
+     "color": "#0e0e10",
+     "swatch": "assets/catalog/sw/mpanel-black-ral-9005.jpg",
+     "upgrade": true
+    },
+    {
+     "key": "elewacja-metalowa-brown-ral-8019",
+     "name": "Metal facade Brown | RAL 8019",
+     "namePl": "Elewacja metalowa Brown | RAL 8019",
+     "nameDe": "Metallfassade Brown | RAL 8019",
+     "photo": "assets/catalog/mpanel-brown-ral-8019.webp",
+     "color": "#3d3634",
+     "swatch": "assets/catalog/sw/mpanel-brown-ral-8019.jpg",
+     "upgrade": true
+    },
+    {
+     "key": "elewacja-metalowa-white-ral-7024",
+     "name": "Metal facade White | RAL 7024",
+     "namePl": "Elewacja metalowa White | RAL 7024",
+     "nameDe": "Metallfassade White | RAL 7024",
+     "photo": "assets/catalog/mpanel-white-ral-7024-ultramat-c4.webp",
+     "color": "#f0efeb",
+     "swatch": "assets/catalog/sw/mpanel-white-ral-7024-ultramat-c4.jpg",
+     "upgrade": true
     }
    ]
   },
   "mpanel": {
    "title": "Facade panel colour",
    "titlePl": "Kolor paneli elewacji",
+   "titleDe": "Farbe der Fassadenpaneele",
    "series": "modern",
    "items": [
     {
      "key": "anthracite-ral-7016",
      "name": "Anthracite | RAL 7016",
      "namePl": "Anthracite | RAL 7016",
+     "nameDe": "",
      "photo": "assets/catalog/mpanel-anthracite-ral-7016.webp",
      "color": "#383e43",
      "swatch": "assets/catalog/sw/mpanel-anthracite-ral-7016.jpg"
@@ -132,6 +240,7 @@ export default {
      "key": "black-ral-9005",
      "name": "Black | RAL 9005",
      "namePl": "Black | RAL 9005",
+     "nameDe": "",
      "photo": "assets/catalog/mpanel-black-ral-9005.webp",
      "color": "#0e0e10",
      "swatch": "assets/catalog/sw/mpanel-black-ral-9005.jpg"
@@ -140,6 +249,7 @@ export default {
      "key": "brown-ral-8019",
      "name": "Brown | RAL 8019",
      "namePl": "Brown | RAL 8019",
+     "nameDe": "",
      "photo": "assets/catalog/mpanel-brown-ral-8019.webp",
      "color": "#3d3634",
      "swatch": "assets/catalog/sw/mpanel-brown-ral-8019.jpg"
@@ -148,6 +258,7 @@ export default {
      "key": "white-ral-7024-ultramat-c4",
      "name": "White | RAL 7024 (Ultramat C4)",
      "namePl": "White | RAL 7024 (Ultramat C4)",
+     "nameDe": "Weiß | RAL 7024 (Ultramat C4)",
      "photo": "assets/catalog/mpanel-white-ral-7024-ultramat-c4.webp",
      "color": "#f0efeb",
      "swatch": "assets/catalog/sw/mpanel-white-ral-7024-ultramat-c4.jpg"
@@ -157,12 +268,14 @@ export default {
   "mframe": {
    "title": "Frame and structure colour",
    "titlePl": "Kolor konstrukcji i ram",
+   "titleDe": "Farbe von Rahmen und Konstruktion",
    "series": "modern",
    "items": [
     {
      "key": "anthracite-ral-7016-mat",
      "name": "Anthracite | RAL 7016 mat",
      "namePl": "Anthracite | RAL 7016 mat",
+     "nameDe": "",
      "photo": "assets/catalog/mframe-anthracite-ral-7016-mat.webp",
      "color": "#383e43",
      "swatch": "assets/catalog/sw/mframe-anthracite-ral-7016-mat.jpg"
@@ -171,6 +284,7 @@ export default {
      "key": "black-ral-9005-mat",
      "name": "Black | RAL 9005 mat",
      "namePl": "Black | RAL 9005 mat",
+     "nameDe": "",
      "photo": "assets/catalog/mframe-black-ral-9005-mat.webp",
      "color": "#0e0e10",
      "swatch": "assets/catalog/sw/mframe-black-ral-9005-mat.jpg"
@@ -179,6 +293,7 @@ export default {
      "key": "grey-ral-7024-mat",
      "name": "Grey | RAL 7024 mat",
      "namePl": "Grey | RAL 7024 mat",
+     "nameDe": "",
      "photo": "assets/catalog/mframe-grey-ral-7024-mat.webp",
      "color": "#464a4f",
      "swatch": "assets/catalog/sw/mframe-grey-ral-7024-mat.jpg"
@@ -187,6 +302,7 @@ export default {
      "key": "white-ral-9010-mat",
      "name": "White | RAL 9010 mat",
      "namePl": "White | RAL 9010 mat",
+     "nameDe": "",
      "photo": "assets/catalog/mframe-white-ral-9010-mat.webp",
      "color": "#f1ece2",
      "swatch": "assets/catalog/sw/mframe-white-ral-9010-mat.jpg"
@@ -196,12 +312,14 @@ export default {
   "maccent": {
    "title": "Facade accent",
    "titlePl": "Akcent na elewacji",
+   "titleDe": "Fassadenakzent",
    "series": "modern",
    "items": [
     {
      "key": "zielona-sciana-rosliny",
      "name": "Green wall (plants)",
      "namePl": "Zielona ściana (rośliny)",
+     "nameDe": "Grüne Wand (Pflanzen)",
      "photo": "assets/catalog/maccent-zielona-sciana-rosliny.webp",
      "color": "#3a531f",
      "swatch": "assets/catalog/sw/maccent-zielona-sciana-rosliny.jpg"
@@ -210,6 +328,7 @@ export default {
      "key": "panel-azurowy-wzor",
      "name": "Openwork panel (pattern)",
      "namePl": "Panel ażurowy (wzór)",
+     "nameDe": "Durchbrochenes Paneel (Muster)",
      "photo": "assets/catalog/maccent-panel-azurowy-wzor.webp",
      "color": "#60696d",
      "swatch": "assets/catalog/sw/maccent-panel-azurowy-wzor.jpg"
@@ -219,12 +338,14 @@ export default {
   "floor": {
    "title": "Flooring",
    "titlePl": "Podłoga",
+   "titleDe": "Boden",
    "series": "all",
    "items": [
     {
      "key": "kronostep-spc-r278-buckeye-natural",
      "name": "Kronostep SPC R278 Buckeye Natural",
      "namePl": "Kronostep SPC R278 Buckeye Natural",
+     "nameDe": "",
      "photo": "assets/catalog/floor-kronostep-spc-r278-buckeye-natural.webp",
      "color": "#a89374",
      "swatch": "assets/catalog/sw/floor-kronostep-spc-r278-buckeye-natural.jpg",
@@ -235,6 +356,7 @@ export default {
      "key": "kronostep-spc-r286-paisley-tan-oak",
      "name": "Kronostep SPC R286 Paisley Tan Oak",
      "namePl": "Kronostep SPC R286 Paisley Tan Oak",
+     "nameDe": "",
      "photo": "assets/catalog/floor-kronostep-spc-r286-paisley-tan-oak.webp",
      "color": "#b39b71",
      "swatch": "assets/catalog/sw/floor-kronostep-spc-r286-paisley-tan-oak.jpg",
@@ -245,6 +367,7 @@ export default {
      "key": "kronostep-spc-r279-litoria-hazel",
      "name": "Kronostep SPC R279 Litoria Hazel",
      "namePl": "Kronostep SPC R279 Litoria Hazel",
+     "nameDe": "",
      "photo": "assets/catalog/floor-kronostep-spc-r279-litoria-hazel.webp",
      "color": "#94806a",
      "swatch": "assets/catalog/sw/floor-kronostep-spc-r279-litoria-hazel.jpg",
@@ -255,6 +378,7 @@ export default {
      "key": "kronostep-spc-k460-orchid-oak",
      "name": "Kronostep SPC K460 Orchid Oak",
      "namePl": "Kronostep SPC K460 Orchid Oak",
+     "nameDe": "",
      "photo": "assets/catalog/floor-kronostep-spc-k460-orchid-oak.webp",
      "color": "#9d998f",
      "swatch": "assets/catalog/sw/floor-kronostep-spc-k460-orchid-oak.jpg",
@@ -266,12 +390,14 @@ export default {
   "skirt": {
    "title": "Skirting boards",
    "titlePl": "Listwy przypodłogowe",
+   "titleDe": "Sockelleisten",
    "series": "all",
    "items": [
     {
      "key": "gray-103",
      "name": "Gray (103)",
      "namePl": "Gray (103)",
+     "nameDe": "",
      "photo": "assets/catalog/skirt-gray-103.webp",
      "color": "#cbc6ce",
      "swatch": "assets/catalog/sw/skirt-gray-103.jpg"
@@ -280,6 +406,7 @@ export default {
      "key": "brown-oak-104",
      "name": "Brown (Oak 104)",
      "namePl": "Brown (Oak 104)",
+     "nameDe": "",
      "photo": "assets/catalog/skirt-brown-oak-104.webp",
      "color": "#e4d2ca",
      "swatch": "assets/catalog/sw/skirt-brown-oak-104.jpg"
@@ -288,6 +415,7 @@ export default {
      "key": "black-102",
      "name": "Black (102)",
      "namePl": "Black (102)",
+     "nameDe": "",
      "photo": "assets/catalog/skirt-black-102.webp",
      "color": "#939393",
      "swatch": "assets/catalog/sw/skirt-black-102.jpg"
@@ -297,12 +425,14 @@ export default {
   "bathwall": {
    "title": "Bathroom wall covering",
    "titlePl": "Ściany w łazience",
+   "titleDe": "Badezimmerwände",
    "series": "all",
    "items": [
     {
      "key": "f3476-jet-sequoia",
      "name": "F3476 Jet Sequoia",
      "namePl": "F3476 Jet Sequoia",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3476-jet-sequoia.webp",
      "color": "#212528",
      "swatch": "assets/catalog/sw/bathwall-f3476-jet-sequoia.jpg",
@@ -313,6 +443,7 @@ export default {
      "key": "f3466-antique-mascarello",
      "name": "F3466 Antique Mascarello",
      "namePl": "F3466 Antique Mascarello",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3466-antique-mascarello.webp",
      "color": "#a38973",
      "swatch": "assets/catalog/sw/bathwall-f3466-antique-mascarello.jpg",
@@ -323,6 +454,7 @@ export default {
      "key": "f0949-white",
      "name": "F0949 White",
      "namePl": "F0949 White",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f0949-white.webp",
      "color": "#ffffff",
      "swatch": "assets/catalog/sw/bathwall-f0949-white.jpg",
@@ -333,6 +465,7 @@ export default {
      "key": "f3420-dolce-vita",
      "name": "F3420 Dolce Vita",
      "namePl": "F3420 Dolce Vita",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3420-dolce-vita.webp",
      "color": "#6c6458",
      "swatch": "assets/catalog/sw/bathwall-f3420-dolce-vita.jpg",
@@ -343,6 +476,7 @@ export default {
      "key": "f3457-breccia-paradiso",
      "name": "F3457 Breccia Paradiso",
      "namePl": "F3457 Breccia Paradiso",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3457-breccia-paradiso.webp",
      "color": "#917855",
      "swatch": "assets/catalog/sw/bathwall-f3457-breccia-paradiso.jpg",
@@ -353,6 +487,7 @@ export default {
      "key": "f3458-travertine-silver",
      "name": "F3458 Travertine Silver",
      "namePl": "F3458 Travertine Silver",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3458-travertine-silver.webp",
      "color": "#bab4a6",
      "swatch": "assets/catalog/sw/bathwall-f3458-travertine-silver.jpg",
@@ -363,6 +498,7 @@ export default {
      "key": "f3460-calacatta-marble",
      "name": "F3460 Calacatta Marble",
      "namePl": "F3460 Calacatta Marble",
+     "nameDe": "",
      "photo": "assets/catalog/bathwall-f3460-calacatta-marble.webp",
      "color": "#c1c3be",
      "swatch": "assets/catalog/sw/bathwall-f3460-calacatta-marble.jpg",
@@ -374,12 +510,14 @@ export default {
   "basin": {
    "title": "Vanity unit and basin",
    "titlePl": "Szafka z umywalką",
+   "titleDe": "Waschtisch mit Unterschrank",
    "series": "apart",
    "items": [
     {
      "key": "moduo-slim-4022-grey",
      "name": "Moduo Slim 40×22 Grey",
      "namePl": "Moduo Slim 40×22 Grey",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-4022-grey.webp",
      "color": "#d0cfd4",
      "swatch": "assets/catalog/sw/basin-moduo-slim-4022-grey.jpg"
@@ -388,6 +526,7 @@ export default {
      "key": "moduo-slim-4022-white",
      "name": "Moduo Slim 40×22 White",
      "namePl": "Moduo Slim 40×22 White",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-4022-white.webp",
      "color": "#e6e6e6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-4022-white.jpg"
@@ -396,6 +535,7 @@ export default {
      "key": "moduo-slim-5038-grey",
      "name": "Moduo Slim 50×38 Grey",
      "namePl": "Moduo Slim 50×38 Grey",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-5038-grey.webp",
      "color": "#d3d2d6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-5038-grey.jpg"
@@ -404,6 +544,7 @@ export default {
      "key": "moduo-slim-5038-white",
      "name": "Moduo Slim 50×38 White",
      "namePl": "Moduo Slim 50×38 White",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-5038-white.webp",
      "color": "#e6e6e6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-5038-white.jpg"
@@ -412,6 +553,7 @@ export default {
      "key": "moduo-slim-6038-grey",
      "name": "Moduo Slim 60×38 Grey",
      "namePl": "Moduo Slim 60×38 Grey",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-6038-grey.webp",
      "color": "#d3d2d6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-6038-grey.jpg"
@@ -420,6 +562,7 @@ export default {
      "key": "moduo-slim-6038-white",
      "name": "Moduo Slim 60×38 White",
      "namePl": "Moduo Slim 60×38 White",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-6038-white.webp",
      "color": "#e6e6e6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-6038-white.jpg"
@@ -428,6 +571,7 @@ export default {
      "key": "moduo-slim-8038-grey",
      "name": "Moduo Slim 80×38 Grey",
      "namePl": "Moduo Slim 80×38 Grey",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-8038-grey.webp",
      "color": "#d2d1d5",
      "swatch": "assets/catalog/sw/basin-moduo-slim-8038-grey.jpg"
@@ -436,6 +580,7 @@ export default {
      "key": "moduo-slim-8038-white",
      "name": "Moduo Slim 80×38 White",
      "namePl": "Moduo Slim 80×38 White",
+     "nameDe": "",
      "photo": "assets/catalog/basin-moduo-slim-8038-white.webp",
      "color": "#e6e6e6",
      "swatch": "assets/catalog/sw/basin-moduo-slim-8038-white.jpg"
@@ -445,12 +590,14 @@ export default {
   "mbath": {
    "title": "Taps and shower",
    "titlePl": "Armatura i prysznic",
+   "titleDe": "Armaturen und Dusche",
    "series": "modern",
    "items": [
     {
      "key": "zestaw-czarny-lugano-slim-rea-kabina-i-kolumna",
      "name": "Black set (Lugano Slim, Rea, enclosure and shower column)",
      "namePl": "Zestaw czarny (Lugano Slim, Rea, kabina i kolumna)",
+     "nameDe": "Schwarzes Set (Lugano Slim, Rea, Duschkabine und Duschsäule)",
      "photo": "assets/catalog/mbath-zestaw-czarny-lugano-slim-rea-kabina-i-kolumna.webp",
      "color": "#d0d2d4",
      "swatch": "assets/catalog/sw/mbath-zestaw-czarny-lugano-slim-rea-kabina-i-kolumna.jpg"
@@ -459,6 +606,7 @@ export default {
      "key": "zestaw-zoty-lugano-slim-rea-kabina-i-kolumna",
      "name": "Gold set (Lugano Slim, Rea, enclosure and shower column)",
      "namePl": "Zestaw złoty (Lugano Slim, Rea, kabina i kolumna)",
+     "nameDe": "Goldenes Set (Lugano Slim, Rea, Duschkabine und Duschsäule)",
      "photo": "assets/catalog/mbath-zestaw-zoty-lugano-slim-rea-kabina-i-kolumna.webp",
      "color": "#b7b1a7",
      "swatch": "assets/catalog/sw/mbath-zestaw-zoty-lugano-slim-rea-kabina-i-kolumna.jpg"
@@ -467,6 +615,7 @@ export default {
      "key": "szafka-stalowa-czarna-5050-z-logo-la-mare",
      "name": "Black steel cabinet 50×50 with La Mare logo",
      "namePl": "Szafka stalowa czarna 50×50 z logo La Mare",
+     "nameDe": "Schwarzer Stahlschrank 50×50 mit La Mare Logo",
      "photo": "assets/catalog/mbath-szafka-stalowa-czarna-5050-z-logo-la-mare.webp",
      "color": "#7d7a77",
      "swatch": "assets/catalog/sw/mbath-szafka-stalowa-czarna-5050-z-logo-la-mare.jpg"
@@ -476,12 +625,14 @@ export default {
   "shower": {
    "title": "Shower enclosure",
    "titlePl": "Kabina prysznicowa",
+   "titleDe": "Duschkabine",
    "series": "apart",
    "items": [
     {
      "key": "drzwi-przesuwne-dtr-basic",
      "name": "Sliding door DTr/Basic",
      "namePl": "Drzwi przesuwne DTr/Basic",
+     "nameDe": "Schiebetür DTr/Basic",
      "photo": "assets/catalog/shower-drzwi-przesuwne-dtr-basic.webp",
      "color": "#c3c3c3",
      "swatch": "assets/catalog/sw/shower-drzwi-przesuwne-dtr-basic.jpg"
@@ -490,21 +641,68 @@ export default {
      "key": "kabina-narozna-kn-tx5b",
      "name": "Corner enclosure KN/TX5b",
      "namePl": "Kabina narożna KN/TX5b",
+     "nameDe": "Eckdusche KN/TX5b",
      "photo": "assets/catalog/shower-kabina-narozna-kn-tx5b.webp",
      "color": "#87776d",
      "swatch": "assets/catalog/sw/shower-kabina-narozna-kn-tx5b.jpg"
     }
    ]
   },
+  "showercol": {
+   "title": "Shower enclosure colour",
+   "titlePl": "Kolor kabiny prysznicowej",
+   "titleDe": "Farbe der Duschkabine",
+   "series": "all",
+   "items": [
+    {
+     "key": "czarny",
+     "name": "Black",
+     "namePl": "Czarny",
+     "nameDe": "Schwarz",
+     "photo": "assets/catalog/showercol-czarny.webp",
+     "color": "#1d1c1f",
+     "swatch": "assets/catalog/sw/showercol-czarny.jpg"
+    },
+    {
+     "key": "srebrny",
+     "name": "Silver",
+     "namePl": "Srebrny",
+     "nameDe": "Silber",
+     "photo": "assets/catalog/showercol-srebrny.webp",
+     "color": "#a7a8ac",
+     "swatch": "assets/catalog/sw/showercol-srebrny.jpg"
+    },
+    {
+     "key": "zoty",
+     "name": "Gold",
+     "namePl": "Złoty",
+     "nameDe": "Gold",
+     "photo": "assets/catalog/showercol-zloty.webp",
+     "color": "#b89043",
+     "swatch": "assets/catalog/sw/showercol-zloty.jpg"
+    },
+    {
+     "key": "miedziany",
+     "name": "Copper",
+     "namePl": "Miedziany",
+     "nameDe": "Kupfer",
+     "photo": "assets/catalog/showercol-miedziany.webp",
+     "color": "#9b5634",
+     "swatch": "assets/catalog/sw/showercol-miedziany.jpg"
+    }
+   ]
+  },
   "toilet": {
    "title": "Toilet",
    "titlePl": "Toaleta",
+   "titleDe": "Toilette",
    "series": "all",
    "items": [
     {
      "key": "toaleta-24v-230v",
      "name": "Toilet 24V/230V",
      "namePl": "Toaleta 24V/230V",
+     "nameDe": "Toilette 24V/230V",
      "photo": "assets/catalog/toilet-toaleta-24v-230v.webp",
      "color": "#d8d5d0",
      "swatch": "assets/catalog/sw/toilet-toaleta-24v-230v.jpg"
@@ -513,6 +711,7 @@ export default {
      "key": "toaleta-podwieszana",
      "name": "Wall-hung toilet",
      "namePl": "Toaleta podwieszana",
+     "nameDe": "Wand-WC",
      "photo": "assets/catalog/toilet-toaleta-podwieszana.webp",
      "color": "#d6dbdf",
      "swatch": "assets/catalog/sw/toilet-toaleta-podwieszana.jpg",
@@ -532,12 +731,28 @@ export default {
       "apart-xl": 800,
       "apart-el": 800,
       "apart-xxl": 800
+     },
+     "codes": {
+      "modern-9-proline": "t1.57",
+      "modern-10-proline": "14",
+      "modern-11-proline": "18",
+      "modern-12-proline": "13",
+      "modern-14-proline": "13",
+      "modern-15-proline": "13",
+      "modern-16-proline": "13",
+      "apart-m": "t1.57",
+      "apart-l": "17",
+      "apart-l-long": "16",
+      "apart-xl": "14",
+      "apart-el": "14",
+      "apart-xxl": "14"
      }
     },
     {
      "key": "cinderella-standard",
      "name": "Cinderella Standard",
      "namePl": "Cinderella Standard",
+     "nameDe": "",
      "photo": "assets/catalog/toilet-cinderella-standard.webp",
      "color": "#e2e2e2",
      "swatch": "assets/catalog/sw/toilet-cinderella-standard.jpg",
@@ -557,12 +772,28 @@ export default {
       "apart-xl": 5900,
       "apart-el": 5900,
       "apart-xxl": 5900
+     },
+     "codes": {
+      "modern-9-proline": "t1.63",
+      "modern-10-proline": "t1.63",
+      "modern-11-proline": "t1.63",
+      "modern-12-proline": "t1.63",
+      "modern-14-proline": "t1.63",
+      "modern-15-proline": "t1.63",
+      "modern-16-proline": "t1.63",
+      "apart-m": "t1.63",
+      "apart-l": "t1.63",
+      "apart-l-long": "t1.63",
+      "apart-xl": "t1.63",
+      "apart-el": "t1.63",
+      "apart-xxl": "t1.63"
      }
     },
     {
      "key": "cinderella-comfort",
      "name": "Cinderella Comfort",
      "namePl": "Cinderella Comfort",
+     "nameDe": "",
      "photo": "assets/catalog/toilet-cinderella-comfort.webp",
      "color": "#9da8ae",
      "swatch": "assets/catalog/sw/toilet-cinderella-comfort.jpg",
@@ -582,6 +813,21 @@ export default {
       "apart-xl": 6400,
       "apart-el": 6400,
       "apart-xxl": 6400
+     },
+     "codes": {
+      "modern-9-proline": "t1.64",
+      "modern-10-proline": "t1.64",
+      "modern-11-proline": "t1.64",
+      "modern-12-proline": "t1.64",
+      "modern-14-proline": "t1.64",
+      "modern-15-proline": "t1.64",
+      "modern-16-proline": "t1.64",
+      "apart-m": "t1.64",
+      "apart-l": "t1.64",
+      "apart-l-long": "t1.64",
+      "apart-xl": "t1.64",
+      "apart-el": "t1.64",
+      "apart-xxl": "t1.64"
      }
     }
    ]
@@ -589,12 +835,14 @@ export default {
   "fronts": {
    "title": "Kitchen fronts",
    "titlePl": "Fronty kuchenne",
+   "titleDe": "Küchenfronten",
    "series": "all",
    "items": [
     {
      "key": "voxtorp-white-bez-uchwytow",
      "name": "Voxtorp White, handleless",
      "namePl": "Voxtorp White bez uchwytów",
+     "nameDe": "Voxtorp White, grifflos",
      "photo": "assets/catalog/fronts-voxtorp-white-bez-uchwytow.webp",
      "color": "#e0d3cc",
      "swatch": "assets/catalog/sw/fronts-voxtorp-white-bez-uchwytow.jpg"
@@ -603,6 +851,7 @@ export default {
      "key": "ringhult-light-white",
      "name": "Ringhult Light White",
      "namePl": "Ringhult Light White",
+     "nameDe": "",
      "photo": "assets/catalog/fronts-ringhult-light-white.webp",
      "color": "#ecede8",
      "swatch": "assets/catalog/sw/fronts-ringhult-light-white.jpg"
@@ -611,6 +860,7 @@ export default {
      "key": "enkoping",
      "name": "Enköping",
      "namePl": "Enköping",
+     "nameDe": "",
      "photo": "assets/catalog/fronts-enkoping.webp",
      "color": "#f6f6f5",
      "swatch": "assets/catalog/sw/fronts-enkoping.jpg"
@@ -619,6 +869,7 @@ export default {
      "key": "voxtorp-grey-bez-uchwytow",
      "name": "Voxtorp Grey, handleless",
      "namePl": "Voxtorp Grey bez uchwytów",
+     "nameDe": "Voxtorp Grey, grifflos",
      "photo": "assets/catalog/fronts-voxtorp-grey-bez-uchwytow.webp",
      "color": "#6d645d",
      "swatch": "assets/catalog/sw/fronts-voxtorp-grey-bez-uchwytow.jpg"
@@ -627,6 +878,7 @@ export default {
      "key": "askersund-jesion",
      "name": "Askersund ash",
      "namePl": "Askersund Jesion",
+     "nameDe": "Askersund Esche",
      "photo": "assets/catalog/fronts-askersund-jesion.webp",
      "color": "#ebd6ba",
      "swatch": "assets/catalog/sw/fronts-askersund-jesion.jpg",
@@ -637,6 +889,7 @@ export default {
      "key": "nickebo",
      "name": "Nickebo",
      "namePl": "Nickebo",
+     "nameDe": "",
      "photo": "assets/catalog/fronts-nickebo.webp",
      "color": "#3a3633",
      "swatch": "assets/catalog/sw/fronts-nickebo.jpg"
@@ -646,12 +899,14 @@ export default {
   "worktop": {
    "title": "Worktop",
    "titlePl": "Blat kuchenny",
+   "titleDe": "Arbeitsplatte",
    "series": "all",
    "items": [
     {
      "key": "ekbacken-black",
      "name": "Ekbacken Black",
      "namePl": "Ekbacken Black",
+     "nameDe": "",
      "photo": "assets/catalog/worktop-ekbacken-black.webp",
      "color": "#434746",
      "swatch": "assets/catalog/sw/worktop-ekbacken-black.jpg",
@@ -662,6 +917,7 @@ export default {
      "key": "karlby-oak",
      "name": "Karlby Oak",
      "namePl": "Karlby Oak",
+     "nameDe": "",
      "photo": "assets/catalog/worktop-karlby-oak.webp",
      "color": "#b08856",
      "swatch": "assets/catalog/sw/worktop-karlby-oak.jpg",
@@ -672,6 +928,7 @@ export default {
      "key": "ekbacken-light-grey",
      "name": "Ekbacken Light Grey",
      "namePl": "Ekbacken Light Grey",
+     "nameDe": "",
      "photo": "assets/catalog/worktop-ekbacken-light-grey.webp",
      "color": "#d0ccc9",
      "swatch": "assets/catalog/sw/worktop-ekbacken-light-grey.jpg",
@@ -682,6 +939,7 @@ export default {
      "key": "saljan-oak",
      "name": "Säljan Oak",
      "namePl": "Säljan Oak",
+     "nameDe": "",
      "photo": "assets/catalog/worktop-saljan-oak.webp",
      "color": "#a27d60",
      "swatch": "assets/catalog/sw/worktop-saljan-oak.jpg",
@@ -693,12 +951,14 @@ export default {
   "kwall": {
    "title": "Kitchen wall",
    "titlePl": "Ściana nad blatem",
+   "titleDe": "Küchenrückwand",
    "series": "all",
    "items": [
     {
      "key": "biaa-pyta",
      "name": "White panel",
      "namePl": "Biała płyta",
+     "nameDe": "Weiße Platte",
      "photo": "assets/catalog/kwall-biaa-pyta.webp",
      "color": "#dad8d2",
      "swatch": "assets/catalog/sw/kwall-biaa-pyta.jpg"
@@ -707,6 +967,7 @@ export default {
      "key": "pyta-ze-stali-nierdzewnej",
      "name": "Stainless steel panel",
      "namePl": "Płyta ze stali nierdzewnej",
+     "nameDe": "Edelstahlplatte",
      "photo": "assets/catalog/kwall-pyta-ze-stali-nierdzewnej.webp",
      "color": "#cecbc8",
      "swatch": "assets/catalog/sw/kwall-pyta-ze-stali-nierdzewnej.jpg"
@@ -715,6 +976,7 @@ export default {
      "key": "tapeta-w-kolorze-scandinavian-grey",
      "name": "Wallpaper in Scandinavian Grey",
      "namePl": "Tapeta w kolorze Scandinavian Grey",
+     "nameDe": "Tapete in Scandinavian Grey",
      "photo": "assets/catalog/kwall-tapeta-w-kolorze-scandinavian-grey.webp",
      "color": "#bcb8b2",
      "swatch": "assets/catalog/sw/kwall-tapeta-w-kolorze-scandinavian-grey.jpg"
@@ -724,12 +986,14 @@ export default {
   "sink": {
    "title": "Sink",
    "titlePl": "Zlew",
+   "titleDe": "Spüle",
    "series": "all",
    "items": [
     {
      "key": "boholmen-4730",
      "name": "Boholmen 47×30",
      "namePl": "Boholmen 47×30",
+     "nameDe": "",
      "photo": "assets/catalog/sink-boholmen-4730.webp",
      "color": "#bdafa1",
      "swatch": "assets/catalog/sw/sink-boholmen-4730.jpg"
@@ -738,6 +1002,7 @@ export default {
      "key": "fyndig-4640",
      "name": "Fyndig 46×40",
      "namePl": "Fyndig 46×40",
+     "nameDe": "",
      "photo": "assets/catalog/sink-fyndig-4640.webp",
      "color": "#d0c1b1",
      "swatch": "assets/catalog/sw/sink-fyndig-4640.jpg"
@@ -746,6 +1011,7 @@ export default {
      "key": "langudden-4646",
      "name": "Langudden 46×46",
      "namePl": "Langudden 46×46",
+     "nameDe": "",
      "photo": "assets/catalog/sink-langudden-4646.webp",
      "color": "#beb1a5",
      "swatch": "assets/catalog/sw/sink-langudden-4646.jpg"
@@ -754,6 +1020,7 @@ export default {
      "key": "chichi-laveo-granit",
      "name": "Chichi-Laveo (granite)",
      "namePl": "Chichi-Laveo (granit)",
+     "nameDe": "Chichi-Laveo (Granit)",
      "photo": "assets/catalog/sink-chichi-laveo-granit.webp",
      "color": "#81807f",
      "swatch": "assets/catalog/sw/sink-chichi-laveo-granit.jpg",
@@ -763,6 +1030,7 @@ export default {
      "key": "zorba-zqz-2513-granit",
      "name": "Zorba ZQZ 2513 (granite)",
      "namePl": "Zorba ZQZ 2513 (granit)",
+     "nameDe": "Zorba ZQZ 2513 (Granit)",
      "photo": "assets/catalog/sink-zorba-zqz-2513-granit.webp",
      "color": "#747575",
      "swatch": "assets/catalog/sw/sink-zorba-zqz-2513-granit.jpg",
@@ -772,6 +1040,7 @@ export default {
      "key": "zorba-zqz-g11a-granit",
      "name": "Zorba ZQZ G11A (granite)",
      "namePl": "Zorba ZQZ G11A (granit)",
+     "nameDe": "Zorba ZQZ G11A (Granit)",
      "photo": "assets/catalog/sink-zorba-zqz-g11a-granit.webp",
      "color": "#74695d",
      "swatch": "assets/catalog/sw/sink-zorba-zqz-g11a-granit.jpg",
@@ -782,12 +1051,14 @@ export default {
   "ktap": {
    "title": "Kitchen tap",
    "titlePl": "Bateria kuchenna",
+   "titleDe": "Küchenarmatur",
    "series": "apart",
    "items": [
     {
      "key": "alpine-bga-063m",
      "name": "Alpine BGA 063M",
      "namePl": "Alpine BGA 063M",
+     "nameDe": "",
      "photo": "assets/catalog/ktap-alpine-bga-063m.webp",
      "color": "#bdbdb9",
      "swatch": "assets/catalog/sw/ktap-alpine-bga-063m.jpg"
@@ -796,6 +1067,7 @@ export default {
      "key": "almaren",
      "name": "Älmaren",
      "namePl": "Älmaren",
+     "nameDe": "",
      "photo": "assets/catalog/ktap-almaren.webp",
      "color": "#b6babe",
      "swatch": "assets/catalog/sw/ktap-almaren.jpg"
@@ -804,6 +1076,7 @@ export default {
      "key": "nemezja-ben-262m",
      "name": "Nemezja BEN 262M",
      "namePl": "Nemezja BEN 262M",
+     "nameDe": "",
      "photo": "assets/catalog/ktap-nemezja-ben-262m.webp",
      "color": "#b4b6b6",
      "swatch": "assets/catalog/sw/ktap-nemezja-ben-262m.jpg",
@@ -813,6 +1086,7 @@ export default {
      "key": "silia-bqs-b730",
      "name": "Silia BQS B730",
      "namePl": "Silia BQS B730",
+     "nameDe": "",
      "photo": "assets/catalog/ktap-silia-bqs-b730.webp",
      "color": "#847e7d",
      "swatch": "assets/catalog/sw/ktap-silia-bqs-b730.jpg",
@@ -823,12 +1097,14 @@ export default {
   "handles": {
    "title": "Cabinet handles",
    "titlePl": "Uchwyty szafek",
+   "titleDe": "Griffe",
    "series": "all",
    "items": [
     {
      "key": "bagganas-black",
      "name": "Bagganäs Black",
      "namePl": "Bagganäs Black",
+     "nameDe": "",
      "photo": "assets/catalog/handles-bagganas-black.webp",
      "color": "#d4d3d1",
      "swatch": "assets/catalog/sw/handles-bagganas-black.jpg"
@@ -837,6 +1113,7 @@ export default {
      "key": "bagganas-silver",
      "name": "Bagganäs Silver",
      "namePl": "Bagganäs Silver",
+     "nameDe": "",
      "photo": "assets/catalog/handles-bagganas-silver.webp",
      "color": "#e5e3e1",
      "swatch": "assets/catalog/sw/handles-bagganas-silver.jpg"
@@ -845,6 +1122,7 @@ export default {
      "key": "bagganas-gold",
      "name": "Bagganäs Gold",
      "namePl": "Bagganäs Gold",
+     "nameDe": "",
      "photo": "assets/catalog/handles-bagganas-gold.webp",
      "color": "#c7c6bf",
      "swatch": "assets/catalog/sw/handles-bagganas-gold.jpg"
@@ -853,6 +1131,7 @@ export default {
      "key": "hackas",
      "name": "Hackås",
      "namePl": "Hackås",
+     "nameDe": "",
      "photo": "assets/catalog/handles-hackas.webp",
      "color": "#6a6968",
      "swatch": "assets/catalog/sw/handles-hackas.jpg"
@@ -861,6 +1140,7 @@ export default {
      "key": "orrnas-silver",
      "name": "Orrnäs Silver",
      "namePl": "Orrnäs Silver",
+     "nameDe": "",
      "photo": "assets/catalog/handles-orrnas-silver.webp",
      "color": "#9f9f9e",
      "swatch": "assets/catalog/sw/handles-orrnas-silver.jpg"
@@ -869,6 +1149,7 @@ export default {
      "key": "osternas-uchwyt",
      "name": "Östernäs handle",
      "namePl": "Östernäs uchwyt",
+     "nameDe": "Östernäs Griff",
      "photo": "assets/catalog/handles-osternas-uchwyt.webp",
      "color": "#eaddd5",
      "swatch": "assets/catalog/sw/handles-osternas-uchwyt.jpg"
@@ -877,6 +1158,7 @@ export default {
      "key": "osternas-gaka",
      "name": "Östernäs knob",
      "namePl": "Östernäs gałka",
+     "nameDe": "Östernäs Knauf",
      "photo": "assets/catalog/handles-osternas-gaka.webp",
      "color": "#e3d6cd",
      "swatch": "assets/catalog/sw/handles-osternas-gaka.jpg"
@@ -886,12 +1168,14 @@ export default {
   "hob": {
    "title": "Hob",
    "titlePl": "Płyta grzewcza",
+   "titleDe": "Kochfeld",
    "series": "all",
    "items": [
     {
      "key": "indukcja-valbildad",
      "name": "Induction Välbildad",
      "namePl": "Indukcja Välbildad",
+     "nameDe": "Induktion Välbildad",
      "photo": "assets/catalog/hob-indukcja-valbildad.webp",
      "color": "#0e0e0e",
      "swatch": "assets/catalog/sw/hob-indukcja-valbildad.jpg"
@@ -900,6 +1184,7 @@ export default {
      "key": "lagan-1-pole",
      "name": "Lagan, 1 zone",
      "namePl": "Lagan 1 pole",
+     "nameDe": "Lagan, 1 Kochzone",
      "photo": "assets/catalog/hob-lagan-1-pole.webp",
      "color": "#010101",
      "swatch": "assets/catalog/sw/hob-lagan-1-pole.jpg"
@@ -908,6 +1193,7 @@ export default {
      "key": "lagan-2-pola",
      "name": "Lagan, 2 zones",
      "namePl": "Lagan 2 pola",
+     "nameDe": "Lagan, 2 Kochzonen",
      "photo": "assets/catalog/hob-lagan-2-pola.webp",
      "color": "#010101",
      "swatch": "assets/catalog/sw/hob-lagan-2-pola.jpg"
@@ -916,6 +1202,7 @@ export default {
      "key": "gazowa-navy-load-2-palniki",
      "name": "Navy Load gas hob, 2 burners",
      "namePl": "Gazowa Navy Load, 2 palniki",
+     "nameDe": "Navy Load Gaskochfeld, 2 Brenner",
      "photo": "assets/catalog/hob-gazowa-navy-load-2-palniki.webp",
      "color": "#606164",
      "swatch": "assets/catalog/sw/hob-gazowa-navy-load-2-palniki.jpg"
@@ -924,6 +1211,7 @@ export default {
      "key": "indukcja-grundad",
      "name": "Induction Grundad",
      "namePl": "Indukcja Grundad",
+     "nameDe": "Induktion Grundad",
      "photo": "assets/catalog/hob-indukcja-grundad.webp",
      "color": "#0c0c0c",
      "swatch": "assets/catalog/sw/hob-indukcja-grundad.jpg",
@@ -940,12 +1228,25 @@ export default {
       "apart-xl": 600,
       "apart-el": 600,
       "apart-xxl": 600
+     },
+     "codes": {
+      "modern-11-proline": "t1.72",
+      "modern-12-proline": "t1.72",
+      "modern-14-proline": "t1.72",
+      "modern-15-proline": "t1.72",
+      "modern-16-proline": "t1.72",
+      "apart-l": "t1.72",
+      "apart-l-long": "t1.72",
+      "apart-xl": "t1.72",
+      "apart-el": "t1.72",
+      "apart-xxl": "t1.72"
      }
     },
     {
      "key": "gazowa-navy-load-3-palniki",
      "name": "Navy Load gas hob, 3 burners",
      "namePl": "Gazowa Navy Load, 3 palniki",
+     "nameDe": "Navy Load Gaskochfeld, 3 Brenner",
      "photo": "assets/catalog/hob-gazowa-navy-load-3-palniki.webp",
      "color": "#606064",
      "swatch": "assets/catalog/sw/hob-gazowa-navy-load-3-palniki.jpg",
@@ -955,6 +1256,7 @@ export default {
      "key": "dynacook-x2-gaz-bez-pomienia",
      "name": "Dynacook X2 (gas, no flame)",
      "namePl": "Dynacook X2 (gaz bez płomienia)",
+     "nameDe": "Dynacook X2 (Gas ohne Flamme)",
      "photo": "assets/catalog/hob-dynacook-x2-gaz-bez-pomienia.webp",
      "color": "#08070c",
      "swatch": "assets/catalog/sw/hob-dynacook-x2-gaz-bez-pomienia.jpg",
@@ -974,6 +1276,21 @@ export default {
       "apart-xl": 490,
       "apart-el": 490,
       "apart-xxl": 490
+     },
+     "codes": {
+      "modern-9-proline": "t1.69",
+      "modern-10-proline": "t1.69",
+      "modern-11-proline": "t1.69",
+      "modern-12-proline": "t1.69",
+      "modern-14-proline": "t1.69",
+      "modern-15-proline": "t1.69",
+      "modern-16-proline": "t1.69",
+      "apart-m": "t1.69",
+      "apart-l": "t1.69",
+      "apart-l-long": "t1.69",
+      "apart-xl": "t1.69",
+      "apart-el": "t1.69",
+      "apart-xxl": "t1.69"
      }
     }
    ]
@@ -981,12 +1298,14 @@ export default {
   "oven": {
    "title": "Oven",
    "titlePl": "Piekarnik",
+   "titleDe": "Backofen",
    "series": "all",
    "items": [
     {
      "key": "mattradition-black",
      "name": "Mattradition Black",
      "namePl": "Mattradition Black",
+     "nameDe": "",
      "photo": "assets/catalog/oven-mattradition-black.webp",
      "color": "#5e5a55",
      "swatch": "assets/catalog/sw/oven-mattradition-black.jpg"
@@ -995,6 +1314,7 @@ export default {
      "key": "mattradition-white",
      "name": "Mattradition White",
      "namePl": "Mattradition White",
+     "nameDe": "",
      "photo": "assets/catalog/oven-mattradition-white.webp",
      "color": "#857d79",
      "swatch": "assets/catalog/sw/oven-mattradition-white.jpg"
@@ -1003,6 +1323,7 @@ export default {
      "key": "forneby-black",
      "name": "Forneby Black",
      "namePl": "Forneby Black",
+     "nameDe": "",
      "photo": "assets/catalog/oven-forneby-black.webp",
      "color": "#444343",
      "swatch": "assets/catalog/sw/oven-forneby-black.jpg"
@@ -1011,6 +1332,7 @@ export default {
      "key": "forneby-chrome",
      "name": "Forneby Chrome",
      "namePl": "Forneby Chrome",
+     "nameDe": "",
      "photo": "assets/catalog/oven-forneby-chrome.webp",
      "color": "#626361",
      "swatch": "assets/catalog/sw/oven-forneby-chrome.jpg"
@@ -1020,12 +1342,14 @@ export default {
   "fridge": {
    "title": "Fridge",
    "titlePl": "Lodówka",
+   "titleDe": "Kühlschrank",
    "series": "all",
    "items": [
     {
      "key": "maa-lodowka-pod-blatem",
      "name": "Small under-counter fridge",
      "namePl": "Mała lodówka pod blatem",
+     "nameDe": "Kleiner Unterbaukühlschrank",
      "photo": "assets/catalog/fridge-maa-lodowka-pod-blatem.webp",
      "color": "#aeaca5",
      "swatch": "assets/catalog/sw/fridge-maa-lodowka-pod-blatem.jpg"
@@ -1034,6 +1358,7 @@ export default {
      "key": "duza-lodowka-z-zamrazarka",
      "name": "Large fridge-freezer",
      "namePl": "Duża lodówka z zamrażarką",
+     "nameDe": "Großer Kühlschrank mit Gefrierfach",
      "photo": "assets/catalog/fridge-duza-lodowka-z-zamrazarka.webp",
      "color": "#b1b1af",
      "swatch": "assets/catalog/sw/fridge-duza-lodowka-z-zamrazarka.jpg",
@@ -1044,12 +1369,14 @@ export default {
   "bar": {
    "title": "Bar lamp",
    "titlePl": "Lampa barowa",
+   "titleDe": "Barleuchte",
    "series": "all",
    "items": [
     {
      "key": "solin-gold-black",
      "name": "Solin Gold Black",
      "namePl": "Solin Gold Black",
+     "nameDe": "",
      "photo": "assets/catalog/bar-solin-gold-black.webp",
      "color": "#e5e1d9",
      "swatch": "assets/catalog/sw/bar-solin-gold-black.jpg"
@@ -1058,6 +1385,7 @@ export default {
      "key": "markslojd",
      "name": "Markslöjd",
      "namePl": "Markslöjd",
+     "nameDe": "",
      "photo": "assets/catalog/bar-markslojd.webp",
      "color": "#e7e7e7",
      "swatch": "assets/catalog/sw/bar-markslojd.jpg"
@@ -1066,6 +1394,7 @@ export default {
      "key": "czarne-reflektory-3",
      "name": "Black spotlights ×3",
      "namePl": "Czarne reflektory ×3",
+     "nameDe": "Schwarze Strahler ×3",
      "photo": "assets/catalog/bar-czarne-reflektory-3.webp",
      "color": "#909093",
      "swatch": "assets/catalog/sw/bar-czarne-reflektory-3.jpg"
@@ -1074,6 +1403,7 @@ export default {
      "key": "biae-reflektory-3",
      "name": "White spotlights ×3",
      "namePl": "Białe reflektory ×3",
+     "nameDe": "Weiße Strahler ×3",
      "photo": "assets/catalog/bar-biae-reflektory-3.webp",
      "color": "#ebeced",
      "swatch": "assets/catalog/sw/bar-biae-reflektory-3.jpg"
@@ -1083,12 +1413,14 @@ export default {
   "doors": {
    "title": "Interior doors",
    "titlePl": "Drzwi wewnętrzne",
+   "titleDe": "Innentüren",
    "series": "all",
    "items": [
     {
      "key": "vector-premium-model-e",
      "name": "Vector Premium Model E",
      "namePl": "Vector Premium Model E",
+     "nameDe": "",
      "photo": "assets/catalog/doors-vector-premium-model-e.webp",
      "color": "#e1e2dd",
      "swatch": "assets/catalog/sw/doors-vector-premium-model-e.jpg"
@@ -1097,14 +1429,16 @@ export default {
      "key": "vector-premium-model-e-z-bulajem",
      "name": "Vector Premium Model E with porthole",
      "namePl": "Vector Premium Model E z bulajem",
+     "nameDe": "Vector Premium Model E mit Bullauge",
      "photo": "assets/catalog/doors-vector-premium-model-e-z-bulajem.webp",
      "color": "#d7d8d5",
      "swatch": "assets/catalog/sw/doors-vector-premium-model-e-z-bulajem.jpg"
     },
     {
-     "key": "drzwi-przesuwne-vector",
-     "name": "Vector sliding door",
-     "namePl": "Drzwi przesuwne Vector",
+     "key": "drzwi-przesuwne-vector-przed-sciana",
+     "name": "Vector sliding door in front of the wall",
+     "namePl": "Drzwi przesuwne Vector przed ścianą",
+     "nameDe": "Vector Schiebetür vor der Wand",
      "photo": "assets/catalog/doors-drzwi-przesuwne-vector.webp",
      "color": "#a1a7a5",
      "swatch": "assets/catalog/sw/doors-drzwi-przesuwne-vector.jpg",
@@ -1124,6 +1458,62 @@ export default {
       "apart-xl": 550,
       "apart-el": 550,
       "apart-xxl": 550
+     },
+     "codes": {
+      "modern-9-proline": "t1.84",
+      "modern-10-proline": "t1.84",
+      "modern-11-proline": "t1.84",
+      "modern-12-proline": "t1.84",
+      "modern-14-proline": "t1.84",
+      "modern-15-proline": "t1.84",
+      "modern-16-proline": "t1.84",
+      "apart-m": "t1.84",
+      "apart-l": "t1.84",
+      "apart-l-long": "t1.84",
+      "apart-xl": "t1.84",
+      "apart-el": "t1.84",
+      "apart-xxl": "t1.84"
+     }
+    },
+    {
+     "key": "drzwi-przesuwne-vector-w-scianie",
+     "name": "Vector sliding door inside the wall (pocket door)",
+     "namePl": "Drzwi przesuwne Vector w ścianie",
+     "nameDe": "Vector Schiebetür in der Wand (Taschentür)",
+     "photo": "assets/catalog/doors-drzwi-przesuwne-vector.webp",
+     "color": "#a1a7a5",
+     "swatch": "assets/catalog/sw/doors-drzwi-przesuwne-vector.jpg",
+     "upgrade": true,
+     "orderOption": "^Drzwi przesuwne wewnetrzne",
+     "prices": {
+      "modern-9-proline": 550,
+      "modern-10-proline": 550,
+      "modern-11-proline": 550,
+      "modern-12-proline": 550,
+      "modern-14-proline": 550,
+      "modern-15-proline": 550,
+      "modern-16-proline": 550,
+      "apart-m": 550,
+      "apart-l": 550,
+      "apart-l-long": 550,
+      "apart-xl": 550,
+      "apart-el": 550,
+      "apart-xxl": 550
+     },
+     "codes": {
+      "modern-9-proline": "t1.84",
+      "modern-10-proline": "t1.84",
+      "modern-11-proline": "t1.84",
+      "modern-12-proline": "t1.84",
+      "modern-14-proline": "t1.84",
+      "modern-15-proline": "t1.84",
+      "modern-16-proline": "t1.84",
+      "apart-m": "t1.84",
+      "apart-l": "t1.84",
+      "apart-l-long": "t1.84",
+      "apart-xl": "t1.84",
+      "apart-el": "t1.84",
+      "apart-xxl": "t1.84"
      }
     }
    ]
@@ -1131,12 +1521,14 @@ export default {
   "portholes": {
    "title": "Round windows",
    "titlePl": "Okna okrągłe",
+   "titleDe": "Rundfenster",
    "series": "apart",
    "items": [
     {
      "key": "antracytowe",
      "name": "Anthracite",
      "namePl": "Antracytowe",
+     "nameDe": "Anthrazit",
      "photo": "assets/catalog/portholes-antracytowe.webp",
      "color": "#ffffff",
      "swatch": "assets/catalog/sw/portholes-antracytowe.jpg"
@@ -1145,6 +1537,7 @@ export default {
      "key": "czarne",
      "name": "Black",
      "namePl": "Czarne",
+     "nameDe": "Schwarz",
      "photo": "assets/catalog/portholes-czarne.webp",
      "color": "#ffffff",
      "swatch": "assets/catalog/sw/portholes-czarne.jpg",
@@ -1154,6 +1547,7 @@ export default {
      "key": "biae",
      "name": "White",
      "namePl": "Białe",
+     "nameDe": "Weiß",
      "photo": "assets/catalog/portholes-biae.webp",
      "color": "#f6f6f6",
      "swatch": "assets/catalog/sw/portholes-biae.jpg",
@@ -1164,12 +1558,14 @@ export default {
   "sockets": {
    "title": "Sockets and switches",
    "titlePl": "Gniazdka i włączniki",
+   "titleDe": "Steckdosen und Schalter",
    "series": "all",
    "items": [
     {
      "key": "antracytowe",
      "name": "Anthracite",
      "namePl": "Antracytowe",
+     "nameDe": "Anthrazit",
      "photo": "assets/catalog/sockets-antracytowe.webp",
      "color": "#9a9998",
      "swatch": "assets/catalog/sw/sockets-antracytowe.jpg"
@@ -1178,6 +1574,7 @@ export default {
      "key": "biae",
      "name": "White",
      "namePl": "Białe",
+     "nameDe": "Weiß",
      "photo": "assets/catalog/sockets-biae.webp",
      "color": "#e9e9ed",
      "swatch": "assets/catalog/sw/sockets-biae.jpg"
@@ -1187,12 +1584,14 @@ export default {
   "radiator": {
    "title": "Decorative radiator",
    "titlePl": "Grzejnik dekoracyjny",
+   "titleDe": "Designheizkörper",
    "series": "all",
    "items": [
     {
      "key": "antracytowy",
      "name": "Anthracite",
      "namePl": "Antracytowy",
+     "nameDe": "Anthrazit",
      "photo": "assets/catalog/radiator-antracytowy.webp",
      "color": "#535353",
      "swatch": "assets/catalog/sw/radiator-antracytowy.jpg"
@@ -1201,6 +1600,7 @@ export default {
      "key": "czarny",
      "name": "Black",
      "namePl": "Czarny",
+     "nameDe": "Schwarz",
      "photo": "assets/catalog/radiator-czarny.webp",
      "color": "#3a3a3a",
      "swatch": "assets/catalog/sw/radiator-czarny.jpg"
@@ -1209,6 +1609,7 @@ export default {
      "key": "biay",
      "name": "White",
      "namePl": "Biały",
+     "nameDe": "Weiß",
      "photo": "assets/catalog/radiator-biay.webp",
      "color": "#dcdcd8",
      "swatch": "assets/catalog/sw/radiator-biay.jpg"
@@ -1218,12 +1619,14 @@ export default {
   "ladder": {
    "title": "Bathroom ladder heater",
    "titlePl": "Grzejnik drabinkowy w łazience",
+   "titleDe": "Badheizkörper",
    "series": "all",
    "items": [
     {
      "key": "elektryczny",
      "name": "Electric",
      "namePl": "Elektryczny",
+     "nameDe": "Elektrisch",
      "photo": "assets/catalog/ladder-elektryczny.webp",
      "color": "#cdcdce",
      "swatch": "assets/catalog/sw/ladder-elektryczny.jpg"
@@ -1232,6 +1635,7 @@ export default {
      "key": "wodny-szer-30-lub-50-cm",
      "name": "Hot-water (width 30 or 50 cm)",
      "namePl": "Wodny (szer. 30 lub 50 cm)",
+     "nameDe": "Warmwasser (Breite 30 oder 50 cm)",
      "photo": "assets/catalog/ladder-wodny-szer-30-lub-50-cm.webp",
      "color": "#939393",
      "swatch": "assets/catalog/sw/ladder-wodny-szer-30-lub-50-cm.jpg"
@@ -1241,20 +1645,14 @@ export default {
   "deck": {
    "title": "Terrace decking",
    "titlePl": "Deska tarasowa",
+   "titleDe": "Terrassendielen",
    "series": "all",
    "items": [
-    {
-     "key": "thermory-thermo-drewno",
-     "name": "Thermory Thermo (wood)",
-     "namePl": "Thermory Thermo (drewno)",
-     "photo": "assets/catalog/deck-thermory-thermo-drewno.webp",
-     "color": "#b79679",
-     "swatch": "assets/catalog/sw/deck-thermory-thermo-drewno.jpg"
-    },
     {
      "key": "pcv-antracite-dove-grey",
      "name": "PCV Antracite / Dove Grey",
      "namePl": "PCV Antracite / Dove Grey",
+     "nameDe": "",
      "photo": "assets/catalog/deck-pcv-antracite-dove-grey.webp",
      "color": "#868782",
      "swatch": "assets/catalog/sw/deck-pcv-antracite-dove-grey.jpg",
@@ -1264,6 +1662,7 @@ export default {
      "key": "pcv-vintage-oak",
      "name": "PCV Vintage Oak",
      "namePl": "PCV Vintage Oak",
+     "nameDe": "",
      "photo": "assets/catalog/deck-pcv-vintage-oak.webp",
      "color": "#a48860",
      "swatch": "assets/catalog/sw/deck-pcv-vintage-oak.jpg",
@@ -1274,59 +1673,93 @@ export default {
   "stairs": {
    "title": "Stairs to the roof",
    "titlePl": "Schody na dach",
+   "titleDe": "Treppe zum Dach",
    "series": "all",
    "items": [
     {
      "key": "s1-spiralne-apart-lxxl",
      "name": "S1 spiral (Apart L–XXL)",
      "namePl": "S1 spiralne (Apart L–XXL)",
+     "nameDe": "S1 Wendeltreppe (Apart L–XXL)",
      "photo": "assets/catalog/stairs-s1-spiralne-apart-lxxl.webp",
      "color": "#7a746d",
      "swatch": "assets/catalog/sw/stairs-s1-spiralne-apart-lxxl.jpg"
     },
     {
-     "key": "s2-proste-apart-lxxl",
-     "name": "S2 straight (Apart L–XXL)",
-     "namePl": "S2 proste (Apart L–XXL)",
-     "photo": "assets/catalog/stairs-s2-proste-apart-lxxl.webp",
-     "color": "#837f7b",
-     "swatch": "assets/catalog/sw/stairs-s2-proste-apart-lxxl.jpg"
-    },
-    {
-     "key": "s3-drabina-apart-xs-s-m",
-     "name": "S3 ladder (Apart XS, S, M)",
-     "namePl": "S3 drabina (Apart XS, S, M)",
+     "key": "s3-schody-strome-apart-xs-m-m-max",
+     "name": "S3 steep stairs (Apart XS, M, M Max)",
+     "namePl": "S3 schody strome (Apart XS, M, M Max)",
+     "nameDe": "S3 steile Treppe (Apart XS, M, M Max)",
      "photo": "assets/catalog/stairs-s3-drabina-apart-xs-s-m.webp",
      "color": "#797472",
      "swatch": "assets/catalog/sw/stairs-s3-drabina-apart-xs-s-m.jpg"
     },
     {
-     "key": "s4-proste-od-przodu-apart-lxxl",
-     "name": "S4 straight at the front (Apart L–XXL)",
-     "namePl": "S4 proste od przodu (Apart L–XXL)",
+     "key": "s4-proste-od-przodu-apart-lxxl-modern-1116",
+     "name": "S4 straight from the front (Apart L–XXL, Modern 11–16)",
+     "namePl": "S4 proste od przodu (Apart L–XXL, Modern 11–16)",
+     "nameDe": "S4 gerade von vorne (Apart L–XXL, Modern 11–16)",
      "photo": "assets/catalog/stairs-s4-proste-od-przodu-apart-lxxl.webp",
      "color": "#5f6569",
      "swatch": "assets/catalog/sw/stairs-s4-proste-od-przodu-apart-lxxl.jpg"
     },
     {
-     "key": "s5-czarna-drabina-modern",
-     "name": "S5 black ladder (Modern)",
-     "namePl": "S5 czarna drabina (Modern)",
+     "key": "s5-schody-strome-modern-9-10",
+     "name": "S5 steep stairs (Modern 9, 10)",
+     "namePl": "S5 schody strome (Modern 9, 10)",
+     "nameDe": "S5 steile Treppe (Modern 9, 10)",
      "photo": "assets/catalog/stairs-s5-czarna-drabina-modern.webp",
      "color": "#676c6e",
      "swatch": "assets/catalog/sw/stairs-s5-czarna-drabina-modern.jpg"
+    },
+    {
+     "key": "wygodne-schody",
+     "name": "Comfortable stairs",
+     "namePl": "Wygodne schody",
+     "nameDe": "Bequeme Treppe",
+     "photo": "assets/catalog/stairs-wygodne-schody.webp",
+     "color": "#e8e6e1",
+     "swatch": "assets/catalog/sw/stairs-wygodne-schody.jpg",
+     "upgrade": true,
+     "orderOption": "^Wygodne schody",
+     "prices": {
+      "modern-11-proline": 3500,
+      "modern-12-proline": 3500,
+      "modern-14-proline": 3500,
+      "modern-15-proline": 3500,
+      "modern-16-proline": 3500,
+      "apart-l": 3500,
+      "apart-l-long": 3500,
+      "apart-xl": 3500,
+      "apart-el": 3500,
+      "apart-xxl": 3500
+     },
+     "codes": {
+      "modern-11-proline": "t1.45",
+      "modern-12-proline": "t1.45",
+      "modern-14-proline": "t1.45",
+      "modern-15-proline": "t1.45",
+      "modern-16-proline": "t1.45",
+      "apart-l": "t1.45",
+      "apart-l-long": "t1.45",
+      "apart-xl": "t1.45",
+      "apart-el": "t1.45",
+      "apart-xxl": "t1.45"
+     }
     }
    ]
   },
   "wheel": {
    "title": "Steering wheel",
    "titlePl": "Koło sterowe",
+   "titleDe": "Steuerrad",
    "series": "all",
    "items": [
     {
      "key": "czarne",
      "name": "Black",
      "namePl": "Czarne",
+     "nameDe": "Schwarz",
      "photo": "assets/catalog/wheel-czarne.webp",
      "color": "#e2e0dc",
      "swatch": "assets/catalog/sw/wheel-czarne.jpg"
@@ -1335,6 +1768,7 @@ export default {
      "key": "biae",
      "name": "White",
      "namePl": "Białe",
+     "nameDe": "Weiß",
      "photo": "assets/catalog/wheel-biae.webp",
      "color": "#e2e2e1",
      "swatch": "assets/catalog/sw/wheel-biae.jpg"
@@ -1344,12 +1778,14 @@ export default {
   "curtains": {
    "title": "Curtains",
    "titlePl": "Zasłony",
+   "titleDe": "Vorhänge",
    "series": "all",
    "items": [
     {
      "key": "szare",
      "name": "Grey",
      "namePl": "Szare",
+     "nameDe": "Grau",
      "photo": "assets/catalog/curtains-szare.webp",
      "color": "#525251",
      "swatch": "assets/catalog/sw/curtains-szare.jpg"
@@ -1358,6 +1794,7 @@ export default {
      "key": "szare-zaciemniajace-blackout",
      "name": "Grey blackout",
      "namePl": "Szare zaciemniające (blackout)",
+     "nameDe": "Grau, verdunkelnd (Blackout)",
      "photo": "assets/catalog/curtains-szare-zaciemniajace-blackout.webp",
      "color": "#3c3c3c",
      "swatch": "assets/catalog/sw/curtains-szare-zaciemniajace-blackout.jpg"
@@ -1367,12 +1804,14 @@ export default {
   "blinds": {
    "title": "Pleated blinds",
    "titlePl": "Żaluzje plisowane",
+   "titleDe": "Plissees",
    "series": "all",
    "items": [
     {
      "key": "basel-perla-1256",
      "name": "Basel Perla 1256",
      "namePl": "Basel Perla 1256",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-basel-perla-1256.webp",
      "color": "#e5e1c5",
      "swatch": "assets/catalog/sw/blinds-basel-perla-1256.jpg"
@@ -1381,6 +1820,7 @@ export default {
      "key": "crush-pearl-cp7004",
      "name": "Crush Pearl CP7004",
      "namePl": "Crush Pearl CP7004",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-crush-pearl-cp7004.webp",
      "color": "#c1c2bd",
      "swatch": "assets/catalog/sw/blinds-crush-pearl-cp7004.jpg"
@@ -1389,6 +1829,7 @@ export default {
      "key": "basel-perla-1265",
      "name": "Basel Perla 1265",
      "namePl": "Basel Perla 1265",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-basel-perla-1265.webp",
      "color": "#3c3c3c",
      "swatch": "assets/catalog/sw/blinds-basel-perla-1265.jpg"
@@ -1397,6 +1838,7 @@ export default {
      "key": "c-serie-c1300",
      "name": "C-Serie C1300",
      "namePl": "C-Serie C1300",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-c-serie-c1300.webp",
      "color": "#71726d",
      "swatch": "assets/catalog/sw/blinds-c-serie-c1300.jpg"
@@ -1405,6 +1847,7 @@ export default {
      "key": "california-3",
      "name": "California 3",
      "namePl": "California 3",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-california-3.webp",
      "color": "#62635f",
      "swatch": "assets/catalog/sw/blinds-california-3.jpg"
@@ -1413,6 +1856,7 @@ export default {
      "key": "c-serie-c1320",
      "name": "C-Serie C1320",
      "namePl": "C-Serie C1320",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-c-serie-c1320.webp",
      "color": "#4b4b4b",
      "swatch": "assets/catalog/sw/blinds-c-serie-c1320.jpg"
@@ -1421,6 +1865,7 @@ export default {
      "key": "crush-pearl-cp10449",
      "name": "Crush Pearl CP10449",
      "namePl": "Crush Pearl CP10449",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-crush-pearl-cp10449.webp",
      "color": "#e2e2de",
      "swatch": "assets/catalog/sw/blinds-crush-pearl-cp10449.jpg"
@@ -1429,6 +1874,7 @@ export default {
      "key": "palado-20226",
      "name": "Palado 20226",
      "namePl": "Palado 20226",
+     "nameDe": "",
      "photo": "assets/catalog/blinds-palado-20226.webp",
      "color": "#565752",
      "swatch": "assets/catalog/sw/blinds-palado-20226.jpg"

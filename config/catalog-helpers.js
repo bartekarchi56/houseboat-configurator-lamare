@@ -23,7 +23,7 @@ export function catalogGroup(cat, gid, opts = {}) {
   const options = src.items.filter((it) => !skip.includes(it.key)).map((it) => {
     const price = (siteModel && it.prices?.[siteModel]) ?? 0;
     const o = {
-      id: it.key, name: it.name, namePl: it.namePl, catalog: `${gid}:${it.namePl}`, photo: it.swatch ?? it.photo, price,
+      id: it.key, name: it.name, namePl: it.namePl, nameDe: it.nameDe || undefined, ...(siteModel && it.codes?.[siteModel] ? { code: it.codes[siteModel] } : {}), catalog: `${gid}:${it.namePl}`, photo: it.swatch ?? it.photo, price,
       ...(it.upgrade && !price ? { priceLabel: 'Price on request' } : {}),
     };
     if (type === 'material') {
@@ -34,7 +34,7 @@ export function catalogGroup(cat, gid, opts = {}) {
     if (type === 'variant') o.icon = it.swatch ?? it.photo;
     return { ...o, ...(items[it.key] ?? {}) };
   });
-  return { id: opts.id ?? gid, title: src.title, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };
+  return { id: opts.id ?? gid, title: src.title, titlePl: src.titlePl, titleDe: src.titleDe || undefined, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };
 }
 
 /* Oven: an extra, none as standard. The catalogue has the four models, the order form one price for an electric
@@ -118,7 +118,7 @@ export function venetianGroup(camera) {
 export function windowCoverings(model, cat, { siteModel, camera, venCamera }) {
   const shade = model.groups.find((g) => g.id === 'shade');
   const take = (id) => { const o = shade.options.find((x) => x.id === id); shade.options = shade.options.filter((x) => x !== o); return o; };   // order-form items move here
-  const all = take('curtains'), plisse = take('plisse'); take('curtfront');
+  const all = take('curtains'), plisse = take('plisse'), front = take('curtfront');
   shade.title = 'External blinds & mosquito nets';
   const groups = [
     { id: 'curtains', title: 'Curtains or blinds', type: 'variant', step: 'interior',
@@ -127,11 +127,12 @@ export function windowCoverings(model, cat, { siteModel, camera, venCamera }) {
       options: [
         { id: 'none', name: 'Without curtains or blinds', price: 0, show: [] },
         { id: 'curtains', name: 'Curtains · all windows and doors', code: all.code, price: all.price, show: ['CFG_Curtains_Bow', 'CFG_Curtains_Side'], camera: venCamera },
+        { id: 'front', name: 'Curtain · front doors only', code: front.code, price: front.price, show: ['CFG_Curtains_Bow'], camera: venCamera },
         { ...plisse, id: 'plisse', name: 'Pleated blinds (plissé) · side windows, windows and back door', excludes: undefined, camera },
         { id: 'venetian', name: 'Wooden venetian blinds 50 mm · side windows', priceLabel: 'On request', show: ['CFG_Venetian'], camera: venCamera },
       ] },
     // then the fabric or colour of the chosen type
-    { ...catalogGroup(cat, 'curtains', { id: 'curtainfabric', target: 'MAT_Curtain', camera: venCamera, siteModel, roughness: 0.95, when: 'curtains:curtains', step: 'interior', followUp: true,
+    { ...catalogGroup(cat, 'curtains', { id: 'curtainfabric', target: 'MAT_Curtain', camera: venCamera, siteModel, roughness: 0.95, when: 'curtains:curtains|front', step: 'interior', followUp: true,
       items: { szare: { color: '#8f8e8b' }, 'szare-zaciemniajace-blackout': { color: '#55554f' } } }), title: 'Curtain fabric' },
     { ...catalogGroup(cat, 'blinds', { id: 'plissecol', target: 'MAT_Plisse', camera, siteModel, roughness: 0.9, when: 'curtains:plisse', step: 'interior', followUp: true }), title: 'Pleated blinds colour' },
     { ...venetianGroup(venCamera), when: 'curtains:venetian', step: 'interior', followUp: true },
