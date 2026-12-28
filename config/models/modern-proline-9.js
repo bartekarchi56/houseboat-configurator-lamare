@@ -59,8 +59,15 @@ const NOT_HERE = /^CFG_(Dining_|DinA_|DinB_|Fridge_Tall|AC_Living|WC_|Microwave)
 
 // deep copy that keeps functions (camera pickers) as they are
 const copy = (v) => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
-// The order form has no floor plan for Modern 9: no layout choice, the additional bedroom stays an extra
-const groups = copy(m10.groups.filter((g) => g.id !== 'layout'));
+// The order form has no floor plan for Modern 9: one layout, the rooms of the Archicad model (picture: scripts/interior/plan-picture.js);
+// the additional bedroom stays an extra. Id 'only' is the key of this boat's rooms in config/fittings.js.
+const groups = [{
+  id: 'layout', title: 'Layout', type: 'variant',
+  camera: (cfg, { inside } = {}) => (inside ? 'bedroom' : null),
+  desc: 'This boat has one floor plan.',
+  options: [{ id: 'only', name: 'One bedroom', namePl: 'Jedna sypialnia', price: 0, plan: 'assets/layouts/m9-1.webp', show: [],
+    desc: 'Bedroom with a double bed and wardrobe, bathroom with shower, living room with sofa and a 180 cm kitchen.' }],
+}, ...copy(m10.groups.filter((g) => g.id !== 'layout'))];
 groups.find((g) => g.id === 'living').options.unshift({ id: 'bedroom', code: 't1.3', name: 'Additional bedroom', price: 2750 });
 for (const g of groups) {
   if (GROUP_CAM[g.id]) g.camera = GROUP_CAM[g.id];

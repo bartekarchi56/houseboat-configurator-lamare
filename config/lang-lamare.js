@@ -54,6 +54,8 @@ const D = {
   'Trimaran, galvanised steel float construction, 13 × 1.2 m polyethylene floats per side and a middle row of floats.': ['Trimaran, konstrukcja pływaków ze stali ocynkowanej, 13 pływaków polietylenowych po 1,2 m na stronę i środkowy rząd pływaków.', 'Trimaran, Schwimmerkonstruktion aus verzinktem Stahl, 13 Polyethylenschwimmer à 1,2 m je Seite und eine mittlere Schwimmerreihe.'],
   // layout
   Layout: ['Układ', 'Grundriss'],
+  'This boat has one floor plan.': ['Ten model ma jeden układ.', 'Dieses Modell hat einen Grundriss.'], 'One bedroom': ['Jedna sypialnia', 'Ein Schlafzimmer'],
+  'Bedroom with a double bed and wardrobe, bathroom with shower, living room with sofa and a 180 cm kitchen.': ['Sypialnia z podwójnym łóżkiem i szafą, łazienka z prysznicem, salon z sofą i kuchnią 180 cm.', 'Schlafzimmer mit Doppelbett und Schrank, Bad mit Dusche, Wohnraum mit Sofa und 180-cm-Küche.'],
   'Choose 1 of 2 floor plans. The kitchen, bathroom, windows and views follow the plan.': ['Wybierz 1 z 2 układów. Kuchnia, łazienka, okna i widoki zmieniają się razem z układem.', 'Wählen Sie 1 von 2 Grundrissen. Küche, Bad, Fenster und Ansichten passen sich an.'],
   'Choose 1 of 3 floor plans. The kitchen, bathroom, windows and views follow the plan.': ['Wybierz 1 z 3 układów. Kuchnia, łazienka, okna i widoki zmieniają się razem z układem.', 'Wählen Sie 1 von 3 Grundrissen. Küche, Bad, Fenster und Ansichten passen sich an.'],
   'Choose 1 of 4 floor plans. The kitchen, bathroom, windows and views follow the plan.': ['Wybierz 1 z 4 układów. Kuchnia, łazienka, okna i widoki zmieniają się razem z układem.', 'Wählen Sie 1 von 4 Grundrissen. Küche, Bad, Fenster und Ansichten passen sich an.'],

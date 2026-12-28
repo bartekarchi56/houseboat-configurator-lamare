@@ -32,7 +32,7 @@ After a new bake of Modern 10 run `scripts/fixes/drop_ao.py` (roof sheets): they
 `compact.py` if data was added, pack. Each script says at the top what it does. The builders here carry the same
 numbers, so a rebuild does not bring the old state back. After a rebuild of a main model run `joint_faces.py` (light lines on the cladding, needs shapely) and
 `roof_stern.py` (roof edge at the stern, opening over the stairs of Modern 16) again. The floor plan pictures in
-`assets/layouts/` are screenshots from above: renew them when furniture moves.
+`assets/layouts/` are screenshots from above: renew them when furniture moves (`plan-picture.js`, with the deck PCV Vintage Oak).
 Modern 11, last of all, on the main file and the plans together: `m11_seams.py` (light lines on the stern and long walls).
 Modern 11 CAD file: `m11_sign.py` (LA MARE clear of the stern window) and `m11_stair_panel.py` (sloped panel ends at the
 inner wall face). Bathroom windows of the order-form plans reach the floor (`layout_windows.py`).
