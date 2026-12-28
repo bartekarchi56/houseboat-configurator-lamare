@@ -47,7 +47,7 @@ const config = {
       mail: 'information.lamare@gmail.com',
     },
     // Prices after the contact form of lamare.pl/konfigurator (same token, same table in the panel). Works only on
-    // lamare.pl; elsewhere (preview) the form opens the prices and sends nothing.
+    // lamare.pl; elsewhere (preview) all prices are open from the start; ?form=1 shows the form there, sending nothing.
     leadGate: { endpoint: '/api/configurator-lead', key: 'lamare.lead', hosts: /(^|\.)lamare\.pl$/, mail: 'information.lamare@gmail.com', phone: '+48 536 005 999', login: '/strefa-klienta' },
     privacy: 'https://lamare.pl/polityka-prywatnosci',
     quoteEndpoint: '',

@@ -3,12 +3,11 @@
    Until then the panel shows the base price and marks the extras without their prices.
    The visitor is asked once: the token of the website form (localStorage "lamare.lead") opens the prices
    here too, and so does the login of a dealer, admin or verified owner on the same site.
-   Off the website (preview addresses) the form works, but nothing is saved or sent.
+   Off the website (preview addresses) all prices are open; ?form=1 shows the form there, and nothing is saved or sent.
    ========================================================================= */
 import { icons } from './icons.js';
 import { t, getLang, translateDom } from '../i18n.js';
 
-const PREVIEW = 'configurator.preview';
 let gate = null, open = true;
 const watchers = new Set();
 export const person = {};                                   // what the visitor typed, for the quote form
@@ -21,7 +20,7 @@ const unlock = () => { open = true; watchers.forEach((fn) => fn()); };
 
 export async function initAccess(brand) {
   gate = brand.leadGate ?? null;
-  open = !gate || !!read(gate.key) || (!live() && !!read(PREVIEW));
+  open = !gate || !!read(gate.key) || (!live() && !new URLSearchParams(location.search).has('form'));
   if (open || !live() || !brand.inquiry?.supabase) return;
   // a logged-in dealer, admin or verified owner (same rule as konfigurator.html)
   try {
@@ -93,7 +92,7 @@ export function askForPrices(brand, model, { toast, then = () => {} } = {}) {
     if (d.phone.replace(/\D/g, '').length < 7) return say('Enter your phone number.', 'phone');
     if (!d.consent) return say('Please tick the data processing consent.', 'consent');
     Object.assign(person, { name: `${d.firstName} ${d.lastName}`, email: d.email, phone: d.phone });
-    if (!live()) { write(PREVIEW, '1'); close(); unlock(); toast?.(t('Preview: prices are open, nothing was sent'), 5000); return then(); }
+    if (!live()) { close(); unlock(); toast?.(t('Preview: prices are open, nothing was sent'), 5000); return then(); }
     const btn = form.querySelector('[type="submit"]'); btn.disabled = true; btn.textContent = t('Sending…');
     let token = '';
     try {

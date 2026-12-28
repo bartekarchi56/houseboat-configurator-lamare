@@ -35,7 +35,7 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   or it stays English. Order: `?lang=`, the last choice, the browser. The office gets the quote mail in Polish with the customer's language.
 - `src/engine/prices.js`: price changes of the La Mare panel (Cennik: base prices, option prices, hidden and renamed options), read on every start
 - `src/ui/access.js`: prices show after the short contact form (`brand.leadGate`), the same one as lamare.pl/konfigurator and shared with it
-  (`localStorage['lamare.lead']`). On any other address the form opens the prices and sends nothing.
+  (`localStorage['lamare.lead']`). On any other address (preview) all prices are open; `?form=1` shows the form there and sends nothing.
 - `models/`: glTF models and their textures
 - `assets/`: textures, Draco decoder, HDR environment, icons
 - `panoramas/`: interior 360° renders per ceiling finish
