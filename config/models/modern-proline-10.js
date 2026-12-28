@@ -119,7 +119,7 @@ const model = {
   basePrice: 107900,
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
-  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-layouts.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json', 'models/modern-proline-10-emotor.gltf.json', 'models/modern-proline-10-floats.gltf.json'],
+  parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-layouts.gltf.json', 'models/modern-proline-10-wardrobe.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json', 'models/modern-proline-10-emotor.gltf.json', 'models/modern-proline-10-floats.gltf.json'],
   // Baked ambient occlusion per file (scripts/interior/add_uv2.py + bake_ao.py)
   ao: {
     'models/modern-proline-10.gltf.json': 'models/modern-proline-10_ao.jpg',
@@ -152,9 +152,9 @@ const model = {
     kitchen:  { label: 'Kitchen', ...PLAN.kitchen.one, view: by(PLAN.kitchen) },
     bathroom: { label: 'Bathroom', ...PLAN.bathroom.one, view: by(PLAN.bathroom) },
     bedroom:  { label: 'Bedroom', ...PLAN.bedroom.one, when: (cfg) => lay(cfg) === 'one' },
-    wardrobe: { label: 'Wardrobe', ...cad([91.4, 17.1, 1.6], [90.2, 17.9, 0.9]), when: (cfg) => lay(cfg) === 'one' },
+    wardrobe: { label: 'Wardrobe', ...cad([90.1, 17.85, 1.65], [91.6, 17.4, 1.0]), when: (cfg) => lay(cfg) === 'one' },
     bunks:    { label: 'Bunk room', ...BUNKS, when: (cfg) => lay(cfg) === 'two' },
-    cabin:    { label: 'Stern cabin', pdf: false, inside: true, pos: [-1.11, 2.57, -0.43], target: [-3.01, 1.72, -1.18], when: (cfg) => lay(cfg) === 'two' },
+    cabin:    { label: 'Stern cabin', ...cad([91.4, 16.0, 1.65], [89.3, 15.2, 0.7]), when: (cfg) => lay(cfg) === 'two' },
   },
   /* Interior look from the reference renders: light oak parquet, walnut kitchen and
      bunks, white marble worktop, white walls, grey fabric sofa, white tall cabinet. */

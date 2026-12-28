@@ -4,7 +4,7 @@
 export const planB = (cad, { kx, tx, bx, sx, wy, table }) => ({
   living:   cad([kx - 0.25, 15.3, 1.6], [149.3, 17.5, 0.95]),
   kitchen:  cad([kx - 1.35, 17.25, 1.62], [kx - 0.2, 19.3, 0.95]),
-  bathroom: cad([bx - 0.25, 16.1, 1.65], [tx + 0.36, 18.6, 0.7]),
+  bathroom: cad([bx - 0.56, 15.98, 1.65], [bx - 0.76, 18.9, 0.65]),     // clear of the towel heater beside the door
   bedroom:  cad([bx + 0.3, 15.1, 1.65], [bx + 2.0, 17.3, 0.7]),
   bedroom2: cad([tx - 0.8, 16.0, 1.65], [tx - 0.99, 18.8, 0.6]),
   wardrobe: cad([sx + 1.9, wy + 0.3, 1.65], [sx + 0.4, 19.05, 0.95]),

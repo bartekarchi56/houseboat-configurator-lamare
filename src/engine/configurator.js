@@ -206,10 +206,16 @@ export class Configurator {
     for (const [gid, v] of this.state) parts.push(`${gid}:${v instanceof Set ? [...v].join('+') : v}`);
     return `m=${encodeURIComponent(this.model.id)}&c=${encodeURIComponent(parts.join(','))}`;
   }
+  /* Only what differs from the standard boat: a short address, so the QR code in the PDF scans easily */
+  encodeShort() {
+    const std = new Configurator(this.model).state, text = (v) => (v instanceof Set ? [...v].sort().join('%2B') : v);
+    const parts = [...this.state].filter(([gid, v]) => text(v) !== text(std.get(gid))).map(([gid, v]) => `${gid}:${text(v)}`);
+    return `m=${encodeURIComponent(this.model.id)}&c=${parts.join(',')}`;
+  }
   decode(str) {
     const p = new URLSearchParams(str);
     const c = p.get('c');
-    if (!c) return;
+    if (c == null) return;
     for (const part of c.split(',')) {
       const [gid, val = ''] = part.split(':');
       const g = this.groups.get(gid);

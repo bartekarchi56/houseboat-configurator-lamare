@@ -461,7 +461,12 @@ export function createStage(container) {
         o.receiveShadow = true;
         // Glass from Archicad usually comes as transparent; keep it from hiding things behind it.
         const mats = Array.isArray(o.material) ? o.material : [o.material];
-        mats.forEach((m) => { if (m.transparent) m.depthWrite = false; });
+        mats.forEach((m) => {
+          if (m.transparent) m.depthWrite = false;
+          // A wall seen exactly edge-on gets a rough depth at the antialiasing samples and showed through the cladding in
+          // front of it as a thin light line: the slope factor puts steep faces a little further back.
+          else { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 0; }
+        });
       }
     });
     return root;

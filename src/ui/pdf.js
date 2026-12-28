@@ -140,7 +140,7 @@ async function swatches(items) {
   return out;
 }
 
-export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProgress = () => {} }) {
+export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, qrUrl = shareUrl, onProgress = () => {} }) {
   onProgress(t('Preparing…'), 0.02);
   await Promise.all([loadScript('assets/vendor/jspdf-2.5.1.umd.min.js'), loadScript('assets/vendor/qrcode-generator-1.4.4.js')]);
   const [regular, medium, semi] = await Promise.all(['Inter-Regular.ttf', 'Inter-Medium.ttf', 'Inter-SemiBold.ttf'].map(fontB64));
@@ -209,8 +209,9 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
     });
   }
   // QR to reopen the configuration
-  const qr = window.qrcode(0, 'L'); qr.addData(url); qr.make();
-  const n = qr.getModuleCount(), qs = 30, cell = qs / n, qx = A4.w - M - qs, qy = A4.h - M - qs - 4;
+  const code = (level) => { const q = window.qrcode(0, level); q.addData(qrUrl()); q.make(); return q; };
+  let qr = code('M'); if (qr.getModuleCount() > 57) qr = code('L');
+  const n = qr.getModuleCount(), qs = 32, cell = qs / n, qx = A4.w - M - qs, qy = A4.h - M - qs - 4;
   doc.setFillColor(...INK);
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) doc.rect(qx + c * cell, qy + r * cell, cell + 0.02, cell + 0.02, 'F');
   font('InterMedium', 9); doc.text(t('Open this configuration online'), qx - 5, qy + 9, { align: 'right' });
@@ -297,7 +298,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProg
         const x = M + i * cw, o = it.option, img = o.photo && sw.get(o.photo);
         if (img) doc.addImage(img.url, 'JPEG', x, y, 11, 11, undefined, 'FAST');
         else { doc.setFillColor(...hex(o.swatch ?? o.color)); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, y, 11, 11, 'FD'); }
-        font('InterMedium', 6.8, MUTED); const tl = doc.splitTextToSize(it.group.title.toUpperCase(), cw - 7).slice(0, 2); doc.text(tl, x, y + 15, { charSpace: 0.2, lineHeightFactor: 1.35 });
+        font('InterMedium', 6.8, MUTED); const tl = doc.splitTextToSize(it.group.title.toUpperCase(), cw - 5).slice(0, 3); doc.text(tl, x, y + 15, { charSpace: 0.2, lineHeightFactor: 1.35 });
         font('Inter', 8); doc.text(doc.splitTextToSize(o.name.split(' · ')[0], cw - 3).slice(0, 3), x, y + 16 + tl.length * 3.2, { lineHeightFactor: 1.3 });
       });
     }

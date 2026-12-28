@@ -168,6 +168,7 @@ async function boot() {
   const withPrices = (then) => askForPrices(brand, model, { toast, then });
   $('#price-open').addEventListener('click', () => withPrices());
   onPrices(() => { if (!cfg) return; panel?.showPrices(); setPrice(cfg.total); });
+  const qrUrl = () => `${location.origin}${location.pathname}?lang=${getLang()}#${cfg.encodeShort()}`;
   const shareUrl = () => `${location.origin}${location.pathname}${location.search}#${cfg.encode()}`;
 
   /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
@@ -599,7 +600,7 @@ async function boot() {
     const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
     try {
       const { makeConfigurationPdf } = await import('./ui/pdf.js');
-      const { blob, filename } = await makeConfigurationPdf({ stage, cfg, brand, shareUrl, onProgress: set });
+      const { blob, filename } = await makeConfigurationPdf({ stage, cfg, brand, shareUrl, qrUrl, onProgress: set });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);

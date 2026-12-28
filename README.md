@@ -1,6 +1,6 @@
 # Houseboat Configurator
 
-3D configurator for LAMARE houseboats (Modern 10, 11 and 15 ProLine), built on the abit. configurator engine. Static site: three.js from a CDN, no build step.
+3D configurator for LAMARE houseboats (Modern 9, 10, 11, 15 and 16 ProLine), built on the abit. configurator engine. Static site: three.js from a CDN, no build step.
 
 ## Run locally
 
@@ -23,6 +23,13 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
   (the outside views under the buttons, `cameras` without `inside`, only give the direction: `src/engine/frame.js` moves the camera
   until the whole boat fills the free part of the screen; the PDF uses them as written)
+- `config/extras-lamare.js`: the paid extras of the price list for Modern 9, 11, 15 and 16, in one table with their codes
+- `src/i18n.js`, `src/ui/lang.js`, `config/lang-lamare.js`: Polish, English and German. English is the key (`t('English {0}', …)`), the
+  dictionaries hold `[Polish, German]`; interface texts are in `src/ui/lang.js`, option texts in `config/lang-lamare.js`. A new text needs an entry
+  or it stays English. Order: `?lang=`, the last choice, the browser. The office gets the quote mail in Polish with the customer's language.
+- `src/engine/prices.js`: price changes of the La Mare panel (Cennik: base prices, option prices, hidden and renamed options), read on every start
+- `src/ui/access.js`: prices show after the short contact form (`brand.leadGate`), the same one as lamare.pl/konfigurator and shared with it
+  (`localStorage['lamare.lead']`). On any other address the form opens the prices and sends nothing.
 - `models/`: glTF models and their textures
 - `assets/`: textures, Draco decoder, HDR environment, icons
 - `panoramas/`: interior 360° renders per ceiling finish
@@ -52,7 +59,7 @@ the website's prices. See `scripts/catalog/README.md`.
 2. In the `lamare` repo, `_headers`: a rule `/konfigurator-3d-test*` with `X-Robots-Tag: noindex, nofollow`. No links, sitemap or robots.txt entry.
 3. Pushing the `lamare` default branch deploys the site. Then send one real quote request and check the panel (Zapytania), the e-mail and the order Excel.
 
-Open decision: this configurator shows prices without the lead form that lamare.pl/konfigurator asks for first.
+The prices are hidden on the page until the contact form is filled in, but they are also in the public files `config/*.js`.
 
 ## Model files
 `models/*.gltf.json` are stored compressed (EXT_meshopt_compression, about 40% of the plain size) by
@@ -66,3 +73,7 @@ Toilets, towel radiators, wall radiators, the porthole, the sliding door, the ta
 in every boat and floor plan, which CAD pieces they replace, and the camera for each; `src/engine/fittings.js` places them on load.
 Priced choices with nothing to see get the line "Extra option, not shown in 3D" and do not move the camera.
 An option with `schematic: true` (the roof terraces: one drawing for every size and stairs) gets the line "Schematic in 3D: size and stairs may differ".
+
+## Borrowed furniture
+`models/modern-proline-16-furniture.gltf.json` (sofa, coffee table and dining set in the open plan) and `models/modern-proline-10-wardrobe.gltf.json`
+are copies of furniture from other floor plans, made without Blender by `scripts/interior/borrow_furniture.py`.
