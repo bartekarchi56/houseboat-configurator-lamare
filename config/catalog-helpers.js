@@ -72,7 +72,7 @@ export function applySitePrices(model, sitePrices) {
    the bathroom and back. Each interior group gets `room` (the panel shows the room name once
    above its first group); groups not listed keep their place at the end of the interior. */
 export const ROOMS = [
-  ['Living room', ['bar', 'radiator', 'shade', 'curtains', 'curtainfabric', 'plissecol', 'venetian']],
+  ['Living room', ['style', 'island', 'bar', 'radiator', 'shade', 'curtains', 'curtainfabric', 'plissecol', 'venetian']],
   ['Whole house', ['floor', 'skirt', 'ceiling', 'doors', 'sockets', 'heating', 'climate', 'media', 'living', 'service']],
   ['Kitchen', ['fronts', 'handles', 'worktop', 'kwall', 'hob', 'builtinoven', 'sink', 'ktap', 'fridge', 'kitchen']],
   ['Bathroom', ['bathwall', 'bathset', 'toilet', 'ladder']],

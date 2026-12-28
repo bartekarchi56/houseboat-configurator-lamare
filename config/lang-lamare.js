@@ -35,6 +35,12 @@ const D = {
   'Steering console': ['Konsola sterownicza', 'Steuerstand'],
   'Aluminium frame design, with a floating package.': ['Konstrukcja z ramy aluminiowej, w pakiecie pływającym.', 'Aluminiumrahmen, im Fahrpaket enthalten.'], 'With a floating package.': ['W pakiecie pływającym.', 'Im Fahrpaket enthalten.'],
   Grey: ['Szara', 'Grau'], White: ['Biała', 'Weiß'], Anthracite: ['Antracyt', 'Anthrazit'],
+  // La Mare Club interior (config/club.js)
+  'Interior style': ['Styl wnętrza', 'Interieur-Stil'], 'La Mare Club': ['La Mare Club', 'La Mare Club'], 'Bar counter': ['Lada barowa', 'Bartheke'],
+  'One tap sets walls, ceiling, floor, kitchen and lamps. You can still change each of them below.': ['Jedno kliknięcie ustawia ściany, sufit, podłogę, kuchnię i lampy. Każdy z tych elementów można dalej zmienić poniżej.', 'Ein Klick setzt Wände, Decke, Boden, Küche und Lampen. Alles lässt sich darunter weiter ändern.'],
+  'As on our own boat in Bydgoszcz: dark wood and smoked mirrors on the walls, black glossy ceiling, chevron floor, warm light line.': ['Jak na naszej jednostce w Bydgoszczy: ciemne drewno i przydymione lustra na ścianach, czarny błyszczący sufit, podłoga w jodełkę, ciepła linia światła.', 'Wie auf unserem eigenen Boot in Bydgoszcz: dunkles Holz und Rauchspiegel an den Wänden, schwarze Glanzdecke, Fischgrätboden, warme Lichtlinie.'],
+  'Light walls, white ceiling and white kitchen.': ['Jasne ściany, biały sufit i biała kuchnia.', 'Helle Wände, weiße Decke und weiße Küche.'],
+  'White with La Mare sign': ['Biała z napisem La Mare', 'Weiß mit La-Mare-Schriftzug'], 'Dark wood, flat worktop': ['Ciemne drewno, płaski blat', 'Dunkles Holz, flache Arbeitsplatte'],
   // outside
   Railings: ['Relingi', 'Reling'], 'Stainless steel 304': ['Stal nierdzewna 304', 'Edelstahl 304'],
   'Front & back terrace railings (KO 304), 4 stainless cleats, deck ladder.': ['Relingi przedniego i tylnego tarasu (KO 304), 4 knagi nierdzewne, drabinka.', 'Reling an Bug- und Heckterrasse (KO 304), 4 Edelstahlklampen, Badeleiter.'],

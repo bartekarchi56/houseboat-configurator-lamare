@@ -12,7 +12,22 @@ export class Configurator {
     for (const g of model.groups) {
       this.state.set(g.id, g.type === 'extras' ? new Set() : g.options[0].id);
     }
+    for (const g of model.groups) if (g.type !== 'extras') this.#preset(g, g.options[0]);
     this.listeners = new Set();
+  }
+  /* A style (`sets` on an option: { group: option } or { extras group: [options] }) makes several choices at once, all
+     free to change afterwards. Leaving it puts back only what is still as it had set it. Returns the groups it changed. */
+  #preset(g, opt) {
+    const changed = new Set(), put = (gid, val, on) => {
+      const v = this.state.get(gid);
+      if (v === undefined) return;
+      if (v instanceof Set) { for (const id of val) if (v.has(id) !== on && this.option(gid, id)) { on ? v.add(id) : v.delete(id); changed.add(gid); } return; }
+      const to = on ? val : v === val ? this.groups.get(gid).options[0].id : v;
+      if (to !== v && this.option(gid, to)) { this.state.set(gid, to); changed.add(gid); }
+    };
+    for (const o of g.options) if (o !== opt) for (const [gid, val] of Object.entries(o.sets ?? {})) put(gid, val, false);
+    for (const [gid, val] of Object.entries(opt.sets ?? {})) put(gid, val, true);
+    return [...changed].map((gid) => this.groups.get(gid).title);
   }
 
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
@@ -100,6 +115,7 @@ export class Configurator {
       // re-selecting still adds what the option needs (it may be selected but not active yet)
       if (this.state.get(groupId) === optionId && this.isActive(groupId, optionId)) return [];
       this.state.set(groupId, optionId);
+      if (g.options.some((o) => o.sets)) { const also = this.#preset(g, opt); if (also.length) notes.push(t('{0} also changes: {1}', opt.name, also.join(', '))); }
     }
 
     if (turnedOn) {
@@ -156,7 +172,7 @@ export class Configurator {
       for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
         if (this.available(g.id, o.id)) continue;
         if (g.type === 'extras') { this.state.get(g.id).delete(o.id); notes.push(t('{0} removed', o.name)); changed = true; }
-        else if (o.id !== g.options[0].id) { this.state.set(g.id, g.options[0].id); changed = true; }
+        else if (o.id !== g.options[0].id && !g.hold) { this.state.set(g.id, g.options[0].id); changed = true; }   // hold: waits for the plan that has it
       }
       for (const g of this.model.groups) for (const o of this.selectedOptions(g.id)) {
         if (!this.available(g.id, o.id)) continue;
@@ -209,13 +225,15 @@ export class Configurator {
   /* Only what differs from the standard boat: a short address, so the QR code in the PDF scans easily */
   encodeShort() {
     const std = new Configurator(this.model).state, text = (v) => (v instanceof Set ? [...v].sort().join('%2B') : v);
-    const parts = [...this.state].filter(([gid, v]) => text(v) !== text(std.get(gid))).map(([gid, v]) => `${gid}:${text(v)}`);
+    const parts = [...this.state].filter(([gid, v]) => text(v) !== text(std.get(gid)) || this.groups.get(gid).keep).map(([gid, v]) => `${gid}:${text(v)}`);
     return `m=${encodeURIComponent(this.model.id)}&c=${parts.join(',')}`;
   }
   decode(str) {
     const p = new URLSearchParams(str);
     const c = p.get('c');
     if (c == null) return;
+    // links from before a style existed mean the boat as it was then (group.older)
+    for (const g of this.model.groups) if (g.older && !c.split(',').some((p) => p.startsWith(`${g.id}:`))) { this.state.set(g.id, g.older); this.#preset(g, this.option(g.id, g.older)); }
     for (const part of c.split(',')) {
       const [gid, val = ''] = part.split(':');
       const g = this.groups.get(gid);

@@ -33,6 +33,13 @@ const HEAD = /* glsl */`
     vec3 q = clamp((p - lookMin) / lookSize, 0.0, 1.0), w = n * n;
     return w.x * lookSlice(q, n.x > 0.0 ? 0.0 : 1.0) + w.y * lookSlice(q, n.y > 0.0 ? 2.0 : 3.0) + w.z * lookSlice(q, n.z > 0.0 ? 4.0 : 5.0);
   }
+  #ifdef LOOK_ROOM
+    uniform vec3 lookBoxMin, lookBoxMax, lookBoxAt; uniform float lookShine;
+    vec3 lookBoxed(vec3 r) {                          // where this ray meets the room's walls, as seen from the place of the snapshot
+      vec3 p = clamp(vLookW, lookBoxMin + 0.002, lookBoxMax - 0.002), t = (mix(lookBoxMin, lookBoxMax, step(0.0, r)) - p) / (sign(r) * max(abs(r), 1e-5));
+      return p + r * min(t.x, min(t.y, t.z)) - lookBoxAt;
+    }
+  #endif
   #ifdef LOOK_DETAIL
     uniform sampler2D lookTex; uniform vec4 lookK;   // tiles per metre, bump, tone
     vec3 lookW3(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / (w.x + w.y + w.z); }
@@ -70,14 +77,18 @@ export async function createLook(modelId) {
     done.add(m);
     const kind = DETAIL.find(([re]) => re.test(m.name))?.[1];
     const own = kind && { lookTex: { value: detailTex(kind[0]) }, lookK: { value: new THREE.Vector4(kind[1], kind[2], kind[3], 0) } };
-    if (kind) m.roughness = kind[4];
-    const detail = () => !!own && !m.normalMap;
+    const glossy = () => m.roughness < 0.3;                    // a stretch ceiling is smooth and shiny, no plaster on it
+    if (kind && !glossy()) m.roughness = kind[4];
+    const detail = () => !!own && !m.normalMap && !glossy();
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U, own);
+      const room = m.userData.lookRoom;
+      Object.assign(sh.uniforms, U, own, room);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
         .replace('#include <fog_vertex>', `#include <fog_vertex>
           vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
-      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${HEAD}`);
+      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${HEAD}`);
+      if (room) f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', 'textureCubeUV( envMap, lookBoxed( reflectVec ), roughness )'))
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = max(material.specularColor, vec3(lookShine));');
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 lookGeo = inverseTransformDirection(normal, viewMatrix);
         #ifdef LOOK_DETAIL
@@ -97,7 +108,7 @@ export async function createLook(modelId) {
           // rooms with little daylight have their lamps on
           vec3 lamps = lookFill * 2.4 * exp(-9.0 * dot(vol, vec3(0.333)));
           irradiance = vol * lookDay + lookFill + lamps * (0.72 + 0.3 * wn.y + 0.09 * wn.x - 0.05 * wn.z);
-          #if defined(USE_ENVMAP)
+          #if defined(USE_ENVMAP) && !defined(LOOK_ROOM)
             vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
             vec3 seen = (lookLight(at, rw) + lamps * (0.5 + 0.4 * rw.y)) / lookOpen;                                  // rooms reflect the room, not the open sky
             radiance *= clamp(mix(seen, vec3(dot(seen, vec3(0.333))), 0.4), 0.0, 1.4);
@@ -111,7 +122,7 @@ export async function createLook(modelId) {
         #include <opaque_fragment>`);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}`;
+    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}`;
     m.needsUpdate = true;
   }
   return {

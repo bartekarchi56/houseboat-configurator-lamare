@@ -15,6 +15,7 @@ export default {
   'Continue to interior': ['Dalej: wnętrze', 'Weiter: Innen'], 'Back to exterior': ['Wróć: zewnątrz', 'Zurück: Außen'],
   // rules
   'Available with {0}': ['Dostępne z: {0}', 'Verfügbar mit {0}'], 'Not available with {0}': ['Niedostępne z: {0}', 'Nicht verfügbar mit {0}'], ' or ': [' lub ', ' oder '], ' and ': [' i ', ' und '],
+  '{0} also changes: {1}': ['{0} zmienia też: {1}', '{0} ändert auch: {1}'],
   '{0} added: needed for {1}': ['Dodano: {0} (potrzebne do: {1})', '{0} hinzugefügt: nötig für {1}'], '{0} removed: not available with {1}': ['Usunięto: {0} (niedostępne z: {1})', '{0} entfernt: nicht verfügbar mit {1}'], '{0} removed': ['Usunięto: {0}', '{0} entfernt'], '{0} removed: requires {1}': ['Usunięto: {0} (wymaga: {1})', '{0} entfernt: benötigt {1}'],
   '{0}: back to {1}: {2} requires {3}': ['{0}: powrót do „{1}”, bo {2} wymaga: {3}', '{0}: zurück zu {1}, denn {2} benötigt {3}'],
   '{0} is not available with {1}': ['{0}: niedostępne z: {1}', '{0} ist nicht verfügbar mit {1}'], 'Remove {0}': ['Usuń: {0}', '{0} entfernen'], 'To choose {0}, first choose {1}': ['Aby wybrać: {0}, najpierw wybierz: {1}', 'Für {0} wählen Sie zuerst {1}'], 'Choose {0}': ['Wybierz: {0}', '{0} wählen'],

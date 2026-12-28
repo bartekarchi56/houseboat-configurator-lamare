@@ -199,7 +199,7 @@ export function createStage(container) {
     if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); exposureWant = (dark ? 0.8 : 0.95) * (interior ? 2.7 : 1); }
     if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
-    invalidate?.();
+    invalidate?.(); if (look) lightListeners.forEach((fn) => fn());
   }
 
   /* ---------- Resize ---------- */
@@ -337,6 +337,8 @@ export function createStage(container) {
   /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
   /* Rich look (engine/look.js, trial): the light volume replaces the even studio light, so the sun can be a real one */
   let look = null, restWater = null;
+  const lightListeners = new Set();
+  const onLight = (fn) => { lightListeners.add(fn); return () => lightListeners.delete(fn); };   // day or evening, called after a change
   function setLook(l) {
     if (!l && !look) return;
     look = l; const w = lake.uniforms;
@@ -760,7 +762,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    setLook, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    setLook, onLight, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

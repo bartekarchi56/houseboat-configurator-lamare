@@ -80,6 +80,16 @@ in every boat and floor plan, which CAD pieces they replace, and the camera for 
 Priced choices with nothing to see get the line "Extra option, not shown in 3D" and do not move the camera.
 An option with `schematic: true` (the roof terraces: one drawing for every size and stairs) gets the line "Schematic in 3D: size and stairs may differ".
 
+## La Mare Club interior (Modern 16)
+`config/club.js` adds the choice "Interior style" (La Mare Club, first and preset, or Bright) and "Bar counter". Its parts (wall panels,
+mirrors, light line, track, wooden bar) are in `models/modern-proline-16-club.gltf.json`, built for all three floor plans by
+`scripts/interior/build_club.py`; the textures come from `scripts/look/make_club_textures.py`. Used by it, and usable elsewhere:
+- option `sets: { group: option }`: also sets other choices. Leaving the style puts back only what is still as the style set it.
+- group `keep` / `older`: the choice is always written in short links; links without it (made before) open with the option in `older`.
+- group `hold`: keeps the choice while the group is not available (the bar exists only in the open plan).
+- floor option `laid: { by, textures }`: other textures while an extra is chosen (herringbone; set for all boats by `herringbone()` in `extras-lamare.js`).
+- `model.mirrorRoom(cfg)`: size of the living room, so a glossy ceiling (`mirror`, `shine`) reflects it in the right place (`src/engine/mirror.js`).
+
 ## Borrowed furniture
 `models/modern-proline-16-furniture.gltf.json` (sofa, coffee table and dining set in the open plan) and `models/modern-proline-10-wardrobe.gltf.json`
 are copies of furniture from other floor plans, made without Blender by `scripts/interior/borrow_furniture.py`.

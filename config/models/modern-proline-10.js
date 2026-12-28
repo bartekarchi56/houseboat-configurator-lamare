@@ -11,6 +11,7 @@
    ========================================================================= */
 
 import { withFittings } from '../fittings.js';
+import { herringbone } from '../extras-lamare.js';
 import CAT from '../catalog-lamare.js';
 import PRICES from '../prices-lamare.js';
 import { catalogGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
@@ -528,4 +529,5 @@ applySitePrices(model, PRICES.models[SITE]);
 // The layout is the first choice, in both steps
 model.groups.sort((a, b) => (b.id === 'layout') - (a.id === 'layout'));
 
+herringbone(model);
 export default withFittings(model);

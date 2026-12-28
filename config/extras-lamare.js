@@ -103,6 +103,14 @@ export const T1 = {
 };
 const TITLES = { kitchen: 'Kitchen & bathroom', media: 'Lights, media & security', service: 'Warranty & service' };
 
+/* The herringbone extra lays the chosen floor as a chevron (pictures: scripts/look/make_club_textures.py) */
+export function herringbone(model) {
+  if (!model.groups.some((g) => g.id === 'living' && g.options.some((o) => o.id === 'herring'))) return model;
+  for (const o of model.groups.find((g) => g.id === 'floor')?.options ?? []) if (o.textures?.color.includes('/floor-') && !o.laid)
+    o.laid = { by: 'living:herring', textures: { color: o.textures.color.replace('.jpg', '-chevron.jpg'), normal: 'assets/textures/chevron_normal.jpg', size: 2.4, rotation: 0, normalScale: 0.5 } };
+  return model;
+}
+
 export function completeExtras(model, sitePrices, { skip = [] } = {}) {
   if (!sitePrices) return model;
   const used = new Set(model.groups.flatMap((g) => g.options.map((o) => String(o.code ?? ''))));
@@ -119,6 +127,7 @@ export function completeExtras(model, sitePrices, { skip = [] } = {}) {
     g.options.push(o);
     if (TITLES[gid]) g.title = TITLES[gid];
   }
+  herringbone(model);
   // an excluded option this boat does not have is no rule
   for (const g of model.groups) for (const o of g.options) if (o.excludes) o.excludes = o.excludes.filter(has);
   // both ways: an option that rules another out is ruled out by it too

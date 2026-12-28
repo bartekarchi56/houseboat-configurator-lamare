@@ -138,7 +138,7 @@ export function withFittings(model) {
     return { inside: true, pos: [x - 0.95, floor + 1.55, z + s * 0.35], target: [x, floor + 0.72, z] }; };
   if (group('wheel')) group('wheel').camera = helm;
   // white gloss needs more than a low roughness to show: a little of the room in it (mirror), as on a stretch ceiling
-  const gloss = { glossy: { roughness: 0.06, metalness: 0.2, mirror: 1 }, swhite: { roughness: 0.2, metalness: 0.12, mirror: 1 }, beige: { roughness: 0.2, metalness: 0.12, mirror: 1 }, black: { color: '#1d1d21', roughness: 0.14, metalness: 0.25, mirror: 1 } };
+  const gloss = { glossy: { roughness: 0.06, metalness: 0.2, mirror: 1 }, swhite: { roughness: 0.2, metalness: 0.12, mirror: 1 }, beige: { roughness: 0.2, metalness: 0.12, mirror: 1 }, black: model.mirrorRoom ? { color: '#101012', roughness: 0.05, metalness: 0, mirror: 1, shine: 0.13 } : { color: '#1d1d21', roughness: 0.14, metalness: 0.25, mirror: 1 } };
   group('ceiling')?.options.forEach((o) => Object.assign(o, gloss[o.id]));
   const ring = group('fronts')?.options.find((o) => o.id === 'ringhult-light-white');       // Ringhult is high gloss, Voxtorp matt
   if (ring) Object.assign(ring, { color: '#f7f7f5', roughness: 0.05, metalness: 0.12 });

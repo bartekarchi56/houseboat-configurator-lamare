@@ -23,7 +23,8 @@ export function createApplier(root, model, stage) {
   const materials = new Map();   // normalised name → [material]
   const objects = new Map();     // normalised name → [Object3D]
   const rawNames = { materials: new Set(), objects: new Set() };
-  let mirrors = null;
+  let mirrors = null, now = null;
+  const newMirrors = () => createMirrors(root, stage, () => (now && model.mirrorRoom?.(now)) ?? null);
 
   root.traverse((o) => {
     if (/^cfg_/i.test(o.name ?? '')) {
@@ -89,6 +90,7 @@ export function createApplier(root, model, stage) {
   report.fixed = fixedReport;
 
   function apply(cfg, { instant = false } = {}) {
+    now = cfg;
     stage.invalidate(3); stage.sceneChanged?.('geometry');   // visibility and materials may change
     /* Objects: visible when any selected option in any group shows them (e.g. roof solar
        panels shown by both a drive package and an energy option). */
@@ -102,10 +104,12 @@ export function createApplier(root, model, stage) {
     }
     for (const g of model.groups) {
       if (g.type === 'material') {
-        const opt = cfg.selectedOptions(g.id)[0];
+        let opt = cfg.selectedOptions(g.id)[0];
+        // laid: { by: 'group:extra', textures } = the same finish laid differently while that extra is chosen (herringbone floor)
+        if (opt?.laid && cfg.isSelected(...opt.laid.by.split(':'))) opt = { ...opt, textures: opt.laid.textures };
         for (const m of materials.get(normName(g.target)) ?? []) applyMaterial(m, opt, instant);
         // glossy finishes that reflect the room (option mirror: strength)
-        if (g.options.some((o) => o.mirror)) (mirrors ??= createMirrors(root, stage)).set(g.target, opt?.mirror ?? 0);
+        if (g.options.some((o) => o.mirror)) (mirrors ??= newMirrors()).set(g.target, opt?.mirror ?? 0, opt?.shine);
         // a finish can also bring its own parts (e.g. the frame-and-panel fronts)
         g.options.forEach((o) => (o.show ?? []).forEach((n) => all.add(normName(n))));
         (opt?.show ?? []).forEach((n) => on.add(normName(n)));
@@ -139,6 +143,8 @@ export function createApplier(root, model, stage) {
       for (const o of cfg.selectedOptions(g.id)) {
         for (const x of o.materials ?? []) for (const m of materials.get(normName(x.target)) ?? []) applyMaterial(m, x, instant);
       }
+      // linked parts that reflect the room (mirrors on the wall), only while they are chosen
+      for (const o of g.options) for (const x of o.materials ?? []) if (x.mirror) (mirrors ??= newMirrors()).set(x.target, cfg.isSelected(g.id, o.id) ? x.mirror : 0, x.shine);
     }
   }
 
@@ -184,7 +190,7 @@ export function createApplier(root, model, stage) {
 
   function loadTex(url) {
     if (!texCache.has(url)) {
-      const t = textureLoader.load(url, () => stage.sceneChanged?.('materials'));
+      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); mirrors?.refresh(); });
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = stage.renderer.capabilities.getMaxAnisotropy();
       texCache.set(url, t);
@@ -195,7 +201,7 @@ export function createApplier(root, model, stage) {
   function setTex(url, tx, isColor) {
     const key = `${url}|${tx.size ?? 1}|${tx.rotation ?? 0}`;
     if (!texCache.has(key)) {
-      const t = textureLoader.load(url, () => stage.sceneChanged?.('materials'));
+      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); mirrors?.refresh(); });
       t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.setScalar(1 / (tx.size ?? 1));
@@ -216,7 +222,7 @@ export function createApplier(root, model, stage) {
     return texCache.get(key);
   }
 
-  function dispose() { stage.tickers.delete(tick); }
+  function dispose() { stage.tickers.delete(tick); mirrors?.dispose(); }
 
   /* Is there a part of this name in the chosen floor plan? (rooms of the other plans are hidden) */
   const isRoom = (o) => /^cfg_layout/.test(partName(o));

@@ -17,6 +17,7 @@ import PRICES from '../prices-lamare.js';
 import { completeExtras } from '../extras-lamare.js';
 import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings } from '../catalog-helpers.js';
 import { planB, planOne } from '../plan-views.js';
+import { clubStyle } from '../club.js';
 
 const SITE = 'modern-16-proline';          // this model's id on lamare.pl (prices, catalogue)
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
@@ -87,7 +88,9 @@ const model = {
   glb: 'models/modern-proline-16.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m16_interior.py)
   layoutParts: { one: 'models/modern-proline-16-layout-one.gltf.json', two: 'models/modern-proline-16-layouts.gltf.json' },   // downloaded when the plan is chosen
-  parts: ['models/modern-proline-16-interior.gltf.json', 'models/modern-proline-16-facade.gltf.json', 'models/modern-proline-16-sills.gltf.json', 'models/modern-proline-16-furniture.gltf.json', 'models/modern-proline-16-floats.gltf.json'],
+  // the living room of each plan, for the reflections in glossy ceilings and mirrors
+  mirrorRoom: (cfg) => ({ min: [153.99 - ({ one: 155.39, two: 153.25 }[lay(cfg)] ?? 157.65), 1.40, -2.357], max: [153.99 - 148.45, 3.81, 2.396] }),
+  parts: ['models/modern-proline-16-interior.gltf.json', 'models/modern-proline-16-facade.gltf.json', 'models/modern-proline-16-sills.gltf.json', 'models/modern-proline-16-furniture.gltf.json', 'models/modern-proline-16-floats.gltf.json', 'models/modern-proline-16-club.gltf.json'],
   materialAliases: [
     { match: '^Drewno - Orzech pionowo', object: 'Belki', to: 'MAT_Deck' },        // edge board at the bow
     { match: '^Farba - Antracyt', object: 'Balustrady', to: 'MAT_Railing' },     // deck railings follow the railing choice
@@ -105,7 +108,7 @@ const model = {
     side:     { label: 'Side',     pos: [0, 2.93, 23],  target: [0, 2.13, 0] },
     bow:      { label: 'Bow',      pos: [16, 4.33, -5],   target: [1, 2.03, 0] },
     top:      { label: 'Top',      pos: [0.01, 25.33, 0.01], target: [0, 0.33, 0] },
-    living:   { label: 'Living',  inside: true, ...cad([155.6, 16.2, 1.6], [150.5, 17.6, 0.9]), view: (cfg) => PLAN[lay(cfg)]?.living },
+    living:   { label: 'Living',  inside: true, ...cad([149.0, 17.0, 1.5], [155.5, 17.3, 1.12]), view: (cfg) => PLAN[lay(cfg)]?.living },
     kitchen:  { label: 'Kitchen', inside: true, ...cad([154.6, 15.6, 1.65], [158.0, 17.7, 1.1]), view: (cfg) => PLAN[lay(cfg)]?.kitchen },
     bathroom: { label: 'Bathroom', inside: true, pos: [-5.95, 3.1, -1.1], target: [-4.85, 1.95, 0.4], view: (cfg) => PLAN[lay(cfg)]?.bathroom },
     bedroom: { label: 'Bedroom', ...PLAN.two.bedroom, view: (cfg) => PLAN[lay(cfg)]?.bedroom, when: inPlan('bedroom') },
@@ -365,6 +368,7 @@ const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwa
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) if (g.id !== 'layout') g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
+clubStyle(model, { camera: 'living', barCamera: see('island', cad([153.9, 16.5, 1.45], [156.7, 17.75, 0.75])), kitchenCamera: kitchenCam });
 windowCoverings(model, CAT, { siteModel: SITE, camera: KIT.curtains, venCamera: KIT.venetian });
 orderByRoom(model);
 
