@@ -79,7 +79,7 @@ export async function createLook(modelId) {
     const own = kind && { lookTex: { value: detailTex(kind[0]) }, lookK: { value: new THREE.Vector4(kind[1], kind[2], kind[3], 0) } };
     const glossy = () => m.roughness < 0.3;                    // a stretch ceiling is smooth and shiny, no plaster on it
     if (kind && !glossy()) m.roughness = kind[4];
-    const detail = () => !!own && !m.normalMap && !glossy();
+    const detail = () => !!own && !m.normalMap && !glossy() && !(kind[0] === 'oak' && m.map);   // a wood picture brings its own grain
     m.onBeforeCompile = (sh) => {
       const room = m.userData.lookRoom;
       Object.assign(sh.uniforms, U, own, room);

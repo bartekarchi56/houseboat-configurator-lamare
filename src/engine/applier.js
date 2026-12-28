@@ -26,6 +26,8 @@ export function createApplier(root, model, stage) {
   let mirrors = null, now = null;
   const newMirrors = () => createMirrors(root, stage, () => (now && model.mirrorRoom?.(now)) ?? null);
 
+  // surfaces an option names itself (materials: [{ target }]) count too, whatever they are called
+  const linked = new Set(model.groups.flatMap((g) => g.options.flatMap((o) => (o.materials ?? []).map((x) => normName(x.target)))));
   root.traverse((o) => {
     if (/^cfg_/i.test(o.name ?? '')) {
       // Skip a child that repeats its parent's CFG name (exporter wrappers)
@@ -34,7 +36,7 @@ export function createApplier(root, model, stage) {
     }
     if (o.isMesh) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-        if (/^mat_/i.test(m?.name ?? '')) { push(materials, normName(m.name), m); rawNames.materials.add(m.name); }
+        if (/^mat_/i.test(m?.name ?? '') || linked.has(normName(m?.name ?? ''))) { push(materials, normName(m.name), m); rawNames.materials.add(m.name); }
       }
     }
   });
