@@ -568,7 +568,3 @@ button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-co
   .closeups-text span { -webkit-line-clamp: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .closeups { animation: none; } }
-
-/* ---------- Slow graphics (set by watchSpeed in engine/stage.js): solid panels instead of blurring the moving picture behind them ---------- */
-:root[data-lean] .glass, :root[data-lean] .glass-heavy, :root[data-lean] .btn-glass, :root[data-lean] .icon-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[data-lean] { --glass: var(--bar); --glass-heavy: var(--bar); }

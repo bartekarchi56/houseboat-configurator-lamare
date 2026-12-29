@@ -156,7 +156,7 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
     }
     vec3 H = normalize(V + sunDir); float sp = pow(max(dot(N, H), 0.0), 900.0) * 6.0 * n2 + pow(max(dot(N, H), 0.0), 140.0) * 0.12;
     sp *= shade(vW.xz + sunDir.xz * 0.5, 0.6);
-    gl_FragColor = vec4(mix(body, sky, F) + min(sp, 1.6) * sunK * vec3(1.0, 0.95, 0.86) / ex, 1.0);
+    gl_FragColor = vec4(mix(body, sky, F) + min(sp, 1.6) * sunK * vec3(1.0, 0.95, 0.86) / ex, 0.0);      // alpha 0 marks the water for refine() in stage.js; nothing blends with it
   }`;
 
 /* Rings around the boat: 20 cm apart beside it, wider and wider out to the horizon */

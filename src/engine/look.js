@@ -7,7 +7,6 @@
       materials that have no texture of their own (scripts/look/make_textures.py).
    ========================================================================= */
 import * as THREE from 'three';
-import { glassAlpha } from './materials.js';
 
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
@@ -124,9 +123,9 @@ export async function createLook(modelId) {
       // one broken pixel would spread through the blurred water mirror
       f = f.replace('#include <opaque_fragment>', `if (!(dot(outgoingLight, vec3(1.0)) >= 0.0 && dot(outgoingLight, vec3(1.0)) < 300.0)) outgoingLight = vec3(0.0);
         #include <opaque_fragment>`);
-      sh.fragmentShader = m.userData.pane ? glassAlpha(f, m.userData.pane) : f;
+      sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.pane?.through.toFixed(4) ?? ''}`;
+    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}`;
     m.needsUpdate = true;
   }
   return {

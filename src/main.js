@@ -642,7 +642,7 @@ async function boot() {
       const a = document.createElement('a');
       // Instant screenshot of the current view (same render as on screen, 2400 px wide);
       // the slower photoreal path tracing is kept for the PDF.
-      a.href = stage.snapshot(2400); a.download = `${model.id}-configuration.png`; a.click();
+      a.href = stage.snapshot(2400, { best: true }); a.download = `${model.id}-configuration.png`; a.click();
       toast(t('Image saved'));
     } finally { busyPicture = false; }
   });

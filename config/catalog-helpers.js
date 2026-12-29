@@ -18,7 +18,7 @@
 export function catalogGroup(cat, gid, opts = {}) {
   const src = cat.groups[gid];
   if (!src) throw new Error(`Catalogue group ${gid} not found (catalogue ${cat.version})`);
-  const { items = {}, siteModel, rotation = 0, roughness = 0.6, metalness = 0, skip = [], ...group } = opts;
+  const { items = {}, siteModel, rotation = 0, roughness = 0.6, metalness = 0, skip = [], first, ...group } = opts;
   const type = group.type ?? 'material';
   const options = src.items.filter((it) => !skip.includes(it.key)).map((it) => {
     const price = (siteModel && it.prices?.[siteModel]) ?? 0;
@@ -34,6 +34,7 @@ export function catalogGroup(cat, gid, opts = {}) {
     if (type === 'variant') o.icon = it.swatch ?? it.photo;
     return { ...o, ...(items[it.key] ?? {}) };
   });
+  if (first) options.sort((a, b) => (b.id === first) - (a.id === first));      // the first option is the standard one
   return { id: opts.id ?? gid, title: src.title, titlePl: src.titlePl, titleDe: src.titleDe || undefined, type, ...(type === 'variant' ? { display: 'swatches' } : {}), ...group, options };
 }
 

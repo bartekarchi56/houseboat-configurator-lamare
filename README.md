@@ -100,8 +100,8 @@ are copies of furniture from other floor plans, made without Blender by `scripts
 - **Loading**: `index.html` lists all code files (`<!-- preload -->`), written by `node scripts/preload.mjs`; run it after changing an import.
   The boat's files start downloading as soon as the config is read (`prefetch` in `src/engine/stage.js`), and the first frame waits until
   the shaders are built side by side (`warm`). Light volumes are gzipped, normal maps are lossless WebP.
-- **Drawing**: clear glass is blended (`glassAlpha` in `src/engine/materials.js`), not three.js `transmission`, which draws the boat twice.
-  While only the water moves, the ambient occlusion of the last frame is kept.
-- **Slow devices**: `watchSpeed` lowers the sharpness only while something moves; at rest the picture is always drawn in full.
-  `?quality=high` switches this off.
+- **Drawing**: while only the water moves, the ambient occlusion of the last frame is kept.
+- **Quality**: the picture is always drawn in full; nothing is made softer or simpler for slow devices (only the waves stop on a very
+  slow one). When the camera stands still, `refine` in `src/engine/stage.js` averages frames that are a fraction of a pixel apart, so
+  edges become as smooth as in a rendering. Water is marked with alpha 0 (`lake.js`) and stays sharp while it moves. Desktop only.
 - **Low windows** (laptops, up to 860 px high): a slim panel head and foot, in `styles/app.css`.
