@@ -40,7 +40,7 @@ export function segmented(container, items, current, onPick, label) {
   container.setAttribute('role', 'radiogroup');
   container.setAttribute('aria-label', label);
   container.innerHTML = `<span class="seg-thumb"></span>` +
-    items.map((i) => `<button type="button" data-id="${esc(i.id)}" aria-pressed="${i.id === current}">${i.icon ?? ''}${esc(i.label)}</button>`).join('');
+    items.map((i) => `<button type="button" data-id="${esc(i.id)}" aria-pressed="${i.id === current}"${i.bare ? ` aria-label="${esc(i.label)}"` : ''}>${i.icon ?? ''}${i.bare ? '' : esc(i.label)}</button>`).join('');
   const thumb = container.querySelector('.seg-thumb');
   const place = () => {
     const b = container.querySelector('[aria-pressed="true"]');

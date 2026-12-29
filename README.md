@@ -38,6 +38,8 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `src/ui/chooser.js`: the first screen, all boats from the side to the same scale. It opens when the address names no boat (`#m=…` goes
   straight to that boat); the brand button in the top bar brings it back. Pictures: `assets/models/`, made by `scripts/side-views.js` and
   `side_views.py` (again after a change to the outside of a boat), sizes in `sideViews` in `config/lamare.js`
+- `src/ui/viewbar.js`: the camera views as small icons in the lower right corner of the picture, on phones just above the sheet. Icons by the id of the
+  view in `viewIcons` (`src/ui/icons.js`); a view without an icon shows its name
 - `src/ui/access.js`: prices show after the short contact form (`brand.leadGate`), the same one as lamare.pl/konfigurator and shared with it
   (`localStorage['lamare.lead']`). On any other address (preview) all prices are open; `?form=1` shows the form there and sends nothing.
 - `models/`: glTF models and their textures

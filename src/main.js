@@ -46,6 +46,7 @@ function bestPano(room, files, cfg, priority) {
 import { renderPanel, segmented, toast, priceTicker, openQuote } from './ui/ui.js';
 import { makeSheet } from './ui/sheet.js';
 import { createChooser } from './ui/chooser.js';
+import { viewBar } from './ui/viewbar.js';
 import { openPanorama } from './ui/panorama.js';
 import { icons, abitMark, abitPaths, ABIT_VIEWBOX } from './ui/icons.js';
 
@@ -385,8 +386,7 @@ async function boot() {
     let roomIds = '';
     function buildCams(current) {
       roomIds = presetsFor(step).map((x) => x.id).join();
-      const el = $('#cams'); el.replaceWith(el.cloneNode(false));
-      cams = segmented($('#cams'), presetsFor(step), current, (id) => {
+      cams = viewBar(presetsFor(step), current, (id) => {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
         if (id === 'drive') { testDrive(m, () => cams?.set('exterior')); return; }
@@ -413,8 +413,7 @@ async function boot() {
     }
     const panoRooms = () => panoSet.views.filter((v) => panoFiles?.some((f) => f.view === v.id));
     function buildPanoCams(rooms) {
-      const el = $('#cams'); el.replaceWith(el.cloneNode(false));
-      cams = segmented($('#cams'), rooms.map((r) => ({ id: r.id, label: r.name })), panoRoom, (id) => {
+      cams = viewBar(rooms.map((r) => ({ id: r.id, label: r.name })), panoRoom, (id) => {
         panoRoom = id;
         const url = panoUrl(id); if (url) panoView?.show(url, { lookAt: rooms.find((r) => r.id === id).startLon ?? 180 });
       }, t('Room'));
@@ -698,6 +697,8 @@ async function boot() {
   const setInsets = (v) => { stage.setInsets(v); panoView?.setInsets({ right: v.right, bottom: v.bottom }); };
   let sheetShown = 0;
   function syncInsets() {
+    // the view buttons stand on the edge of the sheet
+    document.documentElement.style.setProperty('--sheet-shown', `${Math.round(Math.min(sheetShown, innerHeight * 0.66))}px`);
     if (driving) return setInsets({ right: 0, top: 0, bottom: 0 });
     // above the sheet, clear of the top bar; pulled right up, the boat keeps a strip of its own
     if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : closeups ? 176 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });

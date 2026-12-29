@@ -34,3 +34,24 @@ export const icons = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   pano: svg('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M3 12v0a9 9 0 0 0 18 0"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
 };
+
+/* Camera views and rooms (src/ui/viewbar.js), by the id of the view in the model config */
+export const viewIcons = {
+  exterior: svg('<path d="M3 6.5 9.5 3.5 21 5.7l-6.5 3.3z"/><path d="M3 6.5v7l11.5 3V9M21 5.7v7l-6.5 3.8M6 10.2v2.3l5 1.3v-2.5z"/><path d="M3 20.5c1.5-1.1 3-1.1 4.5 0s3 1.1 4.5 0 3-1.1 4.5 0 3 1.1 4.5 0"/>'),
+  side: svg('<path d="M3 6h18l-2 8.5H3z"/><path d="M7 6v8.5M15.5 6v8.5"/><path d="M3 18h13.5c1.8 0 3-1 3.5-3.5H3z"/>'),
+  bow: svg('<path d="M4.5 3.5h15v10.5h-15z"/><path d="M8.5 14V7h7v7M12 7v7M2.5 14h19"/><path d="M4.5 14v3.5a2.2 2.2 0 0 0 4.4 0V14M15.1 14v3.5a2.2 2.2 0 0 0 4.4 0V14"/>'),
+  top: svg('<path d="M3 7h15.5L21 9v6l-2.5 2H3z"/><path d="M6 7v10M15 7v10"/><path d="M8.5 10h4v4h-4z"/>'),
+  living: svg('<path d="M5 11V8a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 8v3"/><path d="M5 11a2 2 0 0 0-2 2v4h18v-4a2 2 0 0 0-4 0v1H7v-1a2 2 0 0 0-2-2zM5.5 17v2M18.5 17v2"/>'),
+  kitchen: svg('<path d="M5 10h14v6.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 16.5z"/><path d="M2.5 12.5H5M19 12.5h2.5M4 7.5h16M10.5 7.5V5.5h3v2"/>'),
+  bathroom: svg('<path d="M4 21V6.5A3.5 3.5 0 0 1 11 6.5V8"/><path d="M6.5 12a4.5 4.5 0 0 1 9 0z"/><path d="M8 15v1M11 15v1M14 15v1M8 19v1M11 19v1M14 19v1"/>'),
+  bedroom: svg('<path d="M3 19v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 16.5h18"/><path d="M5 12V7.5A2 2 0 0 1 7 5.5h10a2 2 0 0 1 2 2V12"/><path d="M8 12v-1.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1V12"/>'),
+  bedroom2: svg('<path d="M2.5 19v-4.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2V19M2.5 16.5h15"/><path d="M4.5 12.5V9a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><path d="M18.5 4.8c.4-1.7 3-1.5 3 .3 0 1.3-1.7 2-3 3.9h3.2"/>'),
+  bunks: svg('<path d="M4 3.5v17M20 3.5v17M4 10h16M4 18h16"/><path d="M6.5 10V8h4v2M6.5 18v-2h4v2"/>'),
+  cabin: svg('<path d="M3 6v13M3 16h18v3M21 16v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="12.5" r="1.7"/>'),
+  wardrobe: svg('<path d="M12 9.5V8.3a2.2 2.2 0 1 0-2.2-2.2"/><path d="M12 9.5 3.2 15.8A1 1 0 0 0 3.8 17.5h16.400a1 1 0 0 0 .6-1.7z"/>'),
+  sauna: svg('<path d="M4 15h16l-1.5 5h-13z"/><path d="M8 12c-1.5-1.7 1.5-3 0-5M12 12c-1.5-2.2 1.5-4.3 0-7.5M16 12c-1.5-1.7 1.5-3 0-5"/>'),
+  wctwo: svg('<path d="M6 3.5h4v8H6z"/><path d="M6 11.5h12.5a5.5 5.5 0 0 1-5.5 5.5H9.5L6 11.5zM9.5 17l-.5 3.5h6l-.8-3.7"/>'),
+  closeups: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21M10.5 8v5M8 10.5h5"/>'),
+  drive: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2v6.3M9.900 11.3 3.8 9.8M14.100 11.3l6.100-1.5"/>'),
+  pano: icons.pano,
+};

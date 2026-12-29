@@ -83,11 +83,11 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .brand-model { color: var(--text-2); font-size: var(--fs-caption); }
 .actions { display: flex; gap: var(--s-2); }
 
-/* ---------- Camera presets (segmented control) ---------- */
+/* ---------- Camera views: small icons in the lower right corner of the picture (src/ui/viewbar.js) ---------- */
 .cams, .cams.seg {
-  position: fixed; bottom: var(--s-5);
-  left: calc((100vw - var(--panel-w) - var(--s-4)) / 2); transform: translateX(-50%);
-  z-index: 5; background: var(--bar);              /* readable over the black ceiling too; no blur: it left a seam in the bar */
+  position: fixed; bottom: var(--s-4); right: calc(var(--panel-w) + var(--s-4) * 2);
+  max-width: calc(100vw - var(--panel-w) - var(--s-4) * 3); overflow-x: auto; scrollbar-width: none;
+  padding: 3px; gap: 0; z-index: 5; background: var(--bar);              /* readable over the black ceiling too; no blur: it left a seam in the bar */
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 .seg {
@@ -106,7 +106,17 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
   transition: color var(--dur-fast);
   white-space: nowrap;
 }
-.cams button { color: var(--text); }
+.cams::-webkit-scrollbar { display: none; }
+.cams .seg-thumb { top: 3px; bottom: 3px; }
+.cams button { flex: none; color: var(--text); }
+.cams button[aria-label] { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; padding: 0; }
+.cams button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (pointer: coarse) { .cams button[aria-label] { width: 2.5rem; height: 2.5rem; } .cams button svg { width: 22px; height: 22px; } }
+@media (hover: hover) { .cams button[aria-pressed="false"]:hover { background: var(--glass-chip-hover); } }
+.view-tip { position: fixed; z-index: 7; padding: 0.3rem 0.65rem; border-radius: var(--r-pill); background: var(--selected-bg); color: var(--selected-text);
+  font-size: var(--fs-caption); font-weight: 590; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.view-tip.on { opacity: 1; }
+.closeups-on .view-tip, .driving .view-tip { visibility: hidden; }
 .seg button[aria-pressed="true"] { color: var(--selected-text); }
 .seg button:active { transform: scale(0.96); }
 
@@ -293,7 +303,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 
 /* ---------- Loader ---------- */
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg); transition: opacity 500ms var(--ease-out), visibility 500ms; }
-.loader.done { opacity: 0; visibility: hidden; }
+.loader.done { pointer-events: none; opacity: 0; visibility: hidden; }
 .loader-inner { text-align: center; }
 .loader .brand-mark { font-size: 1.4rem; }
 .loader-bar { width: 160px; height: 2px; margin: var(--s-5) auto 0; border-radius: 2px; background: var(--hairline); overflow: hidden; }
@@ -470,9 +480,7 @@ button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-co
 @media (max-width: 1100px) and (orientation: portrait), (max-width: 820px) and (min-height: 501px) {
   .topbar { top: calc(var(--s-3) + env(safe-area-inset-top)); left: var(--s-3); right: var(--s-3); }
   .brand-model, .hint-chip { display: none; }
-  .cams, .cams.seg { left: 50%; bottom: auto; top: calc(4.1rem + env(safe-area-inset-top)); max-width: calc(100vw - 1.5rem); overflow-x: auto; scrollbar-width: none; }
-  .cams::-webkit-scrollbar { display: none; }
-  .cams button { flex: none; }
+  .cams, .cams.seg { right: var(--s-3); bottom: calc(var(--sheet-shown, 54dvh) + var(--s-2)); max-width: calc(100vw - var(--s-3) * 2); }
   .seg button { padding: 0 var(--s-3); }
   .panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto; margin: 0 auto; max-width: 860px;
@@ -521,9 +529,7 @@ button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-co
   .topbar { top: var(--s-2); left: calc(var(--s-2) + env(safe-area-inset-left)); right: calc(var(--panel-w) + var(--s-4) + env(safe-area-inset-right)); }
   .brand-model, .hint-chip { display: none; }
   .icon-btn { width: 2.5rem; height: 2.5rem; }
-  .cams, .cams.seg { bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); max-width: calc(100vw - var(--panel-w) - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)); overflow-x: auto; scrollbar-width: none; }
-  .cams::-webkit-scrollbar { display: none; }
-  .cams button { flex: none; }
+  .cams, .cams.seg { bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); right: calc(var(--panel-w) + var(--s-4) + env(safe-area-inset-right)); max-width: calc(100vw - var(--panel-w) - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)); }
   .seg button { height: 2.5rem; padding: 0 var(--s-3); }
   .panel { top: var(--s-2); bottom: var(--s-2); right: calc(var(--s-2) + env(safe-area-inset-right)); border-radius: var(--r-lg); overflow-y: auto; overscroll-behavior: contain; display: block; scrollbar-width: none; }
   .panel-head { padding: var(--s-3) var(--s-4) 0; }
@@ -627,3 +633,9 @@ button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-co
   .chooser-foot { flex-wrap: wrap; justify-content: center; text-align: center; }
   .chooser-note { width: 100%; }
 }
+/* Narrow phones: the arrow and the name share the row with five buttons */
+@media (max-width: 385px) and (orientation: portrait) {
+  .brand { padding: var(--s-2) 0.65rem; gap: 0.3rem; } .brand-mark { font-size: 0.9rem; letter-spacing: 0.12em; }
+  .topbar { gap: var(--s-2); } .topbar .icon-btn { width: 2.25rem; height: 2.25rem; }
+}
+@media (max-width: 345px) and (orientation: portrait) { .brand { padding: var(--s-2) 0.5rem; } .topbar .brand-mark { font-size: 0.85rem; letter-spacing: 0.06em; } .brand-back { width: 13px; height: 13px; } .topbar { gap: 0.25rem; } }
