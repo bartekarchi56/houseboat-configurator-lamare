@@ -9,6 +9,7 @@ import { t } from '../i18n.js';
 import { createWorld, LAND, JETTY, BUOYS, EDGE } from './world.js';
 import { createBoat } from './boat.js';
 import { createSound } from './sound.js';
+import { createWalk } from './walk.js';
 
 const css = new URL('../../styles/drive.css', import.meta.url).href;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +17,8 @@ const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   view: I('<path d="M4 8h3l1.6-2.4h6.8L17 8h3v10.5H4z"/><circle cx="12" cy="13" r="3.2"/>'), close: I('<path d="M6 6l12 12M18 6 6 18"/>'), go: I('<path d="M12 3.500 18.500 19 12 15.600 5.500 19z"/>'),
 };
+ICON.walk = I('<circle cx="13" cy="4.500" r="1.700"/><path d="M9 21l2-5.500 .600-5.500L8.500 12v3M11.600 10l1.400 5 3 2 1 4M11.600 9.500l3 .500 1.400 2.500 2.500 .500"/>');
+ICON.wheel = I('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 10V3.500M10.300 13.100 4.700 16.300M13.700 13.100l5.600 3.200"/>');
 ICON.horn = I('<path d="M4 10h3.500L17 5.500v13L7.500 14H4z"/><path d="M7.500 14l1.400 5h2.700l-1.200-3.600M20.500 10v4"/>');
 ICON.sound = I('<path d="M4 9.5v5h3.500L13 19V5L7.500 9.500z"/><path class="on" d="M16.200 9.400v5.200M19 7.400v9.200"/><path class="off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>');
 
@@ -33,6 +36,9 @@ export async function startDrive(stage, o) {
   const show = (names, on) => names.forEach((n) => { const x = named(n); if (x) { flags.push([x, x.visible]); x.visible = on; } });
   if (o.lent) { show(spec.show.lent, true); show(spec.show.hide, false); }
   show([spec.show.out], true); show([spec.show.inside], false);
+  /* Plain clear panes while moving: the configurator's glass draws the boat a second time and softens the view behind it */
+  const panes = new Map(); boatRoot.traverse((x) => { for (const m of [].concat(x.material ?? [])) if (m.transmission > 0 && !panes.has(m)) panes.set(m, [m.transmission, m.transparent, m.opacity, m.depthWrite]); });
+  for (const m of panes.keys()) { m.transmission = 0; m.transparent = true; m.opacity = m.roughness > 0.2 ? 0.55 : 0.07; m.depthWrite = false; m.needsUpdate = true; }
   boatRoot.updateMatrixWorld(true);
   /* Turn a part about an axis in the scene, wherever it hangs */
   const spin = (obj, pivot, axis) => {
@@ -80,8 +86,10 @@ export async function startDrive(stage, o) {
     <div class="drive-wheel" role="slider" tabindex="0" aria-label="${t('Steering wheel')}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="82"/><path d="M0 -20V-82M-17 11 -71 41M17 11 71 41"/><circle class="hub" r="20"/></svg></div>
     <div class="drive-speed glass-heavy"><b>0</b><span>km/h</span></div>
     <div class="drive-lever" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${t('Throttle')}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i class="fwd">${t('Ahead')}</i><i class="neu">N</i><i class="rev">${t('Astern')}</i><div class="track glass-heavy"><em></em><u></u></div></div>
-    <p class="drive-keys glass-heavy">${touch ? t('Turn the wheel with one thumb, set the throttle with the other.') : t('Arrow keys: steer and throttle · Space: neutral · H: horn · C: view · drag to look around')}</p>
-    <div class="drive-note glass-heavy" role="status"></div>`;
+    <div class="drive-stick" aria-hidden="true"><u></u></div>
+    <div class="drive-feet"><button type="button" class="drive-pill glass-heavy" data-a="leave">${ICON.walk}<span>${t('Leave the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="helm">${ICON.wheel}<span>${t('Back to the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="stern" hidden></button></div>
+    <p class="drive-keys glass-heavy">${touch ? t('Turn the wheel with one thumb, set the throttle with the other.') : t('Arrow keys: steer and throttle · Space: neutral · H: horn · C: view · E: leave the wheel · drag to look around')}</p>
+    <div class="drive-note glass-heavy" role="status"></div><div class="drive-shade"></div>`;
   document.body.append(el); document.body.classList.add('driving');
   const $ = (s) => el.querySelector(s), task = $('.drive-task strong'), sub = $('.drive-task span'), arrow = $('.drive-arrow svg'), note = $('.drive-note'), knob = $('.track u'), fill = $('.track em'), rim = $('.drive-wheel svg'), kmh = $('.drive-speed b'), map = $('.drive-map').getContext('2d');
   let noteTimer; const say = (s, ms = 2600) => { note.textContent = s; note.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => note.classList.remove('on'), ms); };
@@ -100,14 +108,14 @@ export async function startDrive(stage, o) {
   const keys = new Set(), KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b' };
   const onKey = (e) => {
     if (ended || document.querySelector('.modal') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (KEY[e.key]) { keys.add(KEY[e.key]); e.preventDefault(); e.stopPropagation(); return; }
+    if (mode === 'walk' ? WALK[e.key] : KEY[e.key]) { keys.add((mode === 'walk' ? WALK : KEY)[e.key]); e.preventDefault(); e.stopPropagation(); return; }
     if (e.repeat) return;
-    if (e.key === ' ' && !e.target.closest?.('button')) { setLever(0); e.preventDefault(); } else if (e.key === 'h' || e.key === 'H') horn(); else if (e.key === 'c' || e.key === 'C') swap(); else if (e.key === 'Escape') exit();
+    if (e.key === ' ' && !e.target.closest?.('button')) { setLever(0); e.preventDefault(); } else if (e.key === 'h' || e.key === 'H') horn(); else if (e.key === 'c' || e.key === 'C') swap(); else if (e.key === 'e' || e.key === 'E') { mode === 'walk' ? helm() : leave(); } else if (e.key === 'Escape') exit();
   };
-  const offKey = (e) => { if (KEY[e.key]) keys.delete(KEY[e.key]); }, noKeys = () => keys.clear();
+  const offKey = (e) => { keys.delete(KEY[e.key]); keys.delete(WALK[e.key]); }, noKeys = () => keys.clear();
   addEventListener('keydown', onKey, true); addEventListener('keyup', offKey, true); addEventListener('blur', noKeys);
-  const horn = () => { sound.horn(); }, swap = () => { mode = mode === 'helm' ? 'outside' : 'helm'; look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; orbit = { yaw: 0, pitch: 0 }; lake.lighten(mode === 'helm', stage.highQuality ? 1 : 0.7); el.classList.toggle('outside', mode !== 'helm'); };
-  const press = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') exit(); else if (a === 'view') swap(); else if (a === 'horn') horn(); else if (a === 'sound') { const b = $('[data-a=sound]'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sound.mute(!on); } else if (a === 'again') again(); else if (a === 'quote') { exit(); o.onQuote(); } };
+  const horn = () => { sound.horn(); }, swap = () => { if (mode === 'walk') return; mode = mode === 'helm' ? 'outside' : 'helm'; look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; orbit = { yaw: 0, pitch: 0 }; lake.lighten(mode === 'helm', stage.highQuality ? 1 : 0.7); el.classList.toggle('outside', mode !== 'helm'); };
+  const press = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') exit(); else if (a === 'view') swap(); else if (a === 'leave') leave(); else if (a === 'helm') helm(); else if (a === 'stern') stern(); else if (a === 'horn') horn(); else if (a === 'sound') { const b = $('[data-a=sound]'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sound.mute(!on); } else if (a === 'again') again(); else if (a === 'quote') { exit(); o.onQuote(); } };
   el.addEventListener('click', press);
   const FULL = 2.3;                                        // the wheel turns this far each way (rad)
   const grab = (node, move) => node.addEventListener('pointerdown', (e) => { e.preventDefault(); node.setPointerCapture(e.pointerId); const m = move(e); if (!m) return;
@@ -120,6 +128,7 @@ export async function startDrive(stage, o) {
   const looking = (e) => {
     const r = canvas.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
     if (mode === 'helm') { ndc.copy(wheelAt).applyMatrix4(boatRoot.matrixWorld).project(camera); const cx = r.left + (ndc.x + 1) / 2 * r.width, cy = r.top + (1 - ndc.y) / 2 * r.height, size = 0.27 / camera.position.distanceTo(wheelAt) / Math.tan(camera.fov / 114.6) * r.height / 2; if (Math.hypot(x0 - cx, y0 - cy) < size * (e.pointerType === 'touch' ? 1.25 : 1)) return turnAbout(cx, cy, e, canvas); }
+    if (mode === 'walk') { const me = walk.me, y = me.yaw, p = me.pitch, k = 2.6 / Math.min(r.width, r.height); held = canvas; canvas.style.cursor = 'grabbing'; return (x) => { me.yaw = y + (x.clientX - x0) * k; me.pitch = Math.min(1.1, Math.max(-1.2, p + (x.clientY - y0) * k * 0.8)); }; }
     held = canvas; canvas.style.cursor = 'grabbing'; const s = mode === 'helm' ? { ...look } : { ...orbit }, k = 2.6 / Math.min(r.width, r.height);
     return (x) => { const yaw = s.yaw + (x.clientX - x0) * k * (mode === 'helm' ? 1 : -1), pitch = s.pitch + (x.clientY - y0) * k * 0.7; if (mode === 'helm') { look.wy = look.yaw = Math.min(2.9, Math.max(-2.9, yaw)); look.pitch = Math.min(0.8, Math.max(-0.9, pitch)); } else { orbit.yaw = yaw; orbit.pitch = Math.min(0.75, Math.max(-0.28, pitch)); } };
   };
@@ -139,13 +148,34 @@ export async function startDrive(stage, o) {
     d.fillStyle = '#fff'; d.font = '600 92px system-ui, sans-serif'; d.fillText(Math.round(Math.abs(boat.u) * 3.6), 22, 106); d.fillStyle = '#8fb0c4'; d.font = '500 26px system-ui, sans-serif'; d.fillText('km/h', 24, 142); d.fillStyle = '#ff8a4a'; d.font = '600 44px system-ui, sans-serif'; d.fillText(`${String(deg).padStart(3, '0')}°`, 22, 212); dashTex.needsUpdate = true;
   }
 
+  /* ---------- Leaving the wheel: on foot through the boat ---------- */
+  let fade = null; const nearWas = camera.near; const walk = createWalk({ stage, spec, layout: o.layout, start: spec.walk.start, wheelAt }); const stick = { x: 0, y: 0 }, shade = $('.drive-shade');
+  const keysText = (s) => { const k = $('.drive-keys'); k.textContent = s; k.classList.remove('gone'); clearTimeout(keysText.t); keysText.t = setTimeout(() => k.classList.add('gone'), 9000); };
+  const cut = (f) => { shade.classList.add('on'); setTimeout(() => { if (exit.done) return; f(); shade.classList.remove('on'); }, calm() ? 0 : 260); };
+  const glide = () => { fade = calm() ? null : { t: 0, p: camera.position.clone().applyMatrix4(M.copy(boatRoot.matrix).invert()), q: boatRoot.quaternion.clone().invert().multiply(camera.quaternion), fov: camera.fov }; };
+  function leave() {
+    if (ended || mode === 'walk') return; const from = mode; if (mode !== 'helm') swap();
+    setLever(0); keys.clear(); if (from === 'helm') glide();
+    mode = 'walk'; walk.begin(spec.walk.face); el.classList.add('walking'); $('[data-a=stern]').hidden = !walk.far; at0.copy(boatRoot.matrix); turnSun = true; $('[data-a=stern]').textContent = t('To the stern cabin');
+    keysText(touch ? t('Walk with your left thumb, look around with the other.') : t('W and S or up and down: walk · A and D: sideways · left and right: turn · drag to look around · E: back to the wheel'));
+  }
+  function helm() {
+    if (mode !== 'walk') return; const near = walk.near() < 2.2 && !walk.me.inside, f = () => { if (mode !== 'walk') return; mode = 'helm'; look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; if (walk.me.inside) stage.setInside(false); walk.me.inside = false; stage.setDoors(false); el.classList.remove('walking'); stick.x = stick.y = 0; keys.clear(); $('.drive-keys').classList.add('gone'); };
+    if (near) { glide(); f(); } else cut(f);
+  }
+  const stern = () => cut(() => { if (mode !== 'walk') return; if (walk.atStern()) walk.begin(Math.PI); else walk.stern(); stage.setInside(walk.me.inside); $('[data-a=stern]').textContent = walk.atStern() ? t('To the bow') : t('To the stern cabin'); });
+  const WALK = { ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b', a: 'sl', A: 'sl', d: 'sr', D: 'sr', ArrowLeft: 'l', ArrowRight: 'r' };
+  grab($('.drive-stick'), (e) => { const r = $('.drive-stick').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 0.36, nub = $('.drive-stick u');
+    const f = (x) => { let dx = (x.clientX - cx) / R, dy = (x.clientY - cy) / R; const l = Math.max(1, Math.hypot(dx, dy)); dx /= l; dy /= l; const q = (v) => (Math.abs(v) < 0.12 ? 0 : v); stick.x = q(dx); stick.y = -q(dy); nub.style.transform = `translate(${(dx * 36).toFixed(1)}%, ${(dy * 36).toFixed(1)}%)`; };
+    f(e); const off = () => { stick.x = stick.y = 0; nub.style.transform = ''; }; for (const n of ['pointerup', 'pointercancel']) $('.drive-stick').addEventListener(n, off, { once: true }); return f; });
+
   /* ---------- Every frame ---------- */
   const M = new THREE.Matrix4(), base = new THREE.Matrix4(), at0 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), P = new THREE.Vector3(), Lk = new THREE.Vector3(), rock = { y: 0, pitch: 0, roll: 0 };
   const sunLen = sun.position.length(), sun0 = sun.position.clone().normalize(), sd0 = before.sunDir;
   let sunAt = 0, turnSun = true, shot = false, yawLag = 0, ticks = 0, lastBump = 0, frames = [], sharp = 1, sharpAt = 0, eyeYaw = 0;
   const around = (v, src, a) => v.set(src.x * Math.cos(a) + src.z * Math.sin(a), src.y, src.z * Math.cos(a) - src.x * Math.sin(a));
   function frame(dt, now) {
-    if (!ended) {
+    if (!ended && mode !== 'walk') {
       if (keys.has('f')) setLever(Math.min(1, Math.abs(boat.lever) < 0.07 ? 0.12 : boat.lever + dt * 0.75)); if (keys.has('b')) setLever(Math.max(-1, Math.abs(boat.lever) < 0.07 ? -0.12 : boat.lever - dt * 0.75));
       const want = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
       if (want) boat.wheel += Math.sign(want - boat.wheel) * Math.min(Math.abs(want - boat.wheel), dt * (Math.sign(boat.wheel) === -want ? 1.9 : 0.95)); else if (held !== $('.drive-wheel') && held !== canvas) boat.wheel *= Math.exp(-dt * (0.35 + Math.abs(boat.u) * 0.45));
@@ -172,7 +202,12 @@ export async function startDrive(stage, o) {
 
     /* the eye */
     const portrait = camera.aspect < 1; let fov;
-    if (mode === 'helm') {
+    if (mode === 'walk') {
+      const me = walk.me, has = (k) => (keys.has(k) ? 1 : 0), moved = ended ? false : walk.update(dt, has('f') - has('b') + stick.y, has('sr') - has('sl') + stick.x, (has('r') - has('l')) * 1.7);
+      if (me.foot && !ended) sound.step(me.inside ? 1 : 0); if (me.changed) stage.setInside(me.inside);
+      if (moved || stage.doorsMoving()) { at0.copy(boatRoot.matrix); turnSun = true; }
+      walk.eye(P); P.applyMatrix4(boatRoot.matrix); Q.setFromEuler(E3.set(0, me.yaw - Math.PI / 2, 0, 'YXZ')); camera.quaternion.copy(boatRoot.quaternion).multiply(Q).multiply(Q.setFromEuler(E3.set(me.pitch, 0, 0))); camera.position.copy(P); fov = portrait ? 76 : 64;
+    } else if (mode === 'helm') {
       if (held !== canvas) { const g = Math.exp(-dt * 0.9); if (Math.abs(boat.u) > 0.6) { look.yaw *= g; look.pitch *= g; } }
       eyeYaw += (boat.wheel * 0.16 + boat.r * 0.7 - eyeYaw) * (1 - Math.exp(-dt * 2)); const yaw = look.yaw - eyeYaw;
       P.set(...spec.eye); P.applyMatrix4(boatRoot.matrix); Q.setFromEuler(E3.set(0, -Math.PI / 2 + yaw, 0, 'YXZ')); camera.quaternion.copy(boatRoot.quaternion).multiply(Q).multiply(Q.setFromEuler(E3.set((portrait ? -0.2 : -0.24) + look.pitch, 0, 0))); camera.position.copy(P); fov = portrait ? 76 : 64;
@@ -180,12 +215,17 @@ export async function startDrive(stage, o) {
       yawLag += (boat.r * 1.1 - yawLag) * (1 - Math.exp(-dt * 1.4)); const y = yawLag + orbit.yaw + 0.32, e = 0.32 + orbit.pitch, R = portrait ? 21 : 16.5;
       camera.position.set(-Math.cos(y) * Math.cos(e) * R + 0.5, Math.max(1.0, 1.6 + Math.sin(e) * R), Math.sin(y) * Math.cos(e) * R); camera.up.set(0, 1, 0); camera.lookAt(Lk.set(1.5 * Math.cos(y), 1.7, -1.5 * Math.sin(y))); fov = portrait ? 58 : 45;
     }
+    if (fade) {                                             // from one place to the other in one movement
+      fade.t += dt / 0.8; if (fade.t >= 1 || mode === 'outside') fade = null;
+      else { const k = fade.t * fade.t * (3 - 2 * fade.t); camera.position.lerp(P.copy(fade.p).applyMatrix4(boatRoot.matrix), 1 - k); camera.quaternion.slerp(Q.copy(boatRoot.quaternion).multiply(fade.q), 1 - k); fov += (fade.fov - fov) * (1 - k); }
+    }
+    const near = mode === 'walk' ? 0.05 : nearWas; if (camera.near !== near) { camera.near = near; camera.fov = 0; }   // close to a wall it must not cut into it
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
 
     /* the course */
     if (!finished && next < BUOYS.length) { const b = BUOYS[next]; if (Math.hypot(b[0] - boat.x, b[1] - boat.z) < 14) { next++; world.setNext(next); sound.ding(); wording(); if (next < BUOYS.length) say(t('Buoy {0} of {1}', next, BUOYS.length), 1800); else say(t('All buoys done. Slow down in time for the jetty.'), 4200); } }
     if (Math.hypot(boat.x, boat.z) > 25) away = true;
-    if (!finished && next >= BUOYS.length && away && boat.moored()) finish();
+    if (!finished && next >= BUOYS.length && away && mode !== 'walk' && boat.moored()) finish();
     if (boat.far && now - lastBump > 6000) { say(t('This is as far as the test drive goes. Turn around.')); lastBump = now; }
     if (ticks++ % 4 === 0) {
       kmh.textContent = Math.round(Math.abs(boat.u) * 3.6); const goal = next < BUOYS.length ? BUOYS[next] : [0, 0], dx = goal[0] - boat.x, dz = goal[1] - boat.z; arrow.style.transform = `rotate(${((Math.atan2(dz, dx) - boat.psi) * 57.2958).toFixed(0)}deg)`;
@@ -211,12 +251,14 @@ export async function startDrive(stage, o) {
   function exit() {
     if (exit.done) return; exit.done = true; ended = true;
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', offKey, true); removeEventListener('blur', noKeys); document.removeEventListener('visibilitychange', hide); canvas.removeEventListener('pointerdown', down); canvas.style.cursor = '';
+    clearTimeout(keysText.t); walk.end(); stage.setInside(false); camera.near = nearWas; camera.updateProjectionMatrix();
     stage.setDrive(null); sound.close(); wheel.end(); engine.end(); world.dispose(); if (dashMesh) { dashMesh.removeFromParent(); dashMesh.geometry.dispose(); dashMesh.material.dispose(); } dashTex.dispose(); lake.uniforms.sunK.value = sunK; wash.removeFromParent(); wash.geometry.dispose(); wash.material.dispose();
     boatRoot.position.copy(before.at); boatRoot.rotation.copy(before.rot); boatRoot.updateMatrix(); boatRoot.updateMatrixWorld(true); sun.position.copy(before.sun); lake.uniforms.sunDir.value.copy(before.sunDir); lake.uniforms.pose.value.set(0, 0, 1, 0); lake.lighten(false);
+    for (const [m, [tr, transparent, opacity, depthWrite]] of panes) { Object.assign(m, { transmission: tr, transparent, opacity, depthWrite }); m.needsUpdate = true; }
     flags.reverse().forEach(([x, v]) => (x.visible = v)); el.remove(); document.body.classList.remove('driving'); stage.sceneChanged(); o.onExit();
   }
   if (o.dark !== undefined) world.lampLight(o.dark);
   lake.lighten(true, stage.highQuality ? 1 : 0.7);
   stage.setDrive({ frame, shadows() { if (!turnSun) return false; turnSun = false; shot = true; return true; } });
-  return { exit, boat, world, swap, setLever, frame, state: () => ({ next, finished, time, mode, sharp }), finish, look };
+  return { exit, boat, world, swap, leave, helm, stern, walk: () => walk, stick, setLever, frame, state: () => ({ next, finished, time, mode, sharp }), finish, look };
 }

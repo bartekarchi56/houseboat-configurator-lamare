@@ -23,7 +23,7 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   light come from `assets/look/<model>.light.bin`, one file per boat, made by `scripts/look/bake.js` and `pack.py`: make it again
   after moving walls, windows or furniture. The standard floor plan is used for the light. Cloth, leather, oak and plaster get their
   surface from small textures by material name (`DETAIL`). Sofas and beds come from `scripts/look/soften.py`
-- `src/drive/`: the test drive (Modern 10 only so far), loaded when it starts: `drive.js` (helm, controls, course), `boat.js` (handling), `world.js` (jetty, islands, buoys, wash), `sound.js`; settings in the model's `drive`. The boat stays at the origin, the lake moves (`pose` in `src/engine/lake.js`). It opens from the "Test drive" button or by a click on the steering wheel. Trees: `scripts/drive/`.
+- `src/drive/`: the test drive (Modern 10 only so far), loaded when it starts: `drive.js` (helm, controls, course), `boat.js` (handling), `world.js` (jetty, islands, buoys, wash), `sound.js`, `walk.js` (leaving the wheel: walks through the boat on a map drawn from the visible model, inner doors swing or slide); settings in the model's `drive` (`walk`: floor height, start, door leaves and hinges per layout). The boat stays at the origin, the lake moves (`pose` in `src/engine/lake.js`). It opens from the "Test drive" button or by a click on the steering wheel. Trees: `scripts/drive/`.
 - `src/engine/closeups.js`, `src/ui/closeups.js`: the "Close-ups" button: detail after detail with a caption of the chosen options.
   Inside, the camera place is worked out in the browser, so it also works in new floor plans
 - `config/lamare.js`: brand settings (currency, quote e-mail or endpoint, HDRI)

@@ -12,7 +12,7 @@
 .drive-task span { font-size: var(--fs-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .drive-arrow { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: #ff6a1f; color: #fff; }
 .drive-arrow svg { width: 20px; height: 20px; fill: currentColor; }
-.drive-tools { justify-self: end; display: flex; gap: .5rem; }
+.drive-tools { grid-column: -2 / -1; grid-row: 1; justify-self: end; display: flex; gap: .5rem; }
 .drive-tools .icon-btn { width: 2.75rem; height: 2.75rem; }
 .drive-tools [aria-pressed="true"] .off, .drive-tools [aria-pressed="false"] .on { display: none; }
 .drive-map { position: absolute; right: calc(1rem + env(safe-area-inset-right)); top: calc(4.75rem + env(safe-area-inset-top)); width: 8.25rem; height: 8.25rem; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255,255,255,.65), 0 6px 22px rgba(0,0,0,.28); }
@@ -40,6 +40,14 @@
 @keyframes drive-card { from { opacity: 0; transform: translate(-50%, -46%); } }
 .drive-card h2 { margin: 0 0 .4rem; font: 640 1.6rem/1.2 var(--font-display); } .drive-card p { margin: 0 0 1.25rem; color: var(--text-2); line-height: 1.5; }
 .drive-card > div { display: grid; gap: .5rem; } .drive-card .btn { width: 100%; min-height: 2.75rem; }
+/* on foot */
+.drive-feet { position: absolute; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: .5rem; } .drive-feet [data-a=stern] { padding-left: 1.1rem; }
+.drive.outside .drive-feet, .drive:not(.walking) [data-a=helm], .drive:not(.walking) [data-a=stern], .drive.walking [data-a=leave], .drive-stick, .drive [hidden] { display: none; }
+.drive.walking :is(.drive-wheel, .drive-lever, .drive-speed, .drive-map, .drive-task, [data-a=view]) { display: none; }
+.drive.touch:not(.outside) .drive-feet { bottom: calc(6.6rem + env(safe-area-inset-bottom)); } .drive.touch.walking .drive-feet { bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: auto; right: calc(1.25rem + env(safe-area-inset-right)); transform: none; flex-direction: column; align-items: flex-end; }
+.drive.touch.walking .drive-stick { display: block; pointer-events: auto; position: absolute; left: calc(1.5rem + env(safe-area-inset-left)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); width: 8.5rem; height: 8.5rem; border-radius: 50%; touch-action: none; background: rgba(12,22,30,.28); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+.drive-stick u { position: absolute; inset: 0; } .drive-stick u::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.drive-shade { position: absolute; inset: 0; background: #0b1116; opacity: 0; transition: opacity .24s; } .drive-shade.on { opacity: 1; }
 @media (max-width: 760px) and (orientation: portrait) {
   /* held upright, the wheel of the boat itself is under the thumb */
   .drive:not(.outside) .drive-wheel:not(:focus-visible) { opacity: 0; pointer-events: none; }
@@ -47,6 +55,7 @@
   .drive-top { grid-template-columns: 1fr auto; gap: .6rem; } .drive-task { grid-column: 1 / -1; grid-row: 2; justify-self: start; min-width: 0; padding-right: 1rem; max-width: calc(100% - 6.25rem); box-sizing: border-box; }
   .drive-map { width: 5.5rem; height: 5.5rem; top: calc(4.4rem + env(safe-area-inset-top)); } .drive-note { top: calc(10.5rem + env(safe-area-inset-top)); }
   .drive-wheel { left: 1.1rem; width: 9rem; height: 9rem; } .drive-lever { right: 1.25rem; height: 12rem; } .drive-speed { min-width: 0; padding: .3rem .8rem .4rem; } .drive-speed b { font-size: 1.5rem; } .drive-speed span { display: block; margin: 0; }
+  .drive.touch:not(.outside):not(.walking) .drive-feet { top: calc(14.5rem + env(safe-area-inset-top)); bottom: auto; left: 1rem; transform: none; }
   .drive-keys { top: calc(10.5rem + env(safe-area-inset-top)); }
 }
 @media (max-height: 500px) {

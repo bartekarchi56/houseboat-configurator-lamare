@@ -147,6 +147,19 @@ const model = {
      lent: shown for the drive when the boat has no engine yet, boat: the only model it is for (others copy these settings) */
   drive: {
     boat: 'modern-proline-10', eye: [3.3, 2.6, -1.18], pivot: [-4.35, 1, 0.06], floats: [-1.35, 1.35, 0.42], lent: 'victron',
+    /* On foot (src/drive/walk.js): floor height, where the cabin begins and ends, the bow doors, inner doors: box around the leaf [x0, x1, z0, z1], hinge [x, z], how far it swings (rad) */
+    walk: {
+      floor: 1.07, cabin: [-3.5, 3.15], front: [3.15, 0], start: [3.85, -0.55], face: -2.45, stern: [-2.2, 0.3],
+      doors: [
+        { layout: 'one', box: [-0.03, 0.66, 0.39, 0.67], at: [0.31, 0.52], hinge: [-0.01, 0.52], open: -1.5, slide: -0.6 },        // bathroom
+        { layout: 'one', box: [-3.2, -2.53, 0.39, 0.67], at: [-2.87, 0.52], hinge: [-3.19, 0.52], open: 1.5 },                       // technical room
+        { layout: 'one', box: [-0.84, -0.58, -0.22, 0.45], at: [-0.71, 0.12], hinge: [-0.71, -0.21], open: -1.35 },                  // bedroom
+        { layout: 'one', box: [-3.65, -3.37, -0.21, 0.455], at: [-3.51, 0.12], hinge: [-3.51, 0.45], open: 1.5 },                       // stern deck
+        { layout: 'two', box: [0.17, 0.86, 0.05, 0.34], at: [0.51, 0.2], hinge: [0.84, 0.2], open: -1.5, slide: -0.65 },                // bathroom
+        { layout: 'two', box: [-1.38, -0.83, -0.93, -0.3], at: [-1.1, -0.6], hinge: [-0.86, -0.9], open: -1.97 },                     // bunk room
+        { layout: 'two', box: [-3.65, -3.37, -0.1, 0.565], at: [-3.51, 0.23], hinge: [-3.51, 0.56], open: 1.5 },                        // stern deck
+      ],
+    },
     show: { petrol: 'CFG_Drive_Outboard', electric: 'CFG_Drive_Electric', out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
   },
   cameras: {

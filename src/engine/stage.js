@@ -184,6 +184,8 @@ export function createStage(container) {
   controls.addEventListener('start', () => { if (walk) { endWalk(); return; } interior ? camSpring.finish() : camSpring.stop(); });
 
   /* ---------- Theme ---------- */
+  const exposureOf = (dark) => (look ? (dark ? 0.8 : 0.95) * (interior ? 2.7 : 1)
+    : (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1) * (dark && sceneKind === 'water' && !interior ? 0.72 : 1));   // on the lake dark is dusk
   function setTheme(theme) {
     themeNow = theme;
     const dark = theme === 'dark';
@@ -195,8 +197,8 @@ export function createStage(container) {
     hemi.intensity = hdriLoaded ? (dark ? 0.15 : 0.3) : (dark ? 0.45 : 0.9);
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
-    exposureWant = (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1) * (dark && sceneKind === 'water' && !interior ? 0.72 : 1);   // on the lake dark is dusk
-    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); exposureWant = (dark ? 0.8 : 0.95) * (interior ? 2.7 : 1); }
+    exposureWant = exposureOf(dark);
+    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); }
     if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.(); if (look) lightListeners.forEach((fn) => fn());
@@ -287,15 +289,12 @@ export function createStage(container) {
       if (capturing || paused) return;
       renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3));
       for (const fn of tickers) fn(dt, t);
-      drive.frame(dt, now); lake.step(dt); photo?.cancel(now);
+      stepDoors(dt); drive.frame(dt, now); lake.step(dt); photo?.cancel(now);
       draw(dt, true, drive.shadows()); lastFrame = 0; return;
     }
     camSpring.update(dt);
     if (walk) stepWalk(dt);
-    if (doors.length && Math.abs(doorT - doorWant) > 1e-4) {
-      doorT += Math.sign(doorWant - doorT) * Math.min(Math.abs(doorWant - doorT), dt / DOOR_TIME);
-      placeDoors(); invalidate();
-    }
+    if (stepDoors(dt)) invalidate();
     if (Math.abs(renderer.toneMappingExposure - exposureWant) > 1e-3) {
       renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); invalidate();
     }
@@ -371,6 +370,8 @@ export function createStage(container) {
     if (gtao && d) { aoWas = gtao.enabled; gtao.enabled = false; } else if (gtao) gtao.enabled = aoWas;
     drive = d; controls.enabled = !d; driveSharp = 1; lastFrame = 0; slow.move.length = slow.waves.length = 0; resize(); invalidate(4);
   }
+  /* Walking in or out during the drive: the eye gets used to the light by itself */
+  const setInside = (on) => { interior = on; exposureWant = exposureOf(themeNow === 'dark'); };
   const setSharpness = (k) => { if (k !== driveSharp) { driveSharp = k; resize(); } };
   let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
@@ -569,6 +570,10 @@ export function createStage(container) {
   let doors = [], doorT = 0, doorWant = 0;
   const boatBox = new THREE.Box3();
   const ease = (t) => t * t * (3 - 2 * t);
+  function stepDoors(dt) {                      // true while they move
+    if (!doors.length || Math.abs(doorT - doorWant) <= 1e-4) return false;
+    doorT += Math.sign(doorWant - doorT) * Math.min(Math.abs(doorWant - doorT), dt / DOOR_TIME); placeDoors(); return true;
+  }
   function placeDoors() { const e = ease(doorT); for (const d of doors) d.o.position.copy(d.base).addScaledVector(d.slide, e); }
   function setDoors(open, { instant = false } = {}) {
     doorWant = open ? 1 : 0;
@@ -777,7 +782,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    setLook, onLight, setDrive, setSharpness, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    setLook, onLight, setDrive, setSharpness, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

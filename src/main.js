@@ -511,7 +511,7 @@ async function boot() {
     try {
       const { startDrive } = await import('./drive/drive.js'), pack = m.groups.find((g) => g.id === 'package'), now = cfg.state.get('package'), own = now && now !== 'static';
       const wasScene = stage.sceneWanted?.(); if (stage.sceneKind() !== 'water') await stage.setScene('water');
-      driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name,
+      driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name, layout: cfg.state.get('layout') ?? 'one',
         dark: document.documentElement.dataset.theme === 'dark', onQuote: () => openQuote(cfg, brand, { shareUrl }),
         onExit: () => { driving = null; if (wasScene && wasScene !== 'water') stage.setScene(wasScene); syncInsets(); stage.flyTo(camOf(m, 'exterior'), { instant: true }); back?.(); } });
       syncInsets(); window.configurator.drive = driving;
