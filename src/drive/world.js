@@ -4,6 +4,7 @@
    z south, y from the water. drive.js turns and moves the group, the boat itself stays where it is.
    ========================================================================= */
 import * as THREE from 'three';
+import { fresh } from '../files.js';
 import { SKY_GLSL } from '../engine/lake.js';
 
 export const JETTY = { x0: -9, x1: 11, z0: -4.5, z1: -2.45, path: -6 };       // the boat lies at 0, 0, bow to the east
@@ -69,7 +70,7 @@ export function createWorld({ lake, high }) {
     }
   }
   /* ---------- Trees, bushes, reeds: pictures that turn to the viewer ---------- */
-  const tex = keep(new THREE.TextureLoader().load(new URL('../../assets/drive/trees.webp', import.meta.url).href));
+  const tex = keep(new THREE.TextureLoader().load(fresh(new URL('../../assets/drive/trees.webp', import.meta.url).href)));
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const quad = new THREE.InstancedBufferGeometry(); quad.setAttribute('position', new THREE.Float32BufferAttribute([-0.42, 0, 0, 0.42, 0, 0, 0.42, 1.05, 0, -0.42, 1.05, 0], 3)); quad.setIndex([0, 1, 2, 0, 2, 3]);
   plants.sort((a, b) => a[4] - b[4]);

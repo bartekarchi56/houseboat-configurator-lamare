@@ -1,6 +1,7 @@
 /* =========================================================================
    Stage: renderer, environment, lake or studio, lighting, camera, model loading
    ========================================================================= */
+import { fresh } from '../files.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -28,7 +29,7 @@ const ADAPTIVE = QUALITY_PARAM !== 'high';
 /* Start downloads before anyone asks for them (main.js: the boat, while the page is still being built); readJson picks them up */
 const early = new Map();                       // url → { answer, stop }
 export function prefetch(urls) {
-  for (const url of urls) if (!early.has(url)) { const stop = new AbortController(), answer = fetch(url, { signal: stop.signal }); answer.catch(() => {}); early.set(url, { answer, stop }); }
+  for (const url of urls) if (!early.has(url)) { const stop = new AbortController(), answer = fetch(fresh(url), { signal: stop.signal }); answer.catch(() => {}); early.set(url, { answer, stop }); }
 }
 
 export function createStage(container) {
@@ -523,7 +524,7 @@ export function createStage(container) {
   async function readJson(url, onProgress, init, alive) {
     const sent = init?.cache ? null : early.get(url); early.delete(url);
     if (sent) init?.signal?.addEventListener('abort', () => sent.stop.abort());
-    const res = await (sent ? sent.answer : fetch(url, init));
+    const res = await (sent ? sent.answer : fetch(fresh(url), init));
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     const enc = res.headers.get('content-encoding');
     const total = !enc || enc === 'identity' ? +res.headers.get('content-length') || 0 : 0;

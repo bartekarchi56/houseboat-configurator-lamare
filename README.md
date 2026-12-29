@@ -102,7 +102,10 @@ are copies of furniture from other floor plans, made without Blender by `scripts
 
 ## Speed
 
-- **Loading**: `index.html` lists all code files (`<!-- preload -->`), written by `node scripts/preload.mjs`; run it after changing an import.
+- **Loading**: `index.html` lists all code files (`<!-- preload -->`), written by `node scripts/preload.mjs`.
+- **Versions**: the same script gives every code, style, model and light file a version from its content (`?v=…`, in `index.html` and
+  `src/versions.js`). **Run it before every push**: without it a phone can mix files kept from an earlier visit with new ones.
+  `node scripts/preload.mjs --check` tells whether it was forgotten.
   The boat's files start downloading as soon as the config is read (`prefetch` in `src/engine/stage.js`), and the first frame waits until
   the shaders are built side by side (`warm`). Light volumes are gzipped, normal maps are lossless WebP.
 - **Drawing**: while only the water moves, the ambient occlusion of the last frame is kept.

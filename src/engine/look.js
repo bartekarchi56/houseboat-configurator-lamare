@@ -7,6 +7,7 @@
       materials that have no texture of their own (scripts/look/make_textures.py).
    ========================================================================= */
 import * as THREE from 'three';
+import { fresh } from '../files.js';
 
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
@@ -48,7 +49,7 @@ const HEAD = /* glsl */`
 const textures = new Map();
 function detailTex(name) {
   if (!textures.has(name)) {
-    const t = new THREE.TextureLoader().load(new URL(`../../assets/look/${name}.webp`, import.meta.url).href);
+    const t = new THREE.TextureLoader().load(fresh(new URL(`../../assets/look/${name}.webp`, import.meta.url).href));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
     textures.set(name, t);
   }
@@ -61,8 +62,8 @@ const unzip = (buf) => { const b = new Uint8Array(buf); return b[0] === 0x1f && 
 export async function createLook(modelId) {
   const base = new URL('../../assets/look/', import.meta.url).href;
   const [meta, buf] = await Promise.all([
-    fetch(`${base}${modelId}.light.json`).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.json(); }),
-    fetch(`${base}${modelId}.light.bin.gz`).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.arrayBuffer(); }).then(unzip)]);
+    fetch(fresh(`${base}${modelId}.light.json`)).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.json(); }),
+    fetch(fresh(`${base}${modelId}.light.bin.gz`)).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.arrayBuffer(); }).then(unzip)]);
   const [nx, ny, nz] = meta.cells;
   const vol = new THREE.Data3DTexture(new Uint8Array(buf), nx, ny, nz * 6);
   vol.format = THREE.RGBAFormat; vol.type = THREE.UnsignedByteType;

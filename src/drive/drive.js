@@ -6,12 +6,13 @@
    ========================================================================= */
 import * as THREE from 'three';
 import { t } from '../i18n.js';
+import { fresh } from '../files.js';
 import { createWorld, LAND, JETTY, BUOYS, EDGE } from './world.js';
 import { createBoat } from './boat.js';
 import { createSound } from './sound.js';
 import { createWalk } from './walk.js';
 
-const css = new URL('../../styles/drive.css', import.meta.url).href;
+const css = fresh(new URL('../../styles/drive.css', import.meta.url).href);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
