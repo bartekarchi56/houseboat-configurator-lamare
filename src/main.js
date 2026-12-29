@@ -353,6 +353,7 @@ async function boot() {
       // D5 360° panoramas: a "360°" button with the interior views (or always, without steps)
       if (m.panoramas?.length && (!steps || stepId === 'interior')) items.push({ id: 'pano', label: '360°' });
       if (stage.boatRoot && !panoView) items.push({ id: 'closeups', label: t('Close-ups') });
+      if (stage.boatRoot && drivable(m) && (!steps || stepId !== 'interior')) items.push({ id: 'drive', label: t('Test drive') });
       return items;
     };
     let roomIds = '';
@@ -362,6 +363,7 @@ async function boot() {
       cams = segmented($('#cams'), presetsFor(step), current, (id) => {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
+        if (id === 'drive') { testDrive(m, () => cams?.set('exterior')); return; }
         if (id === 'closeups') { startCloseups(m, () => (steps ? steps.find((x) => x.id === step).camera : 'exterior')); return; }
         stage.flyTo(camOf(m, id));
       }, t('Camera view'));
@@ -500,6 +502,35 @@ async function boot() {
     syncInsets();
   }
 
+  /* Test drive on the lake (src/drive), from the camera buttons or by a click on the steering wheel */
+  const drivable = (m) => !!m?.drive && m.drive.boat === m.id;
+  let driving = null;
+  async function testDrive(m, back) {
+    if (driving || !drivable(m) || !modelRoot) return;
+    closeups?.close(true); driving = true; const veil = busy(t('Preparing the lake'));
+    try {
+      const { startDrive } = await import('./drive/drive.js'), pack = m.groups.find((g) => g.id === 'package'), now = cfg.state.get('package'), own = now && now !== 'static';
+      const wasScene = stage.sceneWanted?.(); if (stage.sceneKind() !== 'water') await stage.setScene('water');
+      driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name,
+        dark: document.documentElement.dataset.theme === 'dark', onQuote: () => openQuote(cfg, brand, { shareUrl }),
+        onExit: () => { driving = null; if (wasScene && wasScene !== 'water') stage.setScene(wasScene); syncInsets(); stage.flyTo(camOf(m, 'exterior'), { instant: true }); back?.(); } });
+      syncInsets(); window.configurator.drive = driving;
+    } catch (err) { driving = null; syncInsets(); console.error('[drive]', err); toast(t('The test drive did not load. Try again.')); back?.(); }
+    finally { veil.close(); }
+  }
+
+  { const canvas = stage.renderer.domElement, ray = new THREE.Raycaster(), at = new THREE.Vector2(); let down = null;
+    canvas.addEventListener('pointerdown', (e) => { down = e.isPrimary && !e.button ? [e.clientX, e.clientY, performance.now()] : null; });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!down || driving || !drivable(model) || stage.isWalking() || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 500) return;
+      const r = canvas.getBoundingClientRect(); ray.setFromCamera(at.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), stage.camera);
+      const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      const hit = ray.intersectObject(stage.boatRoot, true).find((h) => seen(h.object)); if (!hit) return;
+      let on = false; const box = new THREE.Box3();           // between the spokes counts too
+      stage.boatRoot.traverse((o) => { if (!on && o.isMesh && [].concat(o.material).some((x) => x?.name === 'MAT_Wheel') && seen(o)) on = box.setFromObject(o).expandByScalar(0.12).containsPoint(hit.point); });
+      if (on) testDrive(model, () => cams?.set('exterior'));
+    }); }
+
   function focusCamera(m, groupId, optionId) {
     closeups?.close(true);
     if (panoView) return;            // interior shown as 360° renders: no 3D flights
@@ -635,6 +666,7 @@ async function boot() {
   const setInsets = (v) => { stage.setInsets(v); panoView?.setInsets({ right: v.right, bottom: v.bottom }); };
   let sheetShown = 0;
   function syncInsets() {
+    if (driving) return setInsets({ right: 0, top: 0, bottom: 0 });
     // above the sheet, clear of the top bar; pulled right up, the boat keeps a strip of its own
     if (SHEET.matches) setInsets({ right: 0, top: innerHeight < 600 ? 104 : closeups ? 176 : 76, bottom: Math.min(sheetShown, innerHeight * 0.66) });
     else setInsets({ right: innerWidth - $('.panel').getBoundingClientRect().left, top: COMPACT.matches ? 28 : 0, bottom: COMPACT.matches ? 36 : 0 });

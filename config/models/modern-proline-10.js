@@ -143,6 +143,12 @@ const model = {
   // Walk between the exterior and interior steps through the bow doors (viewer coordinates):
   // outside = on the bow deck in front of the doors, inside = just past them, land = first interior view
   entry: { outside: [5.6, 2.5, 0.0], inside: [2.8, 2.49, 0.05], land: { inside: true, pos: [2.75, 2.55, 0.3], target: [-1.5, 1.9, -1.4] } },
+  /* Test drive (src/drive): where the driver's eyes are, the engines and the console to show, the floats (z of the two rows, half width).
+     lent: shown for the drive when the boat has no engine yet, boat: the only model it is for (others copy these settings) */
+  drive: {
+    boat: 'modern-proline-10', eye: [3.3, 2.6, -1.18], pivot: [-4.35, 1, 0.06], floats: [-1.35, 1.35, 0.42], lent: 'victron',
+    show: { petrol: 'CFG_Drive_Outboard', electric: 'CFG_Drive_Electric', out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+  },
   cameras: {
     exterior: { label: 'Exterior', pos: [11, 5.2, 11], target: [0, 2.0, 0] },
     side:     { label: 'Side',     pos: [0, 2.6, 15],  target: [0, 2.0, 0] },

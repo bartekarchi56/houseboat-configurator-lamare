@@ -209,10 +209,11 @@ export function createStage(container) {
   let safeArea = null, fitted = null, hull = null, fitMax = 0;      // whole-boat views, see framed()
   // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
   const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
+  let drive = null, driveSharp = 1, aoWas = true;             // test drive (src/drive): it moves the camera and asks for every frame
   function resize() {
     if (capturing) return;                       // a picture is being taken: beginCapture's end resizes
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setPixelRatio(pixelRatio(w, h));
+    renderer.setPixelRatio(pixelRatio(w, h) * driveSharp);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
@@ -282,6 +283,13 @@ export function createStage(container) {
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(clock.getDelta(), 1 / 20);
     const t = clock.elapsedTime;
+    if (drive) {
+      if (capturing || paused) return;
+      renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3));
+      for (const fn of tickers) fn(dt, t);
+      drive.frame(dt, now); lake.step(dt); photo?.cancel(now);
+      draw(dt, true, drive.shadows()); lastFrame = 0; return;
+    }
     camSpring.update(dt);
     if (walk) stepWalk(dt);
     if (doors.length && Math.abs(doorT - doorWant) > 1e-4) {
@@ -357,6 +365,13 @@ export function createStage(container) {
     }
     setTheme(themeNow); invalidate(4);
   }
+  /* Test drive: d = { frame(dt, now), shadows() → true when the sun has turned on the boat }; null gives the stage back */
+  function setDrive(d) {
+    if (d) { camSpring.stop(); walk = null; fitted = null; closeLens = null; if (interior) setInterior(false); }
+    if (gtao && d) { aoWas = gtao.enabled; gtao.enabled = false; } else if (gtao) gtao.enabled = aoWas;
+    drive = d; controls.enabled = !d; driveSharp = 1; lastFrame = 0; slow.move.length = slow.waves.length = 0; resize(); invalidate(4);
+  }
+  const setSharpness = (k) => { if (k !== driveSharp) { driveSharp = k; resize(); } };
   let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
@@ -762,7 +777,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    setLook, onLight, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    setLook, onLight, setDrive, setSharpness, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

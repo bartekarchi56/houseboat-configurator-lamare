@@ -17,8 +17,11 @@ const DUSK = { tint: [0.30, 0.36, 0.50], light: 0.30, sun: 0.35, low: [0.20, 0.1
 
 /* Direction → colour of the sky or the shore, as the scene value that the output tone mapping
    (ACES filmic, exposure `ex`) turns back into the picture's own colour */
-const SKY_GLSL = `
+export const SKY_GLSL = `
   uniform sampler2D tSky, tShore; uniform float ex; uniform vec3 tint, low;
+  uniform vec4 pose;                                                 // test drive: where the boat is on the lake (x, z) and its heading (cos, sin). The boat stays put, the lake moves
+  vec2 toLake(vec2 b) { return vec2(pose.z * b.x - pose.w * b.y, pose.w * b.x + pose.z * b.y); }
+  vec2 toBoat(vec2 w) { return vec2(pose.z * w.x + pose.w * w.y, pose.z * w.y - pose.w * w.x); }
   float fitInv(float y) {
     y = min(y, 0.97);
     float a = 0.983729 * y - 1.0, b = 0.432951 * y - 0.0245786, c = 0.238081 * y + 0.000090537;
@@ -31,6 +34,7 @@ const SKY_GLSL = `
     return max(II * v, 0.0) * (0.6 / ex);
   }
   vec3 skyAt(vec3 d, float blur) {                                  // image centre = -Z, right = +X
+    d.xz = toLake(d.xz);
     float el = degrees(asin(clamp(d.y, -1.0, 1.0))), az = 0.5 + atan(d.x, -d.z) / 6.2831853;
     vec3 c = texture2D(tSky, vec2(az, clamp((el - 2.34) / 87.66, 0.001, 0.999))).rgb;
     c = c * tint + low * exp(-max(el, 0.0) / 9.0);
@@ -45,23 +49,25 @@ const SKY_GLSL = `
 const SKY_VERT = 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww * vec4(1.0, 1.0, 0.99999, 1.0); }';
 const SKY_FRAG = SKY_GLSL + 'varying vec3 vD; void main() { gl_FragColor = vec4(skyAt(normalize(vD), 0.0), 1.0); }';
 
+const SWELL = [[0.62, 0.78, 5.2, 0.011, 0], [-0.35, 0.94, 3.1, 0.007, 1.7], [0.97, 0.25, 2.1, 0.0045, 4.1], [0.12, -0.99, 1.4, 0.0028, 2.6]];     // direction x z, length, height, phase
 const WAVES = `
   uniform float t;
   // four long, low waves: height and slope
   vec3 swell(vec2 p) {
     vec3 r = vec3(0.0);
-    ${[[0.62, 0.78, 5.2, 0.011, 0], [-0.35, 0.94, 3.1, 0.007, 1.7], [0.97, 0.25, 2.1, 0.0045, 4.1], [0.12, -0.99, 1.4, 0.0028, 2.6]]
+    ${SWELL
     .map(([x, z, len, h, ph]) => { const k = 2 * Math.PI / len; return `{ float a = dot(p, vec2(${(x * k).toFixed(4)}, ${(z * k).toFixed(4)})) - t * ${Math.sqrt(9.81 * k).toFixed(4)} + ${ph.toFixed(2)};
       r += vec3(sin(a) * ${h.toFixed(4)}, vec2(${(x * k * h).toFixed(5)}, ${(z * k * h).toFixed(5)}) * cos(a)); }`; }).join('\n')}
     return r;
   }`;
 
 const WATER_VERT = WAVES + `
+  uniform vec4 pose;
   varying vec3 vW;
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     float d = distance(w.xz, cameraPosition.xz);
-    w.y += swell(w.xz).x * (1.0 - smoothstep(25.0, 60.0, d));
+    w.y += swell(pose.xy + vec2(pose.z * w.x - pose.w * w.z, pose.w * w.x + pose.z * w.z)).x * (1.0 - smoothstep(25.0, 60.0, d));
     vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 
@@ -69,7 +75,7 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
   varying vec3 vW;
   uniform sampler2D tWater, tMirror, tUnder, tUnderZ;
   uniform mat4 vp, mirrorMat, underInv; uniform vec4 box; uniform vec3 sunDir, absorb, scatter;
-  uniform float level, bed, light, glow, sunK, boat;
+  uniform float level, bed, light, glow, sunK, boat, deep;
 
   vec2 rip(vec2 uv) { return (texture2D(tWater, uv).rg * 255.0 - 127.5) / 42.0; }
   float net(vec2 p) {                                                // sunlight gathered by the waves
@@ -83,13 +89,15 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
   void main() {
     vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
     // --- surface: long waves + three layers of ripples, each fading out before it turns to noise
-    vec3 sw = swell(vW.xz);
+    vec2 wp = pose.xy + toLake(vW.xz);                              // the same spot on the lake
+    vec3 sw = swell(wp);
     float n1 = 1.0 / (1.0 + dist * dist / 900.0), n2 = 1.0 / (1.0 + dist * dist / 9000.0);
     vec2 s = sw.yz * n2;
-    vec2 g = 0.75 + 0.5 * texture2D(tWater, vW.xz * 0.011 + t * 0.0015).rg;                        // cat's paws: calmer and livelier patches
-    s += rip(vW.xz * 0.25 + vec2(-t * 0.055, -t * 0.043)) * 0.030 * n1 * g.x;
-    s += rip(mat2(0.8, 0.6, -0.6, 0.8) * vW.xz * 0.103 + vec2(t * 0.019, -t * 0.026)) * 0.026 * n2 * g.y;
-    s += rip(mat2(0.3, -0.95, 0.95, 0.3) * vW.xz * 0.031 + vec2(-t * 0.007, t * 0.009)) * 0.022;
+    vec2 g = 0.75 + 0.5 * texture2D(tWater, wp * 0.011 + t * 0.0015).rg;                        // cat's paws: calmer and livelier patches
+    s += rip(wp * 0.25 + vec2(-t * 0.055, -t * 0.043)) * 0.030 * n1 * g.x;
+    s += rip(mat2(0.8, 0.6, -0.6, 0.8) * wp * 0.103 + vec2(t * 0.019, -t * 0.026)) * 0.026 * n2 * g.y;
+    s += rip(mat2(0.3, -0.95, 0.95, 0.3) * wp * 0.031 + vec2(-t * 0.007, t * 0.009)) * 0.022;
+    s = toBoat(s);
     vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
     float cosV = max(dot(N, V), 0.02);
     float F = 0.02 + 0.98 * pow(1.0 - cosV, 5.0);
@@ -97,16 +105,16 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
 
     // --- the volume: a ray bent at the surface, to the floats or to the bed
     vec3 R = refract(-V, N, 1.0 / 1.333);
-    float hill = texture2D(tWater, vW.xz * 0.013 + 0.31).r + texture2D(tWater, vW.zx * 0.0047).g - 1.0;     // the bed is not flat
+    float hill = texture2D(tWater, wp * 0.013 + 0.31).r + texture2D(tWater, wp.yx * 0.0047).g - 1.0;     // the bed is not flat
     float depth = (level - bed) * (1.0 + 1.1 * hill), len = min(depth / max(-R.y, 0.12), 14.0);
     vec3 B = vW + R * len; vec3 Ls = refract(-sunDir, vec3(0.0, 1.0, 0.0), 1.0 / 1.333);
-    float open = shade(B.xz + Ls.xz / Ls.y * (B.y - level), 0.9), caus = net(B.xz);
-    float weed = smoothstep(0.42, 0.60, texture2D(tWater, B.zx * 0.021 + 0.6).g * 0.6 + texture2D(tWater, B.xz * 0.09).r * 0.4);
+    float open = shade(B.xz + Ls.xz / Ls.y * (B.y - level), 0.9); vec2 bp = pose.xy + toLake(B.xz); float caus = net(bp);
+    float weed = smoothstep(0.42, 0.60, texture2D(tWater, bp.yx * 0.021 + 0.6).g * 0.6 + texture2D(tWater, bp * 0.09).r * 0.4);
     vec3 sand = mix(vec3(0.30, 0.27, 0.19), vec3(0.045, 0.06, 0.03), weed * 0.85);
     vec3 down = exp(-absorb * depth * 1.15);                         // sunlight on its way to the bed
     vec3 seen = sand * down * light * (0.35 + 1.1 * open * mix(1.0, caus, 0.42));
     float near = shade(vW.xz, 0.5);
-    if (boat > 0.5 && near < 1.0 || boat > 0.5 && dist < 45.0) {
+    if (deep > 0.5 && (near < 1.0 || dist < 45.0)) {
       // where the straight ray meets a part, then once more along the bent one
       vec4 c = vp * vec4(vW, 1.0); vec2 uv = c.xy / c.w * 0.5 + 0.5;
       float L = 0.0; vec3 P; bool hit = false;
@@ -163,13 +171,13 @@ function rings() {
 
 export function createLake({ renderer, scene, camera, boatRoot, lights, high, onReady }) {
   const V3 = (...a) => new THREE.Vector3(...a), u = (value) => ({ value });
-  const skyU = { tSky: u(null), tShore: u(null), ex: u(1), tint: u(V3(1, 1, 1)), low: u(V3()) };
+  const skyU = { tSky: u(null), tShore: u(null), ex: u(1), tint: u(V3(1, 1, 1)), low: u(V3()), pose: u(new THREE.Vector4(0, 0, 1, 0)) };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({
     uniforms: skyU, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false }));
   sky.name = 'SYS_Sky'; sky.renderOrder = -10; sky.frustumCulled = false;
   const uni = { ...skyU, t: u(0), tWater: u(null), tMirror: u(null), tUnder: u(null), tUnderZ: u(null),
     vp: u(new THREE.Matrix4()), mirrorMat: u(new THREE.Matrix4()), underInv: u(new THREE.Matrix4()), box: u(new THREE.Vector4(0, 0, 6, 2.5)),
-    sunDir: u(V3(0.681, 0.574, 0.454).normalize()), level: u(0.4), bed: u(-2.6), light: u(1), glow: u(0.27), sunK: u(1), boat: u(0),
+    sunDir: u(V3(0.681, 0.574, 0.454).normalize()), level: u(0.4), bed: u(-2.6), light: u(1), glow: u(0.27), sunK: u(1), boat: u(0), deep: u(0),
     /* per metre, red green blue. ABSORB: more = darker, clearer colour. SCATTER: more = cloudier, lighter */
     absorb: u(V3(0.44, 0.155, 0.135)), scatter: u(V3(0.045, 0.078, 0.088)) };
   const water = new THREE.Mesh(rings(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG }));
@@ -226,16 +234,16 @@ export function createLake({ renderer, scene, camera, boatRoot, lights, high, on
 
   /* Before a frame: the boat mirrored in the surface and its parts below it. `changed`: boat or camera
      moved since the last time (a frame where only the water moves uses the pictures it has). */
-  let stale = true;
+  let stale = true, under3d = true, share = 1;
   function update({ w, h, exposure, interior, changed = true, boat = true }) {
     skyU.ex.value = exposure;
     uni.vp.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    uni.boat.value = interior ? 0 : 1;
+    uni.boat.value = interior ? 0 : 1; uni.deep.value = interior || !under3d ? 0 : 1;
     if (interior) { stale = true; return; }
     if (!changed && !stale) return;
     if (boat || stale || !glass) scan(); stale = false;
-    const k = high ? 0.6 : 0.5, W = Math.max(4, Math.round(w * k)), H = Math.max(4, Math.round(h * k));
-    mirror.setSize(W, H); under.setSize(W, H);
+    const k = (high ? 0.6 : 0.5) * share, W = Math.max(4, Math.round(w * k)), H = Math.max(4, Math.round(h * k));
+    mirror.setSize(W, H); if (under3d) under.setSize(W, H);          // not while it is left out: its depth picture would keep the old size
     const keep = { t: renderer.getRenderTarget(), bg: scene.background, a: renderer.getClearAlpha(), sky: sky.visible, water: water.visible };
     renderer.getClearColor(_c); sky.visible = water.visible = false; scene.background = null; renderer.setClearColor(0x000000, 0);
     camera.updateMatrixWorld();
@@ -255,8 +263,8 @@ export function createLake({ renderer, scene, camera, boatRoot, lights, high, on
     renderer.setRenderTarget(mirror); renderer.clear(); renderer.render(scene, vcam);
     glass.forEach((o, i) => (o.material = was[i]));
     // 2. the parts under water, from the real camera
-    renderer.setRenderTarget(under); renderer.clear();
-    if (below.length) {
+    if (under3d) { renderer.setRenderTarget(under); renderer.clear(); }
+    if (under3d && below.length) {
       ucam.copy(camera, false); ucam.near = camera.near; ucam.far = 120; ucam.matrixAutoUpdate = false; ucam.matrix.copy(camera.matrixWorld); ucam.matrixWorld.copy(camera.matrixWorld);
       ucam.matrixWorldInverse.copy(camera.matrixWorldInverse); ucam.updateProjectionMatrix(); ucam.layers.set(UNDER);
       uni.underInv.value.multiplyMatrices(ucam.matrixWorld, ucam.projectionMatrixInverse);
@@ -274,6 +282,11 @@ export function createLake({ renderer, scene, camera, boatRoot, lights, high, on
     setLevel(y) { uni.level.value = y; water.position.y = y; uni.bed.value = y - 3.6; stale = true; },
     setBoat(box) { const s = box.getSize(V3()), c = box.getCenter(V3()); uni.box.value.set(c.x, c.z, s.x / 2 - 0.5, s.z / 2 - 0.3); water.position.x = c.x; water.position.z = c.z; stale = true; },
     setTheme(dark) { const d = dark ? DUSK : DAY; skyU.tint.value.set(...d.tint); skyU.low.value.set(...d.low); uni.light.value = d.light; uni.sunK.value = d.sun; stale = true; },
+    /* Test drive (src/drive): seen from the wheel nothing under water matters, and the mirror can be smaller */
+    lighten(on, size = 1) { under3d = !on; share = size; stale = true; },
+    level: () => uni.level.value,
+    /* Height of the long waves at a spot on the lake, the same formula as in the shader */
+    heave(x, z) { const T = uni.t.value; let y = 0; for (const [dx, dz, len, h, ph] of SWELL) { const k = 2 * Math.PI / len; y += Math.sin((x * dx + z * dz) * k - T * Math.sqrt(9.81 * k) + ph) * h; } return y; },
     /* seconds of water time */
     step(dt) { uni.t.value += dt; },
   };

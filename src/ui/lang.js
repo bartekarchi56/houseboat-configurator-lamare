@@ -53,4 +53,17 @@ export default {
   'Close-ups': ['Detale', 'Details'], Previous: ['Poprzedni', 'Zurück'], Next: ['Następny', 'Weiter'],
   'Stitched cushions': ['Przeszywane poduszki', 'Gesteppte Polster'], 'Dining area': ['Jadalnia', 'Essplatz'], Lamp: ['Lampa', 'Leuchte'], 'Sink and tap': ['Zlew i bateria', 'Spüle und Armatur'],
   'Worktop and hob': ['Blat i płyta grzewcza', 'Arbeitsplatte und Kochfeld'], 'Bow terrace': ['Taras dziobowy', 'Bugterrasse'], Facade: ['Elewacja', 'Fassade'],
+  // test drive
+  'Test drive': ['Jazda próbna', 'Probefahrt'], 'End the drive': ['Zakończ jazdę', 'Fahrt beenden'], 'Change the view': ['Zmień widok', 'Ansicht wechseln'], Horn: ['Sygnał dźwiękowy', 'Signalhorn'], Sound: ['Dźwięk', 'Ton'],
+  'Steering wheel': ['Ster', 'Steuerrad'], Throttle: ['Manetka gazu', 'Gashebel'], Ahead: ['Naprzód', 'Voraus'], Astern: ['Wstecz', 'Zurück'],
+  'Turn the wheel with one thumb, set the throttle with the other.': ['Jednym kciukiem kręć sterem, drugim ustawiaj gaz.', 'Mit einem Daumen steuern, mit dem anderen Gas geben.'],
+  'Arrow keys: steer and throttle · Space: neutral · H: horn · C: view · drag to look around': ['Strzałki: ster i gaz · Spacja: luz · H: sygnał · C: widok · przeciągnij, aby się rozejrzeć', 'Pfeiltasten: Steuer und Gas · Leertaste: Leerlauf · H: Horn · C: Ansicht · ziehen zum Umsehen'],
+  'Drive to the orange buoy': ['Płyń do pomarańczowej boi', 'Zur orangen Boje fahren'], 'Now moor at the jetty': ['Teraz zacumuj przy pomoście', 'Jetzt am Steg anlegen'],
+  'Buoy {0} of {1}': ['Boja {0} z {1}', 'Boje {0} von {1}'], 'All buoys done. Slow down in time for the jetty.': ['Wszystkie boje zaliczone. Zwolnij odpowiednio wcześnie przed pomostem.', 'Alle Bojen geschafft. Rechtzeitig vor dem Steg langsamer werden.'],
+  'Lines ashore. Into neutral.': ['Cumy na brzegu. Daj na luz.', 'Leinen sind fest. Leerlauf einlegen.'],
+  'Shallow water. Go astern to get free.': ['Płycizna. Cofnij, aby się uwolnić.', 'Flaches Wasser. Rückwärts fahren, um freizukommen.'], 'Ouch! Gently does it.': ['Auć! Delikatniej.', 'Autsch! Schön sachte.'], 'Careful!': ['Ostrożnie!', 'Vorsicht!'],
+  'This is as far as the test drive goes. Turn around.': ['Dalej jazda próbna nie sięga. Zawróć.', 'Weiter geht die Probefahrt nicht. Bitte umkehren.'],
+  'Moored. Well done!': ['Zacumowane. Brawo!', 'Angelegt. Gut gemacht!'], '{0}, {1} buoys, {2} min.': ['{0}, boje: {1}, czas: {2} min.', '{0}, {1} Bojen, {2} Min.'],
+  'You drove with {0}. It is not in your configuration yet.': ['Płynąłeś z opcją: {0}. Nie ma jej jeszcze w Twojej konfiguracji.', 'Sie fuhren mit: {0}. Das ist noch nicht in Ihrer Konfiguration.'],
+  'Drive again': ['Jeszcze raz', 'Noch einmal'], 'Back to the configurator': ['Wróć do konfiguratora', 'Zurück zum Konfigurator'], 'Preparing the lake': ['Przygotowujemy jezioro', 'Der See wird vorbereitet'], 'The test drive did not load. Try again.': ['Jazda próbna się nie wczytała. Spróbuj ponownie.', 'Die Probefahrt wurde nicht geladen. Bitte erneut versuchen.'],
 };
