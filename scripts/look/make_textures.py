@@ -12,7 +12,7 @@ def noise(s):
 def save(name, h, tone, k):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
     a = np.stack([.5 - gx, .5 - gy, .5 + tone], -1)
-    Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8')).save(f'{out}/{name}.png', optimize=True)
+    Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8')).save(f'{out}/{name}.webp', lossless=True, exact=True)
 # Fabric: plain weave of slightly uneven yarns, 40 x 40 per tile
 n = 40; wob = noise(9) * .0016; u, v = (x + wob) * n, (y + np.roll(wob, 60, 0)) * n
 over = (np.floor(u) + np.floor(v)) % 2

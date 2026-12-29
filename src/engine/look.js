@@ -1,12 +1,13 @@
 /* =========================================================================
    Rich look (off with ?look=plain): real sunlight, baked room light and surface detail
-   1. Light volume: assets/look/<model>.light.bin holds, for a grid of points in and around the
+   1. Light volume: assets/look/<model>.light.bin.gz holds, for a grid of points in and around the
       boat, the light arriving from six directions (sky, water and sun bounced around the rooms),
       made by scripts/look/bake.js. It replaces the even studio light on every surface.
    2. Surface detail: fabric, leather, oak and plaster drawn in world space (no UVs needed) on
       materials that have no texture of their own (scripts/look/make_textures.py).
    ========================================================================= */
 import * as THREE from 'three';
+import { glassAlpha } from './materials.js';
 
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
@@ -48,18 +49,21 @@ const HEAD = /* glsl */`
 const textures = new Map();
 function detailTex(name) {
   if (!textures.has(name)) {
-    const t = new THREE.TextureLoader().load(new URL(`../../assets/look/${name}.png`, import.meta.url).href);
+    const t = new THREE.TextureLoader().load(new URL(`../../assets/look/${name}.webp`, import.meta.url).href);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
     textures.set(name, t);
   }
   return textures.get(name);
 }
 
+/* gzip → bytes (as they are if the server has unpacked them already) */
+const unzip = (buf) => { const b = new Uint8Array(buf); return b[0] === 0x1f && b[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf; };
+
 export async function createLook(modelId) {
   const base = new URL('../../assets/look/', import.meta.url).href;
   const [meta, buf] = await Promise.all([
     fetch(`${base}${modelId}.light.json`).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.json(); }),
-    fetch(`${base}${modelId}.light.bin`).then((r) => r.arrayBuffer())]);
+    fetch(`${base}${modelId}.light.bin.gz`).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.arrayBuffer(); }).then(unzip)]);
   const [nx, ny, nz] = meta.cells;
   const vol = new THREE.Data3DTexture(new Uint8Array(buf), nx, ny, nz * 6);
   vol.format = THREE.RGBAFormat; vol.type = THREE.UnsignedByteType;
@@ -120,9 +124,9 @@ export async function createLook(modelId) {
       // one broken pixel would spread through the blurred water mirror
       f = f.replace('#include <opaque_fragment>', `if (!(dot(outgoingLight, vec3(1.0)) >= 0.0 && dot(outgoingLight, vec3(1.0)) < 300.0)) outgoingLight = vec3(0.0);
         #include <opaque_fragment>`);
-      sh.fragmentShader = f;
+      sh.fragmentShader = m.userData.pane ? glassAlpha(f, m.userData.pane) : f;
     };
-    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}`;
+    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.pane?.through.toFixed(4) ?? ''}`;
     m.needsUpdate = true;
   }
   return {

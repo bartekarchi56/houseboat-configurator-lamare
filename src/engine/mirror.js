@@ -54,7 +54,7 @@ export function createMirrors(root, stage, room = () => null) {
     e.mats.forEach((m) => { m.userData.mirrorEnv = m.envMap; m.envMap = null; });
     const vis = e.meshes.map((o) => o.visible); e.meshes.forEach((o) => (o.visible = false));   // not itself
     // clear glass is left out: its extra pass makes three.js (0.160) draw all six sides of the cube into the first one
-    const panes = new Set(); scene.traverseVisible((o) => { for (const m of [].concat(o.material ?? [])) if (m.transmission > 0 && m.visible) panes.add(m); });
+    const panes = new Set(); scene.traverseVisible((o) => { for (const m of [].concat(o.material ?? [])) if ((m.transmission > 0 || m.userData.pane) && m.visible) panes.add(m); });
     panes.forEach((m) => (m.visible = false));
     try { e.cam.update(r, scene); } finally {
       panes.forEach((m) => (m.visible = true));
@@ -76,7 +76,7 @@ export function createMirrors(root, stage, room = () => null) {
     e.on = true; e.shine = shine;
     e.mats.forEach((m) => { m.envMapIntensity = strength; m.needsUpdate = true; });
     // after this frame's visibility and colours are in place
-    requestAnimationFrame(() => { if (!e.on) return; capture(e); stage.invalidate(5); });
+    requestAnimationFrame(async () => { await stage.whenWarm?.(); if (!e.on) return; capture(e); stage.invalidate(5); });
   }
   function dispose() { clearTimeout(timer); unlisten?.(); for (const e of made.values()) { e.on = false; e.rt.dispose(); } made.clear(); }
   return { set, refresh, dispose };

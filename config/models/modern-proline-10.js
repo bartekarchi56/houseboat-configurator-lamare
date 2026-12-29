@@ -28,12 +28,12 @@ const TEX = {
   woodBoards: { color: T + 'synthetic_wood_light_color.jpg', normal: T + 'synthetic_wood_normal.jpg', rough: T + 'synthetic_wood_rough.jpg', size: 1.4 },
   // Terrace decking from the client's photos (scripts/make_deck_tex.py). rotation 0 = boards run
   // across the boat, parallel to the cabin front, like the reference render. ~14 cm continuous planks (no butt joints).
-  deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
-  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
-  deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
+  deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.webp', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.webp', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.webp', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   // Horizontal facade siding: smooth 25 cm boards with a dark shadow groove (scripts/make_siding_tex.py);
   // the colour map is near white, so the option colour tints it
-  siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.png', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
+  siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.webp', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
   aluPlate:   { normal: T + 'blue_metal_plate_normal.jpg', rough: T + 'blue_metal_plate_rough.jpg', size: 2, normalScale: 0.5 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
   // interior (matches the reference renders)

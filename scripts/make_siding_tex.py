@@ -47,7 +47,7 @@ dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) / 2
 dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) / 2
 nrm = np.dstack([-dx, dy, np.ones_like(H)])
 nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-Image.fromarray(((nrm * 0.5 + 0.5) * 255).round().astype(np.uint8)).save('assets/textures/siding_normal.png')
+Image.fromarray(((nrm * 0.5 + 0.5) * 255).round().astype(np.uint8)).save('assets/textures/siding_normal.webp', lossless=True, exact=True)
 
 # colour: near white face, a touch of shade per board, dark groove, soft occlusion next to it
 board = (x // P)

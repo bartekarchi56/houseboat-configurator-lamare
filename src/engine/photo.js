@@ -10,6 +10,7 @@
    ========================================================================= */
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { realGlass } from './materials.js';
 
 export function createPhotoMode(stage, opts = {}) {
   const o = { live: true, idleMs: 650, minSamples: 4, fadeMs: 500, maxSamples: 360, captureSamples: 96, captureSamplesInterior: 220, ...opts };
@@ -67,7 +68,7 @@ export function createPhotoMode(stage, opts = {}) {
      shadow floor or contact blob — those stay in the raster base), lit by the
      original equirect HDRI, transparent background. */
   function sync() {
-    const restore = stage.hideHelpers();
+    const restore = stage.hideHelpers(), clear = realGlass(stage.boatRoot);
     const bg = scene.background, env = scene.environment;
     scene.background = null;
     scene.environment = stage.hdrEquirect();
@@ -78,7 +79,7 @@ export function createPhotoMode(stage, opts = {}) {
         pt.updateEnvironment(); pt.updateLights(); pt.updateCamera();
       }
     } finally {
-      scene.background = bg; scene.environment = env; restore();
+      scene.background = bg; scene.environment = env; clear(); restore();
     }
   }
 

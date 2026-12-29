@@ -2,7 +2,7 @@
    Boot — loads brand config (?brand=lamare), builds stage + UI, wires state
    ========================================================================= */
 import * as THREE from 'three';
-import { createStage } from './engine/stage.js';
+import { createStage, prefetch } from './engine/stage.js';
 import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
 import { Configurator, formatPrice } from './engine/configurator.js';
 import { createApplier } from './engine/applier.js';
@@ -72,8 +72,17 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   const brandId = (params.get('brand') || 'lamare').replace(/[^a-z0-9_-]/gi, '');
   const { default: config } = await import(`../config/${brandId}.js`);
-  const { brand } = config;
+  const { brand } = config; let light = null;
   progress(0.2);
+  const startModel = () => { const id = new URLSearchParams(location.hash.slice(1)).get('m'); return config.models.find((m) => m.id === id) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0]; };
+  // The boat is on its way while the page, the prices and the 3D stage get ready (phones: only its main file)
+  { const m = startModel(), few = TOUCH.matches || COMPACT.matches; if (m.glb) prefetch([m.glb, ...(few ? [] : [...(m.parts ?? []), ...(m.fittings ? [FITTINGS_FILE] : [])])]); lightFor(m); }
+  /* Light volume of the rich look (off with ?look=plain), on its way as { id, job } until dressUp uses it */
+  function lightFor(m) {
+    if (params.get('look') === 'plain' || !m.look) return null;
+    if (light?.id !== m.id) light = { id: m.id, job: createLook(m.id).catch((err) => (console.warn('[look] standard look for', m.id, err), null)) };
+    return light.job;
+  }
 
   /* Language, prices of the panel, contact form */
   const words = await import(`../config/lang-${brandId}.js`).then((m) => m.default, () => ({}));
@@ -155,7 +164,7 @@ async function boot() {
   /* Model */
   await panelPrices;
   const hashParams = new URLSearchParams(location.hash.slice(1));
-  let model = config.models.find((m) => m.id === hashParams.get('m')) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0];
+  let model = startModel();
   let cfg, applier, panel, cams;
   let panoView = null;              // interior 360° view, when the model has D5 panoramas
   const ticker = priceTicker($('#price-total'), brand);
@@ -190,7 +199,7 @@ async function boot() {
     applier?.dispose();
     applier = createApplier(root, m, stage);
     applier.apply(cfg, { instant: true });
-    dressUp(root, m);
+    const dressed = dressUp(root, m);
     const r = applier.report;
     const missing = [...r.materials, ...r.objects].filter((x) => !x.found).length;
     console.info('[configurator] model check', { source, ...info, ...r });
@@ -198,6 +207,7 @@ async function boot() {
     const dev = dropped || params.has('debug');
     if (dev && missing) toast(`${missing} configurable name(s) not found in the model — see Model check`, 4200);
     if (dev) showModelCheck(r, { source, info });
+    return dressed;
   }
 
   /* Rich look, switched off with ?look=plain; for models that have a light volume in assets/look */
@@ -207,7 +217,7 @@ async function boot() {
     if (lookOf !== m.id) {
       look?.dispose(); look = null; lookOf = m.id; stage.setLook(null);
       if (!m.look) return;
-      const made = await createLook(m.id).catch((err) => (console.warn('[look] standard look for', m.id, err), null));
+      const made = await lightFor(m); light = null;
       if (lookOf !== m.id) return made?.dispose();       // another boat was chosen meanwhile
       look = made;
     }
@@ -233,7 +243,7 @@ async function boot() {
       root.add(...add); root.updateMatrixWorld(true);
       if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
       addFittings(root, m.fittings);
-      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); dressUp(root, m);
+      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); await dressUp(root, m); await stage.warm();
       stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
     } catch (err) {
       attached.delete(url); console.error(err);
@@ -263,41 +273,36 @@ async function boot() {
     model = m;
     cfg = new Configurator(m);
     if (hashParams.get('m') === m.id) cfg.decode(location.hash.slice(1));
-    let root = null;
-    if (m.glb) {
-      // download share: main model 0.05 to 0.5, the separately modelled parts 0.5 to 0.9
-      try { root = await stage.loadGLB(m.glb, (p) => progress(0.05 + p * (m.parts?.length ? 0.45 : 0.85))); }
-      catch (err) { console.error(err); incomplete(); }
-      if (root) await applyAO(root, m.ao?.[m.glb], m.ao?.intensity);
-    }
+    let root = null; const lit = lookOf === m.id ? null : lightFor(m);
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
     attached = new Set();
     const first = layoutPart(m); if (first) attached.add(first);
     const files = [...(m.parts ?? []), ...(first ? [first] : [])];
-    if (root && files.length) {
-      const got = files.map(() => 0);
-      const partsProgress = () => progress(0.5 + 0.4 * got.reduce((a, b) => a + b, 0) / got.length);
+    if (m.glb) {
+      // the main model, its parts and the fittings all together
+      const all = [m.glb, ...files, ...(files.length && m.fittings ? [FITTINGS_FILE] : [])], got = all.map(() => 0);
       // phones: two files at a time, so memory and a weak connection are not overloaded
-      const parts = await settleFew(files, TOUCH.matches || COMPACT.matches ? 2 : 4, async (url, i) => {
-        const part = await stage.loadGLB(url, (p) => { got[i] = p; partsProgress(); });
-        await applyAO(part, m.ao?.[url], m.ao?.intensity);
+      const done = await settleFew(all, TOUCH.matches || COMPACT.matches ? 2 : 6, async (url, i) => {
+        const shade = loadAO(m.ao?.[url]);
+        const part = await stage.loadGLB(url, (p) => { got[i] = p; progress(0.05 + 0.8 * got.reduce((a, b) => a + b, 0) / got.length); });
+        applyAO(part, await shade, m.ao?.intensity);
         return part;
       });
-      if (m.fittings) {
-        try { const kit = await stage.loadGLB(FITTINGS_FILE); upgradeMaterials(kit, { rules: m.finishes, high: stage.highQuality }); root.userData.fittingKit = kit; }
-        catch (err) { console.warn('[configurator] fittings not loaded', err); }
-      }
+      const main = done[0], parts = main.status === 'fulfilled' ? done.slice(1, 1 + files.length) : [], kit = done[1 + files.length];
+      if (main.status === 'fulfilled') root = main.value; else { console.error(main.reason); incomplete(); }
+      if (root && kit?.status === 'fulfilled') { upgradeMaterials(kit.value, { rules: m.finishes, high: stage.highQuality }); root.userData.fittingKit = kit.value; }
+      else if (kit?.status === 'rejected') console.warn('[configurator] fittings not loaded', kit.reason);
       parts.forEach((p, i) => {
         if (p.status === 'fulfilled') root.add(...p.value.children);
         else console.warn('[configurator] part not loaded', files[i], p.reason);
       });
       if (parts.some((p) => p.status === 'rejected')) incomplete();
-      progress(0.85);
+      await lit; progress(0.88);
     }
     if (root && m.materialAliases) aliasMaterials(root, m.materialAliases);
-    mount(root ?? buildPlaceholderBoat(), m, { source: root ? m.glb : 'built-in placeholder', isGLB: !!root });
-    progress(0.95);
+    await mount(root ?? buildPlaceholderBoat(), m, { source: root ? m.glb : 'built-in placeholder', isGLB: !!root });
+    const ready = stage.warm(); progress(0.95);
 
     $('#model-name').textContent = m.name;
     $('#model-tagline').textContent = m.tagline;
@@ -458,6 +463,7 @@ async function boot() {
       $('#step-switch').hidden = true;
       buildCams('exterior');
     }
+    await ready; if (model !== m) return;                // another boat was chosen meanwhile
     // Any manual orbit means no preset is current
     stage.controls.addEventListener('start', () => cams.set(null));
     stage.flyTo(camOf(m, 'exterior'), { instant: true });
@@ -706,11 +712,12 @@ async function settleFew(list, few, run) {
 /* Baked ambient occlusion (scripts/interior/bake_ao.py): one atlas per model file, laid
    out in its second UV set (TEXCOORD_1). Darkens corners, contact areas and closed rooms
    for the light that comes from the environment, so interiors stop looking flat. */
-async function applyAO(root, url, intensity = 1) {
-  if (!url) return;
-  let tex;
-  try { tex = await new THREE.TextureLoader().loadAsync(url); }
-  catch (err) { console.warn('[configurator] AO map not loaded', url, err); return; }
+const loadAO = async (url) => {
+  if (!url) return null;
+  try { return await new THREE.TextureLoader().loadAsync(url); } catch (err) { console.warn('[configurator] AO map not loaded', url, err); return null; }
+};
+function applyAO(root, tex, intensity = 1) {
+  if (!tex) return;
   tex.flipY = false; tex.channel = 1; tex.colorSpace = THREE.NoColorSpace;
   root.traverse((o) => {
     if (!o.isMesh || !o.geometry.attributes.uv1) return;

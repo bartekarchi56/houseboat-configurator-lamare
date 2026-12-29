@@ -24,6 +24,12 @@ const QUALITY_PARAM = new URLSearchParams(location.search).get('quality');
 export const HIGH_QUALITY = QUALITY_PARAM ? QUALITY_PARAM === 'high' : !matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 const ADAPTIVE = QUALITY_PARAM !== 'high';
 
+/* Start downloads before anyone asks for them (main.js: the boat, while the page is still being built); readJson picks them up */
+const early = new Map();                       // url → { answer, stop }
+export function prefetch(urls) {
+  for (const url of urls) if (!early.has(url)) { const stop = new AbortController(), answer = fetch(url, { signal: stop.signal }); answer.catch(() => {}); early.set(url, { answer, stop }); }
+}
+
 export function createStage(container) {
   /* ---------- Renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -34,6 +40,7 @@ export function createStage(container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('debug');   // asking for errors makes the browser wait for every shader in turn
 
   let capturing = false;             // a photo capture is driving the renderer
   // Frames still to draw; see "render on demand" below
@@ -83,6 +90,7 @@ export function createStage(container) {
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.HalfFloatType, samples: HIGH_QUALITY ? 4 : 2,
   }));
+  composer.renderTarget1.samples = 0;            // only ever holds the finished picture with its occlusion: nothing to smooth there
   composer.addPass(new RenderPass(scene, camera));
   let gtao = null;
   if (HIGH_QUALITY) {
@@ -110,7 +118,7 @@ export function createStage(container) {
   const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
+  floor.receiveShadow = true; floor.renderOrder = -0.5;       // under the glass of the boat
   floor.visible = false;
   scene.add(floor);
   // Soft blurred contact shadow under the hull (like a studio render), sized in setModel()
@@ -127,9 +135,19 @@ export function createStage(container) {
   /* ---------- Lake (engine/lake.js) or studio ----------
      'water' is shown once its pictures are there, until then (or without them) the studio. */
   const lake = createLake({ renderer, scene, camera, boatRoot, lights: [hemi, sun], high: HIGH_QUALITY, onReady: () => setScene(sceneWant) });
+  let sameView = false, aoReady = false;                      // only the water moved: the occlusion of the last frame still fits
   if (gtao) {                        // no occlusion on the sky; on the lake it read every wave as a crease and made the water black
     const render = gtao.render.bind(gtao);
-    gtao.render = (...a) => { const v = lake.sky.visible, w = lake.water.visible; lake.sky.visible = lake.water.visible = false; render(...a); lake.sky.visible = v; lake.water.visible = w; };
+    const size = gtao.setSize.bind(gtao); gtao.setSize = (...a) => { aoReady = false; size(...a); };
+    gtao.render = (...a) => {
+      if (sameView && aoReady) {
+        const [r, out, picture] = a, put = (m) => gtao.renderPass(r, m, gtao.renderToScreen ? null : out);
+        gtao.copyMaterial.uniforms.tDiffuse.value = picture.texture; gtao.copyMaterial.blending = THREE.NoBlending; put(gtao.copyMaterial);
+        gtao.blendMaterial.uniforms.intensity.value = gtao.blendIntensity * aoShare; gtao.blendMaterial.uniforms.tDiffuse.value = gtao.pdRenderTarget.texture; put(gtao.blendMaterial);
+        return;
+      }
+      const full = gtao.blendIntensity; gtao.blendIntensity = full * aoShare; aoReady = true; const v = lake.sky.visible, w = lake.water.visible; lake.sky.visible = lake.water.visible = false; render(...a); lake.sky.visible = v; lake.water.visible = w; gtao.blendIntensity = full;
+    };
   }
   let sceneKind = 'studio', sceneWant = 'studio', themeNow = 'dark';
   const studioBg = { dark: studioGradient(true), light: studioGradient(false) };
@@ -211,11 +229,15 @@ export function createStage(container) {
   let safeArea = null, fitted = null, hull = null, fitMax = 0;      // whole-boat views, see framed()
   // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
   const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
-  let drive = null, driveSharp = 1, aoWas = true;             // test drive (src/drive): it moves the camera and asks for every frame
+  let drive = null, driveSharp = 1;             // test drive (src/drive): it moves the camera and asks for every frame
+  /* Sharpness while something moves (adaptive quality, see watchSpeed): 1 = full. At rest the picture is always drawn in full. */
+  let sharp = 1, moveEase = 1, waveEase = 1;
+  const easeFloor = (least) => Math.min(1, least / pixelRatio(container.clientWidth, container.clientHeight));
+  const setEase = (k) => { if (Math.abs(k - sharp) < 1e-3) return false; sharp = k; resize(); return true; };
   function resize() {
     if (capturing) return;                       // a picture is being taken: beginCapture's end resizes
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setPixelRatio(pixelRatio(w, h) * driveSharp);
+    renderer.setPixelRatio(pixelRatio(w, h) * driveSharp * (drive ? 1 : sharp));
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
@@ -264,19 +286,27 @@ export function createStage(container) {
   const rouse = () => { lastUse = performance.now(); };
   for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) window.addEventListener(e, rouse, { passive: true });
 
-  // Adaptive quality: if moving frames are slow, drop ambient occlusion, then the moving water
-  const slow = { move: [], waves: [] }; let lastFrame = 0;
+  /* Adaptive quality, for devices that cannot keep up. Moving: fewer pixels while it moves (down to one per CSS pixel),
+     then no occlusion while it moves. Water alone: a little softer on very fine screens, then still water.
+     The picture at rest keeps everything. */
+  const slow = { move: [], waves: [] }; let lastFrame = 0, lastMove = 0, plainMoves = false, aoShare = 1;
+  const FAST = 24, SAMPLE = 24;                // ms a frame that still looks smooth; frames looked at before deciding
   function watchSpeed(now, kind) {             // kind: 'move' = every frame counts, 'waves' = the 30 a second of water alone
-    if (!ADAPTIVE || still && !gtao?.enabled || document.visibilityState !== 'visible') return;
+    if (!ADAPTIVE || document.visibilityState !== 'visible') { lastFrame = 0; return; }
     if (kind && lastFrame) {
-      const list = slow[kind]; list.push(now - lastFrame);
-      if (list.length > 60) list.shift();
-      if (list.length === 60) {
-        const median = [...list].sort((a, b) => a - b)[30];
-        if (median > (kind === 'move' ? 40 : 55)) {
-          if (gtao?.enabled) gtao.enabled = false; else still = true;
-          slow.move.length = slow.waves.length = 0; console.info(`[stage] ${Math.round(median)} ms/frame: ${still ? 'still water' : 'ambient occlusion off'} for this device`);
+      const list = slow[kind]; if (now - lastFrame < 1500) list.push(now - lastFrame);     // longer: a pause, not a slow frame
+      if (list.length >= SAMPLE || list.length > 5 && list.reduce((a, b) => a + b, 0) > 700) {      // very slow: do not wait for all 24
+        const median = [...list].sort((a, b) => a - b)[list.length >> 1]; list.length = 0; let did = '';
+        if (kind === 'move' && median > FAST) {
+          const least = easeFloor(1) < 1 ? easeFloor(1) : 0.8, next = Math.max(least, moveEase * Math.max(0.6, Math.sqrt(FAST / median)));
+          if (moveEase - next > 0.02) { moveEase = next; did = `${Math.round(next * 100)} % sharpness while moving`; }
+          else if (median > 34 && gtao && !plainMoves) { plainMoves = true; did = 'no occlusion while moving'; }
+          if (did && median > 34) document.documentElement.dataset.lean = '';                // panels without the blurred background (app.css)
+        } else if (kind === 'waves' && median > 50 && !still) {
+          const next = Math.max(easeFloor(1.4), waveEase * 0.8);
+          if (waveEase - next > 0.02) { waveEase = next; did = `${Math.round(next * 100)} % sharpness while the water moves`; } else { still = true; did = 'still water'; }
         }
+        if (did) console.info(`[stage] ${Math.round(median)} ms/frame: ${did}`);
       }
     }
     lastFrame = now;
@@ -310,7 +340,7 @@ export function createStage(container) {
       waterRate = Math.abs(go - waterRate) < 0.01 || idle > 4000 ? go : waterRate + (go - waterRate) * (1 - Math.exp(-dt * 1.5));
       lake.step(dt * waterRate);
     }
-    if (capturing || paused) return;     // a photo capture is driving the renderer / stage hidden
+    if (capturing || paused || warming) return;     // a photo capture is driving the renderer / stage hidden / shaders on their way
     let busy = false;
     for (const fn of tickers) if (fn(dt, t)) busy = true;
     // Orbit damping keeps reporting "moved" for ~2 s with invisible sub-millimetre
@@ -320,6 +350,11 @@ export function createStage(container) {
     lastCamPos.copy(camera.position); lastCamQuat.copy(camera.quaternion);
     const animating = visibleMove || busy || camSpring.active || !!walk;
     const waves = onLake && waterRate > 0 && now - lastWater > 30;      // only the water moves: 30 frames a second do
+    // full sharpness as soon as the movement ends; the occlusion comes back with it, softly
+    if (animating) lastMove = now; const moving = now - lastMove < 180;      // a short stop in the middle of a turn is still a turn
+    if (setEase(moving ? moveEase : onLake && waterRate > 0 ? waveEase : 1)) { dirty = Math.max(dirty, 1); slow.move.length = 0; lastFrame = 0; }
+    if (gtao && aoShare < 1 && !moving) { aoShare = Math.min(1, aoShare + dt * 4); if (!waves) dirty = Math.max(dirty, 1); }
+    if (gtao && plainMoves) { if (moving) aoShare = 0; gtao.enabled = aoShare > 0; }
     if (animating || dirty > 0 || waves) {
       photo?.cancel(now);                // any change drops the photoreal view
       draw(dt, animating || dirty > 0, busy || dirty > 0);
@@ -333,12 +368,37 @@ export function createStage(container) {
      changed (new shadows; turning the camera leaves them as they are). */
   const _size = new THREE.Vector2(); renderer.shadowMap.autoUpdate = false;
   function draw(dt = 0, moved = true, boat = true) {
+    if (moved || boat) aoReady = false;
     if (boat) renderer.shadowMap.needsUpdate = true;
     if (sceneKind === 'water') {
       renderer.getDrawingBufferSize(_size); camera.updateMatrixWorld();
       lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? (look ? 1.8 : 1.6) : 1), interior, changed: moved, boat });
     }
-    composer.render(dt);
+    // the picture is always drawn into the second target, whichever passes are on
+    composer.writeBuffer = composer.renderTarget1; composer.readBuffer = composer.renderTarget2;
+    sameView = !moved && !boat; composer.render(dt); sameView = false;
+  }
+
+  /* ---------- Shaders ----------
+     Drawing a new model would build its 50 or so shaders one after another, seconds on Windows. Here they are all started
+     at once, the graphics driver works on several at a time, and the first frame waits until they are ready. */
+  let warming = 0, warmed = null;              // warmed: resolves when the shaders of this model are there
+  const drawable = (all) => { const list = []; const go = (o, on) => { on &&= o.visible; if (o.isMesh && (all ? !on : on)) list.push(o); o.children.forEach((c) => go(c, on)); }; go(scene, true); return list; };
+  function compile(meshes) {
+    const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget2);      // shaders differ between screen and target
+    try { return renderer.compileAsync({ traverse: (fn) => meshes.forEach(fn), traverseVisible() {} }, camera, scene); } finally { renderer.setRenderTarget(was); }
+  }
+  const onStage = (o) => { for (; o; o = o.parent) if (o === scene) return true; return false; };
+  const warm = () => (warmed = getReady());
+  async function getReady() {
+    warming++;
+    try { await Promise.race([compile(drawable(false)), new Promise((r) => setTimeout(r, 12000))]); }
+    catch (err) { console.warn('[stage] shaders will be built while drawing', err); }
+    finally { warming--; invalidate(4); lastFrame = 0; }
+    // later, in quiet moments: the shaders of the options that are not chosen, so a click shows them at once
+    const rest = drawable(true), idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 60));
+    const next = () => { const some = rest.splice(0, 12); if (warming || !some.length || !onStage(some[0])) return; try { compile(some).catch(() => {}); } catch { return; } idle(next, { timeout: 1500 }); };
+    setTimeout(() => idle(next), 2500);
   }
 
   /* ---------- Hooks for photo mode (engine/photo.js) ---------- */
@@ -367,7 +427,7 @@ export function createStage(container) {
   /* Test drive: d = { frame(dt, now), shadows() → true when the sun has turned on the boat }; null gives the stage back */
   function setDrive(d) {
     if (d) { camSpring.stop(); walk = null; fitted = null; closeLens = null; if (interior) setInterior(false); }
-    if (gtao && d) { aoWas = gtao.enabled; gtao.enabled = false; } else if (gtao) gtao.enabled = aoWas;
+    if (gtao) { if (d) aoShare = 1; gtao.enabled = !d; }
     drive = d; controls.enabled = !d; driveSharp = 1; lastFrame = 0; slow.move.length = slow.waves.length = 0; resize(); invalidate(4);
   }
   /* Walking in or out during the drive: the eye gets used to the light by itself */
@@ -388,7 +448,7 @@ export function createStage(container) {
   // Saved images: landscape 3:2 photo, standard lens, no panel offset; returns an end function
   const CAPTURE_ASPECT = 3 / 2;
   function frameForCapture(width) {
-    const height = Math.round(width / CAPTURE_ASPECT);
+    const height = Math.round(width / CAPTURE_ASPECT); if (gtao) { aoShare = 1; gtao.enabled = true; }      // a saved picture has everything
     camera.clearViewOffset();
     camera.aspect = CAPTURE_ASPECT; camera.fov = lensFor(CAPTURE_ASPECT);
     camera.updateProjectionMatrix();
@@ -439,7 +499,9 @@ export function createStage(container) {
     finally { clearTimeout(timer); }
   }
   async function readJson(url, onProgress, init, alive) {
-    const res = await fetch(url, init);
+    const sent = init?.cache ? null : early.get(url); early.delete(url);
+    if (sent) init?.signal?.addEventListener('abort', () => sent.stop.abort());
+    const res = await (sent ? sent.answer : fetch(url, init));
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     const enc = res.headers.get('content-encoding');
     const total = !enc || enc === 'identity' ? +res.headers.get('content-length') || 0 : 0;
@@ -782,7 +844,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    setLook, onLight, setDrive, setSharpness, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    warm, whenWarm: () => warmed, setLook, onLight, setDrive, setSharpness, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

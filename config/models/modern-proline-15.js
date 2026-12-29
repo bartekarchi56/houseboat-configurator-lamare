@@ -22,10 +22,10 @@ const own = (g) => structuredClone(g);     // a copy, so this model's prices nev
 
 const T = 'assets/textures/';
 const TEX = {
-  siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.png', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
-  deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
-  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.png', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
-  deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.png', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
+  siding:     { color: T + 'siding_color.jpg', normal: T + 'siding_normal.webp', rough: T + 'siding_rough.jpg', size: 2.0, rotation: 90, normalScale: 1.2 },
+  deckBoards: { color: T + 'deck_light_color.jpg', normal: T + 'deck_light_normal.webp', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckGrey:   { color: T + 'deck_grey_color.jpg', normal: T + 'deck_light_normal.webp', rough: T + 'deck_light_rough.jpg', size: 2.24, rotation: 0, normalScale: 0.8 },
+  deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.webp', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
 };
 // Boat is ~15.3 m long (x ≈ −7.6 … 7.6 after centring), 5.7 m wide incl. terraces

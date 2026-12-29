@@ -20,7 +20,7 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   water on the boat: `waterline` in the model config (0.4 m). It moves while someone uses the page and then comes to rest.
   Its images in `assets/lake/` come from `scripts/lake/` (`render_shore.py` in Blender, then `make_assets.py`)
 - `src/engine/look.js`: the rich look (on for models with `look: true`; `?look=plain` turns it off to compare). Sunlight and room
-  light come from `assets/look/<model>.light.bin`, one file per boat, made by `scripts/look/bake.js` and `pack.py`: make it again
+  light come from `assets/look/<model>.light.bin.gz`, one file per boat, made by `scripts/look/bake.js` and `pack.py`: make it again
   after moving walls, windows or furniture. The standard floor plan is used for the light. Cloth, leather, oak and plaster get their
   surface from small textures by material name (`DETAIL`). Sofas and beds come from `scripts/look/soften.py`
 - `src/drive/`: the test drive (Modern 10 only so far), loaded when it starts: `drive.js` (helm, controls, course), `boat.js` (handling), `world.js` (jetty, islands, buoys, wash), `sound.js`, `walk.js` (leaving the wheel: walks through the boat on a map drawn from the visible model, inner doors swing or slide); settings in the model's `drive` (`walk`: floor height, start, door leaves and hinges per layout). The boat stays at the origin, the lake moves (`pose` in `src/engine/lake.js`). It opens from the "Test drive" button or by a click on the steering wheel. Trees: `scripts/drive/`.
@@ -94,3 +94,14 @@ mirrors, light line, track, wooden bar) are in `models/modern-proline-16-club.gl
 ## Borrowed furniture
 `models/modern-proline-16-furniture.gltf.json` (sofa, coffee table and dining set in the open plan) and `models/modern-proline-10-wardrobe.gltf.json`
 are copies of furniture from other floor plans, made without Blender by `scripts/interior/borrow_furniture.py`.
+
+## Speed
+
+- **Loading**: `index.html` lists all code files (`<!-- preload -->`), written by `node scripts/preload.mjs`; run it after changing an import.
+  The boat's files start downloading as soon as the config is read (`prefetch` in `src/engine/stage.js`), and the first frame waits until
+  the shaders are built side by side (`warm`). Light volumes are gzipped, normal maps are lossless WebP.
+- **Drawing**: clear glass is blended (`glassAlpha` in `src/engine/materials.js`), not three.js `transmission`, which draws the boat twice.
+  While only the water moves, the ambient occlusion of the last frame is kept.
+- **Slow devices**: `watchSpeed` lowers the sharpness only while something moves; at rest the picture is always drawn in full.
+  `?quality=high` switches this off.
+- **Low windows** (laptops, up to 860 px high): a slim panel head and foot, in `styles/app.css`.
