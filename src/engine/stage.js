@@ -403,7 +403,12 @@ export function createStage(container) {
   const drawable = (all) => { const list = []; const go = (o, on) => { on &&= o.visible; if (o.isMesh && (all ? !on : on)) list.push(o); o.children.forEach((c) => go(c, on)); }; go(scene, true); return list; };
   function compile(meshes) {
     const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget2);      // shaders differ between screen and target
-    try { return renderer.compileAsync({ traverse: (fn) => meshes.forEach(fn), traverseVisible() {} }, camera, scene); } finally { renderer.setRenderTarget(was); }
+    let left; try { left = renderer.compile({ traverse: (fn) => meshes.forEach(fn), traverseVisible() {} }, camera, scene); } finally { renderer.setRenderTarget(was); }
+    // as renderer.compileAsync, which breaks when a material is thrown away meanwhile (another boat chosen)
+    return new Promise((done) => {
+      const look = () => { for (const m of left) { const p = renderer.properties.get(m).currentProgram; if (!p || p.isReady()) left.delete(m); } if (left.size) setTimeout(look, 10); else done(); };
+      look();
+    });
   }
   const onStage = (o) => { for (; o; o = o.parent) if (o === scene) return true; return false; };
   const warm = () => (warmed = getReady());

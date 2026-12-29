@@ -71,6 +71,7 @@
   <link rel="modulepreload" href="src/ui/pdf.js">
   <link rel="modulepreload" href="src/ui/inquiry.js">
   <link rel="modulepreload" href="src/ui/sheet.js">
+  <link rel="modulepreload" href="src/ui/chooser.js">
   <link rel="modulepreload" href="src/ui/panorama.js">
   <link rel="modulepreload" href="config/lamare.js">
   <link rel="modulepreload" href="config/models/modern-proline-9.js">
@@ -104,10 +105,18 @@
     <div class="powered" data-abit>powered by</div>
   </div>
 
+  <section id="chooser" class="chooser" aria-labelledby="chooser-title" hidden>
+    <div class="chooser-in">
+      <div class="chooser-head"><h1 id="chooser-title">Choose your houseboat</h1><button type="button" class="btn btn-glass chooser-back" hidden></button></div>
+      <ul class="boats"></ul>
+      <div class="chooser-foot"><span class="chooser-note"></span><div class="engine-mark" data-abit>configurator by</div></div>
+    </div>
+  </section>
+
   <main id="stage" aria-label="3D view of the boat. Drag to rotate, scroll or pinch to zoom."></main>
 
   <header class="topbar">
-    <div class="brand glass"><span class="brand-mark"></span><span class="brand-model" id="brand-model"></span></div>
+    <button type="button" class="brand glass" id="home-btn" aria-label="All models" title="All models"><svg class="brand-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span class="brand-mark"></span><span class="brand-model" id="brand-model"></span></button>
     <div class="actions">
       <button class="icon-btn" id="snap-btn" aria-label="Save image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="icon-btn" id="share-btn" aria-label="Share configuration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>

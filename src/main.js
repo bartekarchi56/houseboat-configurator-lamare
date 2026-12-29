@@ -45,6 +45,7 @@ function bestPano(room, files, cfg, priority) {
 }
 import { renderPanel, segmented, toast, priceTicker, openQuote } from './ui/ui.js';
 import { makeSheet } from './ui/sheet.js';
+import { createChooser } from './ui/chooser.js';
 import { openPanorama } from './ui/panorama.js';
 import { icons, abitMark, abitPaths, ABIT_VIEWBOX } from './ui/icons.js';
 
@@ -75,8 +76,12 @@ async function boot() {
   const { brand } = config; let light = null;
   progress(0.2);
   const startModel = () => { const id = new URLSearchParams(location.hash.slice(1)).get('m'); return config.models.find((m) => m.id === id) ?? config.models.find((m) => m.id === config.defaultModel) ?? config.models[0]; };
+  // An address without a boat opens the first screen with all of them
+  const named = config.models.some((m) => m.id === new URLSearchParams(location.hash.slice(1)).get('m'));
+  const choose = config.models.length > 1 && !!brand.sideViews;
   // The boat is on its way while the page, the prices and the 3D stage get ready (phones: only its main file)
-  { const m = startModel(), few = TOUCH.matches || COMPACT.matches; if (m.glb) prefetch([m.glb, ...(few ? [] : [...(m.parts ?? []), ...(m.fittings ? [FITTINGS_FILE] : [])])]); lightFor(m); }
+  function fetchEarly(m) { const few = TOUCH.matches || COMPACT.matches; if (m.glb) prefetch([m.glb, ...(few ? [] : [...(m.parts ?? []), ...(m.fittings ? [FITTINGS_FILE] : [])])]); lightFor(m); }
+  if (named || !choose) fetchEarly(startModel());
   /* Light volume of the rich look (off with ?look=plain), on its way as { id, job } until dressUp uses it */
   function lightFor(m) {
     if (params.get('look') === 'plain' || !m.look) return null;
@@ -108,10 +113,18 @@ async function boot() {
     a.title = t('Project co-funded by the European Union');
     a.innerHTML = `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${m.alt}" decoding="async">`;
     a.hidden = false;
+    const c = a.cloneNode(true); c.removeAttribute('id'); $('.chooser-foot').insertBefore(c, $('.chooser-foot .engine-mark'));
   }
+
+  /* First screen */
+  const chooser = choose ? createChooser(config.models, brand, { onLook: fetchEarly }) : null;
+  $('#home-btn').disabled = !choose;
+  const firstPick = chooser && !named ? chooser.open() : null;
+  if (firstPick) $('.loader').classList.add('done');
 
   /* Stage */
   const stage = createStage($('#stage'));
+  if (firstPick) stage.setPaused(true);          // nothing to draw until a boat is chosen
   stage.setEnvironment(brand.environment);   // studio HDRI for lighting and reflections
   // Photoreal stills by path tracing for "Save image" and the PDF. brand.photorealLive: the view
   // also refines in place whenever the camera rests (off: the live view stays the normal render).
@@ -162,7 +175,15 @@ async function boot() {
   applyScene();
 
   /* Model */
-  await panelPrices;
+  await panelPrices; chooser?.fill();
+  if (firstPick) {
+    // the chosen boat stays in view, from the side, while its 3D model loads
+    firstPick.then((m) => { fetchEarly(m); progress(0.05); const v = brand.sideViews[m.id], l = $('.loader'); l.classList.remove('done'); if (v) $('.loader-inner').insertAdjacentHTML('afterbegin', `<img class="loader-boat" src="${v.src}" width="${v.w}" height="${v.h}" alt="${m.name}">`); });
+    const m = await firstPick;
+    history.pushState(null, '', `#m=${m.id}`);    // "back" in the browser returns to the first screen
+    stage.setPaused(false);
+  }
+  addEventListener('popstate', () => { if (!new URLSearchParams(location.hash.slice(1)).get('m')) location.reload(); });
   const hashParams = new URLSearchParams(location.hash.slice(1));
   let model = startModel();
   let cfg, applier, panel, cams;
@@ -594,13 +615,18 @@ async function boot() {
   }
 
   /* Model switcher (only shown with 2+ models) */
+  let switcher = null;
   if (config.models.length > 1) {
     const host = $('#model-switch'); host.hidden = false;
-    segmented(host, config.models.map((m) => ({ id: m.id, label: m.name })), model.id, (id) => {
-      const m = config.models.find((x) => x.id === id);
-      history.replaceState(null, '', '#');
-      switchModel(m);
-    }, t('Model'));
+    const change = (m) => { history.replaceState(null, '', `#m=${m.id}`); switchModel(m); };
+    switcher = segmented(host, config.models.map((m) => ({ id: m.id, label: m.name })), model.id, (id) => change(config.models.find((x) => x.id === id)), t('Model'));
+    // the brand button in the top bar: back to all boats; the current one keeps its choices until another is picked
+    if (chooser) $('#home-btn').addEventListener('click', async () => {
+      stage.setPaused(true);
+      const m = await chooser.open(model);
+      stage.setPaused(!!panoView);
+      if (m && m !== model) { switcher.set(m.id); change(m); } else $('#home-btn').focus({ preventScroll: true });
+    });
   }
 
   await loadModel(model);

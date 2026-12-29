@@ -29,6 +29,7 @@ export const icons = {
   share: svg('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
   camera: svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   doc: svg('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+  back: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   pano: svg('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M3 12v0a9 9 0 0 0 18 0"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),

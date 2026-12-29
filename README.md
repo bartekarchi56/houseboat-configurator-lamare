@@ -35,6 +35,9 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   dictionaries hold `[Polish, German]`; interface texts are in `src/ui/lang.js`, option texts in `config/lang-lamare.js`. A new text needs an entry
   or it stays English. Order: `?lang=`, the last choice, the browser. The office gets the quote mail in Polish with the customer's language.
 - `src/engine/prices.js`: price changes of the La Mare panel (Cennik: base prices, option prices, hidden and renamed options), read on every start
+- `src/ui/chooser.js`: the first screen, all boats from the side to the same scale. It opens when the address names no boat (`#m=…` goes
+  straight to that boat); the brand button in the top bar brings it back. Pictures: `assets/models/`, made by `scripts/side-views.js` and
+  `side_views.py` (again after a change to the outside of a boat), sizes in `sideViews` in `config/lamare.js`
 - `src/ui/access.js`: prices show after the short contact form (`brand.leadGate`), the same one as lamare.pl/konfigurator and shared with it
   (`localStorage['lamare.lead']`). On any other address (preview) all prices are open; `?form=1` shows the form there and sends nothing.
 - `models/`: glTF models and their textures

@@ -36,6 +36,14 @@ const config = {
     currency: 'EUR',
     locale: 'pl-PL',
     vatNote: 'Net price EUR, VAT not included',
+    // first screen: the boats from the side, all to the same scale, 75 pixels a metre (scripts/side-views.js)
+    sideViews: {
+      'modern-proline-9':  { src: 'assets/models/modern-proline-9.webp',  w: 680,  h: 286 },
+      'modern-proline-10': { src: 'assets/models/modern-proline-10.webp', w: 778,  h: 287 },
+      'modern-proline-11': { src: 'assets/models/modern-proline-11.webp', w: 867,  h: 288 },
+      'modern-proline-15': { src: 'assets/models/modern-proline-15.webp', w: 1180, h: 290 },
+      'modern-proline-16': { src: 'assets/models/modern-proline-16.webp', w: 1278, h: 315 },
+    },
     refPrefix: 'LM',            // PDF configuration number, e.g. LM-261205-7F3A
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
     environment: 'assets/env/studio_small_09_1k.hdr.json',   // packed HDR (scripts/pack-web.mjs)
@@ -63,7 +71,7 @@ const config = {
     },
   },
 
-  defaultModel: 'modern-proline-10',   // opened when the address names no model
+  defaultModel: 'modern-proline-10',   // opened when there is no first screen (one model, or no pictures)
   models: [
     modernProLine9,
     modernProLine10,
