@@ -23,7 +23,7 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   light come from `assets/look/<model>.light.bin.gz`, one file per boat, made by `scripts/look/bake.js` and `pack.py`: make it again
   after moving walls, windows or furniture. The standard floor plan is used for the light. Cloth, leather, oak and plaster get their
   surface from small textures by material name (`DETAIL`). Sofas and beds come from `scripts/look/soften.py`
-- `src/drive/`: the test drive, on all five boats, loaded when it starts: `drive.js` (views, controls, course), `boat.js` (handling), `helm.js` (wheel, throttle handle and engines that move), `world.js` (jetty, mooring lines, islands, buoys, wash), `fish.js` and `catch.js` (fishing from the terrace), `sound.js` (what one hears: engine, water, birds, night, horn, steps, doors, fishing), `walk.js` (leaving the wheel: walks through the boat on a map drawn from the visible model, inner doors swing or slide). Everything that differs between boats is in the model's `drive`, explained in `config/models/modern-proline-10.js`: hull size, rows of floats, engine pin, `top` speed and `pull` (weight and length do the rest: a longer boat answers more slowly), and `walk` (floor height, door leaves and hinges per layout). One steers from the console the customer chose, on the terrace or inside, and stands where the walking map is clear behind the wheel. The boat stays at the origin, the lake moves (`pose` in `src/engine/lake.js`). It opens from the "Test drive" button or by a click on the steering wheel. Trees: `scripts/drive/`.
+- `src/drive/`: the test drive, on all boats, loaded when it starts: `drive.js` (views, controls, course), `boat.js` (handling), `helm.js` (wheel, throttle handle and engines that move), `world.js` (jetty, mooring lines, islands, buoys, wash), `fish.js` and `catch.js` (fishing from the terrace), `sound.js` (what one hears: engine, water, birds, night, horn, steps, doors, fishing), `walk.js` (leaving the wheel: walks through the boat on a map drawn from the visible model, inner doors swing or slide). Everything that differs between boats is in the model's `drive`, explained in `config/models/modern-proline-10.js`: hull size, rows of floats, engine pin, `top` speed and `pull` (weight and length do the rest: a longer boat answers more slowly), and `walk` (floor height, door leaves and hinges per layout). One steers from the console the customer chose, on the terrace or inside, and stands where the walking map is clear behind the wheel. The boat stays at the origin, the lake moves (`pose` in `src/engine/lake.js`). It opens from the "Test drive" button or by a click on the steering wheel. Trees: `scripts/drive/`.
 - `assets/drive/sounds/`: the sounds of the test drive, generated with ElevenLabs sound effects and cut to size, 1.6 MB, loaded after the drive
   has started. One MP3 per loop, with 0.25 s of its own end in front and of its beginning behind, so that it runs without a gap; the exact
   length is in `LOOPS` in `sound.js`. `shots.mp3` holds all single sounds one behind the other, start and length in `SHOTS`. A new or
@@ -35,7 +35,9 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
 - `config/models/*.js`: one file per model: groups, options, prices (EUR net), cameras
   (the outside views under the buttons, `cameras` without `inside`, only give the direction: `src/engine/frame.js` moves the camera
   until the whole boat fills the free part of the screen; the PDF uses them as written)
-- `config/extras-lamare.js`: the paid extras of the price list for Modern 9, 11, 15 and 16, in one table with their codes
+  Modern 12 and 14 share `modern-proline-long.js`: the Modern 11 made 1.20 m and 2.40 m longer. The hull, roof and floats come from
+  `scripts/models/lengthen_m11.py`, the rooms with their outer walls and windows from `scripts/interior/build_layouts.py` (one file per plan)
+- `config/extras-lamare.js`: the paid extras of the price list for Modern 9, 11, 12, 14, 15 and 16, in one table with their codes
 - `src/i18n.js`, `src/ui/lang.js`, `config/lang-lamare.js`: Polish, English and German. English is the key (`t('English {0}', …)`), the
   dictionaries hold `[Polish, German]`; interface texts are in `src/ui/lang.js`, option texts in `config/lang-lamare.js`. A new text needs an entry
   or it stays English. Order: `?lang=`, the last choice, the browser. The office gets the quote mail in Polish with the customer's language.
@@ -72,7 +74,7 @@ the website's prices. See `scripts/catalog/README.md`.
 
 ## Putting it on lamare.pl (not live yet: only when the owner says so)
 
-1. In this repo: `node scripts/deploy/to-site.mjs ../lamare/konfigurator-3d-test <node_modules> --noindex`. It makes one self-contained folder with the libraries in `vendor/` (the site's CSP allows no CDN). Checked locally under the site's CSP with all five boats.
+1. In this repo: `node scripts/deploy/to-site.mjs ../lamare/konfigurator-3d-test <node_modules> --noindex`. It makes one self-contained folder with the libraries in `vendor/` (the site's CSP allows no CDN). Checked locally under the site's CSP with the five boats there were then (without Modern 12 and 14).
 2. In the `lamare` repo, `_headers`: a rule `/konfigurator-3d-test*` with `X-Robots-Tag: noindex, nofollow`. No links, sitemap or robots.txt entry.
 3. Pushing the `lamare` default branch deploys the site. Then send one real quote request and check the panel (Zapytania), the e-mail and the order Excel.
 

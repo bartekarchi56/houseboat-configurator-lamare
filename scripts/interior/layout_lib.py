@@ -174,10 +174,12 @@ def tile_room(name, poly, parent='INT_Bathroom', t=0.008):
         _prism(f'{name}{i}_top', _strip(a, b, 0, t), DOOR_H + 0.04, top, M['tiles'], parent)
 
 # ---------------------------------------------------------------- outer walls and windows
-def outer_wall(name, axis, out, inn, a0, a1, wins, parent='INT_Walls', slab_z=(0.0, 2.50), plaster=None):
+DOOR_SILL = 0.24      # how far a door's black sill reaches into the wall (Modern 12 and 14: to the leaf only, as on the Modern 11)
+def outer_wall(name, axis, out, inn, a0, a1, wins, parent='INT_Walls', slab_z=(0.0, 2.50), plaster=None, cap0=True):
     """Piece of the outer wall between a0 and a1. axis 'X': runs along x with its faces at y = out
     (cladding) and y = inn (plaster); 'Y' likewise. wins: [(from, to, z0, z1)], with 'door' (a CAD door
-    is placed there) or 'open' as 5th value for a bare opening. plaster: other reach of the inner layer."""
+    is placed there), 'open' for a bare opening or 'three' for a three-part window as 5th value.
+    plaster: other reach of the inner layer; cap0=False: no end face at a0 (it runs into another wall)."""
     s = 1 if inn > out else -1; mid = out + s * 0.115
     def quads(a0, a1):
         xs = sorted({a0, a1, *[v for w in wins for v in w[:2] if a0 < v < a1]}); r = []
@@ -203,22 +205,22 @@ def outer_wall(name, axis, out, inn, a0, a1, wins, parent='INT_Walls', slab_z=(0
         for u0, u1, z0, z1 in have:
             for v in (lo, hi): bm.faces.new((V(u0, v, z0), V(u1, v, z0), V(u1, v, z1), V(u0, v, z1)))
             for d, u in ((-1, u0), (1, u1)):
-                if (*nb(us, u0, d), z0, z1) not in have: bm.faces.new((V(u, lo, z0), V(u, hi, z0), V(u, hi, z1), V(u, lo, z1)))
+                if (*nb(us, u0, d), z0, z1) not in have and (cap0 or u != us[0]): bm.faces.new((V(u, lo, z0), V(u, hi, z0), V(u, hi, z1), V(u, lo, z1)))
             for d, z in ((-1, z0), (1, z1)):
                 if (u0, u1, *nb(zs, z0, d)) not in have: bm.faces.new((V(u0, lo, z), V(u1, lo, z), V(u1, hi, z), V(u0, hi, z)))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         finish(bm, f'{name}_{lay}', m, parent, 0, smooth=False)
     for k, w in enumerate(wins):
         u0, u1, z0, z1 = w[:4]
-        if len(w) > 4:
+        if len(w) > 4 and w[4] != 'three':
             if w[4] == 'door':
-                v0, v1 = sorted((out - s * 0.012, out + s * 0.24)); a, b = ((u0, v0, -0.03), (u1, v1, 0.012)) if axis == 'X' else ((v0, u0, -0.03), (v1, u1, 0.012))
+                v0, v1 = sorted((out - s * 0.012, out + s * DOOR_SILL)); a, b = ((u0, v0, -0.03), (u1, v1, 0.012)) if axis == 'X' else ((v0, u0, -0.03), (v1, u1, 0.012))
                 box(f'{name}_Sill{k}', a, b, SILL, parent, bevel=0.002); c = (u0 + u1) / 2; v = out + s * .25
                 WINDOWS.append((Vector((c, v) if axis == 'X' else (v, c)), u1 - u0))
             continue
-        window(f'{name}_W{k}', axis, out, s, u0, u1, z0, z1, parent)
+        window(f'{name}_W{k}', axis, out, s, u0, u1, z0, z1, parent, parts=3 if len(w) > 4 else 1)
 
-def window(name, axis, out, s, u0, u1, z0, z1, parent='INT_Walls', floor=0.05):
+def window(name, axis, out, s, u0, u1, z0, z1, parent='INT_Walls', floor=0.05, parts=1):
     """Fixed black aluminium window set 12 cm into the wall, as in the CAD, with its sill plank."""
     P = (lambda u, v, z: (u, out + s * v, z)) if axis == 'X' else (lambda u, v, z: (out + s * v, u, z))
     def B(nm, ua, ub, va, vb, za, zb, m, bev=0.002):
@@ -227,8 +229,12 @@ def window(name, axis, out, s, u0, u1, z0, z1, parent='INT_Walls', floor=0.05):
     f = 0.05
     B('L', u0, u0 + f, 0.12, 0.17, z0, z1, FRAME); B('R', u1 - f, u1, 0.12, 0.17, z0, z1, FRAME)
     B('B', u0 + f, u1 - f, 0.12, 0.17, z0, z0 + f, FRAME); B('T', u0 + f, u1 - f, 0.12, 0.17, z1 - f, z1, FRAME)
-    a, b, c, d = P(u0 + f, 0.145, z0 + f), P(u1 - f, 0.145, z0 + f), P(u1 - f, 0.145, z1 - f), P(u0 + f, 0.145, z1 - f)
-    bm = bmesh.new(); bm.faces.new([bm.verts.new(q) for q in (a, b, c, d)]); finish(bm, f'{name}_G', GLASS, parent, smooth=False)
+    bm = bmesh.new(); w = (u1 - u0) / parts
+    for i in range(parts):
+        a0, a1 = u0 + i * w + (f if not i else f / 2), u0 + (i + 1) * w - (f if i == parts - 1 else f / 2)
+        bm.faces.new([bm.verts.new(P(u, 0.145, z)) for u, z in ((a0, z0 + f), (a1, z0 + f), (a1, z1 - f), (a0, z1 - f))])
+        if i: B(f'M{i}', a0 - f, a0, 0.12, 0.17, z0 + f, z1 - f, FRAME)
+    finish(bm, f'{name}_G', GLASS, parent, smooth=False)
     if z0 < 0.01: B('Sill', u0, u1, -0.012, 0.125, -0.03, 0.012, SILL)
     else: B('Sill', u0, u1, -0.02, 0.125, z0 - 0.02, z0 + 0.004, SILL); B('SillIn', u0, u1, 0.16, 0.262, z0 - 0.012, z0 + 0.004, L.M['white'])
     WINDOWS.append((Vector(P((u0 + u1) / 2, 0.25, 0)[:2]), u1 - u0)) if z0 < 0.05 else None

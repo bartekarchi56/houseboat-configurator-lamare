@@ -3,6 +3,7 @@
 // node scripts/interior/plan-picture.js <port> <model id> <out folder> [cut height, m] [layout ids, comma separated]
 // writes <layout id>.png (2000 × 900) for every layout with a picture; scale to 1800 × 810 and save as webp.
 // Modern 10 "two" needs 1.45: lower, the cut goes through the upper bunks.
+// AO=0: without the soft shading in corners (from far above it can draw a dotted line across the middle of the picture; look for it).
 // PAGE_LIB: another test page helper than scripts/look/lib.js. LIST=1 also prints which parts are cut.
 const L=require(process.env.PAGE_LIB||'../look/lib'),fs=require('fs');
 (async()=>{
@@ -15,6 +16,7 @@ const L=require(process.env.PAGE_LIB||'../look/lib'),fs=require('fs');
     return g('layout').options.filter(o=>o.plan).map(o=>[o.id,o.plan])});
   for(const [lay,file] of plans){ if(only&&!only.split(',').includes(lay))continue;
     await p.evaluate(l=>configurator.cfg.select('layout',l),lay); await settle();
+    if(process.env.AO==='0')await p.evaluate(()=>Object.defineProperty(configurator.stage.gtao,'enabled',{get:()=>false,set(){},configurable:true}));
     const r=await p.evaluate(([H0,LIST])=>{
       const S=configurator.stage,T=S.THREE,R=S.renderer,W=2000,H=900,cam=S.camera,root=S.boatRoot;
       const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};

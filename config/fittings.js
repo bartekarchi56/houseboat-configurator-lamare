@@ -33,6 +33,27 @@ const boiler = (x, z, face, top = 2.12) => ({ at: [['Boiler', 'CFG_Boiler_Std', 
 const flip = (axis, at) => ({ mirror: [{ name: 'CFG_Sink_ZorbaG11A', axis, at }] });
 const E = [1, 0], W = [-1, 0], S = [0, 1], N = [0, -1];      // bow, stern, starboard, port
 
+/* Modern 12 and 14: the Modern 11 rooms further astern. more: how much longer than the Modern 11; written with the CAD
+   x of the build scripts (at) and with the Modern 11 numbers (room) */
+const longBoat = (more) => {
+  const at = (x) => +(87.74 + more / 2 - x).toFixed(3), room = (x) => +(x + more / 2 - 1.26).toFixed(3);
+  const both = all(boiler(room(-0.632), -1.997, S), wc(room(0.355), 1.56, W), towel(room(0.02), 1.995, N));
+  return { floor: 1.07, parts: {
+    CFG_Layout_1: all(both, radiator(at(88.90), 0.28, N), fridge(at(87.25), -1.99, S), door(room(-0.585), 0.33, N, [-0.42, 0.90])),
+    CFG_Layout_2: all(both, radiator(at(88.95), 0.12, N), fridge(at(more > 2 ? 87.05 : 87.65), -1.99, S), door(room(-0.616), 0.466, [-0.765, -0.645], [-0.42, 0.42])),
+  } };
+};
+const longCams = (more) => {
+  const at = (x) => +(87.74 + more / 2 - x).toFixed(2), r = (v) => v.map((q, i) => (i % 3 ? q : +(q + more / 2 - 1.26).toFixed(2))), cold = more > 2 ? 87.05 : 87.65;
+  return { floor: 1.07, wheel: [4.72 + more / 2, -1.56, 2.82 + more / 2, -1.61], parts: {
+    boiler: { one: r([-0.70, 1.55, -0.88, -0.632, 1.62, -1.80]), two: r([-0.70, 1.55, -0.88, -0.632, 1.62, -1.80]) },
+    wc: { one: r([-0.95, 1.65, 0.95, 0.05, 0.50, 1.58]), two: r([-0.85, 1.65, 1.10, 0.05, 0.50, 1.58]) },
+    towel: { one: r([-0.60, 1.65, 0.60, 0.03, 1.25, 2.0]), two: r([-0.55, 1.65, 0.80, 0.03, 1.25, 2.0]) },
+    radiator: { one: [at(88.52), 1.50, -1.05, at(88.90), 0.75, 0.28], two: [at(88.52), 1.50, -1.20, at(88.95), 0.75, 0.12] },
+    fridge: { one: [at(86.9), 1.60, 0.35, at(87.25), 0.95, -1.60], two: [at(cold - 0.35), 1.60, 0.35, at(cold), 0.95, -1.60] },
+    door: { one: r([0.35, 1.55, -0.75, -0.55, 1.15, 0.33]), two: r([-0.75, 1.55, -0.70, -0.62, 1.15, 0.45]) } } };
+};
+
 const FITTINGS = {
   'modern-proline-9': { floor: 1.07, parts: {
     '': all(wc(-1.125, 0.41, E), towel(0.227, 0.53, W), door(-0.197, 0.117, N, [-0.42, 0.52]), micro(0.92, -1.42, S, 0.94),
@@ -49,6 +70,7 @@ const FITTINGS = {
     CFG_Layout_3: all(boiler(0.028, -1.997, S), wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44]),
       { panels: [[-0.295, 0.380, 0.362, 0.380, 2.50, 2.09]] }),                 // over the bathroom door
   } },
+  'modern-proline-12': longBoat(1.2), 'modern-proline-14': longBoat(2.4),
   'modern-proline-15': { floor: 1.07, parts: {
     CFG_Layout_Rooms: all(wc(-2.81, 0.94, N, { electric: [-2.78, 0.94, N, { sx: -1 }] }), wc(-2.569, 2.09, W), towel(-2.569, -0.40, W), radiator(0.70, -2.352, S), ac(0.735, -2.352, S, 1.89),
       { panels: [[-2.569, -0.95, -2.569, 0.94, 2.24], [-3.72, 0.94, -2.57, 0.94, 2.24], [-3.723, -0.95, -3.723, 0.94, 2.24], [-2.569, 1.04, -2.569, 2.40, 2.24], [-3.72, 1.04, -2.57, 1.04, 2.24]] }, fridge(-1.77, -2.35, S),
@@ -87,6 +109,7 @@ const CAMS = {
     tv: { one: [1.00, 1.43, -1.15, 2.85, 1.53, -1.60], two: [1.00, 1.43, -1.15, 2.85, 1.53, -1.60], three: [2.75, 1.40, -0.60, 0.55, 1.25, -1.42] },
     towel: { one: [-0.60, 1.65, 0.60, 0.03, 1.25, 2.0], two: [-0.55, 1.65, 0.80, 0.03, 1.25, 2.0], three: [-0.90, 1.65, 1.35, 0.35, 1.25, 0.95] },
     door: { one: [0.35, 1.55, -0.75, -0.55, 1.15, 0.33], two: [-0.75, 1.55, -0.70, -0.62, 1.15, 0.45], three: [0.75, 1.55, -0.70, 0.03, 1.15, 0.33] } } },
+  'modern-proline-12': longCams(1.2), 'modern-proline-14': longCams(2.4),
   'modern-proline-15': { floor: 1.07, wheel: [6.68, -1.93, 4.38, -1.78], parts: {
     boiler: { one: [-2.64, 1.50, 0.94, -3.03, 1.52, 0.11], two: [-1.10, 1.60, -1.90, -0.10, 1.55, -2.00], three: [-2.64, 1.50, 0.94, -3.03, 1.52, 0.11] },
     wc: { open: [-3.35, 1.65, -0.55, -2.80, 0.50, 0.75], one: [-2.25, 1.65, 0.95, -1.70, 0.50, 2.15], two: [-0.75, 1.65, 0.85, -1.18, 0.50, 2.10], three: [-2.25, 1.65, 0.95, -1.70, 0.50, 2.15] },

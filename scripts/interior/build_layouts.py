@@ -1,8 +1,12 @@
-"""Modern 10 / 15 / 16 ProLine: the floor plans of the order form (order-formular-2026.xlsx) as
+"""Modern 10 / 12 / 14 / 15 / 16 ProLine: the floor plans of the order form (order-formular-2026.xlsx) as
 switchable parts. Modern 11 has its own script (build_m11_layouts.py); today's rooms of these three
 boats are CFG_Layout_Rooms (split_rooms.py).
 
   m10   CFG_Layout_1   sheet "Modern 10 ProLine": one bedroom, technical room with wardrobe
+  m12   CFG_Layout_1   sheet "Modern 12 ProLine", first plan: one bedroom, wardrobe room
+        CFG_Layout_2   second plan: two bedrooms
+  m14   CFG_Layout_1, CFG_Layout_2   the same two plans on sheet "Modern 14 ProLine", larger bedrooms
+        (both boats: the Modern 11 rooms of build_m11_layouts.py 1.26 m further astern, a longer living room)
   m15   CFG_Layout_1   sheet "Modern 15 ProLine", first plan: two double bedrooms, bathroom and WC
         CFG_Layout_2   second plan: master bedroom with wardrobe room, twin room
         CFG_Layout_3   our own one-bedroom version of it: the twin room added to the living room
@@ -11,7 +15,7 @@ boats are CFG_Layout_Rooms (split_rooms.py).
 
 Positions are read from the plan pictures and fitted to the inside size of the 3D house (which is
 wider than the 15/16 pictures and narrower than the 10 picture); furniture keeps its real size.
-Run:  bvenv/bin/python build_layouts.py -- <m10_1|m15_1|m15_2|m15_3|m16_1|m16_2> <M11 pieces.json> <models dir> <out.gltf>
+Run:  bvenv/bin/python build_layouts.py -- <m10_1|m12_1|m12_2|m14_1|m14_2|m15_1|m15_2|m15_3|m16_1|m16_2> <M11 pieces.json> <models dir> <out.gltf>
 (one plan per run: Blender slows down with every object in the scene; make_layouts.sh joins them)
 """
 import sys, os
@@ -24,11 +28,12 @@ from layout_windows import WIN, WET, SHELL
 from bath_lib import frame, vanity_stand, slim_mixer, toilet_wall_hung, toilet_electric, toilet_cinderella
 WHICH, PIECE_FILE, DIR, OUT = sys.argv[-4:]; MOD = WHICH[:3]
 load_pieces(PIECE_FILE); MODEL = os.path.join(DIR, f'modern-proline-{MOD[1:]}.gltf.json')
-W, E, S, N, OS, ON, OE, XL = (SHELL[MOD][k] for k in ('W', 'E', 'S', 'N', 'OS', 'ON', 'OE', 'XL')); MID = (S + N) / 2
-CEIL_Z = {'m10': 2.41, 'm15': 2.24, 'm16': 2.41}[MOD]; L.set_ceiling(CEIL_Z - (.004 if MOD != 'm10' else 0)); LL.TOP = CEIL_Z + .005
-if MOD != 'm10': LL.FRAME = mat('Farba - Antracyt', '#383e42', .5)
-DOOR_Y = {'m10': 16.675, 'm15': 15.35, 'm16': 15.35}[MOD]           # the CAD stern door
-model_piece('sdoor', MODEL, '420-K Ściany', ((OE - .16, DOOR_Y - .37, -.01), (OE + .12, DOOR_Y + .37, 2.2)))
+W, E, S, N, OS, ON, OE, XL = (SHELL[MOD][k] for k in ('W', 'E', 'S', 'N', 'OS', 'ON', 'OE', 'XL')); LONG = MOD in ('m12', 'm14'); MID = (S + N) / 2
+CEIL_Z = {'m10': 2.41, 'm12': 2.41, 'm14': 2.41, 'm15': 2.24, 'm16': 2.41}[MOD]; L.set_ceiling(CEIL_Z - (.004 if MOD in ('m15', 'm16') else 0)); LL.TOP = CEIL_Z + .005
+if MOD in ('m15', 'm16'): LL.FRAME = mat('Farba - Antracyt', '#383e42', .5)
+DOOR_Y = {'m10': 16.675, 'm12': 17.125, 'm14': 17.125, 'm15': 15.35, 'm16': 15.35}[MOD]           # the CAD stern door
+if LONG: LL.DOOR_SILL = .07; DX = OE - 91.87; model_piece('sdoor', os.path.join(DIR, 'modern-proline-11.gltf.json'), '420-K Ściany', ((91.59, DOOR_Y - .37, -.01), (91.99, DOOR_Y + .37, 2.2)))      # the Modern 11 door
+else: DX = 0; model_piece('sdoor', MODEL, '420-K Ściany', ((OE - .16, DOOR_Y - .37, -.01), (OE + .12, DOOR_Y + .37, 2.2)))
 V = Vector
 def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def cross(a, b, c, d):
@@ -38,7 +43,7 @@ def sockets(items):
     for it in items: plate(*it)
 
 # ---------------------------------------------------------------- shell of a plan
-LIVING = {'m10': [(85.20, 86.68)], 'm15': [(148.51, 150.79)], 'm16': [(148.56, 150.99)]}[MOD]
+LIVING = {'m10': [(85.20, 86.68)], 'm15': [(148.51, 150.79)], 'm16': [(148.56, 150.99)]}.get(MOD, [])
 def covers(tag, axis, out, inn, a, b, z0):
     s = 1 if inn > out else -1; g = out + s * .1625; low = z0 < .3
     if low: window_curtains(f'Curtain_{tag}', a, b, g, axis, s, 'CFG_Curtains_Side')
@@ -46,18 +51,19 @@ def covers(tag, axis, out, inn, a, b, z0):
     venetian(f'Venetian_{tag}', a, b, inn, axis, s, min(2.23, L.CEIL - .01), 1.20, 'CFG_Venetian')
 def shell(key):
     reset_openings(); w = WIN[key]; end = OE - .115
-    outer_wall('South', 'X', OS, S, XL, end, w['S']); outer_wall('North', 'X', ON, N, XL, end, w['N'])
+    x0 = SHELL[MOD].get('X0', XL); kw = dict(plaster=(x0 + .01, end), cap0=False) if LONG else {}      # Modern 12, 14: from the front corner
+    outer_wall('South', 'X', OS, S, x0, end, w['S'], **kw); outer_wall('North', 'X', ON, N, x0, end, w['N'], **kw)
     outer_wall('Stern', 'Y', OE, E, OS, ON, w['E'], plaster=(S, N))
     for a, b in LIVING:
         for y in (S, N): WINDOWS.append((V(((a + b) / 2, y)), b - a + .1))
         for tag, o, i in (('LivS', OS, S), ('LivN', ON, N)): covers(tag, 'X', o, i, a, b, 0)
     for side, o, i in (('S', OS, S), ('N', ON, N)):
-        for k, (a, b, z0, z1) in enumerate(w[side]):
+        for k, (a, b, z0, z1, *_) in enumerate(w[side]):
             if z1 > 1.6: covers(f'{side}{k}', 'X', o, i, a + .05, b - .05, 1 if (key, side, k) in WET else z0)
     for k, q in enumerate(w['E']):
         if len(q) == 4: covers(f'E{k}', 'Y', OE, E, q[0] + .05, q[1] - .05, q[2])
-        elif q[4] == 'door': piece('sdoor', 'INT_Walls', turn(dst=(0, (q[0] + q[1]) / 2 - DOOR_Y)))
-    if MOD != 'm10':       # today's ceiling has slots where today's walls stand: one continuous ceiling just below it
+        elif q[4] == 'door': piece('sdoor', 'INT_Walls', turn(dst=(DX, (q[0] + q[1]) / 2 - DOOR_Y)))
+    if MOD in ('m15', 'm16'):       # today's ceiling has slots where today's walls stand: one continuous ceiling just below it
         r = {'m15': (158.22, 19.01, 19.64), 'm16': (159.33, 18.06, 18.89)}[MOD]; C = mat('MAT_Ceiling', '#f4f4f2', .6)     # stair recess
         for k, (x0, y0, x1, y1) in enumerate(((XL, S, r[0], N), (r[0], S, E, r[1]), (r[0], r[2], E, N))):
             if y1 - y0 > .01: box(f'Ceil{k}', (x0, y0, CEIL_Z - .004), (x1, y1, CEIL_Z + .004), C, 'INT_Floor', bevel=0)
@@ -203,7 +209,72 @@ def plan_b(key, part, kx, tx, bx, sx, wy, ward_door, bed_x, table=None, sofa=148
     skirt_room('SkH', rect(bx + .05, TY + .05, sx - .05, SY - .05)); skirt_room('SkW', rect(sx + .05, wy + .05, E, N))
     skirt_room('SkB', [(bx + .05, S), (E, S), (E, wy - .05), (sx + .05, wy - .05), (sx + .05, TY - .05), (bx + .05, TY - .05)]); capture(part)
 
+# ================================================================ Modern 12 and 14: the Modern 11 plans in a longer house
+def bar(x0, x1, y1):
+    """Wooden bar at the end of the kitchen, out from the south wall: cabinet in the corner, worktop, leg at the end."""
+    G = 'CFG_Bar'; y = S + .62
+    box('Bar_Cab', (x0 + .02, S, .10), (x1, y - .022, .879), M['front'], G, bevel=0); box('Bar_Plinth', (x0 + .06, S, 0), (x1, y - .08, .10), M['front'], G, bevel=0)
+    box('Bar_Top', (x0, S, .88), (x1, y1, .915), M['top'], G, bevel=.002); box('Bar_Leg', (x0 + .03, y1 - .05, 0), (x1 - .03, y1 - .015, .88), M['top'], G, bevel=.002)
+    box('Bar_Rail', (x0 + .10, y - .03, .80), (x1 - .10, y1 - .05, .88), M['top'], G, bevel=.002)
+def plan_c():
+    """BW, BE bathroom walls, TW technical room, HX bedroom wall: the Modern 11 walls 1.26 m further astern (measured on the four plans)."""
+    global KEY; KEY = WHICH; shell(KEY); two = WHICH[-1] == '2'; big = MOD == 'm14'
+    BW, BE, TW, HX, TY = 88.60, 90.95 if not two else 90.75, 89.20, 90.09, 16.09; hz = lambda y: (V((80, y)), V((99, y))); vt = lambda x: (V((x, 10)), V((x, 25)))
+    # living room: sofa corner north, oval table south, television and air conditioner on the bathroom wall
+    piece('sofa', 'INT_Sofa', turn(0, (87.21, 18.80), (87.35, 18.82), (1.08, 1.10, 1))); coffee_table((85.80, 17.40))
+    T = (85.46, 15.74); oval_table(T, 1.48, .84); lamp(T, 0)
+    for k, (dx, sg) in enumerate(((-.32, 1), (.32, 1), (-.32, -1), (.32, -1))): chair(f'Chair{k}', (T[0] + dx, T[1] + sg * .60), math.pi if sg > 0 else 0, 'CFG_Dining')
+    tv_place(BW - .05, 18.04, 17.24, 18.84); oil_heater('Living', (88.08, N), (-1, 0), (0, -1))
+    # kitchen up to the technical room, wooden bar at its end (total 2.13 / 1.80 / 2.40 m on the plans)
+    mods, bw, bl = ([.40, .60, .60], .53, 1.17) if not two else ([.60] * 3, .60, 1.34) if big else ([.60, .60], .60, 1.37)
+    kx = TW - .05 - sum(mods); w = WIN[KEY]['S'][1]; n = len(mods)
+    kitchen_run('K', mods, turn(dst=(kx, 0)), sink=n - 2, hob=n - 1, oven=n - 1, wall0=-bw, hole=(w[0] - kx, w[1] - kx, w[2], w[3]), micro=0, socket=w[0] - kx - .16)
+    bar(kx - bw, kx, S + bl); KIT = ((TW - .05 - (sum(mods) + bw) / 2, S), sum(mods) + bw)
+    partition('TechW', (TW, S), (TW, TY)); partition('TechN', (TW - .05, TY), (HX + .05, TY), door=.495)
+    # bathroom: WC and washbasin on the west wall, shower 120 x 80 in the corner
+    wc('W', BW + .05, 18.42); basin(0, 'W', BW + .05, 17.66, .60); piece('shower', 'INT_Bathroom', turn(dst=(BE - .05 - 89.64, 0)))
+    cam = [('Socket_Kitchen', TW - .052, 15.80, 1.10, '-x', 2), ('Socket_TV', BW - .052, 17.62, .75, '-x', 2)]
+    if not two:
+        SY, WY, WD = 17.19, 17.63, 93.63 if big else 91.92           # bathroom and wardrobe room walls, wardrobe door
+        partition('BathW', (BW, SY - .05), (BW, N)); partition('BathS', (BW + .05, SY), (HX - .05, SY), door=.935); partition('BedW', (HX, S), (HX, WY + .05), door=1.8025)
+        partition('Step', (HX + .05, WY), (E, WY), door=WD - HX - .05, flip=big); partition('BathE', (BE, WY + .05), (BE, N))
+        tile_room('Tiles', [(BW + .05, SY + .05), (HX - .05, SY + .05), (HX - .05, WY + .05), (BE - .05, WY + .05), (BE - .05, N), (BW + .05, N)]); porthole(BW + .985, 1.45, (('S', SY - .052), ('N', SY + .052)))
+        bx = 91.87 if big else 91.57; bed(90, (bx, S), 1.60); b = WIN[KEY]['S'][2]; lx = E - .62 if big else E - .02
+        lamels((HX + .07, S), (lx, S), tag='1', skip=[(b[0] - HX - .07, b[1] - HX - .07, 2.12)]); night_light('A', (bx - 1.0, S), (0, 1)); night_light('B', (bx + 1.0, S), (0, 1))
+        pax(90, (BE + .052, 18.27), 1.14)
+        if big: pax(-90, (E - .002, 15.65), 1.49, '2')
+        oil_heater('Bed', (HX + .47, WY - .05), (1, 0), (0, -1))
+        sockets([*cam, ('Switch_Bath', BW + .49, SY - .052, 1.05, '-y'), ('Switch_Bed', HX + .052, 16.18, 1.05, '+x'), ('Socket_Bed', HX + .052, 15.35, .45, '+x'), *([] if big else [('Socket_BedE', E - .002, 15.35, .45, '-x')]), ('Switch_Wardrobe', WD - .45, WY - .052, 1.05, '-y')])
+        lights([(85.4, 15.8), (85.4, 17.8), (87.4, 15.9), (87.4, 17.8), (89.5, 16.65), (89.35, 18.1), ((HX + E) / 2 - .5, 16.4), ((HX + E) / 2 + .7, 16.4), ((BE + E) / 2, 18.25)])
+        skirt_room('SkL', [(W, S), (TW - .05, S), (TW - .05, TY + .05), (HX - .05, TY + .05), (HX - .05, SY - .05), (BW - .05, SY - .05), (BW - .05, N), (W, N)], [KIT, ((W, 16.86), 3.84)])
+        skirt_room('SkB', [(HX + .05, S), (E, S), (E, WY - .05), (HX + .05, WY - .05)]); skirt_room('SkW', rect(BE + .05, WY + .05, E, N))
+    else:
+        SY, WY, MY = 17.03, 17.63, 16.75; P1, Q1, P2, Q2 = (V((x + 1.26, y)) for x, y in ((88.80, 16.10), (89.49, 16.77), (88.075, 16.995), (88.635, 17.655)))
+        partition('BathW', (BW, SY - .05), (BW, N)); partition('BathS', (BW + .05, SY), (89.38, SY)); partition('BathD', P2, Q2, door=(Q2 - P2).length / 2); partition('Step', (89.88, WY), (BE - .05, WY))
+        partition('Bed1W', (HX, S), (HX, 16.15)); partition('Bed1D', P1, Q1, door=(Q1 - P1).length / 2, flip=True); partition('Bed2W', (BE, MY + .05), (BE, N), door=.39)
+        if big: partition('Mid', (90.72, MY), (E, MY))
+        else: partition('Mid', (90.72, MY), (92.10, MY)); partition('NicheW', (92.05, 16.32), (92.05, MY - .05)); partition('NicheS', (92.10, 16.37), (E, 16.37))
+        bi, bo = off(P2, Q2, .05), off(P2, Q2, -.05); di, do = off(P1, Q1, -.05), off(P1, Q1, .05); c2, a2 = (P2 + Q2) / 2, math.degrees(math.atan2((Q2 - P2).y, (Q2 - P2).x))
+        tile_room('Tiles', [(BW + .05, SY + .05), cross(*bi, *hz(SY + .05)), cross(*bi, *hz(WY + .05)), (BE - .05, WY + .05), (BE - .05, N), (BW + .05, N)])
+        old = snapshot(); porthole(88.0, 1.45, (('S', 17.138), ('N', 17.262))); move(built_since(old), turn(a2, (88.0, 17.19), c2))
+        bed(180, (E - .02, 15.80 if big else 15.575), 1.40); pax(90, (HX + .052, 15.27), .75)
+        if big:
+            bed(180, (E - .02, 18.10), 1.40); pax(90, (BE + .062, 18.44), .75, '2'); lamels((E, S), (E, MY - .06), tag='2a'); lamels((E, 17.54), (E, 18.26), tag='2b')
+            for t, y, z in (('A', 15.02, 1.15), ('B', 16.58, 1.15), ('C', 17.60, 1.0), ('D', 18.74, 1.0)): night_light(t, (E, y), (-1, 0), z=z)
+            oil_heater('BedS', (91.6, MY - .05), (1, 0), (0, -1)); oil_heater('BedN', (91.6, MY + .05), (1, 0), (0, 1))
+        else:
+            bed(0, (BE + .055, 18.15), 1.40); pax(180, (92.49, 16.422), .75, '2'); lamels((E, S), (E, 16.31), tag='2a'); lamels((BE + .05, N), (BE + .05, 17.56), tag='2b')
+            for t, p, o in (('A', (E, 14.92), (-1, 0)), ('B', (E, 16.24), (-1, 0)), ('C', (BE + .05, 17.61), (1, 0)), ('D', (BE + .05, 18.70), (1, 0))): night_light(t, p, o)
+            oil_heater('Bed', (91.01, MY - .05), (1, 0), (0, -1))
+        sockets([*cam, ('Switch_Bath', 89.21, SY - .052, 1.05, '-y'), ('Switch_Bed1', 90.88, MY - .052, 1.05, '-y'), ('Switch_Bed2', 90.98, MY + .052, 1.05, '+y'), ('Socket_Bed1', 91.81, MY - .052, .45, '-y'), ('Socket_Bed2', 91.66, MY + .052, .45, '+y')])
+        lights([(85.4, 15.8), (85.4, 17.8), (87.4, 15.9), (87.4, 17.8), (89.4, 16.55), (89.35, 18.1), (91.4 + big * .3, 15.7), (91.8 + big * .3, 17.8)])
+        skirt_room('SkL', [(W, S), (TW - .05, S), (TW - .05, TY + .05), (HX - .05, TY + .05), cross(*do, *hz(TY + .05)), cross(*do, *vt(BE - .05)), (BE - .05, WY - .05), cross(*bo, *hz(WY - .05)), cross(*bo, *hz(SY - .05)), (BW - .05, SY - .05), (BW - .05, N), (W, N)], [KIT, ((W, 16.86), 3.84)])
+        skirt_room('SkA', [(HX + .05, S), (E, S), *([(E, MY - .05)] if big else [(E, 16.32), (92.0, 16.32), (92.0, MY - .05)]), cross(*di, *hz(MY - .05)), cross(*di, *vt(HX + .05))])
+        skirt_room('SkN', [(BE + .05, MY + .05), *([(E, MY + .05)] if big else [(92.10, MY + .05), (92.10, 16.42), (E, 16.42)]), (E, N), (BE + .05, N)])
+    skirt_room('SkT', rect(TW + .05, S, HX - .05, TY - .05)); capture('CFG_Layout_' + WHICH[-1])
+
 if MOD == 'm10': plan_m10()
+elif LONG: plan_c()
 elif WHICH == 'm15_1': plan_a()
 elif WHICH == 'm15_3': plan_b('m15_3', 'CFG_Layout_3', 154.74, 154.74, 156.01, 156.80, 18.33, 158.69, 157.65, table=152.00, sofa=149.60)
 elif WHICH == 'm16_2': plan_b('m16_2', 'CFG_Layout_2', 155.44, 155.44, 156.81, 157.60, 17.99, 158.03, 159.33, table=152.50, sofa=150.10)

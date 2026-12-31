@@ -14,6 +14,23 @@ listed under `parts` in the model config and merged in when the page loads.
   radiators, TV, night lights, design wall, oil heaters, skirting)
 - `interior_lib.py`: shared helpers and kits (kitchen kit, bar lamps, porthole, radiators …)
 
+## Modern 12 and Modern 14
+
+There is no Archicad file for them: they are the Modern 11, longer, with the rooms of the order form plans (`build_layouts.py`, `plan_c`).
+Put the unpacked `modern-proline-11*.gltf.json` in one folder (`src`), then for each boat (12, 14), with `<w>` a work folder that also holds the unpacked
+`modern-proline-11.gltf.json`:
+
+```bash
+python3 scripts/models/lengthen_m11.py src 12 <w>
+D=<w> sh scripts/interior/make_layouts.sh m12 <pieces.json>
+python3 scripts/look/soften.py <w>/modern-proline-12-layout-one.gltf.json          # and -two, each followed by scripts/fixes/compact.py
+python scripts/interior/build_long_interior.py -- <a>/x.gltf                       # then pack_gltf.py <a>/x.gltf <w> modern-proline-12-interior
+python scripts/interior/build_sills.py -- m12 <b>/x.gltf                           # then pack_gltf.py <b>/x.gltf <w> modern-proline-12-sills
+```
+
+Copy the six files to `models/`, `scripts/meshopt.mjs pack`, new light (`scripts/look/bake.js`), plan pictures and side views.
+A change to the Modern 11 hull, roof or floats reaches these two only when they are built again.
+
 ## Baked ambient occlusion
 
 ```bash

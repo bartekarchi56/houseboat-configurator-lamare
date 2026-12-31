@@ -20,7 +20,7 @@ const [, , port, out, ...ids] = process.argv, PX = 150;             // pixels a 
       const far = 90; c.clearViewOffset(); c.position.set((box.min.x + box.max.x) / 2, 2, far); c.lookAt(c.position.x, 2, 0);
       c.near = 60; c.far = 120; c.aspect = W / H; c.fov = 2 * 180 / Math.PI * Math.atan(H / PX / 2 / far); c.updateProjectionMatrix(); c.updateMatrixWorld();
       r.setPixelRatio(1); r.setSize(W, H, false); composer.setPixelRatio(1); composer.setSize(W, H);
-      composer.passes.at(-1).uniforms.solid.value = 0;                   // keep the clear background
+      composer.passes.find((x) => x.uniforms?.solid).uniforms.solid.value = 0;                   // keep the clear background
       S.renderBase(); S.renderBase();
       const g = r.getContext(), a = new Uint8Array(W * H * 4); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, a);
       let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768));

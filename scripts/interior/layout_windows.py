@@ -20,11 +20,20 @@ WIN = {
   'm16_1': plan_b(153.30, 156.81, (157.75, 158.95), (157.75, 158.95), [(15.00, 15.70, 0.0, 2.10, 'door'), (16.00, 17.40, 0.55, 2.10), (18.06, 18.89, 1.16, 2.47, 'open')]),
 }
 WIN['m15_3'] = one('m15_2', 154.74, 152.00); WIN['m16_2'] = one('m16_1', 155.44, 152.50)
+# Modern 12 and 14: the Modern 11 house, 1.20 m / 2.40 m longer. Three-part living-room windows of 2.40 m on both sides,
+# kitchen strip window, bathroom window 45 cm, bedroom windows 1.20 m (order form plans; heights as on the Modern 11)
+def _long(d, s, n):
+    live = (84.42, 86.82, 0.0, 2.10, 'three')
+    return {'S': [live, (87.76, 88.96, 1.02, 1.46), (*s, 0.0, 2.10)], 'N': [live, (89.38, 89.83, 0.0, 2.10), (*n, 0.0, 2.10)],
+            'E': [(16.775, 17.475, 0.0, 2.10, 'door'), (18.274, 18.8655, 1.356, 2.50, 'open')]}
+WIN |= {'m12_1': _long(1.2, (90.91, 92.12), (91.24, 91.69)), 'm12_2': _long(1.2, (90.92, 92.12), (90.82, 91.82)),
+        'm14_1': _long(2.4, (91.13, 92.33), (91.27, 92.47)), 'm14_2': _long(2.4, (91.60, 92.80), (91.64, 92.84))}
 SHELL = {'m10': dict(W=85.13, E=91.62, S=14.863, N=18.011, OS=14.6125, ON=18.2612, OE=91.8708, XL=86.745, end=91.59),
          'm15': dict(W=148.45, E=159.07, S=14.883, N=19.636, OS=14.633, ON=19.886, OE=159.32, XL=150.86, end=159.29),
-         'm16': dict(W=148.45, E=160.21, S=14.883, N=19.636, OS=14.633, ON=19.886, OE=160.46, XL=151.04, end=160.18)}
+         'm16': dict(W=148.45, E=160.21, S=14.883, N=19.636, OS=14.633, ON=19.886, OE=160.46, XL=151.04, end=160.18),
+         **{f'm{n}': dict(W=84.37, E=91.62 + d, S=14.8625, N=18.8625, OS=14.6125, ON=19.1125, OE=91.87 + d, XL=84.39, X0=84.12, end=91.59 + d) for n, d in ((12, 1.2), (14, 2.4))}}
 
-WET = {('m10_1', 'N', 0), ('m15_1', 'N', 1), ('m15_2', 'N', 2), ('m15_3', 'N', 2), ('m16_1', 'N', 2), ('m16_2', 'N', 2)}      # full-height bathroom window behind the toilet: blinds only, no curtains
+WET = {('m10_1', 'N', 0), ('m15_1', 'N', 1), ('m15_2', 'N', 2), ('m15_3', 'N', 2), ('m16_1', 'N', 2), ('m16_2', 'N', 2), *((f'm{k}', 'N', 1) for k in ('12_1', '12_2', '14_1', '14_2'))}      # full-height bathroom window behind the toilet: blinds only, no curtains
 
 def solid_runs(key):
     """Per side wall: [(x0, x1, holes)] between the full-height windows, as build_facade.py wants them."""

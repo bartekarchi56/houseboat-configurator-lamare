@@ -23,6 +23,8 @@
 import modernProLine9 from './models/modern-proline-9.js';
 import modernProLine10 from './models/modern-proline-10.js';
 import modernProLine11 from './models/modern-proline-11.js';
+import modernProLine12 from './models/modern-proline-12.js';
+import modernProLine14 from './models/modern-proline-14.js';
 import modernProLine15 from './models/modern-proline-15.js';
 import modernProLine16 from './models/modern-proline-16.js';
 import PRICES from './prices-lamare.js';
@@ -41,6 +43,8 @@ const config = {
       'modern-proline-9':  { src: 'assets/models/modern-proline-9.webp',  w: 680,  h: 286 },
       'modern-proline-10': { src: 'assets/models/modern-proline-10.webp', w: 778,  h: 287 },
       'modern-proline-11': { src: 'assets/models/modern-proline-11.webp', w: 867,  h: 288 },
+      'modern-proline-12': { src: 'assets/models/modern-proline-12.webp', w: 959,  h: 288 },
+      'modern-proline-14': { src: 'assets/models/modern-proline-14.webp', w: 1052, h: 288 },
       'modern-proline-15': { src: 'assets/models/modern-proline-15.webp', w: 1180, h: 290 },
       'modern-proline-16': { src: 'assets/models/modern-proline-16.webp', w: 1278, h: 315 },
     },
@@ -76,6 +80,8 @@ const config = {
     modernProLine9,
     modernProLine10,
     modernProLine11,
+    modernProLine12,
+    modernProLine14,
     modernProLine15,
     modernProLine16,
   ],
