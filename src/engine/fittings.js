@@ -5,6 +5,7 @@
    ========================================================================= */
 import * as THREE from 'three';
 import { makeBoiler } from './boiler.js';
+import { makeOilHeater } from './heater.js';
 
 export const FITTINGS_FILE = 'models/fittings.gltf.json';
 const nameOf = (o) => o.userData?.name ?? o.name ?? '';
@@ -94,7 +95,7 @@ export function addFittings(root, spec) {
   if (!todo.length) return false;
   const mats = {}; kit.traverse((o) => { if (o.isMesh) mats[o.material.name] ??= o.material; });
   const BOILER = { Boiler: [0.56, false], Boiler_80: [0.80, false], Boiler_WiFi: [0.56, true] };
-  const part = (n) => { if (BOILER[n]) return makeBoiler(...BOILER[n], mats); let r; kit.traverse((o) => { if (nameOf(o) === `FIT_${n}`) r ??= o; }); return r; };
+  const part = (n) => { if (BOILER[n]) return makeBoiler(...BOILER[n], mats); if (n === 'Oil_Heater') return makeOilHeater(mats); let r; kit.traverse((o) => { if (nameOf(o) === `FIT_${n}`) r ??= o; }); return r; };
   // the boat may be rocking on the water right now: work in the frame it was measured in
   const moving = root.parent; root.parent = null; root.updateMatrixWorld(true);
   const floor = spec.floor, back = new THREE.Matrix4(), M = new THREE.Matrix4(), v = new THREE.Vector3();

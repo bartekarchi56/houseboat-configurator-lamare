@@ -4,14 +4,16 @@
    strip of the same material a hair below the sheet; and the sheets of the floor plans hang 1.5 mm lower than
    the CAD roof, whose cut edges ended at exactly their height. Ceilings and the inner plaster also go without the
    depth offset the other surfaces have (stage.js): seen at a low angle it put them centimetres back, behind the
-   edges of roof and walls that touch them from the other side, and those showed as black lines.
+   edges of roof and walls that touch them from the other side, and those showed as black lines. The same goes for
+   the roof covering (the walls end 1 cm under it and drew the floor plan on the roof); the floor of the roof
+   terrace lies on that covering and wins where the two are at one height.
    ========================================================================= */
 import * as THREE from 'three';
 
 const HALF = 0.006, BELOW = 0.0003, LOWER = 0.0015;
 
 export function sealCeilings(root) {
-  root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { if (m.name === 'MAT_Ceiling' || /Beż matowy/.test(m.name)) m.polygonOffset = false; }); });
+  root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { if (m.name === 'MAT_Ceiling' || m.name === 'MAT_Roof_Cover' || /Beż matowy/.test(m.name)) m.polygonOffset = false; else if (m.name === 'MAT_Roof_Terrace') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } }); });
   const moving = root.parent; root.parent = null; root.updateMatrixWorld(true);
   const list = []; root.traverse((o) => { if (o.isMesh && !Array.isArray(o.material) && o.material.name === 'MAT_Ceiling' && !o.userData.sealed && o.geometry.index) list.push(o); });
   const v = [0, 1, 2].map(() => new THREE.Vector3()), e = new THREE.Vector3(), f = new THREE.Vector3(), n = new THREE.Vector3(), back = new THREE.Matrix4();

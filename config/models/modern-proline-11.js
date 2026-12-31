@@ -187,7 +187,7 @@ const model = {
       id: 'heating', title: 'Heating', type: 'variant',
       desc: 'Thermeco wall radiators with WiFi control, bathroom ladder heater. One to choose.',
       options: [
-        { id: 'ac',       name: 'Air-condition', price: 0 },
+        { id: 'ac',       name: 'Air-condition', price: 0, show: ['CFG_AC_Living'] },
         { id: 'diesel',   name: 'Diesel',        price: 0 },
         { id: 'electric', name: 'Electric',      price: 0 },
       ],
