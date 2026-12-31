@@ -56,6 +56,30 @@ function carveOut(from, test, near) {
   return got;
 }
 
+/* The same shelf unit, shorter: its low-z end moves to `to`, the compartments before that go. Takes the meshes
+   carveOut returned (world coordinates in their matrix) and leaves them as they are. */
+function shorten(meshes, to) {
+  const v = new THREE.Vector3(), out = [];
+  const whole = new THREE.Box3(); meshes.forEach((m) => { m.updateMatrixWorld(true); whole.expandByObject(m); });
+  // the end board of the frame, the piece that runs the whole length; inner boards may stick out a little past it
+  let z0 = Infinity; for (const m of meshes) for (const p of pieces(m)) { const z = p.pts.map((q) => q.z), a = Math.min(...z); if (Math.max(...z) - a > 0.9 * (whole.max.z - whole.min.z)) z0 = Math.min(z0, a); }
+  const middle = (z0 + to) / 2;
+  for (const m of meshes) {
+    const keep = pieces(m).filter((p) => { const z = p.pts.map((q) => q.z), a = Math.min(...z), b = Math.max(...z); return b > to + 0.1 && (a > to - 0.1 || b > whole.max.z - 0.01); });
+    if (!keep.length) continue;
+    const g = m.geometry.clone(), idx = m.geometry.index, pos = g.attributes.position, moved = new Set(), inv = m.matrix.clone().invert(), list = [];
+    const frame = (p) => p.pts.some((q) => q.z < middle);          // runs the whole length: its end board comes along
+    for (const p of keep) { const long = frame(p); for (const f of p.faces) for (let c = f; c < f + 3; c++) {
+      const i = idx.getX(c); list.push(i); if (moved.has(i)) continue; moved.add(i);
+      v.fromBufferAttribute(m.geometry.attributes.position, i).applyMatrix4(m.matrix);
+      v.z = long && v.z < middle ? v.z - z0 + to : Math.max(v.z, to); v.applyMatrix4(inv); pos.setXYZ(i, v.x, v.y, v.z);
+    } }
+    g.setIndex(list); g.computeBoundingBox(); g.computeBoundingSphere();
+    const n = new THREE.Mesh(g, m.material); n.castShadow = m.castShadow; n.receiveShadow = m.receiveShadow; n.matrix.copy(m.matrix); n.matrixAutoUpdate = false; out.push(n);
+  }
+  return out;
+}
+
 /* Stand everything in place. Runs again when another floor plan has been downloaded: rooms already done
    are left alone. root.userData.fittingKit is the loaded file; without it the boat stays as drawn in CAD. */
 export function addFittings(root, spec) {
@@ -87,6 +111,7 @@ export function addFittings(root, spec) {
     for (const c of cut) {
       const [x0, y0, z0, x1, y1, z1] = c.box, b = new THREE.Box3(new THREE.Vector3(x0, y0 + floor, z0), new THREE.Vector3(x1, y1 + floor, z1));
       const got = late.flatMap((h) => carveOut(h, (p) => b.containsPoint(p), b));
+      if (c.short && got.length) wrap(c.short.as, shorten(got, c.short.to));
       if (c.as && got.length) wrap(c.as, got); else got.forEach((m) => m.geometry.dispose());
     }
     const place = (n, label, x, z, face, { y = 0, sx = 1, dx = 0, sw = 0 } = {}) => {

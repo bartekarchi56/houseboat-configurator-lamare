@@ -7,6 +7,7 @@
      doors: the bathroom door: middle of the wall opening, the way its hall side faces and the rail of
             the sliding version (from, to along the wall). Its leaf becomes CFG_Door_Hinged.
      cut:   CAD pieces that lie inside a box [x0, y0, z0, x1, y1, z1]; removed, or switchable with as: name
+            short: { as, to } = the same shelf again, beginning only at z = to (makes room for the TV)
      panels: bathroom wall panels where the CAD wall is bare [x0, z0, x1, z1, height, from height]
      mirror: a part turned the other way round about x or z = at
    Keys are the part that holds the rooms (CFG_Layout_*), '' = always there.
@@ -74,7 +75,9 @@ const FITTINGS = {
   'modern-proline-15': { floor: 1.07, parts: {
     CFG_Layout_Rooms: all(wc(-2.81, 0.68, N, { electric: [-2.78, 0.68, N, { sx: -1 }] }), wc(-2.569, 1.72, W), towel(-2.569, -0.03, W), radiator(0.7, -1.982, S), ac(0.735, -1.982, S, 1.89),
       { panels: [[-2.569, -0.58, -2.569, 0.68, 2.24], [-3.72, 0.68, -2.57, 0.68, 2.24], [-3.723, -0.58, -3.723, 0.68, 2.24], [-2.569, 0.78, -2.569, 2.03, 2.24], [-3.72, 0.78, -2.57, 0.78, 2.24]] }, fridge(-1.77, -1.98, S),
-      micro(-0.65, -1.96, S, 0.945), { cut: [{ box: [-2.09, -0.02, -2.01, -1.45, 2.2, -1.37], as: 'CFG_Fridge_House' }] }, door(-3.16, -0.63, N, [-0.42, 0.60], true)),
+      micro(-0.65, -1.96, S, 0.945), { cut: [{ box: [-2.09, -0.02, -2.01, -1.45, 2.2, -1.37], as: 'CFG_Fridge_House' }] },
+      // the TV over the bench: 0.58 m between backrest and shelf is too low for 50″, so the shelf gives up half its length
+      tv(0.021, 0.07, E, 1.19), { cut: [{ box: [-0.02, 1.55, -0.35, 0.50, 2.30, 2.10], as: 'CFG_Shelf_Long', short: { as: 'CFG_Shelf_Short', to: 0.798 } }] }, door(-3.16, -0.63, N, [-0.42, 0.60], true)),
     CFG_Layout_3: all(boiler(-3.279, 0.204, E, 2.02), wc(-1.68, 2.022, N), towel(-2.481, -0.614, E), radiator(-1.42, -1.206, N), fridge(0.40, 2.03, N), door(-1.925, -1.157, N, [-0.50, 0.42], true), flip('x', -0.25)),
     CFG_Layout_1: all(boiler(0.073, -1.636, W, 2.02), wc(-1.19, 2.022, N, { electric: [-1.19, 2.022, N, { sw: 0.32 }] }), wc(0.073, -1.086, W), towel(-0.50, 0.232, S), radiator(1.125, -0.736, S), fridge(1.80, 2.03, N), door(-1.238, 0.459, [-0.677, -0.736], [-0.42, 0.42], true), flip('x', 1.125)),
     CFG_Layout_2: all(boiler(-3.279, 0.204, E, 2.02), wc(-1.68, 2.022, N), towel(-2.481, -0.614, E), radiator(0.40, -1.206, N), fridge(2.39, 2.03, N), door(-1.925, -1.157, N, [-0.50, 0.42], true), flip('x', 1.74)),
@@ -115,7 +118,7 @@ const CAMS = {
     wc: { open: [-3.35, 1.65, -0.18, -2.80, 0.50, 0.49], one: [-2.25, 1.65, 0.64, -1.70, 0.50, 1.78], two: [-0.75, 1.65, 0.59, -1.18, 0.50, 1.73], three: [-2.25, 1.65, 0.64, -1.70, 0.50, 1.78] },
     towel: { open: [-3.55, 1.65, -0.01, -2.58, 1.25, -0.05], one: [-1.55, 1.65, 0.18, -2.48, 1.25, -0.53], two: [-0.95, 1.65, 1.24, -0.48, 1.25, 0.22], three: [-1.55, 1.65, 0.18, -2.48, 1.25, -0.53] },
     door: { open: [-2.30, 1.55, -1.48, -3.16, 1.20, -0.63], one: [-1.15, 1.55, -1.81, -1.93, 1.20, -1.17], two: [-2.05, 1.55, -0.40, -1.25, 1.20, 0.44], three: [-1.15, 1.55, -1.81, -1.93, 1.20, -1.17] },
-    skirt: { open: [1.90, 1.25, -0.33, 0.80, 0.05, -1.98] }, ac: { open: [2.84, 1.45, 0.08, 0.74, 1.85, -1.98] },
+    skirt: { open: [1.90, 1.25, -0.33, 0.80, 0.05, -1.98] }, ac: { open: [2.84, 1.45, 0.08, 0.74, 1.85, -1.98] }, tv: { open: [2.75, 1.50, -0.55, 0.02, 1.42, 0.42] },
     micro: { open: [0.45, 1.55, -0.78, -0.72, 1.00, -1.83], two: [1.75, 1.43, -0.36, 0.55, 1.48, 0.43] },
     radiator: { open: [2.00, 1.55, -0.53, 0.72, 1.00, -1.98], one: [-1.20, 1.55, -1.90, -1.50, 0.63, -1.08], two: [2.10, 1.55, 0.27, 1.12, 1.00, -0.74], three: [0.62, 1.55, -1.90, 0.32, 0.63, -1.08] },
     fridge: { open: [-0.70, 1.50, -0.75, -1.80, 1.00, -1.58], one: [1.30, 1.60, 0.29, 0.38, 0.95, 1.74], two: [3.19, 1.25, 0.68, 1.80, 1.00, 1.73], three: [3.54, 1.60, 0.29, 2.38, 0.95, 1.74] } } },
@@ -160,6 +163,7 @@ export function withFittings(model) {
   for (const [id, part] of [['boiler80', 'CFG_Boiler_80'], ['boiler50', 'CFG_Boiler_WiFi']]) { const o = opt('kitchen', id); if (o) { o.show = [part]; o.hide = ['CFG_Boiler_Std']; over(o, 'boiler'); } }
   const micro = opt('kitchen', 'micro');
   if (micro) { micro.show = ['CFG_Microwave']; micro.camera ??= 'kitchen'; over(micro, 'micro'); }
+  if (/-15$/.test(model.id)) { const o = opt('media', 'tv'); o.show = ['CFG_TV', 'CFG_Shelf_Short']; o.hide = ['CFG_Shelf_Long']; }
   over(opt('media', 'tv'), 'tv'); over(opt('living', 'walls'), 'slats'); over(group('skirt'), 'skirt');
   for (const o of [opt('heating', 'ac'), opt('climate', 'ac25')]) { if (o) o.camera ??= group('heating').camera; over(o, 'ac'); }
   // the wheel turns its back to the bow: look at it from the cabin side, standing next to the helmsman
