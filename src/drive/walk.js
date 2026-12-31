@@ -25,7 +25,7 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
     if (!slider.length) for (const m of meshes()) {
       M.multiplyMatrices(inv, m.matrixWorld); if (m.geometry.boundingBox === null) m.geometry.computeBoundingBox(); box.copy(m.geometry.boundingBox).applyMatrix4(M);
       if (box.max.x < x0 || box.min.x > x1 || box.max.z < z0 || box.min.z > z1 || box.min.y > floor + 2.13 || m.material.length || /^Tkanina/.test(m.material.name)) continue;
-      let g = 0; for (let p = m; p; p = p.parent) if (p.name === 'CFG_Porthole') g = 0.06;                          // the round window is thicker than the leaf: all of it goes along
+      let g = 0; for (let p = m; p; p = p.parent) if (/^CFG_Porthole/.test(p.name)) g = 0.06;                          // the round window is thicker than the leaf: all of it goes along
       const P = m.geometry.attributes.position, I = m.geometry.index?.array, In = new Uint8Array(P.count), Y = new Float32Array(P.count), R = new Float32Array(P.count), cut = [], rest = []; let far = 0;
       for (let i = 0; i < P.count; i++) { a.fromBufferAttribute(P, i).applyMatrix4(M); Y[i] = a.y; R[i] = Math.hypot(a.x - d.hinge[0], a.z - d.hinge[1]); In[i] = within(a.x, a.z, g) && a.y < floor + 2.16 && a.y > floor - 0.05 ? 1 : 0; if (In[i]) far = Math.max(far, R[i]); }
       /* The rebate of the frame lies exactly on the edges of the leaf: what is there stays in the frame as well (tall: nothing of a leaf is one piece higher than that, it is the frame) */

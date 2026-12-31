@@ -43,7 +43,8 @@ const FITTINGS = {
     CFG_Layout_12: all(wc(0.355, 1.56, W), towel(0.02, 1.995, N), fridge(1.82, -1.99, S), micro(1.285, -1.98, S, 0.94)),
     CFG_Layout_1: door(-0.572, 0.33, N, [-0.42, 0.90]),
     CFG_Layout_2: door(-0.603, 0.466, [-0.765, -0.645], [-0.42, 0.42]),
-    CFG_Layout_3: all(wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44])),
+    CFG_Layout_3: all(wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44]),
+      { panels: [[-0.295, 0.380, 0.362, 0.380, 2.50, 2.09]] }),                 // over the bathroom door
   } },
   'modern-proline-15': { floor: 1.07, parts: {
     CFG_Layout_Rooms: all(wc(-2.81, 0.94, N, { electric: [-2.78, 0.94, N, { sx: -1 }] }), wc(-2.569, 2.09, W), towel(-2.569, -0.40, W), radiator(0.70, -2.352, S), ac(0.735, -2.352, S, 1.89),
