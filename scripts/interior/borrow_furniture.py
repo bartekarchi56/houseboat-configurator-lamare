@@ -63,7 +63,7 @@ def borrow(src, plan, groups, out, root, keep=None, move=None):
 
 borrow('modern-proline-16-layout-one.gltf.json', 'CFG_Layout_2', ('INT_Sofa', 'CFG_Dining', 'INT_Living'), 'modern-proline-16-furniture.gltf.json', 'CFG_Layout_Rooms',
        keep=lambda x, y, z: x < 154.6)                      # not the TV sideboard: there is no wall behind it in the open plan
-BX, BY = 156.86, 19.0          # back and middle of the Modern 15 wardrobe, facing the stern
+BX, BY = 156.86, 18.651          # back and middle of the Modern 15 wardrobe, facing the stern
 W10, W15 = .90, 1.14
 def place(p, direction):       # turned round, back on the stern wall of the Modern 10
     x, y, z = p

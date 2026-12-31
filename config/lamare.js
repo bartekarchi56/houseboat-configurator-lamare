@@ -45,8 +45,8 @@ const config = {
       'modern-proline-11': { src: 'assets/models/modern-proline-11.webp', w: 867,  h: 288 },
       'modern-proline-12': { src: 'assets/models/modern-proline-12.webp', w: 959,  h: 288 },
       'modern-proline-14': { src: 'assets/models/modern-proline-14.webp', w: 1052, h: 288 },
-      'modern-proline-15': { src: 'assets/models/modern-proline-15.webp', w: 1180, h: 290 },
-      'modern-proline-16': { src: 'assets/models/modern-proline-16.webp', w: 1278, h: 315 },
+      'modern-proline-15': { src: 'assets/models/modern-proline-15.webp', w: 1141, h: 288 },
+      'modern-proline-16': { src: 'assets/models/modern-proline-16.webp', w: 1263, h: 313 },
     },
     refPrefix: 'LM',            // PDF configuration number, e.g. LM-261205-7F3A
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)

@@ -624,7 +624,8 @@ export function createStage(container) {
     if (t.rotateY) object3d.rotation.y += THREE.MathUtils.degToRad(t.rotateY);
     object3d.updateMatrixWorld(true);
     const box = wholeBox(object3d);
-    if (t.autoCenter !== false && !box.isEmpty()) {
+    if (t.at) { object3d.position.x += t.at[0]; object3d.position.z += t.at[1]; }        // a fixed place, so cameras stay right when an end of the boat changes
+    else if (t.autoCenter !== false && !box.isEmpty()) {
       const c = box.getCenter(new THREE.Vector3());
       object3d.position.x -= c.x; object3d.position.z -= c.z;
     }

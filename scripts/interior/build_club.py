@@ -7,7 +7,7 @@ light track, and a wooden bar with a flat worktop. One set per floor plan, insid
 CAD metres (x to the stern, y north, z up). Run: python3 scripts/interior/build_club.py models/modern-proline-16-club.gltf.json"""
 import sys, json, base64
 import numpy as np
-C, S, N = 2.408, 14.883, 19.636                       # just under the ceiling; inner faces of the side walls
+C, S, N = 2.408, 15.253, 19.266                       # just under the ceiling; inner faces of the side walls
 WOOD, MIRROR, GOLD, LED, GLOW, BLACK, BAR, TOP = 'MAT_Club_Panel', 'MAT_Club_Mirror', 'INT_Gold', 'INT_Club_LED', 'INT_Club_Glow', 'INT_Black_Metal', 'MAT_Island', 'MAT_Worktop'
 warm = [1, .43, .17]
 MATS = {WOOD: ('#3d302a', .5, 0), MIRROR: ('#3a332d', .06, 1), GOLD: ('#b98d4c', .3, 1), BLACK: ('#17171a', .5, .4), BAR: ('#3d302a', .5, 0), TOP: ('#e6e3dc', .35, 0)}
@@ -75,21 +75,21 @@ def plan(tag, group, led, runs, track):
             w.glow(node, p, q, 1.95, C - .004, .42); x = q
         if x < b - .01: w.glow(node, x, b, 2.115, C - .004, .34)
     for r in runs: r[0].panels(node, r[1], r[2], *r[3:])
-    x0, x1, heads = track; n = f'{group}/CFG_Lamp_Track__{tag}'; y = 18.62
+    x0, x1, heads = track; n = f'{group}/CFG_Lamp_Track__{tag}'; y = 18.18
     box(n, BLACK, (x0, y - .011, 2.372), (x1, y + .011, 2.390), .002)
     for x in np.linspace(x0 + .15, x1 - .15, max(2, round((x1 - x0) / 1.6) + 1)): box(n, BLACK, (x - .015, y - .008, 2.389), (x + .015, y + .008, C))   # brackets
     for x in heads:
         box(n, BLACK, (x - .13, y - .021, 2.292), (x + .13, y + .021, 2.374), .003); box(n, LED + '_Soft', (x - .12, y - .015, 2.2885), (x + .12, y + .015, 2.2925))
 def under_cupboard(tag, group, x, front, y0, y1, z=1.50):
-    n = f'{group}/CFG_Club__{tag}'; w = Wall('X', x); box(n, LED + '_Soft', (front, y0 + .03, z - .007), (front + .014, y1 - .03, z)); w.glow(n, y0, y1, z - .42, z - .002, .5, d=.004)
+    n = f'{group}/CFG_Club__{tag}'; w = Wall('X', x); box(n, LED + '_Soft', (front, y0 + .03, z - .007), (front + .014, y1 - .03, z)); w.glow(n, y0, y1, z - .42, z - .002, .5, d=.009)
 
 SW, NW = Wall('S'), Wall('N'); K = Wall('X', 157.65); X1, X2 = Wall('X', 155.39), Wall('X', 153.25)
-plan('Rooms', 'CFG_Layout_Rooms', [(SW, 148.50, 156.82), (NW, 148.50, 157.04)], [(SW, 153.725, 156.82), (NW, 153.725, 157.04), (K, 15.902, 16.368, False), (Wall('X', 157.625), 18.725, 18.825, False)], (148.95, 156.0, (149.7, 151.3, 152.9, 154.5)))
-plan('One', 'CFG_Layout_2', [(SW, 148.50, 154.08), (NW, 148.50, 151.89), (X1, 15.81, 17.815)], [(SW, 151.05, 154.08), (NW, 151.05, 151.89), (X1, 15.81, 17.815)], (148.95, 153.9, (149.7, 151.3, 152.9)))
-plan('Two', 'CFG_Layout_1', [(SW, 148.50, 151.95), (NW, 148.50, 151.90), (X2, 15.81, 17.815)], [(SW, 151.05, 151.95), (NW, 151.05, 151.90), (X2, 15.81, 17.815)], (148.95, 151.75, (149.7, 151.1)))
-under_cupboard('Rooms', 'CFG_Layout_Rooms', 158.25, 157.90, 16.92, 18.72); under_cupboard('One', 'CFG_Layout_2', 155.387, 155.05, 17.83, 19.62); under_cupboard('Two', 'CFG_Layout_1', 153.247, 152.91, 17.83, 19.62)
+plan('Rooms', 'CFG_Layout_Rooms', [(SW, 148.50, 156.82), (NW, 148.50, 157.04)], [(SW, 153.725, 156.82), (NW, 153.725, 157.04), (K, 16.072, 16.178, False)], (148.95, 156.0, (149.7, 151.3, 152.9, 154.5)))
+plan('One', 'CFG_Layout_2', [(SW, 148.50, 154.08), (NW, 148.50, 151.89), (X1, 16.04, 17.445)], [(SW, 151.05, 154.08), (NW, 151.05, 151.89), (X1, 16.04, 17.445)], (148.95, 153.9, (149.7, 151.3, 152.9)))
+plan('Two', 'CFG_Layout_1', [(SW, 148.50, 151.95), (NW, 148.50, 151.90), (X2, 16.04, 17.445)], [(SW, 151.05, 151.95), (NW, 151.05, 151.90), (X2, 16.04, 17.445)], (148.95, 151.75, (149.7, 151.1)))
+under_cupboard('Rooms', 'CFG_Layout_Rooms', 158.25, 157.90, 16.73, 18.53); under_cupboard('One', 'CFG_Layout_2', 155.387, 155.05, 17.46, 19.25); under_cupboard('Two', 'CFG_Layout_1', 153.247, 152.91, 17.46, 19.25)
 b = 'CFG_Layout_Rooms/CFG_Bar_Wood__Rooms'
-box(b, BAR, (156.47, 16.67, .07), (156.99, 18.73, .90), .002); box(b, BLACK, (156.51, 16.71, 0), (156.95, 18.69, .07)); box(b, TOP, (156.42, 16.61, .90), (157.04, 18.79, .94), .004)
+box(b, BAR, (156.47, 16.48, .07), (156.99, 18.54, .90), .002); box(b, BLACK, (156.51, 16.52, 0), (156.95, 18.50, .07)); box(b, TOP, (156.42, 16.42, .90), (157.04, 18.60, .94), .004)
 
 # ---------------------------------------------------------------- glTF (y up)
 def lin(h): c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255; return [round(float(v), 5) for v in np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)]

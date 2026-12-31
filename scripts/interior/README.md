@@ -12,6 +12,10 @@ listed under `parts` in the model config and merged in when the page loads.
   furniture; these add the catalogue details (kitchen handles, hobs, oven, kitchen wall panel,
   bar lamps, curtains, blinds, sockets, and for Modern 11 also bathroom wall panels, porthole,
   radiators, TV, night lights, design wall, oil heaters, skirting)
+- Modern 15 and 16 have the size of the order form (14.80 x 4.85 m and 16.00 x 4.85 m), their Archicad drawings are 5.62 m wide.
+  `build_m15_interior.py`, `build_m16_interior.py`, `build_facade.py` and `build_sills.py` still work in the coordinates of the drawing:
+  after a rebuild with one of them run `../models/narrow.py` on the unpacked result. The other floor plans (`build_layouts.py`,
+  `build_club.py`, `layout_windows.py`) are written in the new size.
 - `interior_lib.py`: shared helpers and kits (kitchen kit, bar lamps, porthole, radiators …)
 
 ## Modern 12 and Modern 14

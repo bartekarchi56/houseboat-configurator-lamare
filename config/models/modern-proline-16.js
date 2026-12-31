@@ -31,7 +31,7 @@ const TEX = {
   deckNatural:{ color: T + 'deck_knotty_color.jpg', normal: T + 'deck_knotty_normal.webp', rough: T + 'deck_knotty_rough.jpg', size: 2.1, rotation: 0, normalScale: 0.8 },
   grass:      { color: T + 'Grass005_color.jpg', normal: T + 'Grass005_normal.jpg', rough: T + 'Grass005_rough.jpg', size: 1.2 },
 };
-// Boat is ~16.7 m long incl. the outboards (x ≈ −8.4 … 8.4 after centring), 5.7 m wide incl. terraces
+// Size of the order form (scripts/models/narrow.py): 16.00 m long (x ≈ −8.4 … 8.2 with the outboards), 4.85 m wide
 // Close-ups for the kitchen sink / taps and the bar lamp (CAD points converted with tools/cadcam.js)
 // CAD point (x, y, z in the Archicad model) -> viewer coordinates
 const cad = (p, t) => {
@@ -39,29 +39,29 @@ const cad = (p, t) => {
   return { inside: true, pos: w(p), target: w(t) };
 };
 // Steering console: outside on the bow terrace or inside the cabin (option helm)
-const HELM = { out: { pos: [12.2, 3.43, -4.3], target: [7.38, 2.03, -1.83] }, in: { inside: true, pos: [3.72, 2.93, -0.6], target: [5.07, 2.08, -1.7] } };
+const HELM = { out: { pos: [12.2, 3.43, -4.3], target: [7.21, 2.03, -1.48] }, in: { inside: true, pos: [3.72, 2.93, -0.6], target: [5.07, 2.08, -1.48] } };
 const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? PLAN[lay(cfg)]?.helm ?? HELM.in : HELM.out);
 // Kitchen on the cross wall x 158.26 facing the bow, island x 156.42-157.02, bathroom x 158.36-160.21
 const KIT = {
-  sink: cad([157.22, 17.85, 1.62], [158.0, 18.45, 0.92]),
-  lamp: cad([154.3, 16.0, 1.45], [156.72, 17.7, 1.95]),
-  bath: cad([160.0, 16.12, 1.75], [159.2, 17.15, 0.85]),       // basin, tap and WC from the door
-  sockets: cad([157.15, 17.3, 1.35], [158.25, 17.82, 1.05]),
-  ceiling: cad([153.5, 17.2, 1.45], [151.0, 17.2, 2.2]),
-  skirt: cad([154.0, 17.6, 0.95], [155.4, 19.62, 0.05]),
-  curtains: cad([150.9, 17.9, 1.55], [149.9, 14.9, 1.45]),
-  venetian: cad([150.6, 17.9, 1.2], [149.8, 19.62, 1.75]),
+  sink: cad([157.22, 17.66, 1.62], [158, 18.26, 0.92]),
+  lamp: cad([154.3, 16.13, 1.45], [156.72, 17.51, 1.95]),
+  bath: cad([160, 16.3, 1.75], [159.2, 17.25, 0.85]),       // basin, tap and WC from the door
+  sockets: cad([157.15, 17.11, 1.35], [158.25, 17.63, 1.05]),
+  ceiling: cad([153.5, 17.01, 1.45], [151, 17.01, 2.2]),
+  skirt: cad([154, 17.41, 0.95], [155.4, 19.25, 0.05]),
+  curtains: cad([150.9, 17.9, 1.55], [149.9, 15.27, 1.45]),
+  venetian: cad([150.6, 17.9, 1.2], [149.8, 19.25, 1.75]),
 };
 /* Layout: today's rooms (open) or the plans of the order form (scripts/interior/build_layouts.py).
    see(name, today) = the chosen plan's own view of that thing, else today's. */
 const lay = (cfg) => cfg.state.get('layout') ?? 'open';
 const PLAN = {
-  one: planOne(cad, { kx: 155.44, bx: 156.81, sx: 157.6, wy: 17.99, table: 152.5, sofa: 150.1 }),
-  two: planB(cad, { kx: 153.30, tx: 155.44, bx: 156.81, sx: 157.60, wy: 17.99, table: 150.75 }),
+  one: planOne(cad, { kx: 155.44, bx: 156.81, sx: 157.6, wy: 17.90, table: 152.5, sofa: 150.1 }),
+  two: planB(cad, { kx: 153.30, tx: 155.44, bx: 156.81, sx: 157.60, wy: 17.90, table: 150.6 }),
 };
 const see = (name, today) => (cfg) => PLAN[lay(cfg)]?.[name] ?? (typeof today === 'function' ? today(cfg) : today);
 // Open plan: the bar with the LA MARE sign hides the kitchen from the living room, so its choices are shown from behind the bar
-const kitchenCam = (cfg) => (lay(cfg) === 'open' ? { inside: true, pos: [-2.55, 3.05, 1.5], target: [-4.1, 2.25, 0.55] } : 'kitchen');
+const kitchenCam = (cfg) => (lay(cfg) === 'open' ? { inside: true, pos: [-2.55, 3.05, 1.31], target: [-4.1, 2.25, 0.36] } : 'kitchen');
 const inPlan = (name) => (cfg) => !!PLAN[lay(cfg)]?.[name];
 const VIEW = {
   elevation: { pos: [3, 2.7, 15],     target: [-2.5, 2.43, 0] },
@@ -101,28 +101,28 @@ const model = {
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
   ],
-  transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
+  transform: { units: 'm', rotateY: 180, ground: -0.135, at: [153.992, -17.236] },
   entry: { outside: [8.1, 2.93, 0.0], inside: [4.7, 2.9, 0.45], land: { inside: true, pos: [4.6, 2.88, 0.55], target: [0.6, 2.38, 0.0] } },
   // Test drive (src/drive, the fields are explained in modern-proline-10.js)
   drive: {
-    boat: 'modern-proline-16', lent: 'floating', hull: [-7.85, 8.35, 2.8], floats: { rows: [-2.1, 0, 2.1], half: 0.5 }, transom: -7.31, top: 3.6, pull: 0.21,
+    boat: 'modern-proline-16', lent: 'floating', hull: [-7.85, 8.18, 2.46], floats: { rows: [-1.73, 0, 1.73], half: 0.5 }, transom: -7.31, top: 3.6, pull: 0.21,
     engines: ['CFG_Drive_Outboard'],
     show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
     walk: {
-      floor: 1.4, cabin: [-6.44, 5.52], front: [5.52, 0.03], stern: [-3.4, -1.8],
+      floor: 1.4, cabin: [-6.44, 5.52], front: [5.52, 0.03], stern: [-3.4, -1.5],
       doors: [
-        { layout: 'open', box: [-5.8466, -5.2496, -1.3625, -1.18], at: [-5.55, -1.28], hinge: [-5.8451, -1.2513], open: -1.5, slide: 0.6 },   // bathroom
-        { layout: 'open', box: [-4.3755, -4.19, 1.7292, 2.3262], at: [-4.29, 2.03], hinge: [-4.304, 1.745], open: -1.5 },                      // technical room
-        { layout: 'open', box: [-6.54, -6.355, 1.6915, 2.3385], at: [-6.44, 2.01], hinge: [-6.465, 2.337], open: 1.5, tall: 2.03 },                        // stern deck, from the technical room
+        { layout: 'open', box: [-5.8466, -5.2496, -1.1725, -0.99], at: [-5.55, -1.09], hinge: [-5.8451, -1.0614], open: -1.5, slide: 0.6 },   // bathroom
+        { layout: 'open', box: [-4.3754, -4.19, 1.3592, 1.9562], at: [-4.29, 1.66], hinge: [-4.304, 1.375], open: -1.5 },                      // technical room
+        { layout: 'open', box: [-6.54, -6.355, 1.3215, 1.9685], at: [-6.44, 1.64], hinge: [-6.465, 1.967], open: 1.5, tall: 2.03 },                        // stern deck, from the technical room
         ...['open', 'one', 'two'].map((layout) => (
-          { layout, box: [-6.4585, -6.265, -2.2135, -1.5595], at: [-6.37, -1.89], hinge: [-6.39, -2.198], open: -1.5, tall: 2.03 })),                      // stern deck
+          { layout, box: [-6.4585, -6.265, -1.8505, -1.1965], at: [-6.37, -1.527], hinge: [-6.39, -1.835], open: -1.5, tall: 2.03 })),                      // stern deck
         ...['one', 'two'].flatMap((layout) => [
-          { layout, box: [-2.4523, -1.8553, -1.4445, -1.268], at: [-2.154, -1.36], hinge: [-2.4508, -1.3366], open: -1.5, slide: 0.6, gone: layout === 'two' },        // bathroom
-          { layout, box: [-2.9392, -2.7552, -2.1915, -1.5945], at: [-2.85, -1.89], hinge: [-2.8672, -2.19], open: -1.5 },                      // bedroom
-          { layout, box: [-2.8787, -2.6987, 0.0866, 0.6836], at: [-2.79, 0.385], hinge: [-2.8091, 0.668], open: 1.5 },                         // technical room
-          { layout, box: [-4.3373, -3.7404, 0.6945, 0.875], at: [-4.04, 0.78], hinge: [-4.3358, 0.8034], open: -1.5 },                         // wardrobe room
+          { layout, box: [-2.4523, -1.8553, -1.2145, -1.038], at: [-2.154, -1.13], hinge: [-2.4508, -1.1066], open: -1.5, slide: 0.6, gone: layout === 'two' },        // bathroom
+          { layout, box: [-2.9392, -2.7552, -1.8915, -1.2945], at: [-2.85, -1.59], hinge: [-2.8672, -1.89], open: -1.5 },                      // bedroom
+          { layout, box: [-2.8787, -2.6987, -0.0934, 0.5036], at: [-2.79, 0.205], hinge: [-2.8091, 0.488], open: 1.5 },                         // technical room
+          { layout, box: [-4.3373, -3.7404, 0.6045, 0.785], at: [-4.04, 0.69], hinge: [-4.3358, 0.7134], open: -1.5 },                         // wardrobe room
         ]),
-        { layout: 'two', box: [-1.2473, -0.6503, -1.4445, -1.268], at: [-0.95, -1.36], hinge: [-1.2458, -1.3366], open: -1.5 },                // twin room
+        { layout: 'two', box: [-1.2473, -0.6503, -1.2145, -1.038], at: [-0.95, -1.13], hinge: [-1.2458, -1.1066], open: -1.5 },                // twin room
       ],
     },
   },
@@ -131,9 +131,9 @@ const model = {
     side:     { label: 'Side',     pos: [0, 2.93, 23],  target: [0, 2.13, 0] },
     bow:      { label: 'Bow',      pos: [16, 4.33, -5],   target: [1, 2.03, 0] },
     top:      { label: 'Top',      pos: [0.01, 25.33, 0.01], target: [0, 0.33, 0] },
-    living:   { label: 'Living',  inside: true, ...cad([149.0, 17.0, 1.5], [155.5, 17.3, 1.12]), view: (cfg) => PLAN[lay(cfg)]?.living },
-    kitchen:  { label: 'Kitchen', inside: true, ...cad([154.6, 15.6, 1.65], [158.0, 17.7, 1.1]), view: (cfg) => PLAN[lay(cfg)]?.kitchen },
-    bathroom: { label: 'Bathroom', inside: true, pos: [-5.95, 3.1, -1.1], target: [-4.85, 1.95, 0.4], view: (cfg) => PLAN[lay(cfg)]?.bathroom },
+    living:   { label: 'Living',  inside: true, ...cad([149, 17, 1.5], [155.5, 17.11, 1.12]), view: (cfg) => PLAN[lay(cfg)]?.living },
+    kitchen:  { label: 'Kitchen', inside: true, ...cad([154.6, 15.97, 1.65], [158, 17.51, 1.1]), view: (cfg) => PLAN[lay(cfg)]?.kitchen },
+    bathroom: { label: 'Bathroom', inside: true, pos: [-5.95, 3.1, -0.93], target: [-4.85, 1.95, 0.39], view: (cfg) => PLAN[lay(cfg)]?.bathroom },
     bedroom: { label: 'Bedroom', ...PLAN.two.bedroom, view: (cfg) => PLAN[lay(cfg)]?.bedroom, when: inPlan('bedroom') },
     bedroom2: { label: 'Bedroom 2', ...PLAN.two.bedroom2, view: (cfg) => PLAN[lay(cfg)]?.bedroom2, when: inPlan('bedroom2') },
     wardrobe: { label: 'Wardrobe', ...PLAN.two.wardrobe, view: (cfg) => PLAN[lay(cfg)]?.wardrobe, when: inPlan('wardrobe') },
@@ -391,7 +391,7 @@ const INTERIOR = new Set(['floor', 'skirt', 'fronts', 'handles', 'worktop', 'kwa
   'bathwall', 'bathset', 'toilet', 'ladder', 'doors', 'sockets', 'radiator', 'curtains', 'curtainfabric', 'plissecol', 'venetian',
   'ceiling', 'heating', 'living', 'climate', 'kitchen', 'media', 'shade', 'service']);
 for (const g of model.groups) if (g.id !== 'layout') g.step ??= INTERIOR.has(g.id) ? 'interior' : 'exterior';
-clubStyle(model, { camera: 'living', barCamera: see('island', cad([153.9, 16.5, 1.45], [156.7, 17.75, 0.75])), kitchenCamera: kitchenCam });
+clubStyle(model, { camera: 'living', barCamera: see('island', cad([153.9, 16.31, 1.45], [156.7, 17.56, 0.75])), kitchenCamera: kitchenCam });
 windowCoverings(model, CAT, { siteModel: SITE, camera: KIT.curtains, venCamera: KIT.venetian });
 orderByRoom(model);
 
