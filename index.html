@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/abit-favicon.svg">
   <meta name="generator" content="abit. configurator engine">
   <link rel="stylesheet" href="styles/tokens.css?v=d1b5cf9f">
-  <link rel="stylesheet" href="styles/app.css?v=e0fced87">
+  <link rel="stylesheet" href="styles/app.css?v=c5879253">
   <script type="importmap">
 {
  "imports": {
@@ -35,6 +35,9 @@
   "./config/models/modern-proline-long.js": "./config/models/modern-proline-long.js?v=beae07f4",
   "./config/plan-views.js": "./config/plan-views.js?v=31f229e8",
   "./config/prices-lamare.js": "./config/prices-lamare.js?v=c9027753",
+  "./src/ar/ar.js": "./src/ar/ar.js?v=e9825f4a",
+  "./src/ar/model.js": "./src/ar/model.js?v=ec1b2023",
+  "./src/ar/usdz.js": "./src/ar/usdz.js?v=794e844b",
   "./src/drive/boat.js": "./src/drive/boat.js?v=3cc61c03",
   "./src/drive/catch.js": "./src/drive/catch.js?v=13de55e4",
   "./src/drive/drive.js": "./src/drive/drive.js?v=2ed3eaed",
@@ -62,13 +65,14 @@
   "./src/engine/zfight.js": "./src/engine/zfight.js?v=3a866ed6",
   "./src/files.js": "./src/files.js?v=5e1ae5af",
   "./src/i18n.js": "./src/i18n.js?v=b06a3489",
-  "./src/main.js": "./src/main.js?v=84bf0ad9",
+  "./src/main.js": "./src/main.js?v=d427a2e7",
   "./src/ui/access.js": "./src/ui/access.js?v=e087144d",
-  "./src/ui/chooser.js": "./src/ui/chooser.js?v=342f4e16",
+  "./src/ui/chooser.js": "./src/ui/chooser.js?v=d4dd720a",
   "./src/ui/closeups.js": "./src/ui/closeups.js?v=0c698cbc",
-  "./src/ui/icons.js": "./src/ui/icons.js?v=1012a2ed",
+  "./src/ui/compare.js": "./src/ui/compare.js?v=2cf07e36",
+  "./src/ui/icons.js": "./src/ui/icons.js?v=e941183b",
   "./src/ui/inquiry.js": "./src/ui/inquiry.js?v=6a2f8f28",
-  "./src/ui/lang.js": "./src/ui/lang.js?v=84c2bb6d",
+  "./src/ui/lang.js": "./src/ui/lang.js?v=dace89cb",
   "./src/ui/panorama.js": "./src/ui/panorama.js?v=ad22c46d",
   "./src/ui/panoview.js": "./src/ui/panoview.js?v=a3a3bd96",
   "./src/ui/pdf.js": "./src/ui/pdf.js?v=73e13898",
@@ -77,13 +81,14 @@
   "./src/ui/viewbar.js": "./src/ui/viewbar.js?v=41b8176b",
   "./src/ui/viewport.js": "./src/ui/viewport.js?v=01f16c4f",
   "./src/vendor/meshopt_decoder_reference.js": "./src/vendor/meshopt_decoder_reference.js?v=2f412f5f",
+  "./src/vendor/meshopt_simplifier.js": "./src/vendor/meshopt_simplifier.js?v=2e852f37",
   "./src/versions.js": "./src/versions.js?v=6cd7f418"
  }
 }
   </script>
   <!-- preload -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="modulepreload" href="src/main.js?v=84bf0ad9">
+  <link rel="modulepreload" href="src/main.js?v=d427a2e7">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="src/engine/stage.js?v=7cb3531c">
   <link rel="modulepreload" href="src/files.js?v=5e1ae5af">
@@ -115,7 +120,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js">
   <link rel="modulepreload" href="src/engine/configurator.js?v=1472de89">
   <link rel="modulepreload" href="src/i18n.js?v=b06a3489">
-  <link rel="modulepreload" href="src/ui/lang.js?v=84c2bb6d">
+  <link rel="modulepreload" href="src/ui/lang.js?v=dace89cb">
   <link rel="modulepreload" href="src/engine/applier.js?v=2b5ebc49">
   <link rel="modulepreload" href="src/engine/mirror.js?v=c95ff7f0">
   <link rel="modulepreload" href="src/engine/materials.js?v=ee4eb2bf">
@@ -131,12 +136,13 @@
   <link rel="modulepreload" href="src/ui/panoview.js?v=a3a3bd96">
   <link rel="modulepreload" href="src/engine/prices.js?v=59cf7217">
   <link rel="modulepreload" href="src/ui/access.js?v=e087144d">
-  <link rel="modulepreload" href="src/ui/icons.js?v=1012a2ed">
+  <link rel="modulepreload" href="src/ui/icons.js?v=e941183b">
   <link rel="modulepreload" href="src/ui/ui.js?v=0f9ad93c">
   <link rel="modulepreload" href="src/ui/pdf.js?v=73e13898">
   <link rel="modulepreload" href="src/ui/inquiry.js?v=6a2f8f28">
   <link rel="modulepreload" href="src/ui/sheet.js?v=393e3316">
-  <link rel="modulepreload" href="src/ui/chooser.js?v=342f4e16">
+  <link rel="modulepreload" href="src/ui/chooser.js?v=d4dd720a">
+  <link rel="modulepreload" href="src/ui/compare.js?v=2cf07e36">
   <link rel="modulepreload" href="src/ui/viewbar.js?v=41b8176b">
   <link rel="modulepreload" href="src/ui/panorama.js?v=ad22c46d">
   <link rel="modulepreload" href="config/lamare.js?v=fb82eef6">
@@ -176,8 +182,9 @@
 
   <section id="chooser" class="chooser" aria-labelledby="chooser-title" hidden>
     <div class="chooser-in">
-      <div class="chooser-head"><h1 id="chooser-title">Choose your houseboat</h1><button type="button" class="btn btn-glass chooser-back" hidden></button></div>
+      <div class="chooser-head"><h1 id="chooser-title">Choose your houseboat</h1><div class="chooser-tools"><button type="button" class="btn btn-glass chooser-compare" hidden></button><button type="button" class="btn btn-glass chooser-back" hidden></button></div></div>
       <ul class="boats"></ul>
+      <div class="compare" hidden></div>
       <div class="chooser-foot"><span class="chooser-note"></span><div class="engine-mark" data-abit>configurator by</div></div>
     </div>
   </section>
@@ -231,6 +238,6 @@
 
   <div class="toasts" aria-live="polite"></div>
 
-  <script type="module" src="src/main.js?v=84bf0ad9"></script>
+  <script type="module" src="src/main.js?v=d427a2e7"></script>
 </body>
 </html>

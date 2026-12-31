@@ -24,6 +24,7 @@ export const icons = {
   water: svg('<path d="M2 9c2.5-2.2 4.2-2.2 6.7 0s4.2 2.2 6.6 0 4.2-2.2 6.7 0M2 15.5c2.5-2.2 4.2-2.2 6.7 0s4.2 2.2 6.6 0 4.2-2.2 6.7 0"/>'),
   studio: svg('<path d="M5 4h14v8c0 4-2 6-6 6H3"/><path d="M3 21h18"/><path d="M5 4v8c0 3.500-1 5-2 6"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  compare: svg('<rect x="3" y="5" width="7.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.5"/>'),
   sunset: svg('<path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 4v5M5.3 9.8l1.6 1.6M18.7 9.8l-1.6 1.6M6 21.5h12"/>'),
   moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
   auto: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
@@ -54,5 +55,6 @@ export const viewIcons = {
   wctwo: svg('<path d="M6 3.5h4v8H6z"/><path d="M6 11.5h12.5a5.5 5.5 0 0 1-5.5 5.5H9.5L6 11.5zM9.5 17l-.5 3.5h6l-.8-3.7"/>'),
   closeups: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21M10.5 8v5M8 10.5h5"/>'),
   drive: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2v6.3M9.900 11.3 3.8 9.8M14.100 11.3l6.100-1.5"/>'),
+  ar: svg('<path d="M8 3.5H5.5a2 2 0 0 0-2 2V8M16 3.5h2.5a2 2 0 0 1 2 2V8M8 20.5H5.5a2 2 0 0 1-2-2V16M16 20.5h2.5a2 2 0 0 0 2-2V16"/><path d="M7 15.5V10h10l1 5.5zM11 10v5.5"/>'),
   pano: icons.pano,
 };

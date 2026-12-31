@@ -5,8 +5,9 @@
 import { t } from '../i18n.js';
 import { formatPrice } from '../engine/configurator.js';
 import { icons } from './icons.js';
+import { createCompare } from './compare.js';
 
-export function createChooser(models, brand, { onLook = () => {} } = {}) {
+export function createChooser(models, brand, { onLook = () => {}, showPrices } = {}) {
   const el = document.querySelector('#chooser'), list = el.querySelector('.boats'), back = el.querySelector('.chooser-back');
   const views = brand.sideViews ?? {}, rest = () => [...document.body.children].filter((x) => x !== el && !x.matches('.topbar, .loader, script'));
   list.innerHTML = models.map((m) => {
@@ -16,6 +17,17 @@ export function createChooser(models, brand, { onLook = () => {} } = {}) {
       <span class="boat-text"><strong>${m.name}</strong><span class="boat-price"></span><span class="boat-size"></span></span></button></li>`;
   }).join('');
   const buttons = [...list.querySelectorAll('.boat')];
+  /* Two boats side by side, in place of the pictures */
+  const title = el.querySelector('h1'), toCompare = el.querySelector('.chooser-compare'), table = el.querySelector('.compare');
+  let finish = () => {}, now = null, comparing = false, plan = null;
+  const compare = models.length > 1 ? createCompare(table, models, brand, { showPrices, onPick: (m, p) => { plan = p; finish(m); } }) : null;
+  function setComparing(on) {
+    comparing = on; list.hidden = on; table.hidden = !on; el.scrollTop = 0; el.classList.toggle('comparing', on);
+    title.textContent = t(on ? 'Compare two boats' : 'Choose your houseboat');
+    toCompare.innerHTML = on ? `${icons.back}<span>${t('All models')}</span>` : `${icons.compare}<span>${t('Compare two boats')}</span>`;
+    if (on) compare.open(now?.model, now?.plan);
+  }
+  if (compare) { toCompare.hidden = false; toCompare.addEventListener('click', () => { setComparing(!comparing); if (!comparing) toCompare.focus({ preventScroll: true }); }); setComparing(false); }
   /* Sizes and prices, once the prices of the panel are in */
   function fill() {
     buttons.forEach((b, i) => {
@@ -24,6 +36,7 @@ export function createChooser(models, brand, { onLook = () => {} } = {}) {
       b.querySelector('.boat-price').textContent = t('from {0}', formatPrice(m.basePrice, brand));
     });
     el.querySelector('.chooser-note').textContent = brand.vatNote;
+    if (comparing) compare.draw();
   }
   // a boat somebody looks at for a moment is likely the next one: its files start then
   let timer = 0;
@@ -32,7 +45,8 @@ export function createChooser(models, brand, { onLook = () => {} } = {}) {
     b.addEventListener('pointerleave', () => clearTimeout(timer));
   });
   /* Shows the boats; resolves to the chosen one, or null after "back" (only when a boat is open already) */
-  function open(current = null) {
+  function open(current = null, currentPlan = null) {
+    now = current && { model: current, plan: currentPlan }; plan = null; if (compare) setComparing(false);
     return new Promise((done) => {
       const off = rest(); off.forEach((x) => (x.inert = true));
       buttons.forEach((b, i) => { if (models[i] === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -43,7 +57,8 @@ export function createChooser(models, brand, { onLook = () => {} } = {}) {
         clearTimeout(timer); removeEventListener('keydown', onKey); el.onclick = null;
         el.hidden = true; delete document.documentElement.dataset.choosing; off.forEach((x) => (x.inert = false)); done(m);
       };
-      const onKey = (e) => { if (e.key === 'Escape' && current && document.querySelector('#lang-menu').hidden) end(null); };
+      finish = end;
+      const onKey = (e) => { if (e.key !== 'Escape' || !document.querySelector('#lang-menu').hidden) return; if (comparing) toCompare.click(); else if (current) end(null); };
       addEventListener('keydown', onKey);
       el.onclick = (e) => {
         const b = e.target.closest('.boat'); if (b) end(models[buttons.indexOf(b)]);
@@ -51,5 +66,7 @@ export function createChooser(models, brand, { onLook = () => {} } = {}) {
       };
     });
   }
-  return { open, fill };
+  /* The floor plan picked in the comparison, for the boat open() resolved to; asked for once */
+  const takePlan = () => { const p = plan; plan = null; return p; };
+  return { open, fill, takePlan };
 }

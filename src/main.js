@@ -120,7 +120,7 @@ async function boot() {
   }
 
   /* First screen */
-  const chooser = choose ? createChooser(config.models, brand, { onLook: fetchEarly }) : null;
+  const chooser = choose ? createChooser(config.models, brand, { onLook: fetchEarly, showPrices: pricesOpen }) : null;
   $('#home-btn').disabled = !choose;
   const firstPick = chooser && !named ? chooser.open() : null;
   if (firstPick) $('.loader').classList.add('done');
@@ -339,6 +339,7 @@ async function boot() {
     model = m;
     cfg = new Configurator(m);
     if (hashParams.get('m') === m.id) cfg.decode(location.hash.slice(1));
+    const plan = chooser?.takePlan(); if (plan) cfg.select('layout', plan, { silent: true });      // from "Compare two boats"
     let root = null; const lit = lookOf === m.id ? null : lightFor(m);
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
@@ -428,6 +429,7 @@ async function boot() {
       if (m.panoramas?.length && (!steps || stepId === 'interior')) items.push({ id: 'pano', label: '360°' });
       if (stage.boatRoot && !panoView) items.push({ id: 'closeups', label: t('Close-ups') });
       if (stage.boatRoot && drivable(m) && (!steps || stepId !== 'interior')) items.push({ id: 'drive', label: t('Test drive') });
+      if (stage.boatRoot && (!steps || stepId !== 'interior')) items.push({ id: 'ar', label: t('See it at your place') });
       return items;
     };
     let roomIds = '';
@@ -437,6 +439,7 @@ async function boot() {
         if (id === 'interior') { showInterior(); return; }
         if (id === 'pano') { showPanoramas(m); cams.set(null); return; }
         if (id === 'drive') { testDrive(m, () => cams?.set('exterior')); return; }
+        if (id === 'ar') { cams?.set(null); seeAtHome(); return; }
         if (id === 'closeups') { startCloseups(m, () => (steps ? steps.find((x) => x.id === step).camera : 'exterior')); return; }
         stage.flyTo(camOf(m, id));
       }, t('Camera view'));
@@ -576,6 +579,13 @@ async function boot() {
     syncInsets();
   }
 
+  /* The boat through the phone's camera (src/ar) */
+  async function seeAtHome() {
+    const name = model.name;
+    try { const { openAr } = await import('./ar/ar.js'); await openAr(stage, { name, url: qrUrl, toast, ready: (async () => { await later; await planning; })() }); }
+    catch (err) { console.error('[ar]', err); toast(t('The camera view could not be prepared. Please try again.')); }
+  }
+
   /* Test drive on the lake (src/drive), from the camera buttons or by a click on the steering wheel */
   const drivable = (m) => !!m?.drive && m.drive.boat === m.id;
   let driving = null;
@@ -672,13 +682,19 @@ async function boot() {
     // the brand button in the top bar: back to all boats; the current one keeps its choices until another is picked
     if (chooser) $('#home-btn').addEventListener('click', async () => {
       stage.setPaused(true);
-      const m = await chooser.open(model);
+      const m = await chooser.open(model, cfg?.state.get('layout'));
       stage.setPaused(!!panoView);
-      if (m && m !== model) { switcher.set(m.id); change(m); } else $('#home-btn').focus({ preventScroll: true });
+      if (m && m !== model) { switcher.set(m.id); change(m); } else {
+        const plan = m && chooser.takePlan(); if (plan && cfg.state.get('layout') !== plan) cfg.select('layout', plan);
+        $('#home-btn').focus({ preventScroll: true });
+      }
     });
   }
 
   await loadModel(model);
+  if (params.get('ar') === '1') {                      // from the QR code on a computer
+    const u = new URL(location.href); u.searchParams.delete('ar'); history.replaceState(null, '', u.href); seeAtHome();
+  }
   // A pasted share link in the same tab only changes the hash — reload to apply it.
   addEventListener('hashchange', () => location.reload());
 

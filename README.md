@@ -67,6 +67,15 @@ handles, worktops, kitchen wall, hobs, ovens, sinks, fridges, bar lamps, bathroo
 bathroom set, toilets, doors, sockets, radiators, curtains, blinds), with the same names and
 the website's prices. See `scripts/catalog/README.md`.
 
+## Day, sunset, evening
+The button with the sun: day, sunset, evening or studio (`stage.setTime`, `TIME` in `src/engine/stage.js`; sky and water in `TIMES` in `src/engine/lake.js`; lamps in the cabin and the light that falls onto the terraces: `lookGlow` in `src/engine/look.js`). Nothing chosen: a dark page shows the evening. The PDF is always by day.
+
+## Compare two boats
+On the first screen (`src/ui/compare.js`). Sizes come from `tagline`, plans and prices from the groups `layout`, `package` and `floats`. "Configure" opens the boat with the floor plan picked there.
+
+## See it at your place
+The last icon of the view bar (`src/ar`). `model.js` makes a light copy of the boat as chosen (metres, cut at the water line, one mesh per surface). iPhone and iPad: `usdz.js` writes the file for Quick Look. Android: WebXR in Chrome. Computers show a QR code (`?ar=1` opens the card on the phone). Checked with the USD validator and an emulated WebXR session, not yet on a real phone. On lamare.pl: `Permissions-Policy` must not block `xr-spatial-tracking`.
+
 ## Before going live
 
 - Quote requests go to the La Mare panel (Supabase `inquiries`) and by e-mail (`brand.inquiry`, `src/ui/inquiry.js`). The site's CSP must allow the Supabase project and `formsubmit.co` in `connect-src`.
