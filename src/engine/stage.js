@@ -13,6 +13,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { CameraSpring } from './spring.js';
 import { hullPoints, fitPose } from './frame.js';
@@ -90,7 +92,7 @@ export function createStage(container) {
 
   /* ---------- Post-processing: MSAA + ambient occlusion + tone mapping ---------- */
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType, samples: HIGH_QUALITY ? 4 : 2,
+    type: THREE.HalfFloatType, samples: HIGH_QUALITY || screen.width * screen.height * Math.min(devicePixelRatio, 2) ** 2 < 2.2e6 ? 4 : 2,      // a phone has few pixels: smooth edges are cheap there
   }));
   composer.renderTarget1.samples = 0;            // only ever holds the finished picture with its occlusion: nothing to smooth there
   composer.addPass(new RenderPass(scene, camera));
@@ -106,6 +108,9 @@ export function createStage(container) {
   output.uniforms.solid = output.material.uniforms.solid = { value: 1 };        // on screen nothing is see-through; refine() wants to know where the water is
   output.material.fragmentShader = output.material.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float solid;')
     .replace(/(gl_FragColor = texture2D\( tDiffuse, vUv \);)/, '$1 gl_FragColor.a = max(gl_FragColor.a, solid);');
+
+  // Test drive: nothing stands still there to be averaged (refine), so the steps left where a dark frame meets the bright lake are smoothed here
+  const edges = new ShaderPass(FXAAShader); edges.enabled = false; composer.addPass(edges);
 
   /* ---------- Lights ---------- */
   const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 0.6);
@@ -234,14 +239,15 @@ export function createStage(container) {
   let safeArea = null, fitted = null, hull = null, fitMax = 0;      // whole-boat views, see framed()
   // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
   const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
-  let drive = null, driveSharp = 1;             // test drive (src/drive): it moves the camera and asks for every frame
+  let drive = null;                             // test drive (src/drive): it moves the camera and asks for every frame
   function resize() {
     if (capturing) return;                       // a picture is being taken: beginCapture's end resizes
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setPixelRatio(pixelRatio(w, h) * driveSharp);
+    renderer.setPixelRatio(pixelRatio(w, h));
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
+    renderer.getDrawingBufferSize(edges.uniforms.resolution.value); edges.uniforms.resolution.value.set(1 / edges.uniforms.resolution.value.x, 1 / edges.uniforms.resolution.value.y);
     frameView();
   }
   function frameView() {
@@ -385,6 +391,7 @@ export function createStage(container) {
   /* One frame. moved: boat or camera changed (else the lake keeps its mirror picture), boat: the boat itself
      changed (new shadows; turning the camera leaves them as they are). */
   const _size = new THREE.Vector2(); renderer.shadowMap.autoUpdate = false;
+  const before = new Set(), beforeDraw = (fn) => { before.add(fn); return () => before.delete(fn); };      // pictures a frame needs first (mirror.js)
   function draw(dt = 0, moved = true, boat = true) {
     if (moved || boat) aoReady = false;
     if (boat) renderer.shadowMap.needsUpdate = true;
@@ -392,6 +399,7 @@ export function createStage(container) {
       renderer.getDrawingBufferSize(_size); camera.updateMatrixWorld();
       lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? (look ? 1.8 : 1.6) : 1), interior, changed: moved, boat });
     }
+    if (before.size) { renderer.getDrawingBufferSize(_size); for (const fn of before) fn({ w: _size.x, h: _size.y, changed: moved || boat }); }
     // the picture is always drawn into the second target, whichever passes are on
     composer.writeBuffer = composer.renderTarget1; composer.readBuffer = composer.renderTarget2;
     sameView = !moved && !boat; composer.render(dt); sameView = false;
@@ -450,12 +458,11 @@ export function createStage(container) {
   /* Test drive: d = { frame(dt, now), shadows() → true when the sun has turned on the boat }; null gives the stage back */
   function setDrive(d) {
     if (d) { camSpring.stop(); walk = null; fitted = null; closeLens = null; if (interior) setInterior(false); }
-    if (gtao) gtao.enabled = !d;
-    drive = d; controls.enabled = !d; driveSharp = 1; lastFrame = 0; slow.length = 0; resize(); invalidate(4);
+    if (gtao) gtao.enabled = !d; edges.enabled = !!d;
+    drive = d; controls.enabled = !d; lastFrame = 0; slow.length = 0; resize(); invalidate(4);
   }
   /* Walking in or out during the drive: the eye gets used to the light by itself */
   const setInside = (on) => { interior = on; exposureWant = exposureOf(themeNow === 'dark'); };
-  const setSharpness = (k) => { if (k !== driveSharp) { driveSharp = k; resize(); } };
   let photo = null, paused = false;
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
@@ -868,7 +875,7 @@ export function createStage(container) {
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, refineNow: refine, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
-    warm, whenWarm: () => warmed, setLook, onLight, setDrive, setSharpness, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
+    warm, whenWarm: () => warmed, setLook, onLight, beforeDraw, setDrive, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
 }

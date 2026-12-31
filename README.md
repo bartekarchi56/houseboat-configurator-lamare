@@ -95,6 +95,8 @@ mirrors, light line, track, wooden bar) are in `models/modern-proline-16-club.gl
 - group `hold`: keeps the choice while the group is not available (the bar exists only in the open plan).
 - floor option `laid: { by, textures }`: other textures while an extra is chosen (herringbone; set for all boats by `herringbone()` in `extras-lamare.js`).
 - `model.mirrorRoom(cfg)`: size of the living room, so a glossy ceiling (`mirror`, `shine`) reflects it in the right place (`src/engine/mirror.js`).
+- Glossy ceilings are true mirrors near the boat: `mirror.js` draws the room again from the mirrored eye before every frame that moves (`stage.beforeDraw`), `look.js` puts it on the ceiling; satin finishes blur it. Further than 6 m away the snapshot of the room does.
+- Test drive: the picture is never drawn at a lower resolution. A slow device gets a coarser lake reflection only; an extra edge pass (FXAA) smooths what moves.
 
 ## Borrowed furniture
 `models/modern-proline-16-furniture.gltf.json` (sofa, coffee table and dining set in the open plan) and `models/modern-proline-10-wardrobe.gltf.json`

@@ -178,7 +178,7 @@ export async function startDrive(stage, o) {
   const M = new THREE.Matrix4(), base = new THREE.Matrix4(), at0 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), P = new THREE.Vector3(), Lk = new THREE.Vector3(), rock = { y: 0, pitch: 0, roll: 0 };
   const sunLen = sun.position.length(), sun0 = sun.position.clone().normalize(), sd0 = before.sunDir;
   const cleats = [HX0 + 0.35, HX1 - 0.45].map((x) => new THREE.Vector3(x, spec.walk.floor + 0.06, -HALF + 0.12)); let lever = 0; if (indoors) stage.setInside(true);
-  let sunAt = 0, turnSun = true, shot = false, yawLag = 0, ticks = 0, lastBump = 0, frames = [], sharp = 1, sharpAt = 0, eyeYaw = 0;
+  let sunAt = 0, turnSun = true, shot = false, yawLag = 0, ticks = 0, lastBump = 0, frames = [], lakeSize = stage.highQuality ? 1 : 0.7, sharpAt = 0, eyeYaw = 0;
   const around = (v, src, a) => v.set(src.x * Math.cos(a) + src.z * Math.sin(a), src.y, src.z * Math.cos(a) - src.x * Math.sin(a));
   function frame(dt, now) {
     if (!ended && mode !== 'walk') {
@@ -245,11 +245,11 @@ export async function startDrive(stage, o) {
     }
     rim.style.transform = `rotate(${(boat.wheel * FULL * 57.3).toFixed(1)}deg)`; knob.style.top = `${(50 - boat.lever * 44).toFixed(1)}%`; fill.style.top = `${50 - Math.max(0, boat.lever) * 44}%`; fill.style.bottom = `${50 + Math.min(0, boat.lever) * 44}%`; rudderDot.style.left = `${(50 + boat.rudder * 46).toFixed(1)}%`;
 
-    /* keep it smooth: fewer pixels on a device that is too slow, more again when there is room */
+    /* a device that is too slow gets a coarser reflection in the lake; the picture itself always stays sharp (30 frames a second is
+       what a phone in low power mode allows, that is no reason) */
     frames.push(now); if (frames.length > 45) frames.shift();
-    if (frames.length === 45 && now > sharpAt && document.visibilityState === 'visible') { const ms = (frames[44] - frames[0]) / 44; const want = ms > 30 ? Math.max(0.5, sharp * 0.82) : ms > 23 && sharp > 0.7 ? sharp * 0.9 : sharp; if (want !== sharp && spec.adaptive !== false && !fixed) { sharp = want; stage.setSharpness(sharp); } frames = []; sharpAt = now + 900; }
+    if (frames.length === 45 && now > sharpAt && document.visibilityState === 'visible') { const ms = (frames[44] - frames[0]) / 44; if (ms > 38 && lakeSize > 0.4) lake.lighten(true, lakeSize = Math.max(0.4, lakeSize * 0.8)); frames = []; sharpAt = now + 900; }
   }
-  const fixed = new URLSearchParams(location.search).get('quality') === 'high';
 
   function finish() {
     finished = true; sound.ding(); task.textContent = t('Moored. Well done!'); const m = Math.floor(time / 60), s = String(Math.floor(time % 60)).padStart(2, '0');
@@ -269,7 +269,7 @@ export async function startDrive(stage, o) {
     flags.reverse().forEach(([x, v]) => (x.visible = v)); el.remove(); document.body.classList.remove('driving'); stage.sceneChanged(); o.onExit();
   }
   if (o.dark !== undefined) world.lampLight(o.dark);
-  lake.lighten(true, stage.highQuality ? 1 : 0.7);
+  lake.lighten(true, lakeSize);
   stage.setDrive({ frame, shadows() { if (!turnSun) return false; turnSun = false; shot = true; return true; } });
-  return { exit, boat, world, swap, leave, helm, stern, walk: () => walk, wheelAt, stick, setLever, frame, state: () => ({ next, finished, time, mode, sharp }), finish, look };
+  return { exit, boat, world, swap, leave, helm, stern, walk: () => walk, wheelAt, stick, setLever, frame, state: () => ({ next, finished, time, mode }), finish, look };
 }

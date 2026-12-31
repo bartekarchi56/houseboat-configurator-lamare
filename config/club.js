@@ -9,6 +9,7 @@
 const T = 'assets/textures/';
 const WOOD = { color: '#ffffff', roughness: 1, metalness: 0, textures: { color: T + 'club_wood_color.jpg', rough: T + 'club_wood_rough.jpg', size: 1.2, rotation: 0 } };
 const OAK = 'INT_Oak_Legs';                                               // the light oak of the furniture
+const AC = (body, panel, a, b) => [{ target: 'INT_AC_Body', color: body, roughness: a, metalness: 0, map: 'none' }, { target: 'INT_AC_Panel', color: panel, roughness: b, metalness: 0, map: 'none' }];   // air conditioner
 const ASK = 'Price on request';
 
 export function clubStyle(model, { camera, barCamera, kitchenCamera }) {
@@ -19,6 +20,8 @@ export function clubStyle(model, { camera, barCamera, kitchenCamera }) {
   add('kwall', { id: 'club-wood', name: 'Dark wood', namePl: 'Ciemne drewno', nameDe: 'Dunkles Holz', photo: 'assets/catalog/sw/club-wood.jpg', ...WOOD });
   add('bar', { id: 'track', name: 'Black light track', namePl: 'Czarna szyna z lampami', nameDe: 'Schwarze Lichtschiene', icon: 'assets/catalog/sw/club-track.jpg', photo: 'assets/catalog/sw/club-track.jpg', show: ['CFG_Lamp_Track'], camera });
 
+  add('radiator', { id: 'none', name: 'No radiator', namePl: 'Bez grzejnika', nameDe: 'Ohne Heizkörper', priceLabel: undefined, show: [] });
+
   model.groups.unshift({
     id: 'style', title: 'Interior style', type: 'variant', step: 'interior', keep: true, older: 'bright', camera,
     desc: 'One tap sets walls, ceiling, floor, kitchen and lamps. You can still change each of them below.',
@@ -26,10 +29,10 @@ export function clubStyle(model, { camera, barCamera, kitchenCamera }) {
       { id: 'club', name: 'La Mare Club', price: 0, priceLabel: ASK, show: ['CFG_Club'],
         desc: 'As on our own boat in Bydgoszcz: walls, kitchen and bar in dark wood, smoked mirrors, black glossy ceiling, chevron floor, warm light line.',
         materials: [{ target: 'MAT_Club_Panel', ...WOOD }, { target: 'MAT_Club_Mirror', color: '#6e6258', roughness: 0.05, metalness: 1, map: 'none', mirror: 0.55 },
-          { target: OAK, ...WOOD }],                                      // coffee table, sideboard top and chair legs: the same wood
-        sets: { ceiling: 'black', floor: 'kronostep-spc-r278-buckeye-natural', skirt: 'black-102', doors: 'vector-premium-model-e-z-bulajem', sockets: 'antracytowe', bar: 'track', island: 'wood',
+          ...AC('#17171a', '#0e0e10', 0.42, 0.25), { target: OAK, ...WOOD }],                                      // coffee table, sideboard top and chair legs: the same wood
+        sets: { ceiling: 'black', radiator: 'none', floor: 'kronostep-spc-r278-buckeye-natural', skirt: 'black-102', doors: 'vector-premium-model-e-z-bulajem', sockets: 'antracytowe', bar: 'track', island: 'wood',
           fronts: 'club-wood', handles: 'bagganas-black', worktop: 'club-marble', kwall: 'club-wood', living: ['herring'] } },
-      { id: 'bright', name: 'Bright (standard)', namePl: 'Jasne (standard)', nameDe: 'Hell (Standard)', price: 0, show: [], materials: [{ target: OAK, color: '#a97d48', roughness: 0.5, metalness: 0, map: 'none' }], desc: 'Light walls, white ceiling and white kitchen.' },
+      { id: 'bright', name: 'Bright (standard)', namePl: 'Jasne (standard)', nameDe: 'Hell (Standard)', price: 0, show: [], materials: [{ target: OAK, color: '#a97d48', roughness: 0.5, metalness: 0, map: 'none' }, ...AC('#f2f2f0', '#fafaf8', 0.32, 0.18)], desc: 'Light walls, white ceiling and white kitchen.' },
     ],
   }, {
     id: 'island', title: 'Bar counter', type: 'variant', step: 'interior', when: 'layout:open', hold: true, camera: barCamera ?? kitchenCamera,

@@ -34,11 +34,25 @@ const HEAD = /* glsl */`
     vec3 q = clamp((p - lookMin) / lookSize, 0.0, 1.0), w = n * n;
     return w.x * lookSlice(q, n.x > 0.0 ? 0.0 : 1.0) + w.y * lookSlice(q, n.y > 0.0 ? 2.0 : 3.0) + w.z * lookSlice(q, n.z > 0.0 ? 4.0 : 5.0);
   }
+  #if defined(LOOK_ROOM) || defined(LOOK_PLANE)
+    uniform float lookShine;
+  #endif
   #ifdef LOOK_ROOM
-    uniform vec3 lookBoxMin, lookBoxMax, lookBoxAt; uniform float lookShine;
+    uniform vec3 lookBoxMin, lookBoxMax, lookBoxAt;
     vec3 lookBoxed(vec3 r) {                          // where this ray meets the room's walls, as seen from the place of the snapshot
       vec3 p = clamp(vLookW, lookBoxMin + 0.002, lookBoxMax - 0.002), t = (mix(lookBoxMin, lookBoxMax, step(0.0, r)) - p) / (sign(r) * max(abs(r), 1e-5));
       return p + r * min(t.x, min(t.y, t.z)) - lookBoxAt;
+    }
+  #endif
+  #ifdef LOOK_PLANE
+    uniform sampler2D lookPlTex; uniform mat4 lookPlMat; uniform vec4 lookPlEq; uniform float lookPlOn;
+    bool lookFlat() { return lookPlOn > 0.5 && abs(dot(vLookW, lookPlEq.xyz) + lookPlEq.w) < 0.012; }
+    vec4 lookMirrored(float rough) {                  // the room from the mirrored eye (mirror.js); satin finishes blur it
+      vec4 p = lookPlMat * vec4(vLookW, 1.0); vec2 uv = p.xy / p.w; float lod = clamp((rough - 0.07) * 14.0, 0.0, 4.0);
+      if (lod <= 0.0) return vec4(texture2D(lookPlTex, uv).rgb, 1.0);
+      vec2 s = exp2(lod) / vec2(textureSize(lookPlTex, 0)); vec3 c = vec3(0.0);
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) c += textureLod(lookPlTex, uv + vec2(x, y) * s, lod).rgb * float((2 - abs(x)) * (2 - abs(y)));
+      return vec4(c / 16.0, 1.0);
     }
   #endif
   #ifdef LOOK_DETAIL
@@ -85,14 +99,17 @@ export async function createLook(modelId) {
     if (kind && !glossy()) m.roughness = kind[4];
     const detail = () => !!own && !m.normalMap && !glossy() && !(kind[0] === 'oak' && m.map);   // a wood picture brings its own grain
     m.onBeforeCompile = (sh) => {
-      const room = m.userData.lookRoom;
-      Object.assign(sh.uniforms, U, own, room);
+      const room = m.userData.lookRoom, flat = m.userData.lookPlane;
+      Object.assign(sh.uniforms, U, own, room, flat);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
         .replace('#include <fog_vertex>', `#include <fog_vertex>
           vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
-      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${HEAD}`);
-      if (room) f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', 'textureCubeUV( envMap, lookBoxed( reflectVec ), roughness )'))
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = max(material.specularColor, vec3(lookShine));');
+      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${HEAD}`);
+      if (room || flat) {
+        const far = `textureCubeUV( envMap, ${room ? 'lookBoxed( reflectVec )' : 'reflectVec'}, roughness )`;
+        f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', flat ? `( lookFlat() ? lookMirrored( roughness ) : ${far} )` : far));
+      }
+      if (room || flat) f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = max(material.specularColor, vec3(lookShine));');
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 lookGeo = inverseTransformDirection(normal, viewMatrix);
         #ifdef LOOK_DETAIL
@@ -115,6 +132,9 @@ export async function createLook(modelId) {
           #if defined(USE_ENVMAP) && !defined(LOOK_ROOM)
             vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
             vec3 seen = (lookLight(at, rw) + lamps * (0.5 + 0.4 * rw.y)) / lookOpen;                                  // rooms reflect the room, not the open sky
+            #ifdef LOOK_PLANE
+              if (!lookFlat())                                          // the mirrored picture is lit already
+            #endif
             radiance *= clamp(mix(seen, vec3(dot(seen, vec3(0.333))), 0.4), 0.0, 1.4);
             #ifdef USE_CLEARCOAT
               clearcoatRadiance *= clamp(dot(seen, vec3(0.333)), 0.0, 1.2);
@@ -126,7 +146,7 @@ export async function createLook(modelId) {
         #include <opaque_fragment>`);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}`;
+    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}`;
     m.needsUpdate = true;
   }
   return {
