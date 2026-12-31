@@ -110,8 +110,8 @@ function details(cfg, items) {
 /* Render every view from the live model. Restores camera, interior mode and theme. */
 async function capture(stage, list, onStep) {
   const cam = stage.camera, ctl = stage.controls;
-  const keep = { pos: cam.position.toArray(), target: ctl.target.toArray(), inside: stage.isInterior(), theme: document.documentElement.dataset.theme, scene: stage.sceneWanted() };
-  stage.setTheme('light');                                   // printed pages: always by day, always on the lake
+  const keep = { pos: cam.position.toArray(), target: ctl.target.toArray(), inside: stage.isInterior(), theme: document.documentElement.dataset.theme, scene: stage.sceneWanted(), time: stage.timeWanted() };
+  stage.setTime('day'); stage.setTheme('light');                                   // printed pages: always by day, always on the lake
   await stage.setScene('water');
   const shots = {};
   try {
@@ -122,7 +122,7 @@ async function capture(stage, list, onStep) {
       onStep?.(i + 1, list.length);
     }
   } finally {
-    stage.setTheme(keep.theme); stage.setScene(keep.scene);
+    stage.setTheme(keep.theme); stage.setTime(keep.time); stage.setScene(keep.scene);
     stage.flyTo({ pos: keep.pos, target: keep.target, inside: keep.inside }, { instant: true });
     if (keep.inside) { ctl.target.fromArray(keep.target); }
     ctl.update(); stage.invalidate(4);

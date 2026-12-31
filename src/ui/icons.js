@@ -24,6 +24,7 @@ export const icons = {
   water: svg('<path d="M2 9c2.5-2.2 4.2-2.2 6.7 0s4.2 2.2 6.6 0 4.2-2.2 6.7 0M2 15.5c2.5-2.2 4.2-2.2 6.7 0s4.2 2.2 6.6 0 4.2-2.2 6.7 0"/>'),
   studio: svg('<path d="M5 4h14v8c0 4-2 6-6 6H3"/><path d="M3 21h18"/><path d="M5 4v8c0 3.500-1 5-2 6"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  sunset: svg('<path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 4v5M5.3 9.8l1.6 1.6M18.7 9.8l-1.6 1.6M6 21.5h12"/>'),
   moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
   auto: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
   share: svg('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),

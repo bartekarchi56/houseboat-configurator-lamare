@@ -18,7 +18,7 @@ import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { CameraSpring } from './spring.js';
 import { hullPoints, fitPose } from './frame.js';
-import { createLake } from './lake.js';
+import { createLake, SUNSET_AT } from './lake.js';
 
 const THREE_VERSION = '0.160.0';
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -212,22 +212,37 @@ export function createStage(container) {
   controls.addEventListener('start', () => { if (walk) { endWalk(); return; } interior ? camSpring.finish() : camSpring.stop(); });
 
   /* ---------- Theme ---------- */
-  const exposureOf = (dark) => (look ? (dark ? 0.8 : 0.95) * (interior ? 2.7 : 1)
+  /* Time of the day: chosen by the visitor (setTime), or as the page is (dark page: evening). dir: towards the sun */
+  const TIME = {
+    day: { dir: [0.681, 0.42, 0.454], sun: 6.2, color: 0xffeedb, eye: 0.95, day: [1, 1, 1], fill: [0.42, 0.415, 0.40], lamp: [0, 0, 0] },
+    sunset: { dir: SUNSET_AT, sun: 4.4, color: 0xffaa6c, eye: 0.95, day: [0.46, 0.35, 0.32], fill: [0.20, 0.17, 0.18], lamp: [0.62, 0.42, 0.24] },
+    studio: { dir: [0.681, 0.42, 0.454], sun: 0.7, color: 0xffeedb, eye: 0.8, day: [0.22, 0.22, 0.22], fill: [0.46, 0.37, 0.27], lamp: [0, 0, 0] },     // dark page, in the studio
+    evening: { dir: [0.681, 0.42, 0.454], sun: 0.16, color: 0xa9c0ea, eye: 0.85, day: [0.075, 0.095, 0.15], fill: [0.07, 0.08, 0.115], lamp: [1.25, 0.86, 0.48] },
+  };
+  let timeWant = null; const timeNow = () => (sceneKind === 'studio' ? (themeNow === 'dark' ? 'studio' : 'day') : timeWant ?? (themeNow === 'dark' ? 'evening' : 'day'));
+  function setTime(name) { timeWant = name !== 'studio' && TIME[name] ? name : null; setTheme(themeNow); }
+  const exposureOf = (dark) => (look ? TIME[timeNow()].eye * (interior ? 2.7 : 1)
     : (hdriLoaded ? (dark ? 0.9 : 1.0) : (dark ? 0.95 : 1.05)) * (interior ? 1.6 : 1) * (dark && sceneKind === 'water' && !interior ? 0.72 : 1));   // on the lake dark is dusk
+  const see = (v) => { renderer.toneMappingExposure = v; look?.setEye(v); };
   function setTheme(theme) {
     themeNow = theme;
-    const dark = theme === 'dark';
+    const time = timeNow(), T = TIME[time], dark = time === 'evening' || time === 'studio';
     // Studio: seamless radial gradient backdrop. The lake brings its own sky.
     scene.background = sceneKind === 'studio' ? studioBg[dark ? 'dark' : 'light'] : null;
-    lake.setTheme(dark);
+    lake.setTime(time === 'studio' ? 'evening' : time);
     blobMat.opacity = dark ? 0.75 : 0.42;
     // With the studio HDRI most light comes from the environment; the sun just casts the shadow.
     hemi.intensity = hdriLoaded ? (dark ? 0.15 : 0.3) : (dark ? 0.45 : 0.9);
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
     exposureWant = exposureOf(dark);
-    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); look.setLake(lake.uniforms, sceneKind === 'water'); }
-    if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
+    if (look) {
+      sun.intensity = T.sun; sun.color.set(T.color); hemi.intensity = 0; look.setTime(T); look.setLake(lake.uniforms, sceneKind === 'water');
+      if (!drive && sun.userData.time !== time) {
+        sun.userData.time = time; sun.position.set(...T.dir).normalize().multiplyScalar(34); lake.uniforms.sunDir.value.set(...T.dir).normalize(); frameShadow(false); sceneChanged?.('geometry');
+      }
+    }
+    if (!walk) see(exposureWant);              // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.(); if (look) lightListeners.forEach((fn) => fn());
   }
@@ -346,7 +361,7 @@ export function createStage(container) {
     const t = clock.elapsedTime;
     if (drive) {
       if (capturing || paused) return;
-      renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3));
+      see(renderer.toneMappingExposure + (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)));
       for (const fn of tickers) fn(dt, t);
       stepDoors(dt); drive.frame(dt, now); lake.step(dt); photo?.cancel(now);
       draw(dt, true, drive.shadows()); lastFrame = 0; return;
@@ -355,7 +370,7 @@ export function createStage(container) {
     if (walk) stepWalk(dt);
     if (stepDoors(dt)) invalidate();
     if (Math.abs(renderer.toneMappingExposure - exposureWant) > 1e-3) {
-      renderer.toneMappingExposure += (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); invalidate();
+      see(renderer.toneMappingExposure + (exposureWant - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3))); invalidate();
     }
     // Lens eases between exterior and interior; exterior distance limits return after landing
     const wantFov = closeLens ? 2 * DEG * Math.atan(Math.tan(closeLens / DEG / 2) * Math.max(1, 1.2 / camera.aspect)) : lensFor(camera.aspect);
@@ -442,12 +457,11 @@ export function createStage(container) {
     look = l; const w = lake.uniforms;
     restWater ??= ['sunDir', 'absorb', 'scatter'].map((k) => [k, w[k].value.clone()]);
     if (l) {
-      const d = 34; sun.position.set(0.681 * d, 0.42 * d, 0.454 * d); sun.color.set(0xffeedb);
+      sun.userData.time = null;                                  // setTheme below puts the sun in its place
       sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.012;
       frameShadow(!!drive);
       if (gtao) { gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.2, thickness: 0.8, scale: 1.15, samples: 16 }); gtao.blendIntensity = 1; }
-      w.sunDir.value.set(0.681, 0.42, 0.454).normalize();       // deeper, bluer lake
-      w.absorb.value.set(0.50, 0.185, 0.115); w.scatter.value.set(0.030, 0.056, 0.082); w.glow.value = 0.2;
+      w.absorb.value.set(0.50, 0.185, 0.115); w.scatter.value.set(0.030, 0.056, 0.082); w.glow.value = 0.2;      // deeper, bluer lake
     } else {
       sun.position.copy(sunRest); sun.color.set(0xfff4e5); sun.shadow.normalBias = 0.02; sun.shadow.radius = 1;
       restWater.forEach(([k, v]) => w[k].value.copy(v)); w.glow.value = 0.27; fitShadow();
@@ -458,7 +472,7 @@ export function createStage(container) {
   /* The shadow picture holds the whole boat: a corner outside it has no shadow, and the sun would shine through the roof there.
      In the drive the sun goes round the boat, so the frame fits from every side. */
   function frameShadow(round) {
-    const D = new THREE.Vector3(0.681, 0.42, 0.454).normalize(), up = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    const D = sun.position.clone().normalize(), up = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     let l = -2, r = 2, t = 2, b = -2;
     for (let k = 0; k < (round ? 72 : 1); k++, D.applyAxisAngle(Y, Math.PI / 36)) {
       side.crossVectors(Y, D).normalize(); up.crossVectors(D, side);
@@ -892,7 +906,7 @@ export function createStage(container) {
   const sceneChanged = (kind = 'geometry') => { photo?.changed(kind); invalidate(); };
 
   return {
-    THREE, renderer, scene, camera, controls, boatRoot, setTheme, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
+    THREE, renderer, scene, camera, controls, boatRoot, setTheme, setTime, time: () => timeNow(), timeWanted: () => timeWant, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
     waterline: () => waterline, snapshot, refineNow: refine, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
     // photo mode hooks
     warm, whenWarm: () => warmed, setLook, onLight, beforeDraw, setDrive, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,

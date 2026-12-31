@@ -29,7 +29,7 @@ export function createWorld({ lake, high, hull = [-5, 5.2, 1.95] }) {
   const V3 = (...a) => new THREE.Vector3(...a);
   const std = (color, roughness = 0.8, metalness = 0, more = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more }));
   const add = (geo, mat, x = 0, y = 0, z = 0, to = group) => { const m = new THREE.Mesh(keep(geo), mat); m.position.set(x, y, z); to.add(m); return m; };
-  const sky = { tSky: U.tSky, tShore: U.tShore, ex: U.ex, tint: U.tint, low: U.low, pose: U.pose };
+  const sky = { tSky: U.tSky, tShore: U.tShore, ex: U.ex, tint: U.tint, low: U.low, burn: U.burn, pose: U.pose };
   const AIR = `vec3 inAir(vec3 c, float d) { return fromPhoto(mix(c * tint, vec3(0.52, 0.64, 0.76) * tint, 0.30 * (1.0 - exp(-d / 260.0)))); }`;
 
   /* ---------- Land ---------- */

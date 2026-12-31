@@ -139,12 +139,13 @@ async function boot() {
   const mqDark = matchMedia('(prefers-color-scheme: dark)');
   let themePref = store.get('theme') || 'auto';
   const themeName = () => t({ auto: 'Automatic', light: 'Light', dark: 'Dark' }[themePref]);
+  let onTheme = null;
   const applyTheme = () => {
     const mode = themePref === 'auto' ? (mqDark.matches ? 'dark' : 'light') : themePref;
     document.documentElement.dataset.theme = mode;
     stage.setTheme(mode);
     themeBtn.innerHTML = icons[themePref === 'auto' ? 'auto' : themePref === 'light' ? 'sun' : 'moon'];
-    themeBtn.setAttribute('aria-label', `${t('Theme: {0}', themeName())}. ${t('Change theme')}`);
+    onTheme?.(); themeBtn.setAttribute('aria-label', `${t('Theme: {0}', themeName())}. ${t('Change theme')}`);
   };
   themeBtn.addEventListener('click', () => {
     themePref = { auto: 'light', light: 'dark', dark: 'auto' }[themePref];
@@ -157,25 +158,36 @@ async function boot() {
   const langBtn = $('#lang-btn'), langMenu = $('#lang-menu');
   langBtn.firstElementChild.textContent = getLang().toUpperCase();
   langMenu.innerHTML = LANGS.map((l) => `<button type="button" role="menuitemradio" lang="${l}" data-lang="${l}" aria-checked="${l === getLang()}">${{ pl: 'Polski', en: 'English', de: 'Deutsch' }[l]}</button>`).join('');
-  const openLang = (on) => { langMenu.hidden = !on; langBtn.setAttribute('aria-expanded', String(on)); };
-  langBtn.addEventListener('click', () => openLang(langMenu.hidden));
-  langMenu.addEventListener('click', (e) => { const l = e.target.closest('[data-lang]')?.dataset.lang; if (l && l !== getLang()) setLang(l); openLang(false); });
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.lang')) openLang(false); });
-  langMenu.parentElement.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openLang(false); langBtn.focus(); } });
-
-  /* On the lake or in the studio (the whole boat, floats and all, in neutral light) */
-  const sceneBtn = $('#scene-btn');
-  let scenePref = store.get('scene') === 'studio' ? 'studio' : 'water';
-  const applyScene = () => {
-    stage.setScene(scenePref); const onLake = scenePref === 'water';
-    sceneBtn.innerHTML = icons[onLake ? 'studio' : 'water']; sceneBtn.title = t(onLake ? 'Show in the studio' : 'Show on the water');
-    sceneBtn.setAttribute('aria-label', sceneBtn.title);
+  /* A button with a menu under it: one open at a time, closed by a click beside it or Escape */
+  const dropdown = (btn, menu, pick) => {
+    const open = (on) => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) menu.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }); };
+    btn.addEventListener('click', () => open(menu.hidden));
+    menu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { open(false); pick(b.dataset); } });
+    document.addEventListener('pointerdown', (e) => { if (!btn.parentElement.contains(e.target)) open(false); });
+    btn.parentElement.addEventListener('keydown', (e) => {
+      const all = [...menu.children], i = all.indexOf(document.activeElement);
+      if (e.key === 'Escape') { open(false); btn.focus(); } else if (!menu.hidden && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus(); }
+    });
   };
-  sceneBtn.addEventListener('click', () => {
-    scenePref = scenePref === 'water' ? 'studio' : 'water';
-    store.set('scene', scenePref); applyScene(); toast(t(scenePref === 'water' ? 'On the water' : 'In the studio'), 1400);
-  });
+  dropdown(langBtn, langMenu, ({ lang }) => { if (lang !== getLang()) setLang(lang); });
+
+  /* Where and when: on the lake by day, at sunset or in the evening with the lights on, or in the studio (the whole boat, floats and
+     all, in neutral light). Until something is chosen the lake follows the page: a dark page shows the evening. */
+  const sceneBtn = $('#scene-btn'), sceneMenu = $('#scene-menu');
+  const SCENES = { day: ['Day', 'sun'], sunset: ['Sunset', 'sunset'], evening: ['Evening', 'moon'], studio: ['Studio', 'studio'] };
+  let scenePref = store.get('scene'); if (!SCENES[scenePref]) scenePref = 'water';
+  const sceneOf = () => (scenePref === 'studio' ? 'studio' : 'water');
+  sceneMenu.innerHTML = Object.entries(SCENES).map(([k, [name, icon]]) => `<button type="button" role="menuitemradio" data-scene="${k}">${icons[icon]}<span>${t(name)}</span></button>`).join('');
+  const showScene = () => {
+    const now = scenePref === 'studio' ? 'studio' : stage.timeWanted() ?? (document.documentElement.dataset.theme === 'dark' ? 'evening' : 'day');
+    document.documentElement.toggleAttribute('data-evening', now === 'evening');       // the glass panels let less of the dark lake through
+    sceneBtn.innerHTML = icons[SCENES[now][1]]; sceneBtn.title = t('Light and place'); sceneBtn.setAttribute('aria-label', `${t('Light and place')}: ${t(SCENES[now][0])}`);
+    for (const b of sceneMenu.children) b.setAttribute('aria-checked', String(b.dataset.scene === now));
+  };
+  const applyScene = () => { stage.setTime(scenePref); stage.setScene(sceneOf()); showScene(); };
+  dropdown(sceneBtn, sceneMenu, ({ scene }) => { scenePref = scene; store.set('scene', scene); applyScene(); });
   applyScene();
+  onTheme = showScene;
 
   /* Model */
   await panelPrices; chooser?.fill();
@@ -209,7 +221,7 @@ async function boot() {
   /* Put a model (placeholder, configured GLB or dropped file) on stage and bind it */
   function mount(root, m, { source, isGLB, dropped = false }) {
     closeups?.close(true);
-    stage.setScene(scenePref);
+    stage.setScene(sceneOf());
     const info = isGLB ? stage.normalize(root, m.transform) : null;
     // CAD materials → physical finishes (glass, metal, paint…) before the applier binds them
     const finishes = isGLB ? upgradeMaterials(root, { rules: m.finishes, high: stage.highQuality }) : null;
@@ -576,7 +588,7 @@ async function boot() {
       const { startDrive } = await import('./drive/drive.js'), pack = m.groups.find((g) => g.id === 'package'), now = cfg.state.get('package'), own = now && now !== 'static';
       const wasScene = stage.sceneWanted?.(); if (stage.sceneKind() !== 'water') await stage.setScene('water');
       driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name, helm: cfg.state.get('helm'), pocket: cfg.state.get('doors') === 'drzwi-przesuwne-vector-w-scianie', layout: cfg.state.get('layout') ?? 'one',
-        dark: document.documentElement.dataset.theme === 'dark', onQuote: () => openQuote(cfg, brand, { shareUrl }),
+        dark: stage.time() === 'evening', onQuote: () => openQuote(cfg, brand, { shareUrl }),
         onExit: () => { driving = null; if (wasScene && wasScene !== 'water') stage.setScene(wasScene); syncInsets(); stage.flyTo(camOf(m, 'exterior'), { instant: true }); back?.(); } });
       syncInsets(); window.configurator.drive = driving;
     } catch (err) { driving = null; syncInsets(); console.error('[drive]', err); toast(t('The test drive did not load. Try again.')); back?.(); }

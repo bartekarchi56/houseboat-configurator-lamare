@@ -12,13 +12,18 @@ import * as THREE from 'three';
 
 const BASE = new URL('../../assets/lake/', import.meta.url).href;
 const UNDER = 2;                                   // render layer of the parts that reach below the surface
-const DAY = { tint: [1, 1, 1], light: 1, sun: 1, low: [0, 0, 0] };
-const DUSK = { tint: [0.30, 0.36, 0.50], light: 0.30, sun: 0.35, low: [0.20, 0.10, 0.045] };   // dark theme: after sunset
+/* Times of the day: tint of the sky picture, light on the lake, sun on the water, the warm band at the horizon, the glow around the setting sun */
+export const SUNSET_AT = [0.881, 0.12, 0.457];                          // low over the bow, lake frame
+const TIMES = {
+  day: { tint: [1, 1, 1], light: 1, sun: 1, low: [0, 0, 0], burn: [0, 0, 0], sunCol: [1, 0.95, 0.86] },
+  sunset: { tint: [0.62, 0.53, 0.56], light: 0.5, sun: 1.5, low: [0.30, 0.13, 0.03], burn: [0.62, 0.34, 0.10], sunCol: [1, 0.62, 0.30], shine: 1.3 },
+  evening: { tint: [0.13, 0.18, 0.31], light: 0.16, sun: 0.12, low: [0.13, 0.075, 0.06], burn: [0.12, 0.06, 0.02], sunCol: [0.75, 0.85, 1], shine: 2.6 },
+};
 
 /* Direction → colour of the sky or the shore, as the scene value that the output tone mapping
    (ACES filmic, exposure `ex`) turns back into the picture's own colour */
 export const SKY_GLSL = `
-  uniform sampler2D tSky, tShore; uniform float ex; uniform vec3 tint, low;
+  uniform sampler2D tSky, tShore; uniform float ex; uniform vec3 tint, low, burn;
   uniform vec4 pose;                                                 // test drive: where the boat is on the lake (x, z) and its heading (cos, sin). The boat stays put, the lake moves
   vec2 toLake(vec2 b) { return vec2(pose.z * b.x - pose.w * b.y, pose.w * b.x + pose.z * b.y); }
   vec2 toBoat(vec2 w) { return vec2(pose.z * w.x + pose.w * w.y, pose.z * w.y - pose.w * w.x); }
@@ -38,6 +43,11 @@ export const SKY_GLSL = `
     float el = degrees(asin(clamp(d.y, -1.0, 1.0))), az = 0.5 + atan(d.x, -d.z) / 6.2831853;
     vec3 c = texture2D(tSky, vec2(az, clamp((el - 2.34) / 87.66, 0.001, 0.999))).rgb;
     c = c * tint + low * exp(-max(el, 0.0) / 9.0);
+    if (burn.r > 0.0) {                                             // where the sun goes down
+      vec3 sd = normalize(vec3(${SUNSET_AT.map((x) => x.toFixed(3)).join(', ')})); float side = max(dot(normalize(d.xz + 1e-5), normalize(sd.xz)), 0.0), at = max(dot(d, sd), 0.0);
+      c += burn * (0.75 * pow(side, 5.0) * exp(-max(el, 0.0) / 12.0) + 0.9 * pow(at, 60.0)) + vec3(1.0, 0.85, 0.6) * smoothstep(0.99975, 0.99988, at) * step(0.4, burn.r);
+      c = min(c, vec3(0.97));
+    }
     float v = clamp((el + 0.25) / 4.0, 0.004, 0.996), k = az * 4.0, row = min(3.0, floor(k));
     if (el < 3.75) {
       vec4 s = texture2D(tShore, vec2(k - row, (3.0 - row + v) / 4.0), blur);
@@ -75,7 +85,7 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
   varying vec3 vW;
   uniform sampler2D tWater, tMirror, tUnder, tUnderZ;
   uniform mat4 vp, mirrorMat, underInv; uniform vec4 box; uniform vec3 sunDir, absorb, scatter;
-  uniform float level, bed, light, glow, sunK, boat, deep;
+  uniform float level, bed, light, glow, sunK, boat, deep; uniform vec3 sunCol; uniform float shine;
 
   vec2 rip(vec2 uv) { return (texture2D(tWater, uv).rg * 255.0 - 127.5) / 42.0; }
   float net(vec2 p) {                                                // sunlight gathered by the waves
@@ -152,11 +162,11 @@ const WATER_FRAG = SKY_GLSL + WAVES + `
       vec2 off = vec2(dot(s, normalize(vec2(-V.z, V.x)).xy) * 0.30, dot(s, normalize(V.xz)) * 0.9) * clamp(9.0 / dist, 0.25, 1.0);
       vec4 r = vec4(0.0);
       for (int i = -2; i <= 2; i++) r += texture2D(tMirror, mv + off + vec2(0.0, float(i) * 0.0024));
-      r *= 0.2; sky = sky * (1.0 - r.a) + r.rgb;
+      r *= 0.2; sky = sky * (1.0 - r.a) + r.rgb * shine;
     }
     vec3 H = normalize(V + sunDir); float sp = pow(max(dot(N, H), 0.0), 900.0) * 6.0 * n2 + pow(max(dot(N, H), 0.0), 140.0) * 0.12;
     sp *= shade(vW.xz + sunDir.xz * 0.5, 0.6);
-    gl_FragColor = vec4(mix(body, sky, F) + min(sp, 1.6) * sunK * vec3(1.0, 0.95, 0.86) / ex, 0.0);      // alpha 0 marks the water for refine() in stage.js; nothing blends with it
+    gl_FragColor = vec4(mix(body, sky, F) + min(sp, 1.6) * sunK * sunCol / ex, 0.0);      // alpha 0 marks the water for refine() in stage.js; nothing blends with it
   }`;
 
 /* Rings around the boat: 20 cm apart beside it, wider and wider out to the horizon */
@@ -171,13 +181,13 @@ function rings() {
 
 export function createLake({ renderer, scene, camera, boatRoot, lights, high, onReady }) {
   const V3 = (...a) => new THREE.Vector3(...a), u = (value) => ({ value });
-  const skyU = { tSky: u(null), tShore: u(null), ex: u(1), tint: u(V3(1, 1, 1)), low: u(V3()), pose: u(new THREE.Vector4(0, 0, 1, 0)) };
+  const skyU = { tSky: u(null), tShore: u(null), ex: u(1), tint: u(V3(1, 1, 1)), low: u(V3()), burn: u(V3()), pose: u(new THREE.Vector4(0, 0, 1, 0)) };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({
     uniforms: skyU, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false }));
   sky.name = 'SYS_Sky'; sky.renderOrder = -10; sky.frustumCulled = false;
   const uni = { ...skyU, t: u(0), tWater: u(null), tMirror: u(null), tUnder: u(null), tUnderZ: u(null),
     vp: u(new THREE.Matrix4()), mirrorMat: u(new THREE.Matrix4()), underInv: u(new THREE.Matrix4()), box: u(new THREE.Vector4(0, 0, 6, 2.5)),
-    sunDir: u(V3(0.681, 0.574, 0.454).normalize()), level: u(0.4), bed: u(-2.6), light: u(1), glow: u(0.27), sunK: u(1), boat: u(0), deep: u(0),
+    sunDir: u(V3(0.681, 0.574, 0.454).normalize()), level: u(0.4), bed: u(-2.6), light: u(1), glow: u(0.27), sunK: u(1), sunCol: u(V3(1, 0.95, 0.86)), shine: u(1), boat: u(0), deep: u(0),
     /* per metre, red green blue. ABSORB: more = darker, clearer colour. SCATTER: more = cloudier, lighter */
     absorb: u(V3(0.44, 0.155, 0.135)), scatter: u(V3(0.045, 0.078, 0.088)) };
   const water = new THREE.Mesh(rings(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG }));
@@ -281,7 +291,7 @@ export function createLake({ renderer, scene, camera, boatRoot, lights, high, on
     show(on) { sky.visible = water.visible = on; stale = true; if (on) load(); },
     setLevel(y) { uni.level.value = y; water.position.y = y; uni.bed.value = y - 3.6; stale = true; },
     setBoat(box) { const s = box.getSize(V3()), c = box.getCenter(V3()); uni.box.value.set(c.x, c.z, s.x / 2 - 0.5, s.z / 2 - 0.3); water.position.x = c.x; water.position.z = c.z; stale = true; },
-    setTheme(dark) { const d = dark ? DUSK : DAY; skyU.tint.value.set(...d.tint); skyU.low.value.set(...d.low); uni.light.value = d.light; uni.sunK.value = d.sun; stale = true; },
+    setTime(name) { const d = TIMES[name]; for (const k of ['tint', 'low', 'burn', 'sunCol']) uni[k].value.set(...d[k]); uni.light.value = d.light; uni.shine.value = d.shine ?? 1; uni.sunK.value = d.sun; stale = true; },
     /* Test drive (src/drive): seen from the wheel nothing under water matters, and the mirror can be smaller */
     lighten(on, size = 1) { under3d = !on; share = size; stale = true; },
     level: () => uni.level.value,

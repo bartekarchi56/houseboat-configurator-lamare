@@ -97,9 +97,12 @@
 }
 
 /* Accessibility: user preferences change the material, not just the motion */
+/* Light page over the dark evening lake: glass that keeps the text readable */
+:root[data-theme="light"][data-evening] { --glass-heavy: rgba(250, 250, 252, 0.93); --glass: rgba(255, 255, 255, 0.82); }
+
 @media (prefers-reduced-transparency: reduce) {
   :root, :root[data-theme="dark"] { --glass: #1c1c1e; --glass-heavy: #111; --blur-sm: 0px; --blur-lg: 0px; }
-  :root[data-theme="light"] { --glass: #fff; --glass-heavy: #fff; }
+  :root[data-theme="light"], :root[data-theme="light"][data-evening] { --glass: #fff; --glass-heavy: #fff; }
 }
 @media (prefers-contrast: more) {
   :root, :root[data-theme="dark"] { --glass: #111; --glass-heavy: #000; --glass-edge: #fff; --hairline: rgba(255,255,255,.5); --text-2: #fff; --silver-hi: #fff; --silver-mid: #fff; --silver-lo: #fff; }
