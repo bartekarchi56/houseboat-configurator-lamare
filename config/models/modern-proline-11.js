@@ -35,11 +35,12 @@ const cad = (p, t) => {
   return { inside: true, pos: w(p), target: w(t) };
 };
 // Steering console: outside on the bow terrace or inside the cabin (option helm)
-const HELM = { out: { pos: [9.7, 3.0, -3.9], target: [4.9, 1.6, -1.45] }, in: { inside: true, pos: [1.6, 2.5, -0.5], target: [2.95, 1.65, -1.5] } };
-const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM.in : HELM.out);
+const lamps = (by, when) => ['Solin', 'Markslojd', 'SpotsBlack', 'SpotsWhite'].map((n) => ({ name: `CFG_Lamp_${n}`, by, when }));
+const HELM = { out: { pos: [9.7, 3.0, -3.9], target: [4.9, 1.6, -1.45] }, in: { inside: true, pos: [1.6, 2.5, -0.5], target: [2.95, 1.65, -1.5] }, in3: { inside: true, pos: [1.6, 2.5, 0.5], target: [2.95, 1.65, 1.5] } };
+const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? (cfg.state.get('layout') === 'three' ? HELM.in3 : HELM.in) : HELM.out);
 const KIT = {
   sink: { inside: true, pos: [1.29, 2.42, -0.94], target: [1.41, 1.87, -1.74] },
-  lamp: { inside: true, pos: [1.04, 2.52, -0.86], target: [2.69, 2.77, 0.44] },
+  lamp: { inside: true, pos: [3.0, 2.52, 0.75], target: [1.95, 2.6, -0.51] },
   bathroom: { inside: true, pos: [0.02, 2.59, 0.44], target: [-0.56, 1.97, 1.74] },
   bedroom: { inside: true, pos: [-3.16, 2.57, -0.01], target: [-0.66, 1.92, -1.36] },
   bath: { inside: true, pos: [-0.35, 2.55, 0.6], target: [0.0, 1.95, 1.85] },     // basin and tap
@@ -68,6 +69,7 @@ const PLAN = {
   wc:       { one: cad([88.55, 17.85, 1.5], [87.65, 18.42, 0.35]), three: KIT.wc },
   door:     { one: cad([88.2, 16.22, 1.5], [88.325, 17.15, 1.3]), two: cad([89.0, 16.78, 1.5], [88.35, 17.33, 1.35]), three: DOOR },
 };
+const LAMP_IN = { inside: true, pos: [0.9, 2.52, -0.75], target: [2.02, 2.6, 0.56] };   // the lamps over the coffee table
 const VIEW = { elevation: m10View('elevation'), terrace: m10View('terrace'), floats: m10View('floats'), stern: m10View('package'), roof: m10View('roofterrace') };
 const TERRACE = 'roofterrace:stairs|straight';
 const NONE = { map: 'none' };
@@ -100,6 +102,7 @@ const model = {
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
+    { match: '^Farba - Kobaltowy', to: 'INT_Door_Leaf' },      // core of a CAD wall, seen as a blue line beside the bathroom door of plan 3
   ],
   entry: { outside: [5.8, 2.5, 0.0], inside: [3.0, 2.49, 0.05], land: { inside: true, pos: [2.7, 2.5, 0.1], target: [-1.3, 1.95, -0.3] } },
   // Test drive (src/drive, the fields are explained in modern-proline-10.js)
@@ -156,7 +159,8 @@ const model = {
         { id: 'two', code: '27', legacy: 'living:bedroom', name: '2 · Two bedrooms', namePl: 'Układ 2: dwie sypialnie (dodatkowa sypialnia)', price: 2750, plan: 'assets/layouts/m11-2.webp',
           show: ['CFG_Layout_2', 'CFG_Layout_12'], desc: 'The additional bedroom is included in this price. Two double bedrooms, bathroom, technical room, 165 cm kitchen.' },
         { id: 'three', code: '47', legacy: 'living:sauna', name: '3 · One bedroom, sauna and bathtub', namePl: 'Układ 3: sypialnia, sauna i wanna', price: 7700, plan: 'assets/layouts/m11-3.webp',
-          show: ['CFG_Layout_3', 'CFG_Layout_13'], desc: 'The sauna for 2 persons is included in this price; the free-standing bathtub is quoted on request. Kitchen on the bathroom side.' },
+          show: ['CFG_Layout_3', 'CFG_Layout_13', 'CFG_Sauna_Soffit'], move: lamps([-0.75, 0, -0.95]),   // no dining table here: the lamps hang over the coffee table
+          desc: 'The sauna for 2 persons is included in this price; the free-standing bathtub is quoted on request. Kitchen on the bathroom side.' },
       ],
     },
     /* ---------------- Standard — choices included in the price ---------------- */
@@ -230,7 +234,7 @@ const model = {
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: by(PLAN.sink), siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
       'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
     catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE }),
-    catalogGroup(CAT, 'bar', { type: 'variant', camera: by(PLAN.lamp), siteModel: SITE, items: {
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' && lay(cfg) !== 'three' ? LAMP_IN : by(PLAN.lamp)(cfg)), siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', camera: 'bathroom', siteModel: SITE, roughness: 0.3 }),
@@ -271,7 +275,9 @@ const model = {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:floating|hybrid|electric',
       options: [
         { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'], hide: ['CFG_Dining'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: helmCam, show: ['CFG_Console_In'], hide: ['CFG_Dining'],
+          // the lamps go with the coffee table; plan 3 has its sofa on this side, so the helm stands across the room
+          move: [...lamps([-0.31, 0, 1.54], 'layout:one|two'), { name: 'CFG_Console_In', by: [0, 0, 3.0], when: 'layout:three' }] },
       ],
     },
     {
@@ -397,6 +403,8 @@ orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
 completeExtras(model, PRICES.models[SITE]);   // the rest of the additional-equipment sheet
+Object.assign(model.groups.find((g) => g.id === 'energy').options.find((o) => o.id === 'panels'), { show: ['CFG_Solar_X'], camera: VIEW.roof, when: 'roofterrace:none',   // a roof terrace takes their place
+  move: [{ name: 'CFG_Solar_X', by: [2.3, 0, 0], when: 'package:floating|hybrid' }, { name: 'CFG_Solar_X', by: [1.15, 0, 0], when: 'energy:solar10' }, { name: 'CFG_Solar_X', by: [2.3, 0, 0], when: 'energy:solar5' }] });   // next to the other panels
 applySitePrices(model, PRICES.models[SITE]);
 
 export default withFittings(model);

@@ -397,6 +397,8 @@ orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
 completeExtras(model, PRICES.models[SITE], { skip: ['t1.14', 't1.15'] });   // the rest of the additional-equipment sheet (trimaran: standard on this boat)
+Object.assign(model.groups.find((g) => g.id === 'energy').options.find((o) => o.id === 'panels'), { show: ['CFG_Solar_X'], camera: VIEW.roof,
+  move: [{ name: 'CFG_Solar_X', by: [2.3, 0, 0], when: 'package:floating' }, { name: 'CFG_Solar_X', by: [1.15, 0, 0], when: 'energy:solar10' }] });   // next to the other panels
 applySitePrices(model, PRICES.models[SITE]);
 
 // The layout is the first choice, in both steps

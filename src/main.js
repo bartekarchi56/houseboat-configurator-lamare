@@ -3,6 +3,7 @@
    ========================================================================= */
 import * as THREE from 'three';
 import { createStage, prefetch } from './engine/stage.js';
+import { laterOf } from './files.js';
 import { buildPlaceholderBoat } from './engine/placeholderBoat.js';
 import { Configurator, formatPrice } from './engine/configurator.js';
 import { createApplier } from './engine/applier.js';
@@ -82,7 +83,7 @@ async function boot() {
   const named = config.models.some((m) => m.id === new URLSearchParams(location.hash.slice(1)).get('m'));
   const choose = config.models.length > 1 && !!brand.sideViews;
   // The boat is on its way while the page, the prices and the 3D stage get ready (phones: only its main file)
-  function fetchEarly(m) { const few = TOUCH.matches || COMPACT.matches; if (m.glb) prefetch([m.glb, ...(few ? [] : [...(m.parts ?? []), ...(m.fittings ? [FITTINGS_FILE] : [])])]); lightFor(m); }
+  function fetchEarly(m) { const few = TOUCH.matches || COMPACT.matches; if (m.glb) prefetch([m.glb, ...(few ? [] : [...(m.parts ?? []), ...Object.values(m.layoutParts ?? {}).filter((u) => u === m.layoutParts[m.groups.find((g) => g.id === 'layout').options[0].id]), ...(m.fittings ? [FITTINGS_FILE] : [])])]); lightFor(m); }
   if (named || !choose) fetchEarly(startModel());
   /* Light volume of the rich look (off with ?look=plain), on its way as { id, job } until dressUp uses it */
   function lightFor(m) {
@@ -249,30 +250,59 @@ async function boot() {
     look.apply(modelRoot); stage.setLook(look);
   }
 
-  /* Floor plans in files of their own (m.layoutParts: { layout option id: file }) are downloaded when
-     first chosen, so a phone starts with only the plan it shows. */
+  /* What comes after the first picture: floor plans in files of their own (m.layoutParts: { layout option id: file }), when
+     first chosen, and the second half of every file (laterOf): what the standard boat does not show, right after the boat is
+     on screen. One at a time, so the boat is dressed once per step. */
   let attached = new Set(), modelRoot = null, planning = null;                // planning: the floor plan on its way
+  let later = null, queue = Promise.resolve();                                // later: the second half on its way
   const layoutPart = (m) => m.layoutParts?.[cfg.state.get('layout')];
+  const halves = (urls) => urls.flatMap((u) => [u, laterOf(u)]).filter(Boolean);
+  function attach(m, urls, onProgress) {
+    const root = modelRoot, got = urls.map(() => 0);
+    const loads = Promise.all(urls.map(async (url, i) => {
+      const [shade, part] = await Promise.all([loadAO(m.ao?.[url.replace('-later', '')]), stage.loadGLB(url, (p) => { got[i] = p; onProgress?.(got.reduce((a, b) => a + b, 0) / got.length); })]);
+      applyAO(part, shade, m.ao?.intensity); return part;
+    }));
+    const job = Promise.all([loads, queue.catch(() => {})]).then(async ([parts]) => {
+      if (root !== modelRoot) return;              // another model was chosen meanwhile
+      for (const part of parts) {
+        if (m.materialAliases) aliasMaterials(part, m.materialAliases);
+        const add = [...part.children];
+        add.forEach((o) => upgradeMaterials(o, { rules: m.finishes, high: stage.highQuality }));
+        if (add.length) root.add(...add);
+      }
+      root.updateMatrixWorld(true);
+      if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
+      sealCeilings(root); addFittings(root, m.fittings);
+      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); await dressUp(root, m); await stage.warm();
+      stage.sceneChanged('geometry'); stage.invalidate(4);
+    });
+    queue = job; return job;
+  }
   async function ensureLayout(m) {
     const url = layoutPart(m);
     if (!url || attached.has(url) || !modelRoot) return;
     attached.add(url);
-    const root = modelRoot, veil = busy(t('Loading the floor plan')); progress(0);
-    try {
-      const part = await stage.loadGLB(url, (p) => progress(p * 0.9));
-      if (root !== modelRoot) return;              // another model was chosen meanwhile
-      if (m.materialAliases) aliasMaterials(part, m.materialAliases);
-      const add = [...part.children];
-      add.forEach((o) => upgradeMaterials(o, { rules: m.finishes, high: stage.highQuality }));
-      root.add(...add); root.updateMatrixWorld(true);
-      if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
-      sealCeilings(root); addFittings(root, m.fittings);
-      applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); await dressUp(root, m); await stage.warm();
-      stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
-    } catch (err) {
+    const veil = busy(t('Loading the floor plan')); progress(0);
+    try { await attach(m, halves([url]), (p) => progress(p * 0.9)); progress(1); }
+    catch (err) {
       attached.delete(url); console.error(err);
       toast(t('The floor plan could not be loaded. Please check your connection and choose it again.'), 5000);
     } finally { veil.close(); }
+  }
+  /* The second halves, quietly. A choice that needs one before it is here says that it is loading (waitFor). */
+  function loadLater(m, urls, again = 2) {
+    const root = modelRoot, job = attach(m, urls).catch(async (err) => {
+      if (root !== modelRoot) return;
+      if (again) { await new Promise((r) => setTimeout(r, 4000)); return root === modelRoot ? loadLater(m, urls, again - 1) : null; }
+      console.error('[configurator] second half', err); incomplete();
+    });
+    const mine = later = job.then(() => { if (later === mine) { later = null; if (root === modelRoot) markNotShown(m); } });
+    return mine;
+  }
+  function waitFor(g, o) {
+    if (!later || !(cfg.option(g, o)?.show ?? []).some((n) => !applier.has(n))) return;
+    const veil = busy(t('Loading this option')); later.finally(() => veil.close());
   }
   /* Free the graphics memory of a model that leaves the stage */
   function release(root) {
@@ -300,15 +330,17 @@ async function boot() {
     let root = null; const lit = lookOf === m.id ? null : lightFor(m);
     /* Extra parts modelled separately (interior furniture, details). Same coordinate
        frame as the main model, merged in before normalising so they move with it. */
-    attached = new Set();
+    attached = new Set(); later = null; queue = Promise.resolve();
     const first = layoutPart(m); if (first) attached.add(first);
-    const files = [...(m.parts ?? []), ...(first ? [first] : [])];
+    const wanted = [...(m.parts ?? []), ...(first ? [first] : [])], rest = [m.glb, ...wanted].filter(Boolean).map(laterOf).filter(Boolean);
+    const std = cfg.encode() === new Configurator(m).encode();              // a boat with choices of its own comes whole
+    const files = std ? wanted : [...wanted, ...rest];
     if (m.glb) {
       // the main model, its parts and the fittings all together
       const all = [m.glb, ...files, ...(files.length && m.fittings ? [FITTINGS_FILE] : [])], got = all.map(() => 0);
       // phones: two files at a time, so memory and a weak connection are not overloaded
       const done = await settleFew(all, TOUCH.matches || COMPACT.matches ? 2 : 6, async (url, i) => {
-        const shade = loadAO(m.ao?.[url]);
+        const shade = loadAO(m.ao?.[url.replace('-later', '')]);
         const part = await stage.loadGLB(url, (p) => { got[i] = p; progress(0.05 + 0.8 * got.reduce((a, b) => a + b, 0) / got.length); });
         applyAO(part, await shade, m.ao?.intensity);
         return part;
@@ -318,7 +350,7 @@ async function boot() {
       if (root && kit?.status === 'fulfilled') { upgradeMaterials(kit.value, { rules: m.finishes, high: stage.highQuality }); root.userData.fittingKit = kit.value; }
       else if (kit?.status === 'rejected') console.warn('[configurator] fittings not loaded', kit.reason);
       parts.forEach((p, i) => {
-        if (p.status === 'fulfilled') root.add(...p.value.children);
+        if (p.status === 'fulfilled') { const l = p.value.userData.later; if (l) root.userData.later = (root.userData.later ?? l.clone()).union(l); if (p.value.children.length) root.add(...p.value.children); }
         else console.warn('[configurator] part not loaded', files[i], p.reason);
       });
       if (parts.some((p) => p.status === 'rejected')) incomplete();
@@ -327,6 +359,7 @@ async function boot() {
     if (root && m.materialAliases) aliasMaterials(root, m.materialAliases);
     await mount(root ?? buildPlaceholderBoat(), m, { source: root ? m.glb : 'built-in placeholder', isGLB: !!root });
     const ready = stage.warm(); progress(0.95);
+    if (root && std && rest.length) later = ready.then(() => {}, () => {}).then(() => (modelRoot === root ? loadLater(m, rest) : null));
 
     $('#model-name').textContent = m.name;
     $('#model-tagline').textContent = m.tagline;
@@ -335,7 +368,7 @@ async function boot() {
     // Fresh nodes on every model load so old click handlers don't stack up
     for (const sel of ['#panel-body', '#cams']) { const el = $(sel); el.replaceWith(el.cloneNode(false)); }
     panel = renderPanel($('#panel-body'), cfg, brand, {
-      onSelect: (g, o) => { cfg.select(g, o); focusCamera(m, g, o); },
+      onSelect: (g, o) => { cfg.select(g, o); waitFor(g, o); focusCamera(m, g, o); },
       // greyed-out choice: say what it needs and offer to choose that
       onLocked: (g, o) => {
         const ref = cfg.needs(g, o); if (!ref) return;
@@ -508,6 +541,7 @@ async function boot() {
     return g.type === 'variant' && (g.id === 'layout' || g.options.some((x) => x !== o && (x.show ?? []).some((n) => applier.has(n))) && !o.price);
   }
   function markNotShown(m) {
+    if (later) return;                   // half of the parts are still on their way
     for (const g of m.groups) for (const o of g.options) {
       const el = document.querySelector(`#panel-body .opt[data-g="${g.id}"][data-o="${o.id}"]`); if (!el) continue;
       let tag = el.querySelector('.opt-flat'); const flat = !!(o.price || o.priceLabel) && !shownIn3d(g, o);
@@ -537,7 +571,7 @@ async function boot() {
     if (driving || !drivable(m) || !modelRoot) return;
     closeups?.close(true); driving = true; const veil = busy(t('Preparing the lake'));
     try {
-      await planning;                                                          // a floor plan just chosen comes first: its walls and its wheel belong to the drive
+      await later; await planning;                                             // a floor plan just chosen comes first: its walls and its wheel belong to the drive
       const url = layoutPart(m); if (!modelRoot || (url && !attached.has(url))) { driving = null; back?.(); return; }
       const { startDrive } = await import('./drive/drive.js'), pack = m.groups.find((g) => g.id === 'package'), now = cfg.state.get('package'), own = now && now !== 'static';
       const wasScene = stage.sceneWanted?.(); if (stage.sceneKind() !== 'water') await stage.setScene('water');
@@ -654,7 +688,7 @@ async function boot() {
     e.preventDefault(); document.body.classList.remove('dropping');
     const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f);
   });
-  window.configurator = { stage, photo, loadFile, get cfg() { return cfg; }, get report() { return applier.report; } };
+  window.configurator = { stage, photo, loadFile, get cfg() { return cfg; }, get report() { return applier.report; }, get later() { return later; } };
 
   /* Actions */
   $('#share-btn').addEventListener('click', async () => {
@@ -684,7 +718,7 @@ async function boot() {
     document.body.appendChild(veil);
     const set = (text, p) => { veil.querySelector('span').textContent = text; veil.querySelector('b').style.width = `${Math.round(p * 100)}%`; };
     try {
-      const { makeConfigurationPdf } = await import('./ui/pdf.js');
+      await later; await planning; const { makeConfigurationPdf } = await import('./ui/pdf.js');
       const { blob, filename } = await makeConfigurationPdf({ stage, cfg, brand, shareUrl, qrUrl, onProgress: set });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();

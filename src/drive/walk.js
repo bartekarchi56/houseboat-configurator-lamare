@@ -19,6 +19,25 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
     const [ax, az, bx, bz, t0, t1] = cut, l = Math.hypot(bx - ax, bz - az), c = (bx - ax) / l, s = (bz - az) / l;
     return (x, z, g) => { const u = (x - ax) * c + (z - az) * s, t = (z - az) * c - (x - ax) * s; return u > -0.0015 && u < l + 0.0015 && t > t0 - g && t < t1 + g; };
   };
+  /* A leaf with no room beside the opening, or one made to run inside the wall: it slides into the wall in its way (or into the
+     jamb) and a hand's breadth of it stays in sight. Its corners stop at that plane, so nothing comes out on the other side. */
+  const intoWall = (o, way, d) => {
+    const dir = way.clone().normalize(), parts = [], v = new THREE.Vector3(); let lo = 1e9, hi = -1e9, low = 1e9; const mid = new THREE.Vector3(), b3 = new THREE.Box3();
+    o.traverse((m) => {
+      if (!m.isMesh) return; const G = m.geometry, P = G.attributes.position, L = inv.clone().multiply(m.matrixWorld), at = new Float32Array(P.count * 3), g = G.clone();
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(L); v.toArray(at, i * 3); b3.expandByPoint(v); const q = v.dot(dir); lo = Math.min(lo, q); hi = Math.max(hi, q); low = Math.min(low, v.y); }
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(at.length), 3)); m.geometry = g; own.push(g); restore.push(() => (m.geometry = G)); parts.push({ P: g.attributes.position, at, back: L.clone().invert(), m, g });
+    });
+    let end = hi;
+    if (!pocket) {                                             // the first wall in its way, at chest height along the leaf
+      b3.getCenter(mid); mid.y = low + 1.2; const from = mid.clone().addScaledVector(dir, hi - 0.02 - mid.dot(dir)).applyMatrix4(boatRoot.matrixWorld), ray = new THREE.Raycaster(from, dir.clone().transformDirection(boatRoot.matrixWorld), 0, 0.9);
+      const hit = ray.intersectObject(boatRoot, true).find((h) => { if (!shown(h.object)) return false; for (let p = h.object; p; p = p.parent) if (p === o || p.name === 'Slide_Rail') return false; return true; });
+      end = hit ? hi - 0.02 + hit.distance : 1e9;
+    }
+    const run = Math.min(way.length(), hi - lo - 0.05), set = (k) => { for (const { P, at, back } of parts) { for (let i = 0; i < P.count; i++) { v.fromArray(at, i * 3); const q = v.dot(dir); v.addScaledVector(dir, Math.min(q + run * k, Math.max(end, q)) - q).applyMatrix4(back); P.setXYZ(i, v.x, v.y, v.z); } P.needsUpdate = true; } };
+    set(0); for (const { g, m } of parts) { g.boundingSphere = null; g.computeBoundingSphere(); g.boundingSphere.radius += 1.2 / m.getWorldScale(v).x; g.boundingBox = null; g.computeBoundingBox(); }
+    return set;
+  };
   for (const d of W.doors.filter((x) => x.layout === layout)) {
     const [x0, x1, z0, z1] = d.box, within = inside(d), pivot = new THREE.Group(); pivot.position.set(d.hinge[0], 0, d.hinge[1]); pivot.userData.leaf = true; let n = 0;
     const slider = []; boatRoot.traverse((o) => { if (d.slide && o.name === 'Slide_Leaf' && shown(o)) slider.push(o); });
@@ -38,7 +57,11 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
     }
     if (n) boatRoot.add(pivot);
     const way = Array.isArray(d.slide) ? d.slide : [d.slide ?? 0, d.slideZ ?? 0];                          // which way a sliding leaf runs, x and z
-    doors.push({ ...d, pivot, slider: slider.map((o) => ({ o, x: o.position.clone(), to: new THREE.Vector3(way[0], 0, way[1]).transformDirection(M.multiplyMatrices(inv, o.parent.matrixWorld).invert()).multiplyScalar(Math.hypot(...way)) })), t: 0, want: 0 });
+    doors.push({ ...d, pivot, t: 0, want: 0, slider: slider.map((o) => {
+      const l = { o, x: o.position.clone(), to: new THREE.Vector3(way[0], 0, way[1]).transformDirection(M.multiplyMatrices(inv, o.parent.matrixWorld).invert()).multiplyScalar(Math.hypot(...way)) };
+      if (d.gone || pocket) l.into = intoWall(o, new THREE.Vector3(way[0], 0, way[1]), d);
+      return l;
+    }) });
   }
   boatRoot.updateMatrixWorld(true);
 
@@ -100,11 +123,11 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
       moved = false;
       for (const d of doors) {
         const q = Math.hypot(me.x - d.at[0], me.z - d.at[1]); const want = q < (d.want ? 1.25 : 0.95) ? 1 : 0; if (want !== d.want) me.door = true; d.want = want;
-        if (d.t !== d.want) { d.t += Math.sign(d.want - d.t) * Math.min(Math.abs(d.want - d.t), dt / 0.65); const k = d.t * d.t * (3 - 2 * d.t); if (d.fold) d.pivot.scale.z = 1 - d.fold * k; else d.pivot.rotation.y = d.open * k; for (const l of d.slider) { l.o.position.copy(l.x).addScaledVector(l.to, k); l.o.visible = !((d.gone || pocket) && d.t === 1); } moved = true; }
+        if (d.t !== d.want) { d.t += Math.sign(d.want - d.t) * Math.min(Math.abs(d.want - d.t), dt / 0.65); const k = d.t * d.t * (3 - 2 * d.t); if (d.fold) d.pivot.scale.z = 1 - d.fold * k; else d.pivot.rotation.y = d.open * k; for (const l of d.slider) { if (l.into) l.into(k); else l.o.position.copy(l.x).addScaledVector(l.to, k); } moved = true; }
       }
       return moved;
     },
     eye: (P) => P.set(me.x, floor + 1.63 + Math.min(1, me.going / 1.2) * 0.012 * Math.sin(me.step * 8.7), me.z),
-    end() { for (const d of doors) { d.pivot.removeFromParent(); for (const l of d.slider) { l.o.position.copy(l.x); l.o.visible = true; } } restore.reverse().forEach((f) => f()); own.forEach((g) => g.dispose()); stage.setDoors(false, { instant: true }); },
+    end() { for (const d of doors) { d.pivot.removeFromParent(); for (const l of d.slider) { l.o.position.copy(l.x); } } restore.reverse().forEach((f) => f()); own.forEach((g) => g.dispose()); stage.setDoors(false, { instant: true }); },
   };
 }

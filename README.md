@@ -86,6 +86,12 @@ The prices are hidden on the page until the contact form is filled in, but they 
 script that edits the geometry (`scripts/fixes`, `pack_gltf.py` output is plain). Downloads that break off are
 tried again up to three times; if a file still fails, the page says so and offers "Load again".
 
+Every boat loads in two steps. `x.gltf.json` holds what the standard boat shows, `x-later.gltf.json` the rest (other curtains, taps,
+lamps, handles, floor plans in the same file): it is downloaded as soon as the boat is on screen. After building or editing a model
+file: `meshopt.mjs pack`, then `node scripts/split.mjs` (it splits by `scripts/later.json`), then `node scripts/preload.mjs`. When the
+standard choices of a boat change, renew the list first with `node scripts/later.js <port>` on whole files. A link with choices of its own
+loads both halves at once.
+
 ## Shared fittings
 Toilets, towel radiators, wall radiators, the porthole, the sliding door, the tall fridge and the microwave are modelled once in
 `models/fittings.gltf.json` (`scripts/interior/build_fittings.py`, then `pack_gltf.py`). `config/fittings.js` lists where they stand

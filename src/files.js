@@ -7,3 +7,5 @@ export function fresh(url) {
   const full = new URL(url, document.baseURI).href, v = full.startsWith(ROOT) ? versions[full.slice(ROOT.length)] : null;
   return v ? `${full}?v=${v}` : url;
 }
+/* The second half of a model file (scripts/split.mjs): what the standard boat does not show. Null when a file has none. */
+export const laterOf = (url) => { const u = url.replace('.gltf.json', '-later.gltf.json'); return u !== url && u in versions ? u : null; };

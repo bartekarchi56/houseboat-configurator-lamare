@@ -581,7 +581,8 @@ export function createStage(container) {
     } else {
       gltf = await gltfLoader.loadAsync(url, (e) => e.total && onProgress?.(e.loaded / e.total));
     }
-    const root = gltf.scene;
+    const root = gltf.scene, late = root.userData.laterBox;              // room taken by the half that comes later (scripts/split.mjs)
+    if (late) root.userData.later = new THREE.Box3(new THREE.Vector3(...late.min), new THREE.Vector3(...late.max));
     root.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -601,12 +602,14 @@ export function createStage(container) {
 
   /* Real exports: fix units/orientation, centre on X/Z, keep waterline (Y=0) as modelled.
      transform: { units: 'm'|'cm'|'mm', rotateY: degrees, offset: [x,y,z], autoCenter: true } */
+  /* Box of the whole boat, with the parts that are still on their way, so it stands in the same place either way */
+  const wholeBox = (o) => { const b = new THREE.Box3().setFromObject(o); if (o.userData.later) b.union(o.userData.later.clone().applyMatrix4(o.matrixWorld)); return b; };
   function normalize(object3d, t = {}) {
     const unitScale = { m: 1, cm: 0.01, mm: 0.001 }[t.units ?? 'm'] ?? 1;
     object3d.scale.multiplyScalar(unitScale * (t.scale ?? 1));
     if (t.rotateY) object3d.rotation.y += THREE.MathUtils.degToRad(t.rotateY);
     object3d.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(object3d);
+    const box = wholeBox(object3d);
     if (t.autoCenter !== false && !box.isEmpty()) {
       const c = box.getCenter(new THREE.Vector3());
       object3d.position.x -= c.x; object3d.position.z -= c.z;
@@ -627,8 +630,8 @@ export function createStage(container) {
     }
     if (t.offset) object3d.position.add(new THREE.Vector3(...t.offset));
     object3d.updateMatrixWorld(true);
-    const size = new THREE.Box3().setFromObject(object3d).getSize(new THREE.Vector3());
-    const bottom = new THREE.Box3().setFromObject(object3d).min.y;
+    const size = wholeBox(object3d).getSize(new THREE.Vector3());
+    const bottom = wholeBox(object3d).min.y;
     return { size: size.toArray().map((v) => +v.toFixed(2)), bottom: +bottom.toFixed(2) };
   }
 
@@ -642,7 +645,8 @@ export function createStage(container) {
     boatRoot.clear();
     boatRoot.add(object3d);
     // Fit shadow camera to the model
-    const box = new THREE.Box3().setFromObject(object3d);
+    object3d.updateMatrixWorld(true);
+    const box = wholeBox(object3d);
     boatBox.copy(box); hull = null; waterline = wl; lake.setLevel(wl); lake.setBoat(box);
     fitShadow();
     // Contact shadow footprint: a little larger than the hull

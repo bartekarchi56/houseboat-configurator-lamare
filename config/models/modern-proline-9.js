@@ -30,6 +30,7 @@ const cad = (p, t) => ({ inside: true, pos: w(p), target: w(t) });
 const KIT = {
   sink: cad([164.95, 16.10, 1.45], [164.95, 15.05, 0.85]),
   lamp: cad([163.30, 17.40, 1.45], [163.35, 15.00, 1.55]),
+  lampIn: cad([163.9, 15.6, 1.45], [163.35, 17.6, 1.5]),     // helm inside: over the sofa
   bath: cad([165.45, 16.60, 1.55], [165.31, 17.60, 0.95]),
   wc: cad([165.40, 17.40, 1.55], [166.05, 16.70, 0.40]),
   radiator: cad([163.50, 16.40, 1.25], [164.91, 16.60, 0.55]),
@@ -50,7 +51,7 @@ const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? HELM
 // Cameras of the Modern 10 options that point at Modern 10 rooms -> this boat's rooms
 const CAM = { 'heating:ac': null, 'climate:ac25': null, 'living:walls': KIT.bedroom, 'media:night': KIT.bedroom, 'media:nightusb': KIT.bedroom,
   'media:tv': KIT.tv, 'curtains:venetian': KIT.venetian, 'climate:oil': KIT.oil, 'kitchen:micro': 'kitchen' };
-const GROUP_CAM = { sink: KIT.sink, ktap: KIT.sink, bar: KIT.lamp, bathset: KIT.bath, toilet: KIT.wc, radiator: KIT.radiator,
+const GROUP_CAM = { sink: KIT.sink, ktap: KIT.sink, bar: (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? KIT.lampIn : KIT.lamp), bathset: KIT.bath, toilet: KIT.wc, radiator: KIT.radiator,
   sockets: KIT.sockets, ceiling: KIT.ceiling, skirt: KIT.skirt, doors: KIT.door, fronts: KIT.fronts, handles: KIT.fronts,
   worktop: KIT.fronts, hob: KIT.fronts, helm: helmCam, console: helmCam, wheel: helmCam,
   curtains: KIT.curtains, curtainfabric: KIT.curtains, plissecol: KIT.curtains, venetian: KIT.venetian };
@@ -90,7 +91,8 @@ const byId = (id) => groups.find((g) => g.id === id);
 // helm: Modern 10 shows its dining set with the console position; here only the console moves
 byId('helm').options = [
   { id: 'terrace', name: 'Outside', price: 0, camera: HELM.out, show: ['CFG_Console_Out'] },
-  { id: 'inside', name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'] },
+  { id: 'inside', name: 'Inside', price: 0, camera: HELM.in, show: ['CFG_Console_In'],   // the lamps move over the end of the sofa
+    move: ['Solin', 'Markslojd', 'SpotsBlack', 'SpotsWhite'].map((n) => ({ name: `CFG_Lamp_${n}`, by: [0, 0, 2.3] })) },
 ];
 // fridge: under-counter only (no tall fridge in this kitchen)
 byId('fridge').options = byId('fridge').options.filter((o) => o.id !== 'duza-lodowka-z-zamrazarka');

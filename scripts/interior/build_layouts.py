@@ -215,6 +215,7 @@ def bar(x0, x1, y1):
     G = 'CFG_Bar'; y = S + .62
     box('Bar_Cab', (x0 + .02, S, .10), (x1, y - .022, .879), M['front'], G, bevel=0); box('Bar_Plinth', (x0 + .06, S, 0), (x1, y - .08, .10), M['front'], G, bevel=0)
     box('Bar_Top', (x0, S, .88), (x1, y1, .915), M['top'], G, bevel=.002); box('Bar_Leg', (x0 + .03, y1 - .05, 0), (x1 - .03, y1 - .015, .88), M['top'], G, bevel=.002)
+    box('Bar_KWall', (max(x0, WIN[KEY]['S'][0][1] + .05), S + .0035, .935), (x1, S + .0095, 1.50), M['kwall'], G, bevel=0)      # its splashback comes with it
     box('Bar_Rail', (x0 + .10, y - .03, .80), (x1 - .10, y1 - .05, .88), M['top'], G, bevel=.002)
 def plan_c():
     """BW, BE bathroom walls, TW technical room, HX bedroom wall: the Modern 11 walls 1.26 m further astern (measured on the four plans)."""
@@ -228,8 +229,8 @@ def plan_c():
     # kitchen up to the technical room, wooden bar at its end (total 2.13 / 1.80 / 2.40 m on the plans)
     mods, bw, bl = ([.40, .60, .60], .53, 1.17) if not two else ([.60] * 3, .60, 1.34) if big else ([.60, .60], .60, 1.37)
     kx = TW - .05 - sum(mods); w = WIN[KEY]['S'][1]; n = len(mods)
-    kitchen_run('K', mods, turn(dst=(kx, 0)), sink=n - 2, hob=n - 1, oven=n - 1, wall0=-bw, hole=(w[0] - kx, w[1] - kx, w[2], w[3]), micro=0, socket=w[0] - kx - .16)
-    bar(kx - bw, kx, S + bl); KIT = ((TW - .05 - (sum(mods) + bw) / 2, S), sum(mods) + bw)
+    kitchen_run('K', mods, turn(dst=(kx, 0)), sink=n - 2, hob=n - 1, oven=n - 1, hole=(w[0] - kx, w[1] - kx, w[2], w[3]), micro=0, socket=w[0] - kx - .16)
+    bar(kx - bw, kx, S + bl); KIT = ((TW - .05 - sum(mods) / 2, S), sum(mods))      # the skirting runs on behind the bar
     partition('TechW', (TW, S), (TW, TY)); partition('TechN', (TW - .05, TY), (HX + .05, TY), door=.495)
     # bathroom: WC and washbasin on the west wall, shower 120 x 80 in the corner
     wc('W', BW + .05, 18.42); basin(0, 'W', BW + .05, 17.66, .60); piece('shower', 'INT_Bathroom', turn(dst=(BE - .05 - 89.64, 0)))

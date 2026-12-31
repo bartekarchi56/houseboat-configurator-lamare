@@ -9,7 +9,7 @@ const L=require(process.env.PAGE_LIB||'../look/lib'),fs=require('fs');
 (async()=>{
   const [,,port,id,out,cut,only]=process.argv; const s=await L.serve(+port);
   const {b,p,log}=await L.open(+port,'#m='+id,{q:'?quality=high&look=plain&lang=en',vp:{width:900,height:500},scene:'studio'});
-  const settle=async()=>{await p.waitForTimeout(700);await p.waitForFunction(()=>!document.querySelector('.model-busy'));await p.waitForTimeout(1500)};
+  const settle=async()=>{await p.waitForTimeout(700);await p.waitForFunction(()=>!document.querySelector('.model-busy')&&!configurator.later);await p.waitForTimeout(1500)};
   // the same standard look on every boat: bright interior, oak deck
   const plans=await p.evaluate(()=>{const c=configurator.cfg,g=(k)=>c.model.groups.find(x=>x.id===k);
     if(g('style'))c.select('style','bright'); if(g('terrace')?.options.some(o=>o.id==='pcv-vintage-oak'))c.select('terrace','pcv-vintage-oak');

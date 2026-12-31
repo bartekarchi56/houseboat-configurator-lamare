@@ -15,9 +15,9 @@ import { catalogGroup, ovenGroup, applySitePrices, orderByRoom, windowCoverings 
 const BOATS = {
   // more: how much longer than the Modern 11 (m); roof, roofLong: roof terraces with comfortable and straight stairs
   12: { more: 1.2, size: '12.40 × 4.85 m · house 8.46 × 4.02 m (34 m²)', floats: 10, base: 161750, roof: 6, roofLong: 9, solar: '1b',
-    one: 'Bedroom with a 160 × 200 bed, wardrobe room, bathroom with a 120 × 80 shower, technical room, kitchen with a bar.' },
+    one: 'Bedroom with a 160 × 200 bed, wardrobe room, bathroom with a 120 × 80 shower, technical room, kitchen.' },
   14: { more: 2.4, size: '13.60 × 4.85 m · house 9.66 × 4.02 m (38.8 m²)', floats: 11, base: 184750, roof: 7, roofLong: 10, solar: '1',
-    one: 'Large bedroom with a 160 × 200 bed and wardrobes, wardrobe room, bathroom with a 120 × 80 shower, technical room, kitchen with a bar.' },
+    one: 'Large bedroom with a 160 × 200 bed and wardrobes, wardrobe room, bathroom with a 120 × 80 shower, technical room, kitchen.' },
 };
 const withFirst = (first, g) => ({ ...g, options: [first, ...g.options] });
 const own = (g) => structuredClone(g);     // a copy, so this model's prices never change Modern 10
@@ -77,6 +77,7 @@ PLAN.two = { ...PLAN.one,
   night:    cad([91.0, 15.9, 1.5], [E, 15.6, 1.1]),
 };
 const see = (name) => (cfg) => PLAN[lay(cfg)][name];
+const LAMP_IN = cad([87.0, 15.9, 1.45], [85.80, 17.40, 1.5]);                 // the lamps over the coffee table (helm inside)
 const HELM = { pos: [X(9.7), 3.0, -3.9], target: [X(4.9), 1.6, -1.45] };        // steering console on the bow terrace
 const helmCam = (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? PLAN.one.helm : HELM);
 const VIEW = {
@@ -109,6 +110,7 @@ const model = {
     { match: '^Kamień', object: 'Umeblowanie', to: 'MAT_Worktop' },
     { match: '^Drewno - Orzech poziomo', object: 'Stropy', to: 'MAT_Floor' },
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
+    { match: '^Farba - Kobaltowy', to: 'INT_Door_Leaf' },
   ],
   transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   entry: { outside: [X(5.8), 2.5, 0.0], inside: [X(3.0), 2.49, 0.05], land: { inside: true, pos: [X(2.7), 2.5, 0.1], target: [X(-1.3), 1.95, -0.3] } },
@@ -159,7 +161,7 @@ const model = {
       options: [
         { id: 'one', name: '1 · One bedroom and wardrobe', namePl: 'Układ 1: jedna sypialnia i garderoba', price: 0, plan: `assets/layouts/m${n}-1.webp`, show: ['CFG_Layout_1'], desc: B.one },
         { id: 'two', code: '21', legacy: 'living:bedroom', name: '2 · Two bedrooms', namePl: 'Układ 2: dwie sypialnie (dodatkowa sypialnia)', price: 2750, plan: `assets/layouts/m${n}-2.webp`, show: ['CFG_Layout_2'],
-          desc: 'The additional bedroom is included in this price. Two bedrooms with 140 × 200 beds, bathroom with a 120 × 80 shower, technical room, kitchen with a bar.' },
+          desc: 'The additional bedroom is included in this price. Two bedrooms with 140 × 200 beds, bathroom with a 120 × 80 shower, technical room, kitchen.' },
       ],
     },
     /* ---------------- Standard — choices included in the price ---------------- */
@@ -235,7 +237,7 @@ const model = {
     catalogGroup(CAT, 'ktap', { type: 'variant', camera: see('sink'), siteModel: SITE, items: { 'alpine-bga-063m': { show: ['CFG_Tap_Alpine'] }, 'almaren': { show: ['CFG_Tap_Almaren'] },
       'nemezja-ben-262m': { show: ['CFG_Tap_Nemezja'] }, 'silia-bqs-b730': { show: ['CFG_Tap_Silia'] } } }),
     catalogGroup(CAT, 'fridge', { type: 'variant', display: 'list', camera: 'kitchen', siteModel: SITE, items: { 'duza-lodowka-z-zamrazarka': { hide: ['CFG_Bar'] } } })      /* the tall fridge takes the place of the bar */,
-    catalogGroup(CAT, 'bar', { type: 'variant', camera: see('lamp'), siteModel: SITE, items: {
+    catalogGroup(CAT, 'bar', { type: 'variant', camera: (cfg) => (cfg.selectedOptions('helm')[0]?.id === 'inside' ? LAMP_IN : see('lamp')(cfg)), siteModel: SITE, items: {
       'solin-gold-black': { show: ['CFG_Lamp_Solin'] }, 'markslojd': { show: ['CFG_Lamp_Markslojd'] },
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', roughness: 0.3, camera: see('bath'), siteModel: SITE }),
@@ -267,7 +269,8 @@ const model = {
       id: 'helm', title: 'Steering console position', type: 'variant', camera: helmCam, when: 'package:floating',
       options: [
         { id: 'terrace', name: 'Outside', price: 0, camera: HELM, show: ['CFG_Console_Out'] },
-        { id: 'inside',  name: 'Inside', price: 0, camera: see('helm'), show: ['CFG_Console_In'], hide: ['CFG_Dining'] },
+        { id: 'inside',  name: 'Inside', price: 0, camera: see('helm'), show: ['CFG_Console_In'], hide: ['CFG_Dining'],   // the dining table makes room, its lamps go to the coffee table
+          move: ['Solin', 'Markslojd', 'SpotsBlack', 'SpotsWhite'].map((n) => ({ name: `CFG_Lamp_${n}`, by: [-0.34, 0, 1.66] })) },
       ],
     },
     {
@@ -398,7 +401,9 @@ orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code)
 completeExtras(model, PRICES.models[SITE]);   // the rest of the additional-equipment sheet
-Object.assign(model.groups.find((g) => g.id === 'energy').options.find((o) => o.id === 'panels'), { show: ['CFG_Solar_X'], camera: VIEW.roof });
+Object.assign(model.groups.find((g) => g.id === 'energy').options.find((o) => o.id === 'panels'), { show: ['CFG_Solar_X'], camera: VIEW.roof, when: 'roofterrace:none', move: [{ name: 'CFG_Solar_X', by: [1.15, 0, 0], when: 'package:floating' }] });   // next to the other panels
+// Kitchen bar: an extra; the tall fridge stands in its place
+Object.assign(model.groups.find((g) => g.id === 'kitchen').options.find((o) => o.id === 'barcounter'), { show: ['CFG_Bar'], camera: see('kitchen'), when: '!fridge:duza-lodowka-z-zamrazarka' });
 applySitePrices(model, PRICES.models[SITE]);
 
 // The layout is the first choice, in both steps

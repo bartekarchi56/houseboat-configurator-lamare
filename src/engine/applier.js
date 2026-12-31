@@ -19,11 +19,14 @@ export const normName = (n = '') =>
    several layouts carry keeps one name, so one choice switches all of them. */
 const partName = (o) => normName(o.userData?.name ?? o.name ?? '');
 
+const loaded = new WeakMap();    // boat → its pictures, kept when more parts arrive, so no surface goes blank for a moment
+
 export function createApplier(root, model, stage) {
   const materials = new Map();   // normalised name → [material]
   const objects = new Map();     // normalised name → [Object3D]
   const rawNames = { materials: new Set(), objects: new Set() };
   let mirrors = null, now = null;
+  const moved = new Map();       // parts an option has moved → where they belong
   const newMirrors = () => createMirrors(root, stage, () => (now && model.mirrorRoom?.(now)) ?? null);
 
   // surfaces an option names itself (materials: [{ target }]) count too, whatever they are called
@@ -58,7 +61,8 @@ export function createApplier(root, model, stage) {
   };
 
   const textureLoader = new THREE.TextureLoader();
-  const texCache = new Map();
+  if (!loaded.has(root)) loaded.set(root, { pictures: new Map() });
+  const own = loaded.get(root), texCache = own.pictures; own.refresh = () => mirrors?.refresh();
   const colorTargets = new Map(); // material → target color
 
   // Smooth colour transitions (critically-damped exponential approach)
@@ -138,6 +142,22 @@ export function createApplier(root, model, stage) {
         if (!inner) obj.visible = false;
       }
     }
+    /* move: [{ name, by: [x, y, z] metres, when: 'group:a|b' }] on an option: a part stands elsewhere while it is chosen
+       (lamps over the coffee table when the helm takes the place of the dining table). */
+    for (const [obj, home] of moved) { obj.position.copy(home); obj.updateMatrix(); }
+    moved.clear();
+    for (const g of model.groups) for (const o of cfg.selectedOptions(g.id)) for (const mv of o.move ?? []) {
+      if (mv.when && !mv.when.split(':')[1].split('|').some((id) => cfg.isSelected(mv.when.split(':')[0], id))) continue;
+      if (cfg.available && !cfg.available(g.id, o.id)) continue;
+      for (const obj of objects.get(normName(mv.name)) ?? []) {
+        if (!moved.has(obj)) moved.set(obj, obj.position.clone());
+        // boat metres into the space of the part's parent
+        const boat = stage.boatRoot ?? root; boat.updateWorldMatrix(true, false); obj.parent.updateWorldMatrix(true, false);
+        const toParent = obj.parent.matrixWorld.clone().invert().multiply(boat.matrixWorld), zero = new THREE.Vector3().applyMatrix4(toParent);
+        obj.position.add(new THREE.Vector3(...mv.by).applyMatrix4(toParent).sub(zero));
+        obj.updateMatrix();
+      }
+    }
     /* Linked materials: an option may also set materials, e.g. a handle model that
        shows its CFG_ object and gives it its own finish: materials: [{ target, color, … }].
        A colour choice can carry them too (venetian blind slats → their tapes and cords). */
@@ -178,6 +198,7 @@ export function createApplier(root, model, stage) {
     if (instant) { m.color.copy(target); colorTargets.delete(m); } else colorTargets.set(m, target);
     // With a roughness map, roughness acts as a multiplier (1 = use the map as is)
     if (opt.roughness != null) m.roughness = opt.roughness; else if (rough) m.roughness = 1;
+    if (ud.lookRough && m.roughness >= 0.3) m.roughness = ud.lookRough;
     if (opt.metalness != null) m.metalness = opt.metalness;
     if (normal) m.normalScale.setScalar(tx?.normalScale ?? 1);
     const changed = m.map !== map || m.normalMap !== normal || m.roughnessMap !== rough;
@@ -192,7 +213,7 @@ export function createApplier(root, model, stage) {
 
   function loadTex(url) {
     if (!texCache.has(url)) {
-      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); mirrors?.refresh(); });
+      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); own.refresh(); });
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = stage.renderer.capabilities.getMaxAnisotropy();
       texCache.set(url, t);
@@ -203,7 +224,7 @@ export function createApplier(root, model, stage) {
   function setTex(url, tx, isColor) {
     const key = `${url}|${tx.size ?? 1}|${tx.rotation ?? 0}`;
     if (!texCache.has(key)) {
-      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); mirrors?.refresh(); });
+      const t = textureLoader.load(url, () => { stage.sceneChanged?.('materials'); own.refresh(); });
       t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.setScalar(1 / (tx.size ?? 1));
