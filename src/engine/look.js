@@ -3,11 +3,14 @@
    1. Light volume: assets/look/<model>.light.bin.gz holds, for a grid of points in and around the
       boat, the light arriving from six directions (sky, water and sun bounced around the rooms),
       made by scripts/look/bake.js. It replaces the even studio light on every surface.
-   2. Surface detail: fabric, leather, oak and plaster drawn in world space (no UVs needed) on
+   2. Window glass on the lake mirrors the lake's own sky, trees and water; the environment map is a
+      photo studio, whose softbox stood in the panes as a bright round grid.
+   3. Surface detail: fabric, leather, oak and plaster drawn in world space (no UVs needed) on
       materials that have no texture of their own (scripts/look/make_textures.py).
    ========================================================================= */
 import * as THREE from 'three';
 import { fresh } from '../files.js';
+import { SKY_GLSL } from './lake.js';
 
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
@@ -60,6 +63,23 @@ const HEAD = /* glsl */`
     vec3 lookW3(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / (w.x + w.y + w.z); }
   #endif`;
 
+const LAKE = SKY_GLSL + /* glsl */`
+  uniform float lookOnLake; uniform vec4 lookCabin;            // outline of the cabin: x0, z0, x1, z1
+  vec3 lookOutside(vec3 r) {
+    // a pane seen from inside, or a shower screen, has the room before it and not the lake
+    vec3 to = vLookW + r * 0.45, room = lookLight(to, r) * 0.12;
+    vec2 past = max(lookCabin.xy - to.xz, to.xz - lookCabin.zw);
+    vec2 rim = min(vLookW.xz - lookCabin.xy, lookCabin.zw - vLookW.xz);
+    float leaves = smoothstep(-0.02, 0.05, max(past.x, past.y)) * step(min(rim.x, rim.y), 0.11);
+    vec3 c = skyAt(normalize(vec3(r.x, max(abs(r.y), 0.002), r.z)), 1.0);
+    float open = clamp(dot(lookLight(vLookW, vec3(0.0, 1.0, 0.0)), vec3(0.333)) / lookOpen, 0.0, 1.0);   // under the terrace roof only the low part of the sky is seen
+    c *= 0.4 * mix(1.0, open, smoothstep(0.02, 0.38, r.y));
+    c *= mix(vec3(0.22, 0.27, 0.30), vec3(1.0), smoothstep(-0.03, 0.0, r.y));                                // below the horizon: the same, seen in the water
+    return mix(room, c, leaves);
+  }`;
+
+const isPane = (m) => m.roughness < 0.06 && m.metalness === 0 && (m.transmission > 0 || m.transparent) && /szk|glass|szyb|window/i.test(m.name);
+
 const textures = new Map();
 function detailTex(name) {
   if (!textures.has(name)) {
@@ -88,11 +108,13 @@ export async function createLook(modelId) {
     lookFill: { value: new THREE.Color(0.42, 0.415, 0.40) },   // lamps and light from other rooms
     lookDay: { value: 1 }, lookOpen: { value: meta.open },                  // light on a level surface under the open sky
   };
+  const S = { lookOnLake: { value: 0 }, lookCabin: { value: new THREE.Vector4() } };                     // plus the lake's own uniforms, from setLake
   const done = new WeakSet();
 
   function patch(m) {
     if (!m?.isMeshStandardMaterial || done.has(m)) return;
     done.add(m);
+    const pane = isPane(m); if (pane) m.specularIntensity = 1;   // the file of Modern 15 says 0: glass that mirrors nothing
     const kind = DETAIL.find(([re]) => re.test(m.name))?.[1];
     const own = kind && { lookTex: { value: detailTex(kind[0]) }, lookK: { value: new THREE.Vector4(kind[1], kind[2], kind[3], 0) } };
     const glossy = () => m.roughness < 0.3;                    // a stretch ceiling is smooth and shiny, no plaster on it
@@ -100,11 +122,12 @@ export async function createLook(modelId) {
     const detail = () => !!own && !m.normalMap && !glossy() && !(kind[0] === 'oak' && m.map);   // a wood picture brings its own grain
     m.onBeforeCompile = (sh) => {
       const room = m.userData.lookRoom, flat = m.userData.lookPlane;
-      Object.assign(sh.uniforms, U, own, room, flat);
+      Object.assign(sh.uniforms, U, own, room, flat, pane && S);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
         .replace('#include <fog_vertex>', `#include <fog_vertex>
           vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
-      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${HEAD}`);
+      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${HEAD}\n${pane ? LAKE : ''}`);
+      if (pane) f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', '( lookOnLake > 0.5 ? vec4( lookOutside( reflectVec ), 1.0 ) : textureCubeUV( envMap, reflectVec, roughness ) )'));
       if (room || flat) {
         const far = `textureCubeUV( envMap, ${room ? 'lookBoxed( reflectVec )' : 'reflectVec'}, roughness )`;
         f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', flat ? `( lookFlat() ? lookMirrored( roughness ) : ${far} )` : far));
@@ -146,12 +169,18 @@ export async function createLook(modelId) {
         #include <opaque_fragment>`);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}`;
+    m.customProgramCacheKey = () => `look${pane ? 'G' : ''}${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}`;
     m.needsUpdate = true;
   }
   return {
-    apply(root) { root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach(patch); }); },
+    apply(root) {
+      const all = new THREE.Box3(), b = new THREE.Box3(); root.updateMatrixWorld(true);
+      root.traverse((o) => { if (!o.isMesh) return; const mats = [].concat(o.material); mats.forEach(patch); if (mats.some(isPane)) all.union(b.setFromObject(o)); });
+      if (!all.isEmpty()) S.lookCabin.value.set(all.min.x, all.min.z, all.max.x, all.max.z);   // the outer panes stand on it
+    },
     setDark(on) { U.lookDay.value = on ? 0.22 : 1; U.lookFill.value.set(...(on ? [0.46, 0.37, 0.27] : [0.42, 0.415, 0.40])); },   // evening: the lamps take over
+    /* The lake's own uniforms (sky, trees, where the boat points): shared, so the panes turn along. Called before the shaders are built */
+    setLake(w, on) { for (const k of ['tSky', 'tShore', 'ex', 'tint', 'low', 'pose']) S[k] = w[k]; S.lookOnLake.value = on ? 1 : 0; },
     dispose() { vol.dispose(); },
   };
 }

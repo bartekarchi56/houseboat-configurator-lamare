@@ -14,7 +14,7 @@ export default {
  "models/modern-proline-11-interior.gltf.json": "2d09140c",
  "models/modern-proline-11-layouts.gltf.json": "86b0415d",
  "models/modern-proline-11-sills.gltf.json": "014b2fc4",
- "models/modern-proline-11.gltf.json": "118dee0f",
+ "models/modern-proline-11.gltf.json": "d6ac5213",
  "models/modern-proline-15-facade.gltf.json": "3396f07f",
  "models/modern-proline-15-floats.gltf.json": "2fddd220",
  "models/modern-proline-15-interior.gltf.json": "f08653bf",

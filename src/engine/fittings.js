@@ -4,6 +4,7 @@
    they replace is cut out of its mesh, or split off as a part of its own that options can switch.
    ========================================================================= */
 import * as THREE from 'three';
+import { makeBoiler } from './boiler.js';
 
 export const FITTINGS_FILE = 'models/fittings.gltf.json';
 const nameOf = (o) => o.userData?.name ?? o.name ?? '';
@@ -67,13 +68,17 @@ export function addFittings(root, spec) {
   // a plan in a file of its own brings its half later: what is cut out of the CAD, or turned, happens there too
   const done = (root.userData.fitted ??= new Set()), fresh = (n) => halves.get(n).filter((h) => !done.has(h)), todo = [...holders].filter(([n]) => fresh(n).length);
   if (!todo.length) return false;
-  const part = (n) => { let r; kit.traverse((o) => { if (nameOf(o) === `FIT_${n}`) r ??= o; }); return r; };
+  const mats = {}; kit.traverse((o) => { if (o.isMesh) mats[o.material.name] ??= o.material; });
+  const BOILER = { Boiler: [0.56, false], Boiler_80: [0.80, false], Boiler_WiFi: [0.56, true] };
+  const part = (n) => { if (BOILER[n]) return makeBoiler(...BOILER[n], mats); let r; kit.traverse((o) => { if (nameOf(o) === `FIT_${n}`) r ??= o; }); return r; };
   // the boat may be rocking on the water right now: work in the frame it was measured in
   const moving = root.parent; root.parent = null; root.updateMatrixWorld(true);
   const floor = spec.floor, back = new THREE.Matrix4(), M = new THREE.Matrix4(), v = new THREE.Vector3();
   for (const [name, holder] of todo) {
     const first = !done.has(holder), late = fresh(name); late.forEach((h) => done.add(h));
     const { at = [], cut = [], doors = [], mirror = [], panels = [] } = spec.parts[name];
+    // the CAD "boiler", a cupboard on the floor with a tank standing in it, gives way to the one on the wall
+    if (at.some(([n]) => BOILER[n])) for (const h of late) { const old = []; h.traverse((o) => { if (/^INT_Tech(_?\d+)?$/.test(nameOf(o))) old.push(o); }); old.forEach((o) => { o.traverse((q) => q.geometry?.dispose()); o.removeFromParent(); }); }
     const wrap = (label, objs, matrix) => {
       const g = new THREE.Group(); g.name = label; g.userData = { name: label }; g.matrixAutoUpdate = false;
       g.matrix.copy(back.copy(holder.matrixWorld).invert()); if (matrix) g.matrix.multiply(matrix);

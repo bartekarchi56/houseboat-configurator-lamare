@@ -9,6 +9,7 @@ import { createApplier } from './engine/applier.js';
 import { upgradeMaterials } from './engine/materials.js';
 import { SHEET, COMPACT, TOUCH } from './ui/viewport.js';
 import { addFittings, FITTINGS_FILE } from './engine/fittings.js';
+import { sealCeilings } from './engine/seams.js';
 import { removeHiddenFaces } from './engine/zfight.js';
 import { createPhotoMode } from './engine/photo.js';
 import { createLook } from './engine/look.js';
@@ -215,6 +216,7 @@ async function boot() {
     // CAD faces hidden flush under other surfaces flicker (z-fighting): drop them
     if (isGLB && m.hiddenFaces) console.info('[configurator] hidden faces removed', removeHiddenFaces(root, m.hiddenFaces));
     stage.setModel(root, { waterline: m.waterline });
+    if (isGLB && !dropped) sealCeilings(root);
     if (isGLB && !dropped) addFittings(root, m.fittings);          // toilets, radiators, doors … in every room that is loaded
     if (modelRoot !== root) release(modelRoot);
     modelRoot = root;
@@ -264,7 +266,7 @@ async function boot() {
       add.forEach((o) => upgradeMaterials(o, { rules: m.finishes, high: stage.highQuality }));
       root.add(...add); root.updateMatrixWorld(true);
       if (m.hiddenFaces) removeHiddenFaces(root, m.hiddenFaces);
-      addFittings(root, m.fittings);
+      sealCeilings(root); addFittings(root, m.fittings);
       applier.dispose(); applier = createApplier(root, m, stage); applier.apply(cfg, { instant: true }); await dressUp(root, m); await stage.warm();
       stage.sceneChanged('geometry'); stage.invalidate(4); progress(1);
     } catch (err) {

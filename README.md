@@ -88,6 +88,9 @@ tried again up to three times; if a file still fails, the page says so and offer
 Toilets, towel radiators, wall radiators, the porthole, the sliding door, the tall fridge and the microwave are modelled once in
 `models/fittings.gltf.json` (`scripts/interior/build_fittings.py`, then `pack_gltf.py`). `config/fittings.js` lists where they stand
 in every boat and floor plan, which CAD pieces they replace, and the camera for each; `src/engine/fittings.js` places them on load.
+Boilers are built in code (`src/engine/boiler.js`: 50 l standard, 80 l, WiFi) and hang on the wall where the drawing has the tank;
+Modern 9, Modern 10 plan two and the open plans of Modern 15 and 16 have none in the drawings.
+`src/engine/seams.js` closes the hairline gaps between the CAD triangles of the ceilings.
 Priced choices with nothing to see get the line "Extra option, not shown in 3D" and do not move the camera.
 An option with `schematic: true` (the roof terraces: one drawing for every size and stairs) gets the line "Schematic in 3D: size and stairs may differ".
 

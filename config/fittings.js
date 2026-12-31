@@ -28,31 +28,34 @@ const door = (x, z, face, rail, porthole = false) => ({ doors: [{ x, z, face, ra
 const all = (...p) => ({ at: p.flatMap((q) => q.at ?? []), cut: p.flatMap((q) => q.cut ?? []), doors: p.flatMap((q) => q.doors ?? []), mirror: p.flatMap((q) => q.mirror ?? []), panels: p.flatMap((q) => q.panels ?? []) });
 const ac = (x, z, face, y) => ({ at: [['AC', 'CFG_AC_Living', x, z, face, { y }]] });
 const tv = (x, z, face, y) => ({ at: [['TV', 'CFG_TV', x, z, face, { y }]] });
+// on the wall, its top under the ceiling (top: height it reaches); 50 l as standard, 80 l or the WiFi one by choice
+const boiler = (x, z, face, top = 2.12) => ({ at: [['Boiler', 'CFG_Boiler_Std', x, z, face, { y: top - 0.56 }], ['Boiler_80', 'CFG_Boiler_80', x, z, face, { y: top - 0.80 }], ['Boiler_WiFi', 'CFG_Boiler_WiFi', x, z, face, { y: top - 0.56 }]] });
 const flip = (axis, at) => ({ mirror: [{ name: 'CFG_Sink_ZorbaG11A', axis, at }] });
 const E = [1, 0], W = [-1, 0], S = [0, 1], N = [0, -1];      // bow, stern, starboard, port
 
 const FITTINGS = {
   'modern-proline-9': { floor: 1.07, parts: {
-    '': all(wc(-1.125, 0.41, E), towel(0.227, 0.53, W), door(-0.197, 0.117, N, [-0.42, 0.52]), micro(0.92, -1.42, S, 0.94)),
+    '': all(wc(-1.125, 0.41, E), towel(0.227, 0.53, W), door(-0.197, 0.117, N, [-0.42, 0.52]), micro(0.92, -1.42, S, 0.94),
+      { cut: [{ box: [0.33, 1.05, 0.55, 0.48, 1.50, 0.92] }] }),                // wall plate and label left over from a drawn television
   } },
   'modern-proline-10': { floor: 1.07, parts: {
-    CFG_Layout_1: all(towel(0.737, 0.90, W), door(0.314, 0.527, N, [-0.45, 0.52]), flip('z', -0.65)),
+    CFG_Layout_1: all(boiler(-1.585, 1.18, W), towel(0.737, 0.90, W), door(0.314, 0.527, N, [-0.45, 0.52]), flip('z', -0.65)),
     CFG_Layout_Rooms: all(towel(-0.607, 0.50, E), { cut: [{ box: [-0.63, 0.2, 0.26, -0.52, 1.6, 0.74] }] }, door(0.513, 0.186, N, [-1.05, 0.42])),
   } },
   'modern-proline-11': { floor: 1.07, parts: {
-    CFG_Layout_12: all(wc(0.355, 1.56, W), towel(0.02, 1.995, N), fridge(1.82, -1.99, S), micro(1.285, -1.98, S, 0.94)),
+    CFG_Layout_12: all(boiler(-0.632, -1.997, S), wc(0.355, 1.56, W), towel(0.02, 1.995, N), fridge(1.82, -1.99, S), micro(1.285, -1.98, S, 0.94)),
     CFG_Layout_1: door(-0.572, 0.33, N, [-0.42, 0.90]),
     CFG_Layout_2: door(-0.603, 0.466, [-0.765, -0.645], [-0.42, 0.42]),
-    CFG_Layout_3: all(wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44]),
+    CFG_Layout_3: all(boiler(0.028, -1.997, S), wc(-0.75, 0.389, S), towel(0.355, 0.95, W), fridge(2.03, 1.99, N), door(0.034, 0.328, N, [-0.42, 0.44]),
       { panels: [[-0.295, 0.380, 0.362, 0.380, 2.50, 2.09]] }),                 // over the bathroom door
   } },
   'modern-proline-15': { floor: 1.07, parts: {
     CFG_Layout_Rooms: all(wc(-2.81, 0.94, N, { electric: [-2.78, 0.94, N, { sx: -1 }] }), wc(-2.569, 2.09, W), towel(-2.569, -0.40, W), radiator(0.70, -2.352, S), ac(0.735, -2.352, S, 1.89),
       { panels: [[-2.569, -0.95, -2.569, 0.94, 2.24], [-3.72, 0.94, -2.57, 0.94, 2.24], [-3.723, -0.95, -3.723, 0.94, 2.24], [-2.569, 1.04, -2.569, 2.40, 2.24], [-3.72, 1.04, -2.57, 1.04, 2.24]] }, fridge(-1.77, -2.35, S),
       micro(-0.65, -2.33, S, 0.945), { cut: [{ box: [-2.09, -0.02, -2.38, -1.45, 2.2, -1.74], as: 'CFG_Fridge_House' }] }, door(-3.16, -1.0, N, [-0.42, 0.60], true)),
-    CFG_Layout_3: all(wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(-1.42, -1.436, N), fridge(0.40, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', -0.25)),
-    CFG_Layout_1: all(wc(-1.19, 2.392, N, { electric: [-1.19, 2.392, N, { sw: 0.32 }] }), wc(0.073, -1.32, W), towel(-0.50, 0.262, S), radiator(1.125, -0.846, S), fridge(1.80, 2.40, N), door(-1.238, 0.649, [-0.82, -0.572], [-0.42, 0.42], true), flip('x', 1.125)),
-    CFG_Layout_2: all(wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(0.40, -1.436, N), fridge(2.39, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', 1.74)),
+    CFG_Layout_3: all(boiler(-3.279, 0.11, E, 2.02), wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(-1.42, -1.436, N), fridge(0.40, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', -0.25)),
+    CFG_Layout_1: all(boiler(0.073, -2.00, W, 2.02), wc(-1.19, 2.392, N, { electric: [-1.19, 2.392, N, { sw: 0.32 }] }), wc(0.073, -1.32, W), towel(-0.50, 0.262, S), radiator(1.125, -0.846, S), fridge(1.80, 2.40, N), door(-1.238, 0.649, [-0.82, -0.572], [-0.42, 0.42], true), flip('x', 1.125)),
+    CFG_Layout_2: all(boiler(-3.279, 0.11, E, 2.02), wc(-1.68, 2.392, N), towel(-2.481, -0.55, E), radiator(0.40, -1.436, N), fridge(2.39, 2.40, N), door(-1.925, -1.387, N, [-0.50, 0.42], true), flip('x', 1.74)),
   } },
   'modern-proline-16': { floor: 1.40, parts: {
     CFG_Layout_Rooms: all(wc(-4.364, -0.25, W), towel(-6.215, -0.60, E), radiator(-0.60, -2.352, S), ac(-1.90, -2.352, S, 2.06), tv(-1.90, -2.352, S, 1.02),
@@ -61,8 +64,8 @@ const FITTINGS = {
         [-6.215, -1.271, -5.90, -1.271, 2.40], [-5.20, -1.271, -4.97, -1.271, 2.40], [-5.90, -1.271, -5.20, -1.271, 2.40, 2.12]] },      // round the door
       fridge(-4.24, -0.59, E),
       micro(-4.24, 0.50, E, 0.935), { cut: [{ box: [-3.72, -0.02, -0.88, -3.62, 2.0, -0.30], as: 'CFG_Fridge_House' }] }, door(-5.545, -1.32, N, [-0.42, 0.90], true), flip('z', 1.25)),
-    CFG_Layout_2: all(wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(-1.63, -1.436, N), fridge(0.22, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', -0.43)),
-    CFG_Layout_1: all(wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(0.35, -1.436, N), fridge(2.36, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', 1.71)),
+    CFG_Layout_2: all(boiler(-3.558, 0.11, E), wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(-1.63, -1.436, N), fridge(0.22, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', -0.43)),
+    CFG_Layout_1: all(boiler(-3.558, 0.11, E), wc(-1.86, 2.392, N), towel(-2.760, -0.55, E), radiator(0.35, -1.436, N), fridge(2.36, 2.40, N), door(-2.154, -1.387, N, [-0.50, 0.42], true), flip('x', 1.71)),
   } },
 };
 
@@ -74,15 +77,18 @@ const CAMS = {
     wc: { only: [0.05, 1.65, 0.62, -0.85, 0.50, 0.40] }, towel: { only: [-0.95, 1.65, 0.62, 0.22, 1.25, 0.55] },
     door: { only: [-0.60, 1.55, -1.00, -0.20, 1.20, 0.10] } } },
   'modern-proline-10': { floor: 1.07, wheel: [4.27, -1.18, 2.62, -1.25], parts: {
+    boiler: { one: [-2.70, 1.60, 1.05, -1.75, 1.62, 1.18] },
     slats: { two: [-1.35, 1.50, 0.45, -2.60, 1.20, -0.15] },
     towel: { one: [-0.42, 1.65, 0.72, 0.74, 1.25, 0.95], two: [0.62, 1.65, 0.60, -0.60, 1.20, 0.50] },
     door: { one: [0.75, 1.55, -0.75, 0.30, 1.13, 0.55], two: [1.30, 1.55, -0.75, 0.45, 1.15, 0.20] } } },
   'modern-proline-11': { floor: 1.07, wheel: [4.72, -1.56, 2.82, -1.61], parts: {
+    boiler: { one: [-0.70, 1.55, -0.88, -0.632, 1.62, -1.80], two: [-0.70, 1.55, -0.88, -0.632, 1.62, -1.80], three: [-0.04, 1.55, -0.88, 0.028, 1.62, -1.80] },
     wc: { one: [-0.95, 1.65, 0.95, 0.05, 0.50, 1.58], two: [-0.85, 1.65, 1.10, 0.05, 0.50, 1.58], three: [-0.20, 1.65, 1.35, -0.78, 0.50, 0.70] },
     tv: { one: [1.00, 1.43, -1.15, 2.85, 1.53, -1.60], two: [1.00, 1.43, -1.15, 2.85, 1.53, -1.60], three: [2.75, 1.40, -0.60, 0.55, 1.25, -1.42] },
     towel: { one: [-0.60, 1.65, 0.60, 0.03, 1.25, 2.0], two: [-0.55, 1.65, 0.80, 0.03, 1.25, 2.0], three: [-0.90, 1.65, 1.35, 0.35, 1.25, 0.95] },
     door: { one: [0.35, 1.55, -0.75, -0.55, 1.15, 0.33], two: [-0.75, 1.55, -0.70, -0.62, 1.15, 0.45], three: [0.75, 1.55, -0.70, 0.03, 1.15, 0.33] } } },
   'modern-proline-15': { floor: 1.07, wheel: [6.68, -1.93, 4.38, -1.78], parts: {
+    boiler: { one: [-2.64, 1.50, 0.94, -3.03, 1.52, 0.11], two: [-1.10, 1.60, -1.90, -0.10, 1.55, -2.00], three: [-2.64, 1.50, 0.94, -3.03, 1.52, 0.11] },
     wc: { open: [-3.35, 1.65, -0.55, -2.80, 0.50, 0.75], one: [-2.25, 1.65, 0.95, -1.70, 0.50, 2.15], two: [-0.75, 1.65, 0.85, -1.18, 0.50, 2.10], three: [-2.25, 1.65, 0.95, -1.70, 0.50, 2.15] },
     towel: { open: [-3.55, 1.65, 0.25, -2.58, 1.25, -0.42], one: [-1.55, 1.65, 0.35, -2.48, 1.25, -0.55], two: [-0.95, 1.65, 1.60, -0.48, 1.25, 0.27], three: [-1.55, 1.65, 0.35, -2.48, 1.25, -0.55] },
     door: { open: [-2.30, 1.55, -1.85, -3.16, 1.20, -1.0], one: [-1.15, 1.55, -2.15, -1.93, 1.20, -1.40], two: [-2.05, 1.55, -0.40, -1.25, 1.20, 0.62], three: [-1.15, 1.55, -2.15, -1.93, 1.20, -1.40] },
@@ -91,6 +97,7 @@ const CAMS = {
     radiator: { open: [2.0, 1.55, -0.90, 0.72, 1.00, -2.35], one: [-1.20, 1.55, -2.25, -1.50, 0.63, -1.30], two: [2.10, 1.55, 0.35, 1.12, 1.00, -0.85], three: [0.62, 1.55, -2.25, 0.32, 0.63, -1.30] },
     fridge: { open: [-0.70, 1.50, -1.12, -1.80, 1.00, -1.95], one: [1.30, 1.60, 0.50, 0.38, 0.95, 2.10], two: [2.95, 1.25, 1.00, 1.80, 1.00, 2.10], three: [3.30, 1.60, 0.50, 2.38, 0.95, 2.10] } } },
   'modern-proline-16': { floor: 1.40, wheel: [7.20, -1.93, 4.90, -1.78], parts: {
+    boiler: { one: [-2.93, 1.55, 0.94, -3.31, 1.60, 0.11], two: [-2.93, 1.55, 0.94, -3.31, 1.60, 0.11] },
     wc: { open: [-5.70, 1.65, -0.85, -4.70, 0.50, -0.25], one: [-2.43, 1.65, 0.95, -1.88, 0.50, 2.15], two: [-2.43, 1.65, 0.95, -1.88, 0.50, 2.15] },
     towel: { open: [-4.85, 1.65, -0.20, -6.20, 1.25, -0.62], one: [-1.75, 1.65, 0.35, -2.76, 1.25, -0.55], two: [-1.75, 1.65, 0.35, -2.76, 1.25, -0.55] },
     door: { open: [-4.70, 1.55, -2.10, -5.54, 1.20, -1.33], one: [-1.35, 1.55, -2.15, -2.15, 1.20, -1.40], two: [-1.35, 1.55, -2.15, -2.15, 1.20, -1.40] },
@@ -127,6 +134,7 @@ export function withFittings(model) {
   // one plan needs a view of its own, the others keep theirs
   const over = (o, name) => { const near = cam(name); if (!o || !near) return; const was = o.camera ?? model.groups.find((g) => g.options.includes(o))?.camera; o.camera = (cfg, c) => near(cfg) ?? (typeof was === 'function' ? was(cfg, c) : was) ?? null; };
   const opt = (g, id) => group(g)?.options.find((o) => o.id === id);
+  for (const [id, part] of [['boiler80', 'CFG_Boiler_80'], ['boiler50', 'CFG_Boiler_WiFi']]) { const o = opt('kitchen', id); if (o) { o.show = [part]; o.hide = ['CFG_Boiler_Std']; over(o, 'boiler'); } }
   const micro = opt('kitchen', 'micro');
   if (micro) { micro.show = ['CFG_Microwave']; micro.camera ??= 'kitchen'; over(micro, 'micro'); }
   over(opt('media', 'tv'), 'tv'); over(opt('living', 'walls'), 'slats'); over(group('skirt'), 'skirt');

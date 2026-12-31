@@ -226,7 +226,7 @@ export function createStage(container) {
     hemi.groundColor.set(dark ? 0x223344 : 0x8899aa);
     sun.intensity = hdriLoaded ? (dark ? 1.3 : 1.7) : (dark ? 2.0 : 2.6);
     exposureWant = exposureOf(dark);
-    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); }
+    if (look) { sun.intensity = dark ? 0.7 : 6.2; hemi.intensity = 0; look.setDark(dark); look.setLake(lake.uniforms, sceneKind === 'water'); }
     if (!walk) renderer.toneMappingExposure = exposureWant;   // a walk through the door eases it
     floorMat.opacity = dark ? 0.45 : 0.16;    // crisp sun shadow, kept light; the blob does the soft part
     invalidate?.(); if (look) lightListeners.forEach((fn) => fn());
@@ -444,7 +444,7 @@ export function createStage(container) {
     if (l) {
       const d = 34; sun.position.set(0.681 * d, 0.42 * d, 0.454 * d); sun.color.set(0xffeedb);
       sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.012;
-      const c = sun.shadow.camera, h = Math.max(5, boatBox.getSize(new THREE.Vector3()).length() / 2); Object.assign(c, { left: -h, right: h, top: h * 0.6, bottom: -h * 0.6, near: 5, far: 70 }); c.updateProjectionMatrix();
+      frameShadow(!!drive);
       if (gtao) { gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.2, thickness: 0.8, scale: 1.15, samples: 16 }); gtao.blendIntensity = 1; }
       w.sunDir.value.set(0.681, 0.42, 0.454).normalize();       // deeper, bluer lake
       w.absorb.value.set(0.50, 0.185, 0.115); w.scatter.value.set(0.030, 0.056, 0.082); w.glow.value = 0.2;
@@ -455,10 +455,26 @@ export function createStage(container) {
     }
     setTheme(themeNow); invalidate(4);
   }
+  /* The shadow picture holds the whole boat: a corner outside it has no shadow, and the sun would shine through the roof there.
+     In the drive the sun goes round the boat, so the frame fits from every side. */
+  function frameShadow(round) {
+    const D = new THREE.Vector3(0.681, 0.42, 0.454).normalize(), up = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    let l = -2, r = 2, t = 2, b = -2;
+    for (let k = 0; k < (round ? 72 : 1); k++, D.applyAxisAngle(Y, Math.PI / 36)) {
+      side.crossVectors(Y, D).normalize(); up.crossVectors(D, side);
+      for (let i = 0; i < 8; i++) {
+        p.set(i & 1 ? boatBox.max.x : boatBox.min.x, i & 2 ? boatBox.max.y : boatBox.min.y, i & 4 ? boatBox.max.z : boatBox.min.z);
+        const x = p.dot(side), y = p.dot(up); l = Math.min(l, x); r = Math.max(r, x); b = Math.min(b, y); t = Math.max(t, y);
+      }
+    }
+    const e = round ? 0.6 : 0.15, c = sun.shadow.camera;               // the boat also rocks
+    Object.assign(c, { left: l - e, right: r + e, top: t + e, bottom: b - e, near: 5, far: 70 }); c.updateProjectionMatrix();
+  }
   /* Test drive: d = { frame(dt, now), shadows() → true when the sun has turned on the boat }; null gives the stage back */
   function setDrive(d) {
     if (d) { camSpring.stop(); walk = null; fitted = null; closeLens = null; if (interior) setInterior(false); }
     if (gtao) gtao.enabled = !d; edges.enabled = !!d;
+    if (look && !d !== !drive) frameShadow(!!d);
     drive = d; controls.enabled = !d; lastFrame = 0; slow.length = 0; resize(); invalidate(4);
   }
   /* Walking in or out during the drive: the eye gets used to the light by itself */
