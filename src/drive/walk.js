@@ -70,7 +70,7 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
   const nearest = (x, z, among) => { let best = [x, z], d = 1e9; for (let i = 0; i < free.length; i++) if (free[i] && (!among || among[i])) { const px = X0 + (i % NX + 0.5) / PX, pz = Z0 + (Math.floor(i / NX) + 0.5) / PX, q = (px - x) ** 2 + (pz - z) ** 2; if (q < d) { d = q; best = [px, pz]; } } return best; };
   const reach = (x, z) => { const seen = new Uint8Array(free.length), list = [cell(...nearest(x, z))]; seen[list[0]] = 1; while (list.length) { const i = list.pop(); for (const j of [i - 1, i + 1, i - NX, i + NX]) if (j >= 0 && j < free.length && free[j] && !seen[j]) { seen[j] = 1; list.push(j); } } return seen; };
 
-  const me = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, step: 0, inside: false }, home = nearest(...start);
+  const me = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, step: 0, inside: false, front: false, door: false }, home = nearest(...start);
   /* A cabin with a door only on the stern deck cannot be reached from the bow: offer a way there */
   const mine = reach(...home), far = W.stern && !mine[cell(...nearest(...W.stern))] ? nearest(...W.stern) : null;
   const put = ([x, z], yaw) => Object.assign(me, { x, z, yaw, pitch: -0.06, vx: 0, vz: 0 });
@@ -96,10 +96,10 @@ export function createWalk({ stage, spec, layout, start, wheelAt, pocket }) {
       }
       const before = Math.floor(me.step / 0.72); me.step += gone; me.foot = Math.floor(me.step / 0.72) !== before; me.going = gone / dt;
       const at = within(); me.changed = at !== me.inside; me.inside = at;
-      stage.setDoors(Math.abs(me.x - W.front[0]) < 1.5 && Math.abs(me.z - W.front[1]) < 1.3);
+      me.front = Math.abs(me.x - W.front[0]) < 1.5 && Math.abs(me.z - W.front[1]) < 1.3; stage.setDoors(me.front); me.door = false;
       moved = false;
       for (const d of doors) {
-        const q = Math.hypot(me.x - d.at[0], me.z - d.at[1]); d.want = q < (d.want ? 1.25 : 0.95) ? 1 : 0;
+        const q = Math.hypot(me.x - d.at[0], me.z - d.at[1]); const want = q < (d.want ? 1.25 : 0.95) ? 1 : 0; if (want !== d.want) me.door = true; d.want = want;
         if (d.t !== d.want) { d.t += Math.sign(d.want - d.t) * Math.min(Math.abs(d.want - d.t), dt / 0.65); const k = d.t * d.t * (3 - 2 * d.t); if (d.fold) d.pivot.scale.z = 1 - d.fold * k; else d.pivot.rotation.y = d.open * k; for (const l of d.slider) { l.o.position.copy(l.x).addScaledVector(l.to, k); l.o.visible = !((d.gone || pocket) && d.t === 1); } moved = true; }
       }
       return moved;

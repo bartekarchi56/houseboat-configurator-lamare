@@ -16,7 +16,7 @@ const list = async (dir, ok) => (await readdir(path.join(root, dir), { recursive
 
 /* Data files → src/versions.js */
 const data = {};
-for (const f of [...await list('models', /\.(json|glb)$/), ...await list('assets/look', /./), 'styles/drive.css', 'assets/drive/trees.webp']) data[f] = hash(await readFile(path.join(root, f)));
+for (const f of [...await list('models', /\.(json|glb)$/), ...await list('assets/look', /./), ...await list('assets/drive/sounds', /\.mp3$/), 'styles/drive.css', 'assets/drive/trees.webp']) data[f] = hash(await readFile(path.join(root, f)));
 const versions = `/* Written by scripts/preload.mjs */\nexport default ${JSON.stringify(data, null, 1)};\n`;
 
 /* Code files → import map */

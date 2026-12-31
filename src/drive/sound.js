@@ -1,36 +1,96 @@
-/* Test drive: engine, water and horn, made in the browser (no files). Petrol: a low, uneven beat. Electric: a soft whine. */
-export function createSound(electric) {
-  const A = window.AudioContext || window.webkitAudioContext; if (!A) return { update() {}, horn() {}, bump() {}, ding() {}, step() {}, splash() {}, click() {}, swish() {}, snap() {}, tune() {}, quack() {}, shift() {}, hush() {}, mute() {}, close() {} };
-  const c = new A(), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); let muted = false, gone = false;
-  const gain = (v, to = out) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
-  const filt = (type, f, to, q = 0.7) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
-  const osc = (type, f, to) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(); return o; };
-  const buf = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = buf.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = 0.97 * l + 0.03 * (Math.random() * 2 - 1); d[i] = l * 6; }
-  for (let i = 0; i < 4000; i++) d[i] = d[i] * i / 4000 + d[d.length - 4000 + i] * (1 - i / 4000);
-  const noise = (to) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = 3 - 4000 / c.sampleRate; s.connect(to); s.start(); return s; };
-  const water = gain(0), wf = filt('lowpass', 500, water); noise(wf); const lap = gain(0.03); noise(filt('bandpass', 420, lap, 0.6));
-  const eng = gain(0), low = filt('lowpass', 320, eng); let set;
-  if (electric) { const a = osc('triangle', 90, gain(0.5, low)), b = osc('sine', 270, gain(0.10, eng)), e = osc('sine', 405, gain(0.045, eng)); set = (n) => { a.frequency.setTargetAtTime(55 + 95 * n, c.currentTime, 0.12); b.frequency.setTargetAtTime(190 + 470 * n, c.currentTime, 0.12); e.frequency.setTargetAtTime(290 + 700 * n, c.currentTime, 0.12); low.frequency.setTargetAtTime(260 + 300 * n, c.currentTime, 0.1); eng.gain.setTargetAtTime(n < 0.02 ? 0 : 0.05 + 0.12 * n, c.currentTime, 0.12); }; }
-  else {
-    const beat = gain(0.55, low), a = osc('sawtooth', 34, gain(0.55, beat)), b = osc('square', 17, gain(0.3, beat)), e = osc('triangle', 68, gain(0.35, beat)), am = osc('sine', 8.5, gain(0.2, beat.gain)); noise(filt('bandpass', 180, gain(0.5, beat), 0.8));
-    set = (n) => { const f = 27 + 46 * n; a.frequency.setTargetAtTime(f, c.currentTime, 0.15); b.frequency.setTargetAtTime(f / 2, c.currentTime, 0.15); e.frequency.setTargetAtTime(f * 2, c.currentTime, 0.15); am.frequency.setTargetAtTime(f / 4, c.currentTime, 0.15); low.frequency.setTargetAtTime(190 + 460 * n, c.currentTime, 0.12); eng.gain.setTargetAtTime(0.10 + 0.17 * n, c.currentTime, 0.15); };
+/* =========================================================================
+   Test drive: what one hears. Sounds in assets/drive/sounds/: loops (engine, water, birds, night, wind, reel), each with
+   a quarter of a second of its own end and beginning around it so that it runs on without a gap, and shots.mp3, all the single sounds
+   one behind the other (SHOTS: start and length in seconds). They load after the drive has started; what has not arrived is silent.
+   Two ways to the ear: `air` is everything outdoors (dull and quiet in the closed cabin), `room` what is at hand.
+   ========================================================================= */
+import { fresh } from '../files.js';
+
+const LEAD = 0.25, LOOPS = { idle: 7.5177, run: 7.5372, electric: 7.5043, lap: 14.785, wash: 10.1943, 'birds-a': 21.7188, 'birds-b': 20.2618, night: 17.8766, wind: 13.9038, reel: 3.5183, drag: 0.765 };
+const steps = (from, every, long) => Array.from({ length: 8 }, (_, i) => [from + i * every, long]);
+const SHOTS = {
+  gull: [[0.1, 1.544], [1.724, 1.84], [3.644, 1.412]], cuckoo: [[5.136, 1.08]], ducks: [[6.296, 2.809]], swan: [[9.185, 2.069]], owl: [[11.333, 2.191]],
+  splash: [[13.604, 1.171], [14.855, 1.403], [16.339, 1.336]], plop: [[17.755, 0.321]], cast: [[18.157, 0.431], [18.668, 0.329]], snap: [[19.077, 0.467]], flap: [[19.624, 1.134]], squeak: [[20.838, 0.779]],
+  horn: [[21.697, 1.237]], start: [[23.014, 2.756]], deck: steps(25.85, 0.42, 0.34), floor: steps(29.21, 0.38, 0.3), bump: [[32.25, 0.342]], creak: [[32.672, 1.971], [34.723, 2.089]], gear: [[36.892, 0.332]], door: [[37.304, 1.095], [38.479, 0.896]],
+};
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, rand = (a, b) => a + (b - a) * Math.random();
+const NAMES = ['update', 'horn', 'bump', 'ding', 'step', 'door', 'splash', 'click', 'swish', 'snap', 'flap', 'tune', 'quack', 'shift', 'rope', 'swan', 'hush', 'mute', 'close'];
+
+export function createSound(electric, { evening = false } = {}) {
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return Object.fromEntries(NAMES.map((n) => [n, () => {}]));
+  const c = new A(), now = () => c.currentTime; let muted = false, gone = false;
+  const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
+  const filt = (type, f, to) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = 0.5; n.connect(to); return n; };
+  const aside = (to) => { if (!c.createStereoPanner) return Object.assign(gain(1, to), { side: null }); const p = c.createStereoPanner(); p.connect(to); return Object.assign(p, { side: p.pan }); };
+  const guard = c.createDynamicsCompressor(); guard.threshold.value = -9; guard.ratio.value = 8; guard.attack.value = 0.004; guard.connect(c.destination);     // a horn and a splash together must not crackle
+  const out = gain(0, guard), room = gain(1, out), airG = gain(1, out), air = filt('lowpass', 18000, airG);
+  const seek = (p, v, slow = 0.15) => { if (!p || Math.abs(v - (p.aim ?? 1e9)) < 0.002 * Math.max(1, Math.abs(v))) return; p.aim = v; p.setTargetAtTime(v, now(), slow); };
+  const level = () => seek(out.gain, muted || gone ? 0 : 1.25);
+
+  /* ---------- Files ---------- */
+  const load = async (name) => { const r = await fetch(fresh(new URL(`../../assets/drive/sounds/${name}.mp3`, import.meta.url).href)); if (!r.ok) throw new Error(`${name}: ${r.status}`); const b = await r.arrayBuffer(); return new Promise((ok, no) => { c.decodeAudioData(b, ok, no)?.catch?.(no); }); };
+  const loop = (name, to) => {
+    const side = aside(to), g = gain(0, side), v = { g: g.gain, side: side.side, rate: 1, src: null, turn(r, slow) { v.rate = r; if (v.src) seek(v.src.playbackRate, r, slow); } };
+    v.ready = () => load(name).then((b) => { if (gone) return; const s = v.src = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = LEAD; s.loopEnd = LEAD + LOOPS[name]; s.playbackRate.value = v.rate; s.connect(g); s.start(0, LEAD + Math.random() * LOOPS[name]); });
+    return v;
+  };
+  const engine = gain(1, air), tone = filt('lowpass', 2600, engine), idle = electric ? null : loop('idle', tone), run = loop(electric ? 'electric' : 'run', tone);
+  const lap = loop('lap', air), wash = loop('wash', air), wind = loop('wind', air), nature = evening ? [loop('night', air)] : [loop('birds-a', air), loop('birds-b', air)], reel = loop('reel', room), drag = loop('drag', room);
+  if (nature[1]) { seek(nature[0].side, -0.6); seek(nature[1].side, 0.6); }
+  let shots = null; (async () => { for (const part of [[load('shots').then((b) => { shots = b; }), run.ready(), idle?.ready(), lap.ready()], [wash.ready(), ...nature.map((n) => n.ready())], [wind.ready(), reel.ready(), drag.ready()]].entries()) if (!gone) for (const r of await Promise.allSettled(part[1])) if (r.reason && !gone) console.warn('[sound]', r.reason); })();
+
+  /* ---------- Single sounds. at: a place in the scene, heard from there; pan and gain otherwise ---------- */
+  const ear = { x: 0, y: 0, z: 0, rx: 0, rz: 1 }, last = {};
+  const hear = (p, near = 6) => { const dx = p.x - ear.x, dy = (p.y ?? 0) - ear.y, dz = p.z - ear.z, d = Math.hypot(dx, dy, dz); return { far: 1 / (1 + d / near), pan: clamp((dx * ear.rx + dz * ear.rz) / (d + 1.5), -0.85, 0.85) }; };
+  function play(name, k = 1, { at, near, pan = 0, rate = 1, to = air, wait = 0, vary = 0.05 } = {}) {
+    if (!shots || gone || c.state !== 'running') return;
+    const list = SHOTS[name]; let i = Math.floor(Math.random() * list.length); if (list.length > 1 && i === last[name]) i = (i + 1) % list.length; last[name] = i;
+    if (at) { const h = hear(at, near); k *= h.far; pan = h.pan; }
+    const side = aside(to), g = gain(k, side), s = c.createBufferSource(); if (side.side) side.side.value = pan; s.buffer = shots; s.playbackRate.value = rate * rand(1 - vary, 1 + vary); s.connect(g); s.start(now() + wait, list[i][0], list[i][1]); s.onended = () => side.disconnect();
   }
-  const level = () => out.gain.setTargetAtTime(muted || gone ? 0 : 0.8, c.currentTime, 0.15); c.resume?.(); level();
+  const note = (type, f, k, wait, long) => { const t = now() + wait, g = gain(0, room), o = c.createOscillator(); o.type = type; o.frequency.value = f; o.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0005, t + long); o.start(t); o.stop(t + long + 0.05); o.onended = () => g.disconnect(); };
+
+  /* A phone lets a page sound only after a touch, and stops it again for a call */
+  const wake = () => { if (!gone && c.state !== 'running' && !document.hidden) c.resume?.(); }, TOUCH = ['pointerup', 'touchend', 'keydown']; TOUCH.forEach((n) => addEventListener(n, wake, true)); c.resume?.(); level();
+
+  let on = false, live = 0, still = 0, caught = 0, reeling = -9, dragging = -9, call = 5, creak = 4, honked = -99;
   return {
-    update(power, speed) { set(Math.abs(power)); water.gain.setTargetAtTime(0.02 + 0.42 * Math.min(1, speed / 3.3) ** 1.5, c.currentTime, 0.3); wf.frequency.setTargetAtTime(350 + 900 * Math.min(1, speed / 3.3), c.currentTime, 0.3); },
-    horn() { const t = c.currentTime, g = gain(0, filt('lowpass', 1500, out)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.05); g.gain.setValueAtTime(0.16, t + 0.85); g.gain.linearRampToValueAtTime(0, t + 1.05); for (const f of [233, 294, 349]) { const o = osc('sawtooth', f, g); o.stop(t + 1.1); } },
-    bump(k) { const t = c.currentTime, g = gain(0, filt('lowpass', 260, out)); g.gain.setValueAtTime(Math.min(0.9, 0.35 + k * 0.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); const o = osc('sine', 85, g); o.frequency.exponentialRampToValueAtTime(38, t + 0.35); o.stop(t + 0.45); },
-    ding() { const t = c.currentTime; [659, 988].forEach((f, i) => { const g = gain(0); g.gain.setValueAtTime(0, t + i * 0.13); g.gain.linearRampToValueAtTime(0.13, t + i * 0.13 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + i * 0.13 + 0.8); osc('sine', f, g).stop(t + 1.2); }); },
-    shift() { const t = c.currentTime, g = gain(0, filt('lowpass', 900, out)); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); const o = osc('square', 150, g); o.frequency.exponentialRampToValueAtTime(60, t + 0.08); o.stop(t + 0.1); },
-    step(k) { const t = c.currentTime, g = gain(0, filt('lowpass', 240 + 120 * k, out)); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); const o = osc('sine', 95 + 25 * k, g); o.frequency.exponentialRampToValueAtTime(55, t + 0.12); o.stop(t + 0.15); },
+    /* Every frame. s: { camera, power, speed, wanted: the engine is needed, stern: where it hangs, inside, open: the front doors, shore: 1 at the edge of the woods … 0 far out, roped } */
+    update(dt, s) {
+      const e = s.camera.matrixWorld.elements, t = now(), n = Math.abs(s.power), v = clamp(s.speed / 3.3), quiet = c.state !== 'running'; ear.x = e[12]; ear.y = e[13]; ear.z = e[14]; ear.rx = e[0]; ear.rz = e[2];
+      /* the cabin around one's ears */
+      seek(air.frequency, s.inside ? (s.open ? 4200 : 950) : 18000, 0.2); seek(airG.gain, s.inside ? (s.open ? 0.75 : 0.5) : 1, 0.2);
+      /* the engine: it starts, idles, picks up; a while after one has left the wheel it is switched off and the lake gets quiet */
+      still = s.wanted ? 0 : still + dt; if (electric) on = true; else if (!on && s.wanted && shots && !quiet) { on = true; caught = t + 1.1; play('start', 0.75, { at: s.stern, near: 9, vary: 0 }); } else if (on && still > 2.5) on = false;
+      const alive = on && t > caught ? 1 : 0; live += (alive - live) * (1 - Math.exp(-dt * (alive ? 2.2 : 5)));
+      const h = hear(s.stern, 9), up = smooth(n / 0.3); seek(run.side, h.pan * 0.7); if (idle) seek(idle.side, h.pan * 0.7); seek(tone.frequency, 1500 + 4200 * n, 0.2);
+      if (electric) { seek(run.g, h.far * 1.5 * smooth(n / 0.08) * (0.18 + 0.55 * n)); run.turn(0.62 + 0.75 * n, 0.2); }
+      else { seek(idle.g, h.far * 1.35 * live * (1 - 0.85 * up)); idle.turn((0.55 + 0.45 * live) * (1 + 0.55 * n), 0.2); seek(run.g, h.far * 1.9 * live * up * (0.45 + 0.55 * n)); run.turn(0.74 + 0.46 * n, 0.25); }
+      /* water: lapping when still, rushing along the floats when under way; less of it from high up */
+      const low = 1 / (1 + Math.max(0, ear.y - 2.8) / 7); seek(lap.g, 1.8 * (1 - 0.75 * v) * low, 0.4); seek(wash.g, 1.15 * v ** 1.3 * low, 0.4); wash.turn(0.82 + 0.3 * v, 0.4);
+      seek(wind.g, (evening ? 0.16 : 0.24) + 0.24 * (1 - s.shore) + 0.25 * v, 0.6); nature.forEach((x) => seek(x.g, (evening ? 1.05 : 1) * (0.22 + 0.78 * s.shore) * (1 - 0.35 * v), 0.8));
+      /* now and then somebody calls */
+      if (!quiet && (call -= dt) < 0) {
+        call = rand(7, 17); const pan = rand(-0.8, 0.8), k = Math.random();
+        if (evening) { if (k < 0.6) play('owl', 0.10 + 0.22 * s.shore, { pan }); else play('ducks', 0.05 + 0.07 * s.shore, { pan, rate: 0.95 }); }
+        else if (k < 0.45) play('gull', 0.13 + 0.12 * (1 - s.shore), { pan, vary: 0.09 });
+        else if (k < 0.72) { const many = 2 + Math.floor(Math.random() * 3), loud = 0.06 + 0.2 * s.shore; for (let i = 0; i < many; i++) play('cuckoo', loud, { pan, wait: i * 1.35, vary: 0 }); call += many * 1.3; }
+        else play('ducks', 0.05 + 0.13 * s.shore, { pan });
+      }
+      if (!quiet && s.roped && (creak -= dt) < 0) { creak = rand(6, 15); play('creak', 0.32, { at: s.stern, near: 9, rate: 0.85 }); }
+      seek(reel.g, t - reeling < 0.2 ? 0.7 : 0, 0.03); seek(drag.g, t - dragging < 0.2 ? 0.75 : 0, 0.03);
+    },
+    horn() { if (now() - honked < 0.5) return; honked = now(); play('horn', 0.62, { vary: 0 }); play('horn', 0.10, { wait: 0.8, vary: 0, pan: -0.5, to: filt('lowpass', 750, air) }); if (!evening) call = Math.min(call, 2.2); },   // and back from the woods
+    bump(k) { play('bump', 0.4 + 0.55 * clamp(k), { rate: 1.05 - 0.25 * clamp(k) }); if (k > 0.5) play('creak', 0.25, { wait: 0.25 }); },
+    shift() { play('gear', 0.3, { to: room }); }, step(inside) { play(inside ? 'floor' : 'deck', inside ? 0.40 : 0.42, { to: room, vary: 0.08 }); }, door(front) { play('door', 0.5, { to: room, rate: front ? 0.82 : 1 }); },
+    rope(off) { play('creak', 0.5, { rate: off ? 1.15 : 0.95 }); if (off) play('splash', 0.16, { wait: 0.7, rate: 1.3 }); }, swan(at) { play('swan', 0.9, { at, near: 9 }); },
+    ding() { note('sine', 659, 0.12, 0, 0.8); note('sine', 988, 0.12, 0.13, 0.8); },
     /* fishing */
-    splash(k) { const t = c.currentTime, g = gain(0, filt('bandpass', 700 + 900 * (1 - k), out, 0.6)), s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = 1.6; g.gain.setValueAtTime(0.25 + 1.5 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18 + 0.7 * k); s.connect(g); s.start(t, Math.random() * 2); s.stop(t + 1); const q = gain(0), o = osc('sine', 340 - 120 * k, q); q.gain.setValueAtTime(0.10 + 0.1 * k, t); q.gain.exponentialRampToValueAtTime(0.001, t + 0.16); o.frequency.exponentialRampToValueAtTime(760 - 300 * k, t + 0.13); o.stop(t + 0.18); },
-    click(hard) { const t = c.currentTime, g = gain(0, filt('highpass', 1400, out)); g.gain.setValueAtTime(hard ? 0.07 : 0.035, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.022); osc('square', hard ? 2300 : 1700, g).stop(t + 0.03); },
-    swish() { const t = c.currentTime, f = filt('bandpass', 500, out, 1.4), g = gain(0, f), s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = 2; f.frequency.exponentialRampToValueAtTime(2600, t + 0.2); f.frequency.exponentialRampToValueAtTime(700, t + 0.5); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.3, t + 0.14); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); s.connect(g); s.start(t, Math.random() * 2); s.stop(t + 0.6); },
-    snap() { const t = c.currentTime, g = gain(0); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); const o = osc('triangle', 1500, g); o.frequency.exponentialRampToValueAtTime(130, t + 0.3); o.stop(t + 0.4); },
-    tune(rare) { const t = c.currentTime; (rare ? [523, 659, 784, 1047, 1319, 1568] : [523, 659, 784, 1047]).forEach((f, i) => { const g = gain(0), a = t + i * 0.1; g.gain.setValueAtTime(0, t); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.11, a + 0.012); g.gain.exponentialRampToValueAtTime(0.0005, a + 0.7); osc('triangle', f, g).stop(a + 0.8); }); },
-    quack() { [0, 0.24].forEach((d) => { const t = c.currentTime + d, g = gain(0, filt('bandpass', 1100, out, 3)); g.gain.setValueAtTime(0, c.currentTime); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.17); const o = osc('sawtooth', 430, g); o.frequency.setValueAtTime(430, t); o.frequency.exponentialRampToValueAtTime(250, t + 0.16); o.stop(t + 0.2); }); },
-    mute(on) { muted = on; level(); }, hush(on) { on ? c.suspend?.() : c.resume?.(); },
-    close() { gone = true; level(); setTimeout(() => c.close?.(), 500); },
+    splash(k, at) { if (k < 0.1) play('plop', 0.3, { at, near: 14 }); else if (k < 0.35) { play('plop', 0.8, { at, near: 14 }); play('splash', 0.25, { at, near: 14, rate: 1.4 }); } else play('splash', 0.3 + 0.5 * k, { at, near: 14, rate: 1.2 - 0.3 * k }); },
+    click(hard) { if (hard) dragging = now(); else reeling = now(); }, swish(soft) { play('cast', soft ? 0.22 : 0.5, { to: room, rate: soft ? 0.8 : 1 }); }, snap() { play('snap', 0.55, { to: room }); }, flap() { play('flap', 0.5, { to: room }); }, quack() { play('squeak', 0.4, { to: room, vary: 0 }); },
+    tune(rare) { (rare ? [523, 659, 784, 1047, 1319, 1568] : [523, 659, 784, 1047]).forEach((f, i) => note('triangle', f, 0.10, i * 0.1, 0.75)); },
+    mute(x) { muted = x; level(); }, hush(x) { x ? c.suspend?.() : c.resume?.(); },
+    close() { gone = true; level(); TOUCH.forEach((n) => removeEventListener(n, wake, true)); setTimeout(() => c.close?.(), 700); },
+    context: c, output: guard,
   };
 }

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { fresh } from '../files.js';
-import { createWorld, LAND, JETTY, BUOYS, EDGE } from './world.js';
+import { createWorld, inland, LAND, JETTY, BUOYS, EDGE } from './world.js';
 import { createBoat, LOCK } from './boat.js';
 import { createHelm } from './helm.js';
 import { createSound } from './sound.js';
@@ -30,7 +30,7 @@ export async function startDrive(stage, o) {
   if (!document.querySelector(`link[href="${css}"]`)) await new Promise((r) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: css, onload: r, onerror: r }); document.head.append(l); });
   const { boatRoot, camera, lake, renderer, sun } = stage, spec = o.spec, electric = o.engine === 'electric', indoors = o.helm === 'inside' && !o.lent, [HX0, HX1, HALF] = spec.hull, LEN = HX1 - HX0, big = LEN / 10.2;
   const boat = createBoat({ hull: spec.hull, top: spec.top * (electric ? 0.94 : 1), pull: spec.pull * (electric ? 1.12 : 1) }), world = createWorld({ lake, high: stage.highQuality, hull: spec.hull });
-  const sound = createSound(electric), touch = matchMedia('(pointer: coarse)').matches;
+  const sound = createSound(electric, { evening: !!o.dark }), touch = matchMedia('(pointer: coarse)').matches;
   world.group.position.y = lake.level(); stage.scene.add(world.group);
   const sunK = lake.uniforms.sunK.value; lake.uniforms.sunK.value = sunK * 0.3; const before = { pos: camera.position.clone(), rot: boatRoot.rotation.clone(), at: boatRoot.position.clone(), sun: sun.position.clone(), sunDir: lake.uniforms.sunDir.value.clone() };
 
@@ -98,7 +98,7 @@ export async function startDrive(stage, o) {
 
   let mode = 'helm', next = 0, begun = 0, time = 0, away = false, finished = false, ended = false, held = null, look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }, orbit = { yaw: 0, pitch: 0 }, fishing = null;
   world.setNext(0);
-  const setLever = (v) => { const was = Math.sign(boat.lever); boat.lever = Math.abs(v) < 0.07 ? 0 : Math.min(1, Math.max(-1, v)); if (Math.sign(boat.lever) !== was) sound.shift(); if (boat.lever && !begun) { begun = performance.now(); $('.drive-keys').classList.add('gone'); } if (boat.lever && world.tied) { world.castOff(); say(t('Lines off. The boat answers slowly: steer early, straighten up early.'), 5200); } };
+  const setLever = (v) => { const was = Math.sign(boat.lever); boat.lever = Math.abs(v) < 0.07 ? 0 : Math.min(1, Math.max(-1, v)); if (Math.sign(boat.lever) !== was) sound.shift(); if (boat.lever && !begun) { begun = performance.now(); $('.drive-keys').classList.add('gone'); } if (boat.lever && world.tied) { world.castOff(); sound.rope(true); say(t('Lines off. The boat answers slowly: steer early, straighten up early.'), 5200); } };
   const wording = () => {
     if (finished) return;
     if (next < BUOYS.length) { task.textContent = t('Drive to the orange buoy'); }
@@ -173,7 +173,7 @@ export async function startDrive(stage, o) {
   /* Outside with the boat lying still: the rod */
   function fish() {
     if (fishing) { fishing.end(); return; } if (ended || mode !== 'walk' || walk.me.inside) return; if (Math.abs(boat.u) > 0.7) { say(t('Wait until the boat lies still.')); return; }
-    keys.clear(); stick.x = stick.y = 0; fishing = createFishing({ stage, world, boat, walk, spec, sound, el, say, hint: keysText, touch, onEnd() { fishing = null; $('.drive-keys').classList.add('gone'); } }); sound.swish();
+    keys.clear(); stick.x = stick.y = 0; fishing = createFishing({ stage, world, boat, walk, spec, sound, el, say, hint: keysText, touch, onEnd() { fishing = null; $('.drive-keys').classList.add('gone'); } }); sound.swish(true);
   }
   const fishButton = () => { const b = $('[data-a=fish]'), on = mode === 'walk' && !walk.me.inside && !ended, s = fishing ? t('Put the rod away') : t('Go fishing'); if (b.hidden === on) b.hidden = !on; if (b.lastElementChild.textContent !== s) b.lastElementChild.textContent = s; };
   const stern = () => cut(() => { if (mode !== 'walk') return; if (walk.atStern()) walk.begin(Math.PI); else walk.stern(); stage.setInside(walk.me.inside); $('[data-a=stern]').textContent = walk.atStern() ? t('To the bow') : t('To the stern cabin'); });
@@ -186,7 +186,7 @@ export async function startDrive(stage, o) {
   const M = new THREE.Matrix4(), base = new THREE.Matrix4(), at0 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), P = new THREE.Vector3(), Lk = new THREE.Vector3(), rock = { y: 0, pitch: 0, roll: 0 };
   const sunLen = sun.position.length(), sun0 = sun.position.clone().normalize(), sd0 = before.sunDir;
   const cleats = [HX0 + 0.35, HX1 - 0.45].map((x) => new THREE.Vector3(x, spec.walk.floor + 0.06, -HALF + 0.12)); let lever = 0; if (indoors) stage.setInside(true);
-  let sunAt = 0, turnSun = true, shot = false, yawLag = 0, ticks = 0, lastBump = 0, frames = [], lakeSize = stage.highQuality ? 1 : 0.7, sharpAt = 0, eyeYaw = 0;
+  let sunAt = 0, turnSun = true, shot = false, yawLag = 0, ticks = 0, lastBump = 0, frames = [], lakeSize = stage.highQuality ? 1 : 0.7, sharpAt = 0, eyeYaw = 0, slid = false, flown = 0; const engineAt = new THREE.Vector3(spec.transom, 0.3, 0);
   const around = (v, src, a) => v.set(src.x * Math.cos(a) + src.z * Math.sin(a), src.y, src.z * Math.cos(a) - src.x * Math.sin(a));
   function frame(dt, now) {
     if (!ended && mode !== 'walk') {
@@ -196,7 +196,7 @@ export async function startDrive(stage, o) {
     } else { boat.lever = 0; boat.wheel *= Math.exp(-dt); }
     boat.lines = next >= BUOYS.length && away; const wasRoped = boat.roped;
     boat.step(dt, (k, soft) => { if (now - lastBump > 1200) { sound.bump(k); say(soft ? t('Shallow water. Go astern to get free.') : k > 0.7 ? t('Ouch! Gently does it.') : t('Careful!')); } lastBump = now; });
-    if (boat.roped && !wasRoped && !finished) say(t('Lines ashore. Into neutral.'), 3200);
+    if (boat.roped && !wasRoped && !finished) { sound.rope(false); say(t('Lines ashore. Into neutral.'), 3200); }
     const T = lake.uniforms.t.value; world.update(dt, T, boat); time = begun && !finished ? (now - begun) / 1000 : time;
     for (const b of world.buoys) { const c = Math.cos(boat.psi), s = Math.sin(boat.psi), dx = b.x + b.dx - boat.x, dz = b.z + b.dz - boat.z, lx = c * dx + s * dz, lz = -s * dx + c * dz, ox = Math.max(lx - HX1, HX0 - lx, 0), oz = Math.max(Math.abs(lz) - HALF, 0), d = Math.hypot(ox, oz); if (d < 0.75) { const sg = lz < 0 ? -1 : 1, p = (0.75 - d) * 3 + 0.4; b.vx += (-s * sg) * p * dt * 9 + Math.max(0, boat.u) * c * dt; b.vz += c * sg * p * dt * 9 + Math.max(0, boat.u) * s * dt; if (now - lastBump > 1500 && Math.abs(boat.u) > 0.5) { sound.bump(0.2); lastBump = now; } } }
 
@@ -214,13 +214,13 @@ export async function startDrive(stage, o) {
     else if (!turnSun) sun.shadow.matrix.copy(base).multiply(M.copy(boatRoot.matrix).invert());
     helmParts.set(boat.wheel * FULL, lever += (boat.lever - lever) * (1 - Math.exp(-dt * 9)), boat.rudder * LOCK); { const j = jet.material.uniforms; j.power.value = boat.power; j.turn.value = boat.rudder * LOCK; j.run.value += boat.power * dt * 6; }
     { const e = finished ? 1 : world.tied || boat.roped; world.moor(e, cleats, boatRoot, dt, boat); }
-    wash.material.uniforms.speed.value = Math.min(1, Math.max(0, boat.u) / 2.6) ** 1.4; sound.update(boat.power, Math.abs(boat.u));
+    wash.material.uniforms.speed.value = Math.min(1, Math.max(0, boat.u) / 2.6) ** 1.4;
 
     /* the eye */
     const portrait = camera.aspect < 1; let fov;
     if (mode === 'walk') {
       const me = walk.me, has = (k) => (keys.has(k) ? 1 : 0), moved = ended ? false : walk.update(dt, fishing ? 0 : has('f') - has('b') + stick.y, fishing ? 0 : has('sr') - has('sl') + stick.x, (has('r') - has('l')) * 1.7);
-      if (me.foot && !ended) sound.step(me.inside ? 1 : 0); if (me.changed) stage.setInside(me.inside);
+      if (me.foot && !ended) sound.step(me.inside); if (me.changed) stage.setInside(me.inside); if (me.door) sound.door(); if (me.front !== slid) { slid = me.front; sound.door(true); }
       if (moved || stage.doorsMoving()) { at0.copy(boatRoot.matrix); turnSun = true; }
       walk.eye(P); P.applyMatrix4(boatRoot.matrix); Q.setFromEuler(E3.set(0, me.yaw - Math.PI / 2, 0, 'YXZ')); camera.quaternion.copy(boatRoot.quaternion).multiply(Q).multiply(Q.setFromEuler(E3.set(me.pitch + (fishing ? fishing.kick * Math.sin(now * 0.045) : 0), 0, 0))); camera.position.copy(P); fov = portrait ? 76 : 64;
     } else if (mode === 'helm') {
@@ -240,6 +240,11 @@ export async function startDrive(stage, o) {
     }
     const near = mode === 'walk' || mode === 'helm' ? 0.05 : nearWas; if (camera.near !== near) { camera.near = near; camera.fov = 0; }   // close to a wall it must not cut into it
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); if (fishing) fishing.update(Math.min(dt, 0.05));
+
+    /* what one hears from here */
+    { const wood = Math.min(...LAND.map((l) => Math.max(0, inland(l, boat.x, boat.z) - 1) * Math.min(l.rx, l.rz) + (l.home ? 0 : 8)));
+      sound.update(dt, { camera, power: boat.power, speed: Math.abs(boat.u), wanted: mode !== 'walk' || Math.abs(boat.u) > 0.7, stern: engineAt, inside: mode === 'walk' ? walk.me.inside : mode === 'helm' && indoors, open: mode === 'walk' && walk.me.front, shore: 1 / (1 + Math.max(0, wood - 6) / 28), roped: world.tied || boat.roped });
+      const s = now - flown > 15000 && world.swans.find((x) => x.scared); if (s) { flown = now; sound.swan(world.group.localToWorld(P.set(s.x, 0.3, s.z))); } }
 
     /* the course */
     if (!finished && next < BUOYS.length) { const b = BUOYS[next]; if (Math.hypot(b[0] - boat.x, b[1] - boat.z) < 14) { next++; world.setNext(next); sound.ding(); wording(); if (next < BUOYS.length) say(t('Buoy {0} of {1}', next, BUOYS.length), 1800); else say(t('All buoys done. Slow down in time for the jetty.'), 4200); } }

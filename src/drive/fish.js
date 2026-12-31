@@ -58,7 +58,7 @@ export function createFishing({ stage, world, boat, walk, spec, sound, el, say, 
   const DROPS = 130, drops = new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, 1)), std('#ffffff', 0.12, 0, { emissive: '#bfe3f5', emissiveIntensity: 0.3 }), DROPS); drops.frustumCulled = false; drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(drops); const bits = Array.from({ length: DROPS }, () => ({ life: 0, p: V(), v: V(), r: 0 })), D = new THREE.Matrix4(), white = new THREE.Color('#e6f4fb'); for (let i = 0; i < DROPS; i++) drops.setColorAt(i, white); let nextBit = 0;
   const ripple = (x, z, size, force = 1, slow = 1) => { const w = waves[nextWave++ % waves.length]; w.life = 0; w.span = (0.9 + size * 0.45) * slow; w.m.scale.setScalar(size * 2); w.m.position.set(x, 0.045, z); w.m.material.uniforms.force.value = force; w.m.visible = true; };
   const tint = new THREE.Color(), spray = (x, y, z, n, force, colour) => { for (let i = 0; i < n; i++) { const k = nextBit++ % DROPS, b = bits[k], a = Math.random() * 6.283, s = rand(0.25, 1) * force; b.p.set(x, y, z); b.v.set(Math.cos(a) * s * 0.75, rand(1.3, 3) * Math.sqrt(force), Math.sin(a) * s * 0.75); b.r = rand(0.007, 0.022) * (0.7 + force * 0.4); b.life = 1.6; b.dry = !!colour; if (colour) { b.r *= 0.55; b.life = 2.4; } drops.setColorAt(k, colour ? tint.set(colour[i % colour.length]) : white); } drops.instanceColor.needsUpdate = true; };
-  const splash = (x, z, k) => { spray(x, 0.03, z, Math.round(10 + 34 * k), 0.6 + 1.3 * k); ripple(x, z, 0.7 + 1.5 * k); if (k > 0.35) setTimeout(() => !closed && ripple(x, z, 0.5 + k, 0.7), 170); sound.splash(k); };
+  const place = (x, z) => group.localToWorld(V(x, 0, z)), splash = (x, z, k) => { spray(x, 0.03, z, Math.round(10 + 34 * k), 0.6 + 1.3 * k); ripple(x, z, 0.7 + 1.5 * k); if (k > 0.35) setTimeout(() => !closed && ripple(x, z, 0.5 + k, 0.7), 170); sound.splash(k, place(x, z)); };
 
   /* ---------- On the screen ---------- */
   const hud = document.createElement('div'); hud.className = 'fish-hud';
@@ -106,7 +106,7 @@ export function createFishing({ stage, world, boat, walk, spec, sound, el, say, 
   }
   function show() {
     go('show'); count += 1; const k = fish.kind, record = !k.thing && fish.cm > (best?.cm ?? 0); if (record) { best = { name: k.name, cm: fish.cm }; try { localStorage.setItem(KEEP, JSON.stringify(best)); } catch { /* private mode */ } } tally();
-    if (k.id === 'duck') sound.quack(); else sound.tune(k.rare || record);
+    if (k.id === 'duck') sound.quack(); else { sound.tune(k.rare || record); if (!k.thing) sound.flap(); }
     cardEl = document.createElement('div'); cardEl.className = 'fish-card glass-heavy'; cardEl.setAttribute('role', 'dialog'); cardEl.setAttribute('aria-label', t(k.name));
     const kg = fish.kg >= 1 ? `${num(fish.kg, 1)} kg` : `${num(Math.round(fish.kg * 100) * 10, 0)} g`;
     cardEl.innerHTML = `${record && count > 1 ? `<em>${t('New record')}</em>` : ''}<h2>${t(k.name)}</h2><p>${k.thing ? t(k.say) : `${fish.cm} cm · ${kg}${k.say ? `<br>${t(k.say)}` : ''}`}</p><button type="button" class="btn btn-primary">${t(k.thing ? 'Throw it back' : 'Let it go')}</button>`;
@@ -114,7 +114,7 @@ export function createFishing({ stage, world, boat, walk, spec, sound, el, say, 
     if (k.rare || record) { camera.getWorldDirection(tmp); from.copy(camera.position).addScaledVector(tmp, 1.6); group.worldToLocal(from); spray(from.x, from.y, from.z, 60, 1.1, k.rare ? ['#ffd34a', '#fff1b0', '#ffae1a'] : ['#ff6a1f', '#ffffff', '#3fb6e8', '#ffd34a']); }
   }
   function free() {
-    if (state !== 'show') return; cardEl.remove(); cardEl = null; go('free'); from.copy(model.position); const e = reach(walk.me.yaw) || 2, [x, z] = toLake(walk.me.x + Math.cos(walk.me.yaw) * (e + 1), walk.me.z - Math.sin(walk.me.yaw) * (e + 1)); to.set(x, 0, z); sound.swish();
+    if (state !== 'show') return; cardEl.remove(); cardEl = null; go('free'); from.copy(model.position); const e = reach(walk.me.yaw) || 2, [x, z] = toLake(walk.me.x + Math.cos(walk.me.yaw) * (e + 1), walk.me.z - Math.sin(walk.me.yaw) * (e + 1)); to.set(x, 0, z); sound.swish(true);
   }
   const done = () => { fish?.body?.dispose(); fish = null; model.clear(); go('idle'); };
 
@@ -134,7 +134,7 @@ export function createFishing({ stage, world, boat, walk, spec, sound, el, say, 
       /* a shadow comes near, circles, nibbles */
       const left = bite - since, d = Math.hypot(f.x - sh.x, f.z - sh.z), near = left < 3.2 || (nibble && since > nibble - 1.4 && since < nibble + 1.2), ang = Math.atan2(f.z - sh.z, f.x - sh.x), want = near ? (d > 0.75 ? ang : ang + 1.35) : ang + 1.9; let q = want - sh.a; q -= Math.round(q / 6.2832) * 6.2832; sh.a += q * Math.min(1, dt * 2.6); const v = near ? 1.15 : 0.6; sh.x += Math.cos(sh.a) * v * dt; sh.z += Math.sin(sh.a) * v * dt;
       swimming(near ? 0.62 : 0.34, 0.75, dt * (near ? 11 : 6));
-      const nib = nibble && since > nibble && since < nibble + 0.9 ? Math.max(0, Math.sin((since - nibble) * 14)) : 0; if (nib > 0.9 && f.nib < 0.9) { ripple(f.x, f.z, 0.5, 0.8); sound.splash(0.03); buzz(15); } f.nib = nib; f.under = nib * 0.4; f.y = heave(f.x, f.z) - f.under * 0.12; f.tilt = nib * 0.35 + 0.08 * Math.sin(clock * 1.7);
+      const nib = nibble && since > nibble && since < nibble + 0.9 ? Math.max(0, Math.sin((since - nibble) * 14)) : 0; if (nib > 0.9 && f.nib < 0.9) { ripple(f.x, f.z, 0.5, 0.8); sound.splash(0.03, place(f.x, f.z)); buzz(15); } f.nib = nib; f.under = nib * 0.4; f.y = heave(f.x, f.z) - f.under * 0.12; f.tilt = nib * 0.35 + 0.08 * Math.sin(clock * 1.7);
       face(REEL, t('Reel in')); meter(0); if (winding) { wind(dt, 1.7); if (home() < 0.9) { go('idle'); winding = held = false; shadow.visible = false; } bite += dt; wantBend = 0.12; slack = 0.05; }
       if (Math.floor(since * 0.55) !== Math.floor((since - dt) * 0.55)) ripple(f.x, f.z, 0.38, 0.35);
       if (left <= 0) { go('bite'); splash(f.x, f.z, 0.3); buzz([50, 40, 50]); kick = calm() ? 0 : 0.03; sound.ding(); }

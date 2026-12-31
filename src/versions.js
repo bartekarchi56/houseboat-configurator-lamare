@@ -51,6 +51,18 @@ export default {
  "assets/look/modern-proline-9.light.json": "f7fc8cb7",
  "assets/look/oak.webp": "e1992078",
  "assets/look/plaster.webp": "4517ecec",
+ "assets/drive/sounds/birds-a.mp3": "d8ad1fd5",
+ "assets/drive/sounds/birds-b.mp3": "7d5f1445",
+ "assets/drive/sounds/drag.mp3": "8eba8edc",
+ "assets/drive/sounds/electric.mp3": "05775768",
+ "assets/drive/sounds/idle.mp3": "835e1c1a",
+ "assets/drive/sounds/lap.mp3": "636969bf",
+ "assets/drive/sounds/night.mp3": "0161674c",
+ "assets/drive/sounds/reel.mp3": "fc4fd520",
+ "assets/drive/sounds/run.mp3": "75dea18d",
+ "assets/drive/sounds/shots.mp3": "93b9530e",
+ "assets/drive/sounds/wash.mp3": "f28d1b7a",
+ "assets/drive/sounds/wind.mp3": "b22b5fc1",
  "styles/drive.css": "817df39e",
  "assets/drive/trees.webp": "342eb52d"
 };

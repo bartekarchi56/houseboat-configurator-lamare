@@ -193,7 +193,7 @@ export function createWorld({ lake, high, hull = [-5, 5.2, 1.95] }) {
 
   const lampLight = (dark) => { lampOn.emissiveIntensity = dark ? 3.2 : 0.6; canvas.emissiveIntensity = dark ? 0.02 : 0.12; feather.emissiveIntensity = dark ? 0.02 : 0.1; };
   return {
-    group, buoys, foamHead, sky, lampLight,
+    group, buoys, swans, foamHead, sky, lampLight,
     setNext(i) { buoys.forEach((b, k) => b.paint(k < i ? done : orange)); arrow.visible = i < buoys.length; this.next = i; },
     next: 0, tied: true, castOff() { this.tied = false; },
     /* on: tied up. Thrown and taken in within a second; the boat's cleats are given in its own metres */
@@ -214,7 +214,7 @@ export function createWorld({ lake, high, hull = [-5, 5.2, 1.95] }) {
       if (arrow.visible) { const b = buoys[this.next]; arrow.position.set(b.x + b.dx, 4.3 + 0.35 * Math.sin(t * 2.6), b.z + b.dz); arrow.rotation.y = t * 0.9; }
       for (const s of sailors) { s.a += dt * 1.9 / s.r; const x = s.x + Math.cos(s.a) * s.r, z = s.z + Math.sin(s.a) * s.r * 0.6; const dx = -Math.sin(s.a), dz = Math.cos(s.a) * 0.6; s.g.position.set(x, lake.heave(x, z) * 1.5, z); s.g.rotation.set(0.13 + 0.02 * Math.sin(t * 0.8 + s.r), -Math.atan2(dz, dx), 0, 'YXZ'); }
       for (const s of swans) {
-        const dx = s.x - boat.x, dz = s.z - boat.z, d = Math.hypot(dx, dz), scared = d < 13; const want = scared ? Math.atan2(dz, dx) : s.a + Math.sin(t * 0.11 + s.z) * 0.02;
+        const dx = s.x - boat.x, dz = s.z - boat.z, d = Math.hypot(dx, dz), scared = s.scared = d < 13; const want = scared ? Math.atan2(dz, dx) : s.a + Math.sin(t * 0.11 + s.z) * 0.02;
         let turn = want - s.a; turn -= Math.round(turn / 6.2832) * 6.2832; s.a += turn * Math.min(1, dt * 1.6); s.v += ((scared ? 1.5 : 0.10) - s.v) * Math.min(1, dt * 1.2);
         const x = s.x + Math.cos(s.a) * s.v * dt, z = s.z + Math.sin(s.a) * s.v * dt; if (LAND.some((l) => inland(l, x, z) < 1.1)) s.a += dt * 2; else { s.x = x; s.z = z; }
         s.g.position.set(s.x, lake.heave(s.x, s.z), s.z); s.g.rotation.y = -s.a;
