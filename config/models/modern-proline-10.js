@@ -146,10 +146,13 @@ const model = {
   /* Test drive (src/drive): where the driver's eyes are, the engines and the console to show, the floats (z of the two rows, half width).
      lent: shown for the drive when the boat has no engine yet, boat: the only model it is for (others copy these settings) */
   drive: {
-    boat: 'modern-proline-10', eye: [3.3, 2.6, -1.18], pivot: [-4.35, 1, 0.06], floats: [-1.35, 1.35, 0.42], lent: 'victron',
+boat: 'modern-proline-10', lent: 'victron',
+    /* Metres on the boat, x to the bow, z to starboard. hull: stern, bow, half width; floats: where the rows lie and half their width; transom: the pin the engines turn on;
+       top: speed at full throttle (m/s), pull: how hard the engines push (m/s2). Handling follows from these (src/drive/boat.js) */
+    hull: [-5, 5.2, 1.95], floats: { rows: [-1.35, 1.35], half: 0.42 }, transom: -4.35, top: 3.2, pull: 0.22, engines: ['CFG_Drive_Outboard', 'CFG_Drive_Electric'],
     /* On foot (src/drive/walk.js): floor height, where the cabin begins and ends, the bow doors, inner doors: box around the leaf [x0, x1, z0, z1], hinge [x, z], how far it swings (rad) */
     walk: {
-      floor: 1.07, cabin: [-3.5, 3.15], front: [3.15, 0], start: [3.85, -0.55], face: -2.45, stern: [-2.2, 0.3],
+      floor: 1.07, cabin: [-3.5, 3.15], front: [3.15, 0], stern: [-2.2, 0.3],
       doors: [
         { layout: 'one', box: [-0.03, 0.66, 0.39, 0.67], at: [0.31, 0.52], hinge: [-0.01, 0.52], open: -1.5, slide: -0.6 },        // bathroom
         { layout: 'one', box: [-3.2, -2.53, 0.39, 0.67], at: [-2.87, 0.52], hinge: [-3.19, 0.52], open: 1.5 },                       // technical room
@@ -160,7 +163,7 @@ const model = {
         { layout: 'two', box: [-3.65, -3.37, -0.1, 0.565], at: [-3.51, 0.23], hinge: [-3.51, 0.56], open: 1.5 },                        // stern deck
       ],
     },
-    show: { petrol: 'CFG_Drive_Outboard', electric: 'CFG_Drive_Electric', out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+    show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
   },
   cameras: {
     exterior: { label: 'Exterior', pos: [11, 5.2, 11], target: [0, 2.0, 0] },

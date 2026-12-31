@@ -64,6 +64,8 @@ export default {
   'W and S or up and down: walk · A and D: sideways · left and right: turn · drag to look around · E: back to the wheel': ['W i S lub góra i dół: idź · A i D: w bok · lewo i prawo: obrót · przeciągnij, aby się rozejrzeć · E: wróć do steru', 'W und S oder auf und ab: gehen · A und D: seitwärts · links und rechts: drehen · ziehen zum Umsehen · E: zurück ans Steuer'],
   'Drive to the orange buoy': ['Płyń do pomarańczowej boi', 'Zur orangen Boje fahren'], 'Now moor at the jetty': ['Teraz zacumuj przy pomoście', 'Jetzt am Steg anlegen'],
   'Buoy {0} of {1}': ['Boja {0} z {1}', 'Boje {0} von {1}'], 'All buoys done. Slow down in time for the jetty.': ['Wszystkie boje zaliczone. Zwolnij odpowiednio wcześnie przed pomostem.', 'Alle Bojen geschafft. Rechtzeitig vor dem Steg langsamer werden.'],
+  'Engine angle': ['Wychylenie silnika', 'Stellung des Motors'],
+  'Lines off. The boat answers slowly: steer early, straighten up early.': ['Cumy oddane. Łódź reaguje powoli: skręcaj wcześniej i wcześniej prostuj ster.', 'Leinen los. Das Boot reagiert langsam: früh einlenken, früh geradestellen.'],
   'Lines ashore. Into neutral.': ['Cumy na brzegu. Daj na luz.', 'Leinen sind fest. Leerlauf einlegen.'],
   'Shallow water. Go astern to get free.': ['Płycizna. Cofnij, aby się uwolnić.', 'Flaches Wasser. Rückwärts fahren, um freizukommen.'], 'Ouch! Gently does it.': ['Auć! Delikatniej.', 'Autsch! Schön sachte.'], 'Careful!': ['Ostrożnie!', 'Vorsicht!'],
   'This is as far as the test drive goes. Turn around.': ['Dalej jazda próbna nie sięga. Zawróć.', 'Weiter geht die Probefahrt nicht. Bitte umkehren.'],

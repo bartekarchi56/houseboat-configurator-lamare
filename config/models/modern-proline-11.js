@@ -102,6 +102,34 @@ const model = {
     { match: '^Farba - Biel błyszcząca', object: 'Ściany', to: 'INT_Door_Leaf' },
   ],
   entry: { outside: [5.8, 2.5, 0.0], inside: [3.0, 2.49, 0.05], land: { inside: true, pos: [2.7, 2.5, 0.1], target: [-1.3, 1.95, -0.3] } },
+  // Test drive (src/drive, the fields are explained in modern-proline-10.js)
+  drive: {
+    boat: 'modern-proline-11', lent: 'floating', hull: [-5.45, 5.75, 2.45], floats: { rows: [-1.74, 1.74], half: 0.5 }, transom: -4.9, top: 3.4, pull: 0.23,
+    engines: ['CFG_Drive_Outboard', 'CFG_Drive_Electric', 'CFG_Drive_Hybrid'],
+    show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+    walk: {
+      floor: 1.07, cabin: [-4.1, 3.36],
+      front: [3.36, 0],
+      stern: [-3.5, 0.3],
+      doors: [
+        { layout: 'one', box: [-0.882, -0.262, 0.268, 0.45], at: [-0.57, 0.33], hinge: [-0.869, 0.38], open: -1.5, slide: 0.55 },           // bathroom
+        { layout: 'one', box: [-0.938, -0.325, -0.83, -0.65], at: [-0.63, -0.77], hinge: [-0.91, -0.76], open: 1.5 },                       // technical room
+        { layout: 'one', box: [-1.137, -0.955, -0.5, 0.112], at: [-1.08, -0.19], hinge: [-1.068, 0.083], open: 1.5 },                       // bedroom
+        { layout: 'one', box: [-3.235, -2.62, 0.71, 0.89], at: [-2.93, 0.77], hinge: [-3.225, 0.82], open: -2.6 },                          // wardrobe
+        { layout: 'one', box: [-4.19, -4.008, -0.042, 0.565], at: [-4.1, 0.26], hinge: [-4.118, -0.035], open: -1.5 },                      // stern deck
+        { layout: 'two', box: [-0.795, -0.357, 0.24, 0.727], at: [-0.6, 0.47], hinge: [-0.757, 0.724], open: -2.25, slide: -0.5, slideZ: 0.56, gone: true },   // bathroom
+        { layout: 'two', box: [-0.938, -0.325, -0.83, -0.65], at: [-0.63, -0.77], hinge: [-0.91, -0.76], open: 1.5 },                       // technical room
+        { layout: 'two', box: [-1.648, -1.18, -0.675, -0.212], at: [-1.41, -0.45], hinge: [-1.214, -0.667], open: -1.85 },                  // bedroom, port
+        { layout: 'two', box: [-1.7925, -1.615, 0.028, 0.6295], at: [-1.74, 0.33], hinge: [-1.728, 0.608], open: 1.5 },                       // bedroom, starboard
+        { layout: 'two', box: [-4.19, -4.008, -0.042, 0.565], at: [-4.1, 0.26], hinge: [-4.118, -0.035], open: -1.5 },                      // stern deck
+        { layout: 'three', box: [-0.273, 0.34, 0.208, 0.387], at: [0.03, 0.33], hinge: [-0.243, 0.32], open: -1.5, slide: -0.75, gone: true },   // bathroom
+        { layout: 'three', box: [-0.279, 0.334, -0.83, -0.65], at: [0.03, -0.77], hinge: [-0.249, -0.76], open: 1.5 },                      // technical room
+        { layout: 'three', box: [-0.478, -0.296, -0.5, 0.112], at: [-0.42, -0.19], hinge: [-0.408, 0.083], open: 1.5 },                     // bedroom
+        { layout: 'three', box: [-3.605, -2.99, 0.65, 0.831], at: [-3.3, 0.77], hinge: [-3.575, 0.76], open: -1.9 },                        // sauna
+        { layout: 'three', box: [-4.19, -4.008, -0.042, 0.565], at: [-4.1, 0.26], hinge: [-4.118, -0.035], open: -1.5 },                    // stern deck
+      ],
+    },
+  },
   cameras: {
     ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
     living:   { label: 'Living', ...PLAN.living.one, view: by(PLAN.living) },

@@ -141,6 +141,22 @@ const model = {
   ],
   // one leaf, sliding to port: the free opening is its own half, CAD y 16.40 to 17.70
   entry: { outside: w([160.46, 17.05, 1.43]), inside: w([163.26, 17.02, 1.42]), land: cad([163.50, 16.35, 1.43], [167.50, 15.95, 0.88]) },
+  // Test drive (src/drive, the fields are explained in modern-proline-10.js)
+  drive: {
+    boat: 'modern-proline-9', lent: 'victron', hull: [-4.25, 4.6, 1.9], floats: { rows: [-1.18, 1.18], half: 0.52 }, transom: -3.71, top: 3.1, pull: 0.24,
+    engines: ['CFG_Drive_Outboard', 'CFG_Drive_Electric'],
+    show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+    walk: {
+      floor: 1.07, cabin: [-2.9, 2.51],
+      front: [2.51, 0.7],
+      stern: [-2.0, -0.8],
+      doors: [
+        { layout: 'only', box: [-0.53, 0.13, -0.01, 0.178], at: [-0.2, 0.09], hinge: [-0.5, 0.1], open: -1.5, slide: -0.75, gone: true },     // bathroom
+        { layout: 'only', box: [-0.9, -0.68, -0.6, -0.14], at: [-0.68, -0.45], hinge: [-0.71, -0.145], open: 1.5, fold: 0.6 },     // bedroom, folding door
+        { layout: 'only', box: [-3.02, -2.82, -1.415, -0.845], at: [-2.91, -1.13], hinge: [-2.93, -0.85], open: 1.5 },              // stern deck
+      ],
+    },
+  },
   cameras: {
     ...Object.fromEntries(Object.entries(m10.cameras).filter(([, c]) => !c.inside)),
     living:   { label: 'Living', inside: true, ...cad([164.55, 15.75, 1.55], [162.80, 16.90, 0.95]) },

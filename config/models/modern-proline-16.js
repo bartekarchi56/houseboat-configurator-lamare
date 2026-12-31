@@ -103,6 +103,29 @@ const model = {
   ],
   transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   entry: { outside: [8.1, 2.93, 0.0], inside: [4.7, 2.9, 0.45], land: { inside: true, pos: [4.6, 2.88, 0.55], target: [0.6, 2.38, 0.0] } },
+  // Test drive (src/drive, the fields are explained in modern-proline-10.js)
+  drive: {
+    boat: 'modern-proline-16', lent: 'floating', hull: [-7.85, 8.35, 2.8], floats: { rows: [-2.1, 0, 2.1], half: 0.5 }, transom: -7.31, top: 3.6, pull: 0.21,
+    engines: ['CFG_Drive_Outboard'],
+    show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+    walk: {
+      floor: 1.4, cabin: [-6.44, 5.52], front: [5.52, 0.03], stern: [-3.4, -1.8],
+      doors: [
+        { layout: 'open', box: [-5.8466, -5.2496, -1.3625, -1.18], at: [-5.55, -1.28], hinge: [-5.8451, -1.2513], open: -1.5, slide: 0.6 },   // bathroom
+        { layout: 'open', box: [-4.3755, -4.19, 1.7292, 2.3262], at: [-4.29, 2.03], hinge: [-4.304, 1.745], open: -1.5 },                      // technical room
+        { layout: 'open', box: [-6.54, -6.355, 1.6915, 2.3385], at: [-6.44, 2.01], hinge: [-6.465, 2.337], open: 1.5, tall: 2.03 },                        // stern deck, from the technical room
+        ...['open', 'one', 'two'].map((layout) => (
+          { layout, box: [-6.4585, -6.265, -2.2135, -1.5595], at: [-6.37, -1.89], hinge: [-6.39, -2.198], open: -1.5, tall: 2.03 })),                      // stern deck
+        ...['one', 'two'].flatMap((layout) => [
+          { layout, box: [-2.4523, -1.8553, -1.4445, -1.268], at: [-2.154, -1.36], hinge: [-2.4508, -1.3366], open: -1.5, slide: 0.6, gone: layout === 'two' },        // bathroom
+          { layout, box: [-2.9392, -2.7552, -2.1915, -1.5945], at: [-2.85, -1.89], hinge: [-2.8672, -2.19], open: -1.5 },                      // bedroom
+          { layout, box: [-2.8787, -2.6987, 0.0866, 0.6836], at: [-2.79, 0.385], hinge: [-2.8091, 0.668], open: 1.5 },                         // technical room
+          { layout, box: [-4.3373, -3.7404, 0.6945, 0.875], at: [-4.04, 0.78], hinge: [-4.3358, 0.8034], open: -1.5 },                         // wardrobe room
+        ]),
+        { layout: 'two', box: [-1.2473, -0.6503, -1.4445, -1.268], at: [-0.95, -1.36], hinge: [-1.2458, -1.3366], open: -1.5 },                // twin room
+      ],
+    },
+  },
   cameras: {
     exterior: { label: 'Exterior', pos: [17, 7.33, 18], target: [0, 2.13, 0] },
     side:     { label: 'Side',     pos: [0, 2.93, 23],  target: [0, 2.13, 0] },

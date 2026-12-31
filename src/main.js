@@ -249,7 +249,7 @@ async function boot() {
 
   /* Floor plans in files of their own (m.layoutParts: { layout option id: file }) are downloaded when
      first chosen, so a phone starts with only the plan it shows. */
-  let attached = new Set(), modelRoot = null;
+  let attached = new Set(), modelRoot = null, planning = null;                // planning: the floor plan on its way
   const layoutPart = (m) => m.layoutParts?.[cfg.state.get('layout')];
   async function ensureLayout(m) {
     const url = layoutPart(m);
@@ -356,7 +356,7 @@ async function boot() {
     });
     cfg.onChange((c, notes) => {
       applier.apply(c);
-      ensureLayout(m).then(() => markNotShown(m));
+      { const before = planning; planning = ensureLayout(m).then(() => { markNotShown(m); return before; }); }
       if (panoView && panoRoom) { const url = panoUrl(panoRoom); if (url) panoView.show(url); }   // same room, matching render
       panel.sync();
       setPrice(c.total);
@@ -535,9 +535,11 @@ async function boot() {
     if (driving || !drivable(m) || !modelRoot) return;
     closeups?.close(true); driving = true; const veil = busy(t('Preparing the lake'));
     try {
+      await planning;                                                          // a floor plan just chosen comes first: its walls and its wheel belong to the drive
+      const url = layoutPart(m); if (!modelRoot || (url && !attached.has(url))) { driving = null; back?.(); return; }
       const { startDrive } = await import('./drive/drive.js'), pack = m.groups.find((g) => g.id === 'package'), now = cfg.state.get('package'), own = now && now !== 'static';
       const wasScene = stage.sceneWanted?.(); if (stage.sceneKind() !== 'water') await stage.setScene('water');
-      driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name, layout: cfg.state.get('layout') ?? 'one',
+      driving = await startDrive(stage, { spec: m.drive, engine: own ? now : m.drive.lent, lent: own ? null : pack.options.find((o) => o.id === m.drive.lent).name, boatName: m.name, helm: cfg.state.get('helm'), pocket: cfg.state.get('doors') === 'drzwi-przesuwne-vector-w-scianie', layout: cfg.state.get('layout') ?? 'one',
         dark: document.documentElement.dataset.theme === 'dark', onQuote: () => openQuote(cfg, brand, { shareUrl }),
         onExit: () => { driving = null; if (wasScene && wasScene !== 'water') stage.setScene(wasScene); syncInsets(); stage.flyTo(camOf(m, 'exterior'), { instant: true }); back?.(); } });
       syncInsets(); window.configurator.drive = driving;

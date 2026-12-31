@@ -64,14 +64,15 @@ export function addFittings(root, spec) {
   const holders = new Map(), halves = new Map();
   root.traverse((o) => { const n = nameOf(o); if (!(n in spec.parts)) return; if (!holders.has(n)) holders.set(n, o); (halves.get(n) ?? halves.set(n, []).get(n)).push(o); });
   if ('' in spec.parts) { holders.set('', root); halves.set('', [root]); }
-  const done = (root.userData.fitted ??= new Set()), todo = [...holders].filter(([n]) => !done.has(n));
+  // a plan in a file of its own brings its half later: what is cut out of the CAD, or turned, happens there too
+  const done = (root.userData.fitted ??= new Set()), fresh = (n) => halves.get(n).filter((h) => !done.has(h)), todo = [...holders].filter(([n]) => fresh(n).length);
   if (!todo.length) return false;
   const part = (n) => { let r; kit.traverse((o) => { if (nameOf(o) === `FIT_${n}`) r ??= o; }); return r; };
   // the boat may be rocking on the water right now: work in the frame it was measured in
   const moving = root.parent; root.parent = null; root.updateMatrixWorld(true);
   const floor = spec.floor, back = new THREE.Matrix4(), M = new THREE.Matrix4(), v = new THREE.Vector3();
   for (const [name, holder] of todo) {
-    done.add(name);
+    const first = !done.has(holder), late = fresh(name); late.forEach((h) => done.add(h));
     const { at = [], cut = [], doors = [], mirror = [], panels = [] } = spec.parts[name];
     const wrap = (label, objs, matrix) => {
       const g = new THREE.Group(); g.name = label; g.userData = { name: label }; g.matrixAutoUpdate = false;
@@ -80,7 +81,7 @@ export function addFittings(root, spec) {
     };
     for (const c of cut) {
       const [x0, y0, z0, x1, y1, z1] = c.box, b = new THREE.Box3(new THREE.Vector3(x0, y0 + floor, z0), new THREE.Vector3(x1, y1 + floor, z1));
-      const got = halves.get(name).flatMap((h) => carveOut(h, (p) => b.containsPoint(p), b));
+      const got = late.flatMap((h) => carveOut(h, (p) => b.containsPoint(p), b));
       if (c.as && got.length) wrap(c.as, got); else got.forEach((m) => m.geometry.dispose());
     }
     const place = (n, label, x, z, face, { y = 0, sx = 1, dx = 0, sw = 0 } = {}) => {
@@ -96,13 +97,14 @@ export function addFittings(root, spec) {
       if (sx !== 1 || dx) M.multiply(new THREE.Matrix4().makeTranslation(dx, 0, 0)).multiply(new THREE.Matrix4().makeScale(sx, 1, 1));
       wrap(label, [o], M.clone());
     };
-    for (const [n, label, x, z, face, o] of at) place(n, label, x, z, face, o);
+    if (first) for (const [n, label, x, z, face, o] of at) place(n, label, x, z, face, o);
     for (const d of doors) {
       const f = Math.hypot(...d.face), nx = d.face[0] / f, nz = d.face[1] / f;        // out of the wall; along it: (nz, -nx)
       const b = new THREE.Box3(new THREE.Vector3(d.x - 0.45, floor - 0.02, d.z - 0.45), new THREE.Vector3(d.x + 0.45, floor + 2.12, d.z + 0.45));
-      const leaf = carveOut(holder, (p) => { v.copy(p); const a = (v.x - d.x) * nz - (v.z - d.z) * nx, t = (v.x - d.x) * nx + (v.z - d.z) * nz;
-        return Math.abs(a) < 0.40 && Math.abs(t) < 0.14 && v.y > floor - 0.02 && v.y < floor + 2.12; }, b);
+      const leaf = late.flatMap((h) => carveOut(h, (p) => { v.copy(p); const a = (v.x - d.x) * nz - (v.z - d.z) * nx, t = (v.x - d.x) * nx + (v.z - d.z) * nz;
+        return Math.abs(a) < 0.40 && Math.abs(t) < 0.14 && v.y > floor - 0.02 && v.y < floor + 2.12; }, b));
       if (leaf.length) wrap('CFG_Door_Hinged', leaf);
+      if (!first) continue;
       const s = Math.sign(nz) || 1, [r0, r1] = s > 0 ? d.rail : [-d.rail[1], -d.rail[0]];   // rail given towards +x, the part's own x runs along (nz, -nx)
       place('Slide_Leaf', 'CFG_Door_Slide', d.x, d.z, [nx, nz]);
       place('Slide_Rail', 'CFG_Door_Slide', d.x, d.z, [nx, nz], { sx: r1 - r0, dx: (r0 + r1) / 2 });
@@ -110,7 +112,7 @@ export function addFittings(root, spec) {
     }
     // bathroom wall panels on bare CAD walls: [x0, z0, x1, z1, height, from height]
     let wall; kit.traverse((o) => { if (o.isMesh && o.material.name === 'MAT_Bath_Wall') wall ??= o.material; });
-    for (const [x0, z0, x1, z1, top, from = 0] of wall ? panels : []) {
+    for (const [x0, z0, x1, z1, top, from = 0] of wall && first ? panels : []) {
       const h = top - from, w = Math.max(Math.abs(x1 - x0), 0.012), d = Math.max(Math.abs(z1 - z0), 0.012), g = new THREE.BoxGeometry(w, h, d);
       const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
       for (let i = 0; i < pos.count; i++) uv.setXY(i, Math.abs(nor.getX(i)) > 0.5 ? pos.getZ(i) : pos.getX(i), Math.abs(nor.getY(i)) > 0.5 ? pos.getZ(i) : pos.getY(i) + from / 2);   // 1 unit = 1 m
@@ -118,7 +120,7 @@ export function addFittings(root, spec) {
       wrap('Bath_Panel', [q]);
     }
     for (const m of mirror) {
-      const list = []; holder.traverse((o) => { if (nameOf(o).replace(/_?\d+$/, '') === m.name.replace(/_?\d+$/, '')) list.push(o); });
+      const list = []; for (const h of late) h.traverse((o) => { if (nameOf(o).replace(/_?\d+$/, '') === m.name.replace(/_?\d+$/, '')) list.push(o); });
       const at = new THREE.Vector3(); at[m.axis] = 2 * m.at; const sc = [1, 1, 1]; sc['xyz'.indexOf(m.axis)] = -1;
       const W = new THREE.Matrix4().makeTranslation(at).multiply(new THREE.Matrix4().makeScale(...sc));
       for (const o of list.filter((q) => !list.some((r) => r !== q && isUnder(q, r)))) {

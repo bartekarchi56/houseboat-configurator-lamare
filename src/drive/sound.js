@@ -1,6 +1,6 @@
 /* Test drive: engine, water and horn, made in the browser (no files). Petrol: a low, uneven beat. Electric: a soft whine. */
 export function createSound(electric) {
-  const A = window.AudioContext || window.webkitAudioContext; if (!A) return { update() {}, horn() {}, bump() {}, ding() {}, step() {}, hush() {}, mute() {}, close() {} };
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return { update() {}, horn() {}, bump() {}, ding() {}, step() {}, shift() {}, hush() {}, mute() {}, close() {} };
   const c = new A(), out = c.createGain(); out.gain.value = 0; out.connect(c.destination); let muted = false, gone = false;
   const gain = (v, to = out) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
   const filt = (type, f, to, q = 0.7) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
@@ -21,6 +21,7 @@ export function createSound(electric) {
     horn() { const t = c.currentTime, g = gain(0, filt('lowpass', 1500, out)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.05); g.gain.setValueAtTime(0.16, t + 0.85); g.gain.linearRampToValueAtTime(0, t + 1.05); for (const f of [233, 294, 349]) { const o = osc('sawtooth', f, g); o.stop(t + 1.1); } },
     bump(k) { const t = c.currentTime, g = gain(0, filt('lowpass', 260, out)); g.gain.setValueAtTime(Math.min(0.9, 0.35 + k * 0.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); const o = osc('sine', 85, g); o.frequency.exponentialRampToValueAtTime(38, t + 0.35); o.stop(t + 0.45); },
     ding() { const t = c.currentTime; [659, 988].forEach((f, i) => { const g = gain(0); g.gain.setValueAtTime(0, t + i * 0.13); g.gain.linearRampToValueAtTime(0.13, t + i * 0.13 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + i * 0.13 + 0.8); osc('sine', f, g).stop(t + 1.2); }); },
+    shift() { const t = c.currentTime, g = gain(0, filt('lowpass', 900, out)); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); const o = osc('square', 150, g); o.frequency.exponentialRampToValueAtTime(60, t + 0.08); o.stop(t + 0.1); },
     step(k) { const t = c.currentTime, g = gain(0, filt('lowpass', 240 + 120 * k, out)); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); const o = osc('sine', 95 + 25 * k, g); o.frequency.exponentialRampToValueAtTime(55, t + 0.12); o.stop(t + 0.15); },
     mute(on) { muted = on; level(); }, hush(on) { on ? c.suspend?.() : c.resume?.(); },
     close() { gone = true; level(); setTimeout(() => c.close?.(), 500); },

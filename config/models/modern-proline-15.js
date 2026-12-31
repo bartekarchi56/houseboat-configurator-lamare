@@ -115,6 +115,38 @@ const model = {
   ],
   transform: { units: 'm', rotateY: 180, ground: -0.135, autoCenter: true },
   entry: { outside: [7.5, 2.5, 0.0], inside: [4.6, 2.47, 0.45], land: { inside: true, pos: [4.3, 2.45, 0.55], target: [0.3, 1.95, 0.0] } },
+  // Test drive (src/drive, the fields are explained in modern-proline-10.js)
+  drive: {
+    boat: 'modern-proline-15', lent: 'floating', hull: [-7.4, 7.8, 2.8], floats: { rows: [-2.1, 2.1], half: 0.5 }, transom: -6.96, top: 3.4, pull: 0.2,
+    engines: ['CFG_Drive_Outboard'],
+    show: { out: 'CFG_Console_Out', inside: 'CFG_Console_In', lent: ['CFG_Drive_Outboard', 'CFG_Console'], hide: ['CFG_Deck_Infill'] },
+    walk: {
+      floor: 1.07, cabin: [-5.83, 5.0], front: [5.0, 0.03], stern: [-3.2, -1.6],
+      doors: [
+        { layout: 'open', box: [-4.4395, -3.9165, -1.11, -0.9545], at: [-4.18, -1.03], hinge: [-3.918, -1.012], open: 1.5 },            // technical room
+        { layout: 'open', box: [-3.4695, -2.8465, -1.11, -0.9545], at: [-3.16, -1.03], hinge: [-3.468, -1.012], open: -1.5, slide: 0.6 }, // bathroom
+        { layout: 'open', box: [-2.3645, -1.8415, -1.11, -0.9545], at: [-2.1, -1.03], hinge: [-2.363, -1.012], open: -1.5 },             // study
+        { layout: 'open', box: [-3.89, -3.7315, 1.1205, 1.6435], at: [-3.81, 1.38], hinge: [-3.788, 1.642], open: -1.5 },                // second bathroom
+        { layout: 'open', box: [-4.6235, -4.19, 1.52, 1.7995], at: [-4.31, 1.72], hinge: [-4.622, 1.701], open: 1.5 },                  // folding door of the store cupboard: swings as one folded pack
+        { layout: 'open', box: [-5.93, -5.74, -2.225, -1.562], at: [-5.83, -1.89], hinge: [-5.852, -1.568], open: 1.5, tall: 2.03 },                 // stern deck, from the hall
+        { layout: 'open', box: [-5.93, -5.74, -0.54, 0.124], at: [-5.83, -0.2], hinge: [-5.852, 0.118], open: 1.5, tall: 2.03 },                     // stern deck, from the technical room
+        { layout: 'two', box: [-1.52, -0.98, 0.33, 0.95], cut: [-1.1095, 0.3771, -1.449, 0.8645, -0.1125, 0.07], at: [-1.26, 0.63], hinge: [-1.0846, 0.4115], open: 1.5, slide: [0.343, -0.492] },   // bathroom
+        { layout: 'two', box: [-2.4815, -2.3, 0.0666, 0.6636], at: [-2.39, 0.365], hinge: [-2.4104, 0.648], open: 1.5 },                 // starboard bedroom
+        { layout: 'two', box: [-2.38, -1.92, -0.8, -0.2], cut: [-2.3174, -0.2621, -2.0068, -0.7685, -0.0725, 0.11], at: [-2.15, -0.51], hinge: [-2.3101, -0.274], open: 1.9 },   // port bedroom
+        { layout: 'two', box: [0.3314, 0.9284, -0.9585, -0.775], at: [0.63, -0.87], hinge: [0.347, -0.8866], open: 1.5 },                // store room
+        { layout: 'two', box: [-1.2186, -0.6216, -0.9585, -0.775], at: [-0.92, -0.87], hinge: [-1.203, -0.8866], open: 1.5 },            // WC
+        { layout: 'two', box: [-5.93, -5.74, 0.014, 0.678], at: [-5.83, 0.35], hinge: [-5.852, 0.672], open: 1.5, tall: 2.03 },                      // stern deck
+        ...['one', 'three'].flatMap((layout) => [
+          { layout, box: [-2.2235, -1.6265, -1.4445, -1.268], at: [-1.925, -1.36], hinge: [-2.222, -1.337], open: -1.5, slide: 0.6, gone: true },    // bathroom
+          { layout, box: [-2.66, -2.476, -2.1915, -1.5945], at: [-2.57, -1.89], hinge: [-2.588, -2.19], open: -1.5 },                    // bedroom
+          { layout, box: [-2.6, -2.42, 0.0866, 0.6836], at: [-2.51, 0.385], hinge: [-2.5304, 0.668], open: 1.5 },                        // technical room
+          { layout, box: [-5.5186, -4.9216, 1.0345, 1.215], at: [-5.22, 1.12], hinge: [-5.503, 1.1034], open: 1.5 },                     // wardrobe room
+          { layout, box: [-5.93, -5.74, -2.225, -1.562], at: [-5.83, -1.89], hinge: [-5.852, -1.568], open: 1.5, tall: 2.03 },                       // stern deck
+        ]),
+        { layout: 'three', box: [-1.0686, -0.4716, -1.4445, -1.268], at: [-0.77, -1.36], hinge: [-1.0671, -1.3366], open: -1.5 },        // twin room
+      ],
+    },
+  },
   cameras: {
     exterior: { label: 'Exterior', pos: [17, 7, 18], target: [0, 1.8, 0] },
     side:     { label: 'Side',     pos: [0, 2.6, 20],  target: [0, 1.8, 0] },

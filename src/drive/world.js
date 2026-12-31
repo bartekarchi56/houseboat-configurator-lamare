@@ -23,7 +23,7 @@ const ragged = (l, a) => 1 + 0.09 * Math.sin(a * 3 + l.seed * 2) + 0.06 * Math.s
 export const inland = (l, x, z) => { const u = (x - l.x) / l.rx, v = (z - l.z) / l.rz; return Math.hypot(u, v) / ragged(l, Math.atan2(v, u)); };   // < 1 on land
 const height = (l, q) => { const t = Math.min(1, Math.max(0, (1 - q) / 0.75)); return -0.35 + 0.5 * Math.min(1, Math.max(0, (1.12 - q) / 0.2)) + (l.h - 0.15) * t * t * (3 - 2 * t); };
 
-export function createWorld({ lake, high }) {
+export function createWorld({ lake, high, hull = [-5, 5.2, 1.95] }) {
   const group = new THREE.Group(); group.name = 'DRIVE_World';
   const U = lake.uniforms, own = [], keep = (x) => { own.push(x); return x; };
   const V3 = (...a) => new THREE.Vector3(...a);
@@ -106,7 +106,7 @@ export function createWorld({ lake, high }) {
   const post = new THREE.CylinderGeometry(0.1, 0.11, 2.4, 10);
   for (let x = J.x0 + 0.3; x <= J.x1; x += 3.23) for (const z of [J.z0 + 0.12, J.z1 - 0.12]) add(post, grey, x, 0.1, z);
   for (let z = J.z0 - 2.4; z > J.z0 - long; z -= 3.4) for (const x of [J.path - 0.86, J.path + 0.86]) add(post, grey, x, 0.1, z);
-  for (const x of [-4.6, 5.4]) { add(new THREE.CylinderGeometry(0.07, 0.09, 0.3, 14), dark, x, Y + 0.2, J.z1 - 0.3); add(new THREE.CylinderGeometry(0.13, 0.1, 0.07, 14), dark, x, Y + 0.38, J.z1 - 0.3); }
+  const BOLLARDS = [-8.3, -4.6, 5.4, 9.6]; for (const x of BOLLARDS) { add(new THREE.CylinderGeometry(0.07, 0.09, 0.3, 14), dark, x, Y + 0.2, J.z1 - 0.3); add(new THREE.CylinderGeometry(0.13, 0.1, 0.07, 14), dark, x, Y + 0.38, J.z1 - 0.3); }
   for (const x of [-5.6, -1.4, 2.8, 7.4]) add(new THREE.CylinderGeometry(0.13, 0.13, 0.62, 14), std(0x1b2b3a, 0.55), x, 0.42, J.z1 + 0.11);       // fenders
   const lampOn = std(0xfff4dc, 0.4, 0, { emissive: 0xffd9a0, emissiveIntensity: 0.6 });
   for (const [x, z] of [[J.x0 + 0.5, mid - 0.7], [J.x1 - 0.5, mid - 0.7], [J.path + 0.8, -16]]) { add(new THREE.CylinderGeometry(0.035, 0.045, 2.5, 10), dark, x, Y + 1.25, z); add(new THREE.CylinderGeometry(0.11, 0.09, 0.26, 12), lampOn, x, Y + 2.6, z); add(new THREE.CylinderGeometry(0.04, 0.16, 0.08, 12), dark, x, Y + 2.78, z); }
@@ -176,22 +176,36 @@ export function createWorld({ lake, high }) {
 
   let last = null, clock = 0;
   function trail(b, dt) {
-    clock += dt; const sx = b.x - Math.cos(b.psi) * 4.9, sz = b.z - Math.sin(b.psi) * 4.9;
+    clock += dt; const sx = b.x + Math.cos(b.psi) * (hull[0] + 0.1), sz = b.z + Math.sin(b.psi) * (hull[0] + 0.1);
     if (!last || Math.hypot(sx - last.x, sz - last.z) > 0.55) { last = { x: sx, z: sz, a: b.psi, t: clock, s: Math.min(1, Math.abs(b.u) / 2.4) ** 1.3 * 0.75 + Math.min(1, Math.abs(b.power)) * 0.25 * Math.min(1, Math.abs(b.u) + 0.3) }; wake.unshift(last); if (wake.length > MAX - 1) wake.pop(); }
     const list = [{ x: sx, z: sz, a: b.psi, t: clock, s: wake[0].s }, ...wake]; let n = 0;
     for (const w of list) {
-      const age = clock - w.t, half = 1.5 + Math.min(age, 16) * 0.62, nx = -Math.sin(w.a), nz = Math.cos(w.a), y = 0.035;
+      const age = clock - w.t, half = hull[2] * 0.77 + Math.min(age, 16) * 0.62, nx = -Math.sin(w.a), nz = Math.cos(w.a), y = 0.035;
       for (const s of [-1, 1]) { wp.set([w.x + nx * half * s, y, w.z + nz * half * s], n * 3); wa.set([s, half, age, w.s * Math.max(0, 1 - age / 24)], n * 4); n++; }
     }
     wg.setDrawRange(0, Math.max(0, (list.length - 1) * 6)); wg.attributes.position.needsUpdate = wg.attributes.info.needsUpdate = true;
   }
 
+  /* ---------- Mooring lines: from the cleats of the boat to the nearest bollards, hanging a little ---------- */
+  const rope = std(0xe8e2d2, 0.9), RN = 22, RV = 7, ropes = [0, 1].map(() => { const g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RN + 1) * RV * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((RN + 1) * RV * 3), 3).setUsage(THREE.DynamicDrawUsage)); for (let i = 0; i < RN; i++) for (let j = 0; j < RV - 1; j++) { const a = i * RV + j; ix.push(a, a + RV, a + 1, a + 1, a + RV, a + RV + 1); } g.setIndex(ix); const m = add(g, rope); m.frustumCulled = false; m.visible = false; return m; });
+  const from = new THREE.Vector3(), to = new THREE.Vector3(), at = new THREE.Vector3(), ahead = new THREE.Vector3(), side = new THREE.Vector3(), over = new THREE.Vector3(), UP = V3(0, 1, 0); let hold = 1;
+  const string = (m, slack) => { const P = m.geometry.attributes.position, Q = m.geometry.attributes.normal; for (let i = 0; i <= RN; i++) { const k = i / RN; at.lerpVectors(from, to, k); at.y = Math.max(-0.05, at.y - slack * 4 * k * (1 - k)); ahead.subVectors(to, from); ahead.y -= slack * 4 * (1 - 2 * k); ahead.normalize(); side.crossVectors(ahead, UP).normalize(); over.crossVectors(side, ahead); for (let j = 0; j < RV; j++) { const a = j / (RV - 1) * 6.28319, c = Math.cos(a), s = Math.sin(a), nx = side.x * c + over.x * s, ny = side.y * c + over.y * s, nz = side.z * c + over.z * s; P.setXYZ(i * RV + j, at.x + nx * 0.013, at.y + ny * 0.013, at.z + nz * 0.013); Q.setXYZ(i * RV + j, nx, ny, nz); } } P.needsUpdate = Q.needsUpdate = true; };
+
   const lampLight = (dark) => { lampOn.emissiveIntensity = dark ? 3.2 : 0.6; canvas.emissiveIntensity = dark ? 0.02 : 0.12; feather.emissiveIntensity = dark ? 0.02 : 0.1; };
   return {
     group, buoys, foamHead, sky, lampLight,
     setNext(i) { buoys.forEach((b, k) => b.paint(k < i ? done : orange)); arrow.visible = i < buoys.length; this.next = i; },
-    next: 0,
-    reset() { wake.length = 0; last = null; },
+    next: 0, tied: true, castOff() { this.tied = false; },
+    /* on: tied up. Thrown and taken in within a second; the boat's cleats are given in its own metres */
+    moor(on, cleats, boatRoot, dt, boat) {
+      hold += ((on ? 1 : 0) - hold) * Math.min(1, dt * (on ? 3 : 5)); if (hold < 0.02) { ropes.forEach((m) => (m.visible = false)); return; }
+      group.updateMatrixWorld(); boatRoot.updateMatrixWorld(); const turned = Math.cos(boat.psi) < 0;
+      cleats.forEach((c, i) => {
+        from.copy(c); if (turned) from.z = -from.z; from.applyMatrix4(boatRoot.matrixWorld); group.worldToLocal(from); let best = 1e9; for (const x of BOLLARDS) { const d = Math.abs(x - from.x) + ((x < from.x) === ((i === 0) !== turned) ? 0 : 6); if (d < best) { best = d; to.set(x, Y + 0.27, J.z1 - 0.3); } }
+        to.lerp(from, 1 - hold); ropes[i].visible = true; string(ropes[i], 0.10 * hold + 0.02 * from.distanceTo(to));
+      });
+    },
+    reset() { wake.length = 0; last = null; this.tied = true; hold = 1; },
     update(dt, t, boat) {
       for (const b of buoys) {                                            // pushed aside by the boat, back on its anchor
         b.vx += (-b.dx * 0.5 - b.vx * 0.9) * dt; b.vz += (-b.dz * 0.5 - b.vz * 0.9) * dt; b.dx += b.vx * dt; b.dz += b.vz * dt;
