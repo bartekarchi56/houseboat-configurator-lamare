@@ -12,6 +12,7 @@ import { createBoat, LOCK } from './boat.js';
 import { createHelm } from './helm.js';
 import { createSound } from './sound.js';
 import { createWalk } from './walk.js';
+import { createFishing, ROD } from './fish.js';
 
 const css = fresh(new URL('../../styles/drive.css', import.meta.url).href);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -88,14 +89,14 @@ export async function startDrive(stage, o) {
     <div class="drive-speed glass-heavy"><b>0</b><span>km/h</span><div class="drive-rudder" title="${t('Engine angle')}"><u></u></div></div>
     <div class="drive-lever" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${t('Throttle')}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i class="fwd">${t('Ahead')}</i><i class="neu">N</i><i class="rev">${t('Astern')}</i><div class="track glass-heavy"><em></em><u></u></div></div>
     <div class="drive-stick" aria-hidden="true"><u></u></div>
-    <div class="drive-feet"><button type="button" class="drive-pill glass-heavy" data-a="leave">${ICON.walk}<span>${t('Leave the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="helm">${ICON.wheel}<span>${t('Back to the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="stern" hidden></button></div>
+    <div class="drive-feet"><button type="button" class="drive-pill glass-heavy" data-a="leave">${ICON.walk}<span>${t('Leave the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="helm">${ICON.wheel}<span>${t('Back to the wheel')}</span></button><button type="button" class="drive-pill glass-heavy" data-a="stern" hidden></button><button type="button" class="drive-pill glass-heavy" data-a="fish" hidden>${ROD}<span></span></button></div>
     <p class="drive-keys glass-heavy">${touch ? t('Turn the wheel with one thumb, set the throttle with the other.') : t('Arrow keys: steer and throttle · Space: neutral · H: horn · C: view · E: leave the wheel · drag to look around')}</p>
     <div class="drive-note glass-heavy" role="status"></div><div class="drive-shade"></div>`;
   document.body.append(el); document.body.classList.add('driving');
   const $ = (s) => el.querySelector(s), task = $('.drive-task strong'), sub = $('.drive-task span'), arrow = $('.drive-arrow svg'), note = $('.drive-note'), knob = $('.track u'), fill = $('.track em'), rim = $('.drive-wheel svg'), kmh = $('.drive-speed b'), rudderDot = $('.drive-rudder u'), map = $('.drive-map').getContext('2d');
   let noteTimer; const say = (s, ms = 2600) => { note.textContent = s; note.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => note.classList.remove('on'), ms); };
 
-  let mode = 'helm', next = 0, begun = 0, time = 0, away = false, finished = false, ended = false, held = null, look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }, orbit = { yaw: 0, pitch: 0 };
+  let mode = 'helm', next = 0, begun = 0, time = 0, away = false, finished = false, ended = false, held = null, look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }, orbit = { yaw: 0, pitch: 0 }, fishing = null;
   world.setNext(0);
   const setLever = (v) => { const was = Math.sign(boat.lever); boat.lever = Math.abs(v) < 0.07 ? 0 : Math.min(1, Math.max(-1, v)); if (Math.sign(boat.lever) !== was) sound.shift(); if (boat.lever && !begun) { begun = performance.now(); $('.drive-keys').classList.add('gone'); } if (boat.lever && world.tied) { world.castOff(); say(t('Lines off. The boat answers slowly: steer early, straighten up early.'), 5200); } };
   const wording = () => {
@@ -109,14 +110,15 @@ export async function startDrive(stage, o) {
   const keys = new Set(), KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b' };
   const onKey = (e) => {
     if (ended || document.querySelector('.modal') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (fishing && e.key === ' ' && !fishing.busy) { if (!e.repeat) fishing.press(); e.preventDefault(); e.stopPropagation(); return; }
     if (mode === 'walk' ? WALK[e.key] : KEY[e.key]) { keys.add((mode === 'walk' ? WALK : KEY)[e.key]); e.preventDefault(); e.stopPropagation(); return; }
     if (e.repeat) return;
-    if (e.key === ' ' && !e.target.closest?.('button')) { setLever(0); e.preventDefault(); } else if (e.key === 'h' || e.key === 'H') horn(); else if (e.key === 'c' || e.key === 'C') swap(); else if (e.key === 'e' || e.key === 'E') { mode === 'walk' ? helm() : leave(); } else if (e.key === 'Escape') exit();
+    if (e.key === ' ' && !e.target.closest?.('button')) { setLever(0); e.preventDefault(); } else if (e.key === 'h' || e.key === 'H') horn(); else if (e.key === 'c' || e.key === 'C') swap(); else if (e.key === 'e' || e.key === 'E') { mode === 'walk' ? helm() : leave(); } else if (e.key === 'f' || e.key === 'F') { if (!$('[data-a=fish]').hidden) fish(); } else if (e.key === 'Escape') { fishing ? fish() : exit(); }
   };
-  const offKey = (e) => { keys.delete(KEY[e.key]); keys.delete(WALK[e.key]); }, noKeys = () => keys.clear();
+  const offKey = (e) => { if (e.key === ' ') fishing?.letGo(); keys.delete(KEY[e.key]); keys.delete(WALK[e.key]); }, noKeys = () => { keys.clear(); fishing?.letGo(); };
   addEventListener('keydown', onKey, true); addEventListener('keyup', offKey, true); addEventListener('blur', noKeys);
   const horn = () => { sound.horn(); }, swap = () => { if (mode === 'walk') return; mode = { helm: 'outside', outside: 'top', top: 'helm' }[mode]; if (indoors) stage.setInside(mode === 'helm'); camera.up.set(0, 1, 0); look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; orbit = { yaw: 0, pitch: 0 }; lake.lighten(mode === 'helm', stage.highQuality ? 1 : 0.7); el.classList.toggle('outside', mode !== 'helm'); };
-  const press = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') exit(); else if (a === 'view') swap(); else if (a === 'leave') leave(); else if (a === 'helm') helm(); else if (a === 'stern') stern(); else if (a === 'horn') horn(); else if (a === 'sound') { const b = $('[data-a=sound]'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sound.mute(!on); } else if (a === 'again') again(); else if (a === 'quote') { exit(); o.onQuote(); } };
+  const press = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') exit(); else if (a === 'view') swap(); else if (a === 'leave') leave(); else if (a === 'helm') helm(); else if (a === 'stern') stern(); else if (a === 'fish') fish(); else if (a === 'horn') horn(); else if (a === 'sound') { const b = $('[data-a=sound]'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sound.mute(!on); } else if (a === 'again') again(); else if (a === 'quote') { exit(); o.onQuote(); } };
   el.addEventListener('click', press);
   const FULL = 7.2;                                        // the wheel turns this far each way (rad): over a full turn, as on a real boat
   const grab = (node, move) => node.addEventListener('pointerdown', (e) => { e.preventDefault(); node.setPointerCapture(e.pointerId); const m = move(e); if (!m) return;
@@ -129,7 +131,7 @@ export async function startDrive(stage, o) {
   const looking = (e) => {
     const r = canvas.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
     if (mode === 'helm') { ndc.copy(wheelAt).applyMatrix4(boatRoot.matrixWorld).project(camera); const cx = r.left + (ndc.x + 1) / 2 * r.width, cy = r.top + (1 - ndc.y) / 2 * r.height, size = 0.26 / camera.position.distanceTo(wheelAt) / Math.tan(camera.fov / 114.6) * r.height / 2; if (Math.hypot(x0 - cx, y0 - cy) < size * (e.pointerType === 'touch' ? 1.25 : 1)) return turnAbout(cx, cy, e, canvas); }
-    if (mode === 'walk') { const me = walk.me, y = me.yaw, p = me.pitch, k = 2.6 / Math.min(r.width, r.height); held = canvas; canvas.style.cursor = 'grabbing'; return (x) => { me.yaw = y + (x.clientX - x0) * k; me.pitch = Math.min(1.1, Math.max(-1.2, p + (x.clientY - y0) * k * 0.8)); }; }
+    if (mode === 'walk') { const me = walk.me, y = me.yaw, p = me.pitch, k = 2.6 / Math.min(r.width, r.height); fishing?.tap(); held = canvas; canvas.style.cursor = 'grabbing'; return (x) => { me.yaw = y + (x.clientX - x0) * k; me.pitch = Math.min(1.1, Math.max(-1.2, p + (x.clientY - y0) * k * 0.8)); }; }
     held = canvas; canvas.style.cursor = 'grabbing'; if (mode === 'top') return () => {}; const s = mode === 'helm' ? { ...look } : { ...orbit }, k = 2.6 / Math.min(r.width, r.height);
     return (x) => { const yaw = s.yaw + (x.clientX - x0) * k * (mode === 'helm' ? 1 : -1), pitch = s.pitch + (x.clientY - y0) * k * 0.7; if (mode === 'helm') { look.wy = look.yaw = Math.min(2.9, Math.max(-2.9, yaw)); look.pitch = Math.min(0.8, Math.max(-0.9, pitch)); } else { orbit.yaw = yaw; orbit.pitch = Math.min(0.75, Math.max(-0.28, pitch)); } };
   };
@@ -165,9 +167,15 @@ export async function startDrive(stage, o) {
     keysText(touch ? t('Walk with your left thumb, look around with the other.') : t('W and S or up and down: walk · A and D: sideways · left and right: turn · drag to look around · E: back to the wheel'));
   }
   function helm() {
-    if (mode !== 'walk') return; const near = walk.near() < 2.2 && walk.me.inside === indoors, f = () => { if (mode !== 'walk') return; mode = 'helm'; look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; stage.setInside(indoors); walk.me.inside = indoors; stage.setDoors(false); el.classList.remove('walking'); stick.x = stick.y = 0; keys.clear(); $('.drive-keys').classList.add('gone'); };
+    if (mode !== 'walk') return; fishing?.end(); const near = walk.near() < 2.2 && walk.me.inside === indoors, f = () => { if (mode !== 'walk') return; mode = 'helm'; look = { yaw: 0, pitch: 0, wy: 0, wp: 0 }; stage.setInside(indoors); walk.me.inside = indoors; stage.setDoors(false); el.classList.remove('walking'); stick.x = stick.y = 0; keys.clear(); $('.drive-keys').classList.add('gone'); };
     if (near) { glide(); f(); } else cut(f);
   }
+  /* Outside with the boat lying still: the rod */
+  function fish() {
+    if (fishing) { fishing.end(); return; } if (ended || mode !== 'walk' || walk.me.inside) return; if (Math.abs(boat.u) > 0.7) { say(t('Wait until the boat lies still.')); return; }
+    keys.clear(); stick.x = stick.y = 0; fishing = createFishing({ stage, world, boat, walk, spec, sound, el, say, hint: keysText, touch, onEnd() { fishing = null; $('.drive-keys').classList.add('gone'); } }); sound.swish();
+  }
+  const fishButton = () => { const b = $('[data-a=fish]'), on = mode === 'walk' && !walk.me.inside && !ended, s = fishing ? t('Put the rod away') : t('Go fishing'); if (b.hidden === on) b.hidden = !on; if (b.lastElementChild.textContent !== s) b.lastElementChild.textContent = s; };
   const stern = () => cut(() => { if (mode !== 'walk') return; if (walk.atStern()) walk.begin(Math.PI); else walk.stern(); stage.setInside(walk.me.inside); $('[data-a=stern]').textContent = walk.atStern() ? t('To the bow') : t('To the stern cabin'); });
   const WALK = { ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b', a: 'sl', A: 'sl', d: 'sr', D: 'sr', ArrowLeft: 'l', ArrowRight: 'r' };
   grab($('.drive-stick'), (e) => { const r = $('.drive-stick').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 0.36, nub = $('.drive-stick u');
@@ -211,10 +219,10 @@ export async function startDrive(stage, o) {
     /* the eye */
     const portrait = camera.aspect < 1; let fov;
     if (mode === 'walk') {
-      const me = walk.me, has = (k) => (keys.has(k) ? 1 : 0), moved = ended ? false : walk.update(dt, has('f') - has('b') + stick.y, has('sr') - has('sl') + stick.x, (has('r') - has('l')) * 1.7);
+      const me = walk.me, has = (k) => (keys.has(k) ? 1 : 0), moved = ended ? false : walk.update(dt, fishing ? 0 : has('f') - has('b') + stick.y, fishing ? 0 : has('sr') - has('sl') + stick.x, (has('r') - has('l')) * 1.7);
       if (me.foot && !ended) sound.step(me.inside ? 1 : 0); if (me.changed) stage.setInside(me.inside);
       if (moved || stage.doorsMoving()) { at0.copy(boatRoot.matrix); turnSun = true; }
-      walk.eye(P); P.applyMatrix4(boatRoot.matrix); Q.setFromEuler(E3.set(0, me.yaw - Math.PI / 2, 0, 'YXZ')); camera.quaternion.copy(boatRoot.quaternion).multiply(Q).multiply(Q.setFromEuler(E3.set(me.pitch, 0, 0))); camera.position.copy(P); fov = portrait ? 76 : 64;
+      walk.eye(P); P.applyMatrix4(boatRoot.matrix); Q.setFromEuler(E3.set(0, me.yaw - Math.PI / 2, 0, 'YXZ')); camera.quaternion.copy(boatRoot.quaternion).multiply(Q).multiply(Q.setFromEuler(E3.set(me.pitch + (fishing ? fishing.kick * Math.sin(now * 0.045) : 0), 0, 0))); camera.position.copy(P); fov = portrait ? 76 : 64;
     } else if (mode === 'helm') {
       if (held !== canvas) { const g = Math.exp(-dt * 0.9); if (Math.abs(boat.u) > 0.6) { look.yaw *= g; look.pitch *= g; } }
       eyeYaw += (boat.rudder * 0.10 + boat.r * 1.1 - eyeYaw) * (1 - Math.exp(-dt * 2)); const yaw = look.yaw - eyeYaw;
@@ -231,7 +239,7 @@ export async function startDrive(stage, o) {
       else { const k = fade.t * fade.t * (3 - 2 * fade.t); camera.position.lerp(P.copy(fade.p).applyMatrix4(boatRoot.matrix), 1 - k); camera.quaternion.slerp(Q.copy(boatRoot.quaternion).multiply(fade.q), 1 - k); fov += (fade.fov - fov) * (1 - k); }
     }
     const near = mode === 'walk' || mode === 'helm' ? 0.05 : nearWas; if (camera.near !== near) { camera.near = near; camera.fov = 0; }   // close to a wall it must not cut into it
-    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); if (fishing) fishing.update(Math.min(dt, 0.05));
 
     /* the course */
     if (!finished && next < BUOYS.length) { const b = BUOYS[next]; if (Math.hypot(b[0] - boat.x, b[1] - boat.z) < 14) { next++; world.setNext(next); sound.ding(); wording(); if (next < BUOYS.length) say(t('Buoy {0} of {1}', next, BUOYS.length), 1800); else say(t('All buoys done. Slow down in time for the jetty.'), 4200); } }
@@ -239,7 +247,7 @@ export async function startDrive(stage, o) {
     if (!finished && next >= BUOYS.length && away && mode !== 'walk' && boat.moored()) finish();
     if (boat.far && now - lastBump > 6000) { say(t('This is as far as the test drive goes. Turn around.')); lastBump = now; }
     if (ticks++ % 4 === 0) {
-      kmh.textContent = Math.round(Math.abs(boat.u) * 3.6); const goal = next < BUOYS.length ? BUOYS[next] : [boat.berth.x, boat.berth.z], dx = goal[0] - boat.x, dz = goal[1] - boat.z; arrow.style.transform = `rotate(${((Math.atan2(dz, dx) - boat.psi) * 57.2958).toFixed(0)}deg)`;
+      fishButton();      kmh.textContent = Math.round(Math.abs(boat.u) * 3.6); const goal = next < BUOYS.length ? BUOYS[next] : [boat.berth.x, boat.berth.z], dx = goal[0] - boat.x, dz = goal[1] - boat.z; arrow.style.transform = `rotate(${((Math.atan2(dz, dx) - boat.psi) * 57.2958).toFixed(0)}deg)`;
       sub.textContent = finished ? '' : `${next < BUOYS.length ? `${next + 1} / ${BUOYS.length} · ` : ''}${Math.max(0, Math.round(Math.hypot(dx, dz)))} m`; chart();
       $('.drive-lever').setAttribute('aria-valuenow', Math.round(boat.lever * 100)); $('.drive-wheel').setAttribute('aria-valuenow', Math.round(boat.wheel * 100));
     }
@@ -260,7 +268,7 @@ export async function startDrive(stage, o) {
   function again() { $('.drive-card')?.remove(); boat.reset(); world.reset(); finished = ended = away = false; next = 0; begun = 0; time = 0; world.setNext(0); wording(); ticks = 0; }
 
   function exit() {
-    if (exit.done) return; exit.done = true; ended = true;
+    if (exit.done) return; exit.done = true; ended = true; fishing?.end();
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', offKey, true); removeEventListener('blur', noKeys); document.removeEventListener('visibilitychange', hide); canvas.removeEventListener('pointerdown', down); canvas.style.cursor = '';
     clearTimeout(keysText.t); walk.end(); stage.setInside(false); camera.near = nearWas; camera.up.set(0, 1, 0); camera.updateProjectionMatrix();
     stage.setDrive(null); sound.close(); helmParts.end(); world.dispose(); jet.removeFromParent(); jet.geometry.dispose(); jet.material.dispose(); if (dashMesh) { dashMesh.removeFromParent(); dashMesh.geometry.dispose(); dashMesh.material.dispose(); } dashTex.dispose(); lake.uniforms.sunK.value = sunK; wash.removeFromParent(); wash.geometry.dispose(); wash.material.dispose();
@@ -271,5 +279,5 @@ export async function startDrive(stage, o) {
   if (o.dark !== undefined) world.lampLight(o.dark);
   lake.lighten(true, lakeSize);
   stage.setDrive({ frame, shadows() { if (!turnSun) return false; turnSun = false; shot = true; return true; } });
-  return { exit, boat, world, swap, leave, helm, stern, walk: () => walk, wheelAt, stick, setLever, frame, state: () => ({ next, finished, time, mode }), finish, look };
+  return { exit, boat, world, swap, leave, helm, stern, walk: () => walk, wheelAt, stick, setLever, frame, state: () => ({ next, finished, time, mode }), finish, look, fish, fishing: () => fishing };
 }

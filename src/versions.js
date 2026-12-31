@@ -51,6 +51,6 @@ export default {
  "assets/look/modern-proline-9.light.json": "f7fc8cb7",
  "assets/look/oak.webp": "e1992078",
  "assets/look/plaster.webp": "4517ecec",
- "styles/drive.css": "1ed407a4",
+ "styles/drive.css": "817df39e",
  "assets/drive/trees.webp": "342eb52d"
 };

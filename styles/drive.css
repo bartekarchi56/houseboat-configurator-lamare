@@ -74,3 +74,24 @@
   .drive-card { padding: 1.1rem; } .drive-card > div { grid-template-columns: 1fr 1fr; } .drive-card .btn-primary { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .drive, .drive-card { animation: none; } }
+/* fishing from the terrace: one round button does it all, its ring shows the force of the cast and the pull on the line */
+.fish-hud { position: absolute; inset: 0; }
+.drive.touch.walking.fishing .drive-stick, .drive.fishing :is([data-a=helm], [data-a=stern]) { display: none; }
+.drive.fishing .drive-feet, .drive.touch.walking.fishing .drive-feet { left: calc(1.25rem + env(safe-area-inset-left)); right: auto; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: none; align-items: flex-start; }
+.fish-act { appearance: none; position: absolute; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); width: 7.5rem; height: 7.5rem; margin-left: -3.75rem; padding: .5rem; border: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: .3rem; color: #fff; background: rgba(12, 20, 26, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font: 620 .875rem/1.1 var(--font-display); text-align: center; cursor: pointer; touch-action: none; -webkit-touch-callout: none; transition: transform .12s, background .15s; }
+.drive.touch .fish-act { left: auto; right: calc(1.5rem + env(safe-area-inset-right)); margin: 0; }
+.fish-act:active { transform: scale(.94); } .fish-act.hot { background: rgba(190, 24, 14, .72); animation: fish-hot .16s linear infinite; }
+@keyframes fish-hot { 25% { transform: translate(2px, -1px); } 75% { transform: translate(-2px, 1px); } }
+.fish-act i svg { display: block; width: 30px; height: 30px; } .fish-act span { max-width: 5.6rem; }
+.fish-act .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fish-act .ring circle { stroke-width: 6; stroke: rgba(255, 255, 255, .28); } .fish-act .ring .on { stroke: #ff6a1f; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: butt; }
+.fish-bang { position: absolute; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin: -5rem 0 0 -1.625rem; border-radius: 50%; background: #ff6a1f; color: #fff; font: 800 2rem/1 var(--font-display); box-shadow: 0 4px 18px rgba(0, 0, 0, .35); visibility: hidden; transform: scale(.3); }
+.fish-bang.on { visibility: visible; transform: none; transition: transform .18s cubic-bezier(.2, 1.9, .5, 1); animation: fish-bang .34s .18s ease-in-out infinite alternate; } @keyframes fish-bang { to { transform: scale(1.16) rotate(5deg); } }
+.fish-log { position: absolute; left: calc(1rem + env(safe-area-inset-left)); top: calc(4.5rem + env(safe-area-inset-top)); padding: .45rem .95rem; border-radius: 1.2rem; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.fish-card { position: absolute; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(22rem, calc(100vw - 2rem)); box-sizing: border-box; padding: 1.25rem 1.5rem 1.4rem; border-radius: 1.75rem; text-align: center; pointer-events: auto; animation: fish-card .5s var(--ease-out); }
+@keyframes fish-card { from { opacity: 0; transform: translate(-50%, 2.5rem); } }
+.fish-card h2 { margin: 0 0 .2rem; font: 640 1.6rem/1.2 var(--font-display); } .fish-card p { margin: 0 0 1rem; color: var(--text-2); line-height: 1.5; font-variant-numeric: tabular-nums; } .fish-card .btn { width: 100%; min-height: 2.75rem; }
+.fish-card em { display: inline-block; margin-bottom: .4rem; padding: .2rem .8rem; border-radius: 1rem; background: #ff6a1f; color: #fff; font: 620 var(--fs-caption)/1.4 var(--font-display); }
+.drive.touch:has(.fish-card) .drive-feet { display: none; }
+@media (max-height: 500px) { .fish-act { width: 6.5rem; height: 6.5rem; bottom: 1rem; } .fish-card { left: auto; right: calc(1.25rem + env(safe-area-inset-right)); bottom: 1rem; width: 15rem; padding: 1rem 1.1rem; transform: none; } .fish-card h2 { font-size: 1.3rem; } @keyframes fish-card { from { opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .fish-act.hot, .fish-bang.on, .fish-card { animation: none; } }
