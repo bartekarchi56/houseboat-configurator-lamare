@@ -183,3 +183,17 @@ def toilet_cinderella(P, parent, ceiling=2.41):
         cyl(f'WCC_Led{k}', tuple(P(0.08, vv, H + 0.0165)), 0.0045, 0.0015, M['acdisp'], parent, axis='Z', segs=12)
     for k, vv in enumerate((0.0, 0.035)):
         cyl(f'WCC_Button{k}', tuple(P(0.075, vv, H + 0.017)), 0.009, 0.003, M['steel'], parent, axis='Z', segs=20)
+
+
+def vanity_cabinet(P, depth, width, top_z, parent, bottom=0.30, name='Wash'):
+    """The white glossy cabinet under a basin (Apart boats, 60 x 32 cm on the order form): hung on the wall, a carcass
+    with two doors, 3 mm gaps and a slim bar handle on each door. top_z = basin underside."""
+    white, g = mat('MAT_Vanity_White', '#f6f6f4', .10), .003
+    w, d = width / 2, depth - .019
+    _box(f'{name}_Cab', P, 0.0, d, -w, w, bottom, top_z, white, parent, bevel=.0015)
+    _box(f'{name}_Gap', P, d - .001, d + .0015, -w + .004, w - .004, bottom + .004, top_z - .004, M['black'], parent, bevel=0)
+    for s in (-1, 1):
+        a, b = sorted((s * g / 2, s * w))
+        _box(f'{name}_Door{s}', P, d + .0015, d + .019, a, b, bottom, top_z - g, white, parent, bevel=.0015)
+        h = s * .035
+        _tube(f'{name}_Pull{s}', P, [(d + .019, h, top_z - .07), (d + .040, h, top_z - .07), (d + .040, h, top_z - .21), (d + .019, h, top_z - .21)], .005, M['bathfit'], parent)

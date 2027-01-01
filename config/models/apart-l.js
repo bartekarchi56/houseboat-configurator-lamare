@@ -172,9 +172,10 @@ const model = {
     },
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: ROOM.ceiling,
-      desc: 'White matt as standard; stretch ceiling as an option.',
+      desc: 'White matt or glossy as standard; stretch ceiling as an option.',
       options: [
         { id: 'matt',   name: 'Matt white',              price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, ...NONE },
+        { id: 'glossy', name: 'Glossy white',            price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, ...NONE },
         { id: 'swhite', code: '28', name: 'Stretch ceiling · white', price: 2300, color: '#ffffff', roughness: 0.2,  metalness: 0, ...NONE },
         { id: 'black',  code: '28', name: 'Stretch ceiling · black', price: 2300, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
         { id: 'beige',  code: '28', name: 'Stretch ceiling · beige', price: 2300, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
@@ -216,7 +217,7 @@ const model = {
       'czarne-reflektory-3': { show: ['CFG_Lamp_SpotsBlack'] }, 'biae-reflektory-3': { show: ['CFG_Lamp_SpotsWhite'] } } }),
     catalogGroup(CAT, 'bathwall', { target: 'MAT_Bath_Wall', roughness: 0.3, camera: ROOM.bath, siteModel: SITE }),
     catalogGroup(CAT, 'mbath', { id: 'bathset', type: 'material', target: 'MAT_Bath_Fitting', camera: ROOM.bath, siteModel: SITE,
-      desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. Black steel vanity 50 × 50 with the La Mare logo as standard.',
+      desc: 'Lugano Slim and Rea taps, shower enclosure and column in one finish. White glossy bathroom cabinet 60 × 32 as standard.',
       skip: ['szafka-stalowa-czarna-5050-z-logo-la-mare'], items: {
       'zestaw-czarny-lugano-slim-rea-kabina-i-kolumna': { color: '#161618', roughness: 0.35, metalness: 0.7 },
       'zestaw-zoty-lugano-slim-rea-kabina-i-kolumna': { color: '#c9a15a', roughness: 0.25, metalness: 1 } } }),

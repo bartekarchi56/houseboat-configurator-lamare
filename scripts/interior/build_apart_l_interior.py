@@ -10,7 +10,7 @@ from interior_lib import *
 import interior_lib as L
 import layout_lib as LL
 from layout_lib import *
-from bath_lib import frame, vanity_stand, slim_mixer
+from bath_lib import frame, vanity_cabinet, slim_mixer
 PIECE_FILE, MODEL, OUT = sys.argv[-3:]; load_pieces(PIECE_FILE)
 CEILING = 2.18; L.set_ceiling(CEILING - .010); LL.TOP = CEILING - .005
 plan = lambda px, py: (round(6.43 - px / 100, 3), round((py - 248.5) / 100, 3)); V = Vector
@@ -51,8 +51,8 @@ kitchen_run('K', [.60, .45, .60], turn(90, (0, LL.KY), (BX - .05, S + .005)), si
 oil_heater('Living', (-.235, N), (1, 0), (0, -1)); oil_heater('Bed', (1.72, CY - .05), (1, 0), (0, -1))
 
 # ---------------------------------------------------------------- bathroom, technical room
-Q = frame(wall_y=N, along=1.085, out=-1); piece('basin', 'INT_Bathroom', turn(0, (87.754, 18.863), (1.085, N - .008), (.60 / .69, .86, 1)))
-vanity_stand(Q, .36, .56, .865, 'INT_Bathroom', name='Wash'); slim_mixer('Wash_Tap', Q, .045, 0, 1.0, reach=.15, parent='INT_Bathroom', h=.19)
+Q = frame(wall_y=N, along=1.085, out=-1); piece('basin', 'INT_Bathroom', turn(0, (87.754, 18.863), (1.085, N - .008), (.60 / .69, .76, 1)))
+vanity_cabinet(Q, .30, .58, .865, 'INT_Bathroom'); slim_mixer('Wash_Tap', Q, .045, 0, 1.0, reach=.15, parent='INT_Bathroom', h=.19)
 piece('shower', 'INT_Bathroom', turn(0, (89.645, 18.86), (TX - .058, N - .008), (.90 / .905, (N - CY - .066) / 1.18, 1)))
 old = snapshot(); tile_room('Tiles', rect(HX + .05, CY + .05, TX - .05, N))
 for o in built_since(old):                      # the round window stays open
