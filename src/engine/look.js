@@ -152,7 +152,7 @@ export async function createLook(modelId, leds = null) {
   };
   const S = { lookOnLake: { value: 0 }, lookCabin: { value: new THREE.Vector4() } };                     // plus the lake's own uniforms, from setLake
   const done = new WeakSet(); let lampOf = [0, 0, 0], ledOf = 0;
-  const lines = leds ? ledLines(leds) : [], strips = leds ? ledStrips(lines) : null;
+  const lines = leds ? ledLines(leds) : [], strips = leds ? ledStrips(lines, leds) : null;
   if (leds) { U.lookLedCabin.value.set(leds.cabin[0], Math.min(...leds.wall), leds.cabin[1], Math.max(...leds.wall)); lines.forEach((l, i) => { U.lookLedA.value[i].set(l.a.x, l.a.y, l.a.z, l.down); U.lookLedB.value[i].set(l.b.x, l.b.y, l.b.z, l.power); }); }
 
 

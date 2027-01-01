@@ -62,6 +62,9 @@ const FITTINGS = {
     '': all(wc(-1.125, 0.41, E), towel(0.227, 0.53, W), door(-0.197, 0.117, N, [-0.42, 0.52]), micro(0.92, -1.42, S, 0.94),
       { cut: [{ box: [0.33, 1.05, 0.55, 0.48, 1.50, 0.92] }] }),                // wall plate and label left over from a drawn television
   } },
+  'apart-l': { floor: 1.07, parts: {
+    '': all(boiler(-3.10, 1.35, W), wc(-1.74, 1.842, N), towel(-1.745, 0.863, S), radiator(0.0, -1.848, S), fridge(-0.69, 1.45, E), door(-1.105, 0.805, N, [-0.36, 0.36], true)),
+  } },
   'modern-proline-10': { floor: 1.07, parts: {
     CFG_Layout_1: all(boiler(-1.585, 1.18, W), towel(0.737, 0.90, W), door(0.314, 0.527, N, [-0.45, 0.52]), flip('z', -0.65)),
     CFG_Layout_Rooms: all(towel(-0.607, 0.50, E), { cut: [{ box: [-0.63, 0.2, 0.26, -0.52, 1.6, 0.74] }] }, door(0.513, 0.186, N, [-1.05, 0.42])),
@@ -106,6 +109,10 @@ const CAMS = {
   'modern-proline-9': { floor: 1.07, wheel: [3.72, -1.19, 1.82, -1.19], parts: {
     wc: { only: [0.05, 1.65, 0.62, -0.85, 0.50, 0.40] }, towel: { only: [-0.95, 1.65, 0.62, 0.22, 1.25, 0.55] },
     door: { only: [-0.60, 1.55, -1.00, -0.20, 1.20, 0.10] } } },
+  'apart-l': { floor: 1.07, wheel: [4.42, -1.12, 2.48, -1.25], parts: {
+    boiler: { only: [-3.95, 1.55, 1.10, -3.15, 1.75, 1.40] }, wc: { only: [-0.83, 1.72, 1.05, -1.72, 0.35, 1.70] }, towel: { only: [-1.20, 1.50, 1.66, -1.80, 1.10, 0.88] },
+    door: { only: [-0.55, 1.55, -0.55, -1.15, 1.15, 0.78] }, radiator: { only: [-0.30, 1.50, -0.05, 0.03, 0.80, -1.85] }, fridge: { only: [1.25, 1.55, 0.35, -0.60, 1.00, 1.42] },
+    tv: { only: [1.35, 1.45, 0.25, -0.69, 1.25, 1.37] }, ac: { only: [1.55, 1.40, 0.10, -0.69, 1.85, 1.31] } } },
   'modern-proline-10': { floor: 1.07, wheel: [4.27, -1.18, 2.62, -1.25], parts: {
     boiler: { one: [-2.70, 1.60, 1.05, -1.75, 1.62, 1.18] },
     radiator: { one: [0.62, 1.50, -0.72, -0.25, 0.75, 0.45] },
@@ -178,7 +185,7 @@ export function withFittings(model) {
   if (/-10$/.test(model.id)) opt('fridge', 'duza-lodowka-z-zamrazarka').when = 'layout:two';
   /* reading lights stand on the lamels of the design wall, not in them (2.2 cm; the walls of 10 and 12 with two bedrooms face two ways) */
   const lamps = { 9: [[0, 0, -1]], 10: [[1, 0, 0, 'one']], 11: [[0, 0, 1]], 12: [[0, 0, 1, 'one']], 14: [[0, 0, 1, 'one'], [1, 0, 0, 'two']], 15: [[0, 0, -1, 'one|three'], [1, 0, 0, 'two']], 16: [[0, 0, -1]] }[model.id.split('-').at(-1)];
-  opt('living', 'walls').move = lamps.map(([x, y, z, plan]) => ({ name: 'CFG_Night_Lights', by: [x * 0.022, y, z * 0.022], ...(plan ? { when: `layout:${plan}` } : {}) }));
+  if (lamps) opt('living', 'walls').move = lamps.map(([x, y, z, plan]) => ({ name: 'CFG_Night_Lights', by: [x * 0.022, y, z * 0.022], ...(plan ? { when: `layout:${plan}` } : {}) }));
   over(opt('climate', 'oil'), 'oil'); over(opt('media', 'tv'), 'tv'); over(opt('living', 'walls'), 'slats'); over(group('skirt'), 'skirt');
   // the roof slats lie over the bow deck, right at the edge of the view of the whole roof: a view of their own
   const slats = opt('roofx', 'slats'), bow = wheel[0] - 1.25;

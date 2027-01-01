@@ -3,6 +3,7 @@
    roof beams round the whole boat, one along the foot of the walls on either side.
    model.leds = { wall: [z of the cladding, both sides], edge: outer face of the beam, cabin: [x, x], ends: [x, x] middle
    of the end beams, bow: [x, z] the frame narrows from x on, to z at the front corner, top: underside of the beams, foot: top of the ledge }, in viewer metres.
+   path: [[x, z], …] a roof with a curved front: the strip under it is drawn along this line; the light still comes from the straight lines above.
    This file draws the strips; the light they throw on the boat is in look.js (lookLeds), from the same lines.
    ========================================================================= */
 import * as THREE from 'three';
@@ -19,12 +20,14 @@ export function ledLines({ wall, edge, cabin: [c0, c1], ends: [e0, e1], bow: [bx
     ...f.map((q) => ({ a: V(c0, g, q), b: V(c1, g, q), down: -1, power: 0.55 }))];
 }
 
-export function ledStrips(lines) {
+export function ledStrips(lines, { path, top } = {}) {
   const mat = new THREE.MeshBasicMaterial({ name: 'LED_Strip', color: new THREE.Color(...LED_COLOR).multiplyScalar(2.6) }), group = new THREE.Group();
   group.name = 'LED_Strips'; group.visible = false;
-  for (const { a, b } of lines) {
+  const at = ([x, z]) => new THREE.Vector3(x, top - 0.008, z);
+  const drawn = path ? [...path.map((p, i) => ({ a: at(p), b: at(path[(i + 1) % path.length]) })), ...lines.filter((l) => l.down < 0)] : lines;
+  for (const { a, b } of drawn) {
     const along = b.clone().sub(a), l = along.length();
-    const m = new THREE.Mesh(new THREE.BoxGeometry(l, 0.014, 0.016), mat); m.position.copy(a).addScaledVector(along, 0.5); m.rotation.y = -Math.atan2(along.z, along.x);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(l + (path ? 0.004 : 0), 0.014, 0.016), mat); m.position.copy(a).addScaledVector(along, 0.5); m.rotation.y = -Math.atan2(along.z, along.x);
     m.raycast = () => {}; group.add(m);
   }
   group.userData.dispose = () => { group.removeFromParent(); group.children.forEach((m) => m.geometry.dispose()); mat.dispose(); };

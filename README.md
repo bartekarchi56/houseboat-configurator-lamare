@@ -1,6 +1,6 @@
 # Houseboat Configurator
 
-3D configurator for LAMARE houseboats (Modern 9, 10, 11, 15 and 16 ProLine), built on the abit. configurator engine. Static site: three.js from a CDN, no build step.
+3D configurator for LAMARE houseboats (Modern 9, 10, 11, 12, 14, 15 and 16 ProLine, and Apart L), built on the abit. configurator engine. Static site: three.js from a CDN, no build step.
 
 ## Run locally
 
@@ -37,7 +37,11 @@ Then open http://localhost:8000/. It has to be served over HTTP (opening `index.
   until the whole boat fills the free part of the screen; the PDF uses them as written)
   Modern 12 and 14 share `modern-proline-long.js`: the Modern 11 made 1.20 m and 2.40 m longer. The hull, roof and floats come from
   `scripts/models/lengthen_m11.py`, the rooms with their outer walls and windows from `scripts/interior/build_layouts.py` (one file per plan)
-- `config/extras-lamare.js`: the paid extras of the price list for Modern 9, 11, 12, 14, 15 and 16, in one table with their codes
+  Apart L (`apart-l.js`) is drawn from the order form plan in a refreshed look: soft terrace corners, a flat roof whose front follows them,
+  round windows, no posts. `sh scripts/interior/make_apart_l.sh <pieces.json> <folder with the Modern 11 sources>` builds hull and rooms
+  (`scripts/models/build_apart_l.py`, `scripts/interior/build_apart_l_interior.py`); floats and engines come from Modern 10, 11 and 12 with
+  `scripts/models/take_part.py`. It has one floor plan and no layout group. Its roof carries its light strip on a curve: `leds.path`.
+- `config/extras-lamare.js`: the paid extras of the price list for Modern 9, 11, 12, 14, 15, 16 and Apart L, in one table with their codes
 - `src/i18n.js`, `src/ui/lang.js`, `config/lang-lamare.js`: Polish, English and German. English is the key (`t('English {0}', …)`), the
   dictionaries hold `[Polish, German]`; interface texts are in `src/ui/lang.js`, option texts in `config/lang-lamare.js`. A new text needs an entry
   or it stays English. Order: `?lang=`, the last choice, the browser. The office gets the quote mail in Polish with the customer's language.

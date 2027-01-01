@@ -671,15 +671,16 @@ button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-co
 
 /* low windows: laptops */
 @media (min-width: 700px) and (max-height: 760px) { .chooser-in { padding-top: 3.75rem; gap: var(--s-3); } .chooser h1 { font-size: 1.6rem; } .boats { gap: var(--s-3); } .boat-view { padding: var(--s-4) var(--s-5) var(--s-3); } .boat-text { padding: var(--s-2) var(--s-5) var(--s-3); } }
-@media (min-width: 700px) and (max-width: 1099px) { .boat-price { grid-column: 1 / -1; min-height: 0; } }
-/* laptops and larger: four boats, then three, so all seven are on one screen; still one scale (959 = Modern 12, the longest of the first row) */
+@media (min-width: 700px) and (max-width: 1099px) { .boats li { grid-column: span 3; }
+  .boat-view img { width: calc((((100cqw - var(--s-4)) / 2) - 2 * var(--s-5) - 4px) / 1278 * var(--w)); } }
+/* laptops and larger: two rows of four, so all eight are on one screen; still one scale (1278 = the longest of all) */
 @media (min-width: 1100px) {
   .chooser-in { max-width: clamp(80rem, 165vh, 112rem); }
-  .boats { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .boats li { grid-column: span 3; } .boats li:nth-child(n + 5) { grid-column: span 4; }
-  .boat-view img { width: calc((((100cqw - 3 * var(--s-4)) / 4) - 2 * var(--s-5) - 4px) / 959 * var(--w)); }
+  .boats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .boats li, .boats li:nth-child(n + 4) { grid-column: auto; }
+  .boat-view img { width: calc((((100cqw - 3 * var(--s-4)) / 4) - 2 * var(--s-5) - 4px) / 1278 * var(--w)); }
 }
-@media (min-width: 1100px) and (max-width: 1599px) { .boats li:nth-child(-n + 4) .boat-price { grid-column: 1 / -1; min-height: 0; } }
+@media (min-width: 1100px) and (max-width: 1599px) { .boat-price { grid-column: 1 / -1; min-height: 0; } }
 /* phones: one below the other, a little less difference in length */
 @media (max-width: 699px) {
   .chooser-in { justify-content: flex-start; padding-left: calc(var(--s-4) + env(safe-area-inset-left)); padding-right: calc(var(--s-4) + env(safe-area-inset-right)); gap: var(--s-4); }

@@ -1,7 +1,7 @@
 // Room light for the rich look (src/engine/look.js): traces daylight through the boat with its standard choices.
-// Run in an empty folder: for k in 0 1 2 3; do node <repo>/scripts/look/bake.js 11 875$k $k/4 .16 110 & done; wait
+// Run in an empty folder (11 = modern-proline-11, or a whole id such as apart-l): for k in 0 1 2 3; do node <repo>/scripts/look/bake.js 11 875$k $k/4 .16 110 & done; wait
 // then: python3 <repo>/scripts/look/pack.py modern-proline-11 4 <repo>/assets/look, and look: true in the model config.
-const L=require('./lib'),fs=require('fs');(async()=>{const [,,n,port,part]=process.argv;const [pi,pn]=part.split('/').map(Number);const s=await L.serve(+port);const {b,p}=await L.open(+port,'#m=modern-proline-'+n,{q:'?quality=low',vp:{width:300,height:200},scene:'studio'});
+const L=require('./lib'),fs=require('fs');(async()=>{const [,,n,port,part]=process.argv;const [pi,pn]=part.split('/').map(Number);const s=await L.serve(+port);const {b,p}=await L.open(+port,'#m='+(/^\d/.test(n)?'modern-proline-':'')+n,{q:'?quality=low',vp:{width:300,height:200},scene:'studio'});
 p.setDefaultTimeout(0);
 const r=await p.evaluate(async([pi,pn,STEP,RAYS])=>{const {MeshBVH}=await import('three-mesh-bvh');const S=configurator.stage,T=S.THREE;S.setPaused(true);S.setDoors(true,{instant:true});S.boatRoot.updateMatrixWorld(true);
 const avg=new Map();const col=(m)=>{let c=m.color.clone();const im=m.map?.image;if(im){if(!avg.has(im)){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j]/64/255;avg.set(im,new T.Color().setRGB(a[0],a[1],a[2],T.SRGBColorSpace))}c.multiply(avg.get(im))}return [Math.min(.88,c.r),Math.min(.88,c.g),Math.min(.88,c.b)]};

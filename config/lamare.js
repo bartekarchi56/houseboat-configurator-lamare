@@ -27,6 +27,7 @@ import modernProLine12 from './models/modern-proline-12.js';
 import modernProLine14 from './models/modern-proline-14.js';
 import modernProLine15 from './models/modern-proline-15.js';
 import modernProLine16 from './models/modern-proline-16.js';
+import apartL from './models/apart-l.js';
 import PRICES from './prices-lamare.js';
 
 const config = {
@@ -47,6 +48,7 @@ const config = {
       'modern-proline-14': { src: 'assets/models/modern-proline-14.webp', w: 1052, h: 288 },
       'modern-proline-15': { src: 'assets/models/modern-proline-15.webp', w: 1141, h: 288 },
       'modern-proline-16': { src: 'assets/models/modern-proline-16.webp', w: 1263, h: 313 },
+      'apart-l':           { src: 'assets/models/apart-l.webp',           w: 823,  h: 290 },
     },
     refPrefix: 'LM',            // PDF configuration number, e.g. LM-261205-7F3A
     // Studio HDRI for lighting and reflections (CC0, Poly Haven — see assets/CREDITS.md)
@@ -84,6 +86,7 @@ const config = {
     modernProLine14,
     modernProLine15,
     modernProLine16,
+    apartL,
   ],
 };
 

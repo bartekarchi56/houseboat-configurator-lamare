@@ -6,7 +6,7 @@ const L = require(process.env.PAGE_LIB || './look/lib.js'), fs = require('fs'), 
 const OUT = path.join(__dirname, 'later.json'), norm = (n = '') => n.trim().replace(/[.\s_-]?\d{3}$/, '').replace(/[\s.\-]+/g, '_').toLowerCase();
 (async () => {
   const [, , port, only] = process.argv, list = JSON.parse(fs.readFileSync(OUT)); await L.serve(+port);
-  const ids = only ? [only] : [9, 10, 11, 12, 14, 15, 16].map((n) => `modern-proline-${n}`);
+  const ids = only ? [only] : [9, 10, 11, 12, 14, 15, 16].map((n) => `modern-proline-${n}`).concat('apart-l');
   for (const id of ids) {
     const { b, p } = await L.open(+port, '#m=' + id, { vp: { width: 300, height: 200 }, q: '?lang=en&quality=low&look=plain' });
     const m = await p.evaluate(() => { const m = configurator.cfg.model; return { files: [m.glb, ...(m.parts ?? [])], plans: m.layoutParts ?? {}, std: configurator.cfg.state.get('layout') }; });

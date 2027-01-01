@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/abit-favicon.svg">
   <meta name="generator" content="abit. configurator engine">
   <link rel="stylesheet" href="styles/tokens.css?v=d1b5cf9f">
-  <link rel="stylesheet" href="styles/app.css?v=c5879253">
+  <link rel="stylesheet" href="styles/app.css?v=cfbe7c4b">
   <script type="importmap">
 {
  "imports": {
@@ -22,9 +22,10 @@
   "./config/catalog-lamare.js": "./config/catalog-lamare.js?v=64b2b10f",
   "./config/club.js": "./config/club.js?v=0b70cbf2",
   "./config/extras-lamare.js": "./config/extras-lamare.js?v=2cdd4d9d",
-  "./config/fittings.js": "./config/fittings.js?v=d3a4908f",
-  "./config/lamare.js": "./config/lamare.js?v=503f5ae5",
-  "./config/lang-lamare.js": "./config/lang-lamare.js?v=4d36f686",
+  "./config/fittings.js": "./config/fittings.js?v=e453b3fd",
+  "./config/lamare.js": "./config/lamare.js?v=aab87025",
+  "./config/lang-lamare.js": "./config/lang-lamare.js?v=e854a5a6",
+  "./config/models/apart-l.js": "./config/models/apart-l.js?v=e4736a71",
   "./config/models/modern-proline-10.js": "./config/models/modern-proline-10.js?v=93f74771",
   "./config/models/modern-proline-11.js": "./config/models/modern-proline-11.js?v=e0296af0",
   "./config/models/modern-proline-12.js": "./config/models/modern-proline-12.js?v=87bd75ce",
@@ -34,7 +35,7 @@
   "./config/models/modern-proline-9.js": "./config/models/modern-proline-9.js?v=476c5b89",
   "./config/models/modern-proline-long.js": "./config/models/modern-proline-long.js?v=f02076ac",
   "./config/plan-views.js": "./config/plan-views.js?v=c1adce9a",
-  "./config/prices-lamare.js": "./config/prices-lamare.js?v=c9027753",
+  "./config/prices-lamare.js": "./config/prices-lamare.js?v=dd21a0c2",
   "./src/ar/ar.js": "./src/ar/ar.js?v=e9825f4a",
   "./src/ar/model.js": "./src/ar/model.js?v=ec1b2023",
   "./src/ar/usdz.js": "./src/ar/usdz.js?v=794e844b",
@@ -54,8 +55,8 @@
   "./src/engine/frame.js": "./src/engine/frame.js?v=a1f5f65e",
   "./src/engine/heater.js": "./src/engine/heater.js?v=e80ee4e9",
   "./src/engine/lake.js": "./src/engine/lake.js?v=c4787a70",
-  "./src/engine/leds.js": "./src/engine/leds.js?v=bd2e8713",
-  "./src/engine/look.js": "./src/engine/look.js?v=84cdbebe",
+  "./src/engine/leds.js": "./src/engine/leds.js?v=e4cfea88",
+  "./src/engine/look.js": "./src/engine/look.js?v=27405c6d",
   "./src/engine/materials.js": "./src/engine/materials.js?v=ee4eb2bf",
   "./src/engine/mirror.js": "./src/engine/mirror.js?v=c95ff7f0",
   "./src/engine/photo.js": "./src/engine/photo.js?v=186f9227",
@@ -84,7 +85,7 @@
   "./src/ui/viewport.js": "./src/ui/viewport.js?v=01f16c4f",
   "./src/vendor/meshopt_decoder_reference.js": "./src/vendor/meshopt_decoder_reference.js?v=2f412f5f",
   "./src/vendor/meshopt_simplifier.js": "./src/vendor/meshopt_simplifier.js?v=2e852f37",
-  "./src/versions.js": "./src/versions.js?v=df4a7624"
+  "./src/versions.js": "./src/versions.js?v=d88573ca"
  }
 }
   </script>
@@ -94,7 +95,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="src/engine/stage.js?v=32eff2f6">
   <link rel="modulepreload" href="src/files.js?v=5e1ae5af">
-  <link rel="modulepreload" href="src/versions.js?v=df4a7624">
+  <link rel="modulepreload" href="src/versions.js?v=d88573ca">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
@@ -133,8 +134,8 @@
   <link rel="modulepreload" href="src/engine/seams.js?v=f25e2997">
   <link rel="modulepreload" href="src/engine/zfight.js?v=3a866ed6">
   <link rel="modulepreload" href="src/engine/photo.js?v=186f9227">
-  <link rel="modulepreload" href="src/engine/look.js?v=84cdbebe">
-  <link rel="modulepreload" href="src/engine/leds.js?v=bd2e8713">
+  <link rel="modulepreload" href="src/engine/look.js?v=27405c6d">
+  <link rel="modulepreload" href="src/engine/leds.js?v=e4cfea88">
   <link rel="modulepreload" href="src/engine/closeups.js?v=461dab85">
   <link rel="modulepreload" href="src/ui/closeups.js?v=0c698cbc">
   <link rel="modulepreload" href="src/ui/panoview.js?v=a3a3bd96">
@@ -149,13 +150,13 @@
   <link rel="modulepreload" href="src/ui/compare.js?v=2cf07e36">
   <link rel="modulepreload" href="src/ui/viewbar.js?v=41b8176b">
   <link rel="modulepreload" href="src/ui/panorama.js?v=ad22c46d">
-  <link rel="modulepreload" href="config/lamare.js?v=503f5ae5">
+  <link rel="modulepreload" href="config/lamare.js?v=aab87025">
   <link rel="modulepreload" href="config/models/modern-proline-9.js?v=476c5b89">
   <link rel="modulepreload" href="config/models/modern-proline-10.js?v=93f74771">
-  <link rel="modulepreload" href="config/fittings.js?v=d3a4908f">
+  <link rel="modulepreload" href="config/fittings.js?v=e453b3fd">
   <link rel="modulepreload" href="config/extras-lamare.js?v=2cdd4d9d">
   <link rel="modulepreload" href="config/catalog-lamare.js?v=64b2b10f">
-  <link rel="modulepreload" href="config/prices-lamare.js?v=c9027753">
+  <link rel="modulepreload" href="config/prices-lamare.js?v=dd21a0c2">
   <link rel="modulepreload" href="config/catalog-helpers.js?v=b2f69979">
   <link rel="modulepreload" href="config/models/modern-proline-11.js?v=e0296af0">
   <link rel="modulepreload" href="config/models/modern-proline-12.js?v=87bd75ce">
@@ -165,7 +166,8 @@
   <link rel="modulepreload" href="config/plan-views.js?v=c1adce9a">
   <link rel="modulepreload" href="config/models/modern-proline-16.js?v=d2aa45ce">
   <link rel="modulepreload" href="config/club.js?v=0b70cbf2">
-  <link rel="modulepreload" href="config/lang-lamare.js?v=4d36f686">
+  <link rel="modulepreload" href="config/models/apart-l.js?v=e4736a71">
+  <link rel="modulepreload" href="config/lang-lamare.js?v=e854a5a6">
   <!-- /preload -->
   <script>
     // Set theme before first paint to avoid a flash
