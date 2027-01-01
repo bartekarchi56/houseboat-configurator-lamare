@@ -55,7 +55,7 @@ export default {
  "models/modern-proline-15-layout-three-later.gltf.json": "831b81ee",
  "models/modern-proline-15-layout-three.gltf.json": "abf95f03",
  "models/modern-proline-15-layout-two-later.gltf.json": "88362303",
- "models/modern-proline-15-layout-two.gltf.json": "af826357",
+ "models/modern-proline-15-layout-two.gltf.json": "9470435f",
  "models/modern-proline-15-sills.gltf.json": "2c0b99c3",
  "models/modern-proline-15.gltf.json": "58d5919e",
  "models/modern-proline-16-club.gltf.json": "bc2388a7",

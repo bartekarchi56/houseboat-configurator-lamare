@@ -174,7 +174,7 @@ def plan_a():
     oil_heater('Living', (154.75, CY + .05), (1, 0), (0, 1)); oil_heater('BedN', (156.4, MY + .05), (1, 0), (0, 1)); oil_heater('BedS', (156.4, MY - .05), (1, 0), (0, -1))
     lights([(149.4, 16.0), (149.4, 18.3), (151.4, 16.8), (152.3, 17.9), (154.2, 16.95), (154.3, 18.4), (152.8, 15.8), (154.4, 15.8), (157.3, 18.1), (157.3, 16.1)])
     ti, to = off(R, T, -.05), off(R, T, .05)
-    sockets([('Switch_Bath', 154.05, BY - .052, 1.05, '-y'), ('Switch_BedN', HX + .052, 18.04, 1.05, '+x'), ('Switch_BedS', 156.15, MY - .052, 1.05, '-y'), ('Switch_WC', 154.0, CY + .052, 1.05, '+y'), ('Socket_BedN', 158.0, MY + .052, .30, '+y'), ('Socket_BedS', 158.0, MY - .052, .30, '-y'), ('Socket_TV', 152.288, 16.20, .75, '-x', 2)])
+    sockets([('Switch_Bath', 154.05, BY - .052, 1.05, '-y'), ('Switch_BedN', HX + .052, 18.04, 1.05, '+x'), ('Switch_BedS', 156.15, MY - .052, 1.05, '-y'), ('Switch_WC', 153.92, CY + .052, 1.05, '+y'), ('Socket_BedN', 158.0, MY + .052, .30, '+y'), ('Socket_BedS', 158.0, MY - .052, .30, '-y'), ('Socket_TV', 152.288, 16.20, .75, '-x', 2)])
     skirt_room('SkL', [(W, S), (152.29, S), (152.29, CY + .05), cross(*to, *hz(CY + .05)), cross(*to, *vt(HX - .05)), (HX - .05, SY - .05), cross(*bo, *hz(SY - .05)), cross(*bo, *hz(BY - .05)), (BX - .05, BY - .05), (BX - .05, N), (W, N)], [BOW, *cuts])
     skirt_room('SkS', rect(152.39, S, 153.29, CY - .05)); skirt_room('SkN', rect(HX + .05, MY + .05, E, N))
     skirt_room('SkM', [(155.46, S), (E, S), (E, MY - .05), cross(*ti, *hz(MY - .05)), cross(*ti, *vt(155.46))]); capture('CFG_Layout_1')
