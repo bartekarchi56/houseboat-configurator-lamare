@@ -88,7 +88,7 @@ async function boot() {
   /* Light volume of the rich look (off with ?look=plain), on its way as { id, job } until dressUp uses it */
   function lightFor(m) {
     if (params.get('look') === 'plain' || !m.look) return null;
-    if (light?.id !== m.id) light = { id: m.id, job: createLook(m.id).catch((err) => (console.warn('[look] standard look for', m.id, err), null)) };
+    if (light?.id !== m.id) light = { id: m.id, job: createLook(m.id, m.leds).catch((err) => (console.warn('[look] standard look for', m.id, err), null)) };
     return light.job;
   }
 

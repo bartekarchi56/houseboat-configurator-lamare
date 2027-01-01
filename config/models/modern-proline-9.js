@@ -129,6 +129,7 @@ const model = {
   tagline: '8.80 × 3.75 m · house 5.60 × 3.40 m (19 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
   basePrice: 86750,
   look: true,   // light volume in assets/look (scripts/look)
+  leds: { wall: [1.69, -1.68], edge: 1.89, cabin: [-2.93, 2.78], ends: [-3.97, 4.48], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
   glb: 'models/modern-proline-9.gltf.json',
   parts: ['models/modern-proline-9-interior.gltf.json', 'models/modern-proline-9-sills.gltf.json', 'models/modern-proline-9-emotor.gltf.json', 'models/modern-proline-9-floats.gltf.json'],
   ao: undefined,

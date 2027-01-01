@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { fresh } from '../files.js';
 import { SKY_GLSL } from './lake.js';
+import { LED_LINES, LED_COLOR, ledLines, ledStrips } from './leds.js';
 
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
@@ -36,6 +37,21 @@ const HEAD = /* glsl */`
     float out_ = max(-ix, 0.0), to = p.x < lookHouse.x ? 1.0 : -1.0;
     float spill = step(0.0, -ix) * smoothstep(-0.5, 0.3, iz) * exp(-out_ * 0.6) * smoothstep(lookHouseY.x - 0.5, lookHouseY.x - 0.1, p.y) * (1.0 - smoothstep(lookHouseY.y - 0.1, lookHouseY.y + 0.5, p.y));
     return lookLamp * (in_ * (0.72 + 0.3 * n.y + 0.09 * n.x - 0.05 * n.z) + spill * (0.14 + 0.85 * max(dot(n, normalize(vec3(to, 0.45, 0.0))), 0.0)));
+  }
+  /* In the dark: the LED strips outside (leds.js), each a line of light; the beam above it or the ledge below it lets nothing through */
+  uniform vec3 lookLed; uniform vec4 lookLedA[${LED_LINES}], lookLedB[${LED_LINES}], lookLedCabin;      // a, 1 = shines down; b, power; cladding of the cabin: x0, z0, x1, z1
+  vec3 lookLeds(vec3 p, vec3 n) {
+    if (lookLed.r <= 0.0) return vec3(0.0);
+    vec2 past = max(lookLedCabin.xy - p.xz, p.xz - lookLedCabin.zw); float out_ = smoothstep(-0.2, -0.12, max(past.x, past.y)), e = 0.0;
+    if (out_ <= 0.0) return vec3(0.0);
+    for (int i = 0; i < ${LED_LINES}; i++) {
+      vec3 a = lookLedA[i].xyz - p, d = lookLedB[i].xyz - lookLedA[i].xyz; float l = length(d); d /= l;
+      float t0 = dot(a, d), t1 = t0 + l; vec3 h = a - d * t0; float h2 = dot(h, h) + 0.0012, r0 = sqrt(h2 + t0 * t0), r1 = sqrt(h2 + t1 * t1), span = t1 / r1 - t0 / r0;
+      float direct = max(dot(h, n) / h2 * span + dot(d, n) * (1.0 / r0 - 1.0 / r1), 0.0);
+      float round_ = span * (0.55 + 0.45 * dot(h, n) / sqrt(h2)) / (0.5 + h2);                     // handed on by deck, beams and wall
+      e += lookLedB[i].w * smoothstep(-0.015, 0.0, (lookLedA[i].y - p.y) * lookLedA[i].w) * (direct + 0.5 * round_);
+    }
+    return lookLed * (e / (1.0 + 0.5 * e)) * out_;                                                                     // a white wall right beside a strip keeps its drawing
   }
   vec3 lookSlice(vec3 q, float s) {                  // slab s of 6 along z, never blending into the next one
     float z = clamp(q.z * lookCells.z, 0.5, lookCells.z - 0.5);
@@ -102,7 +118,7 @@ function detailTex(name) {
 /* gzip → bytes (as they are if the server has unpacked them already) */
 const unzip = (buf) => { const b = new Uint8Array(buf); return b[0] === 0x1f && b[1] === 0x8b ? new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : buf; };
 
-export async function createLook(modelId) {
+export async function createLook(modelId, leds = null) {
   const base = new URL('../../assets/look/', import.meta.url).href;
   const [meta, buf] = await Promise.all([
     fetch(fresh(`${base}${modelId}.light.json`)).then((r) => { if (!r.ok) throw new Error('no light volume'); return r.json(); }),
@@ -115,10 +131,14 @@ export async function createLook(modelId) {
     lookVol: { value: vol }, lookMin: { value: new THREE.Vector3(...meta.min) },
     lookSize: { value: new THREE.Vector3(...meta.cells).multiplyScalar(meta.step) }, lookCells: { value: new THREE.Vector3(nx, ny, nz) },
     lookFill: { value: new THREE.Color(0.42, 0.415, 0.40) },   // lamps and light from other rooms
-    lookDay: { value: new THREE.Vector3(1, 1, 1) }, lookLamp: { value: new THREE.Vector3() }, lookHouse: { value: new THREE.Vector4() }, lookHouseY: { value: new THREE.Vector2() }, lookOpen: { value: meta.open },                  // light on a level surface under the open sky
+    lookDay: { value: new THREE.Vector3(1, 1, 1) }, lookLamp: { value: new THREE.Vector3() }, lookHouse: { value: new THREE.Vector4() }, lookHouseY: { value: new THREE.Vector2() }, lookOpen: { value: meta.open },
+    lookLed: { value: new THREE.Vector3() }, lookLedCabin: { value: new THREE.Vector4() }, lookLedA: { value: Array.from({ length: LED_LINES }, () => new THREE.Vector4()) }, lookLedB: { value: Array.from({ length: LED_LINES }, () => new THREE.Vector4()) },                  // light on a level surface under the open sky
   };
   const S = { lookOnLake: { value: 0 }, lookCabin: { value: new THREE.Vector4() } };                     // plus the lake's own uniforms, from setLake
-  const done = new WeakSet(); let lampOf = [0, 0, 0];
+  const done = new WeakSet(); let lampOf = [0, 0, 0], ledOf = 0;
+  const lines = leds ? ledLines(leds) : [], strips = leds ? ledStrips(lines) : null;
+  if (leds) { U.lookLedCabin.value.set(leds.cabin[0], Math.min(...leds.wall), leds.cabin[1], Math.max(...leds.wall)); lines.forEach((l, i) => { U.lookLedA.value[i].set(l.a.x, l.a.y, l.a.z, l.down); U.lookLedB.value[i].set(l.b.x, l.b.y, l.b.z, l.power); }); }
+
 
   function patch(m) {
     if (!m?.isMeshStandardMaterial || done.has(m)) return;
@@ -161,7 +181,7 @@ export async function createLook(modelId) {
           iblIrradiance = vec3(0.0);
           // rooms with little daylight have their lamps on
           vec3 lamps = lookFill * 2.4 * exp(-9.0 * dot(vol, vec3(0.333)));
-          irradiance = vol * lookDay + lookFill + lookGlow(at, wn) + lamps * (0.72 + 0.3 * wn.y + 0.09 * wn.x - 0.05 * wn.z);
+          irradiance = vol * lookDay + lookFill + lookGlow(at, wn) + lookLeds(vLookW, wn) + lamps * (0.72 + 0.3 * wn.y + 0.09 * wn.x - 0.05 * wn.z);
           #if defined(USE_ENVMAP) && !defined(LOOK_ROOM)
             vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
             vec3 seen = (lookLight(at, rw) * lookDay + lookGlow(at, rw) * 0.8 + lamps * (0.5 + 0.4 * rw.y)) / lookOpen;                                  // rooms reflect the room, not the open sky
@@ -184,17 +204,18 @@ export async function createLook(modelId) {
   }
   return {
     apply(root) {
+      if (strips && root.parent) root.parent.add(strips);              // beside the model, in viewer metres
       const all = new THREE.Box3(), b = new THREE.Box3(); root.updateMatrixWorld(true);
       root.traverse((o) => { if (!o.isMesh) return; const mats = [].concat(o.material); mats.forEach(patch); if (mats.some(isPane)) all.union(b.setFromObject(o)); });
       if (!all.isEmpty()) { U.lookHouse.value.set(all.min.x, all.min.z, all.max.x, all.max.z); U.lookHouseY.value.set(all.min.y - 0.12, all.max.y + 0.3); }
       if (!all.isEmpty()) S.lookCabin.value.set(all.min.x, all.min.z, all.max.x, all.max.z);   // the outer panes stand on it
     },
     /* o: { day, fill, lamp } colours of the daylight in the volume, of the light from everywhere, and of the lamps */
-    setTime(o) { U.lookDay.value.set(...o.day); U.lookFill.value.set(...o.fill); lampOf = o.lamp; },
+    setTime(o) { U.lookDay.value.set(...o.day); U.lookFill.value.set(...o.fill); lampOf = o.lamp; ledOf = o.led ?? 0; if (strips) strips.visible = ledOf > 0; },
     /* The eye opens wider inside: the lamps look the same through the window and in the room */
-    setEye(exposure) { U.lookLamp.value.set(...lampOf).multiplyScalar((1 + 1.1 * Math.min(1, Math.max(0, (2 - exposure) / 0.9))) / exposure); },   // and glow a little from outside
+    setEye(exposure) { U.lookLamp.value.set(...lampOf).multiplyScalar((1 + 1.1 * Math.min(1, Math.max(0, (2 - exposure) / 0.9))) / exposure); U.lookLed.value.set(...LED_COLOR).multiplyScalar(ledOf / exposure); },   // and glow a little from outside
     /* The lake's own uniforms (sky, trees, where the boat points): shared, so the panes turn along. Called before the shaders are built */
     setLake(w, on) { for (const k of ['tSky', 'tShore', 'ex', 'tint', 'low', 'burn', 'pose']) S[k] = w[k]; S.lookOnLake.value = on ? 1 : 0; },
-    dispose() { vol.dispose(); },
+    dispose() { vol.dispose(); strips?.userData.dispose(); },
   };
 }

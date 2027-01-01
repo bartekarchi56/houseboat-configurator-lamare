@@ -97,6 +97,7 @@ const model = {
   tagline: `${B.size} · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D`,
   basePrice: B.base,
   look: true,   // light volume in assets/look (scripts/look)
+  leds: { wall: [2.25, -2.25], edge: 2.46, cabin: [-4.12 - B.more / 2, 3.63 + B.more / 2], ends: [-5.16 - B.more / 2, 5.67 + B.more / 2], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
   glb: `models/modern-proline-${n}.gltf.json`,
   layoutParts: { one: file('layout-one'), two: file('layout-two') },   // rooms, side walls and windows, downloaded when the plan is chosen
   parts: [file('interior'), file('sills'), file('floats')],

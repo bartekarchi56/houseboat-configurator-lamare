@@ -217,7 +217,7 @@ export function createStage(container) {
     day: { dir: [0.681, 0.42, 0.454], sun: 6.2, color: 0xffeedb, eye: 0.95, day: [1, 1, 1], fill: [0.42, 0.415, 0.40], lamp: [0, 0, 0] },
     sunset: { dir: SUNSET_AT, sun: 4.4, color: 0xffaa6c, eye: 0.95, day: [0.46, 0.35, 0.32], fill: [0.20, 0.17, 0.18], lamp: [0.62, 0.42, 0.24] },
     studio: { dir: [0.681, 0.42, 0.454], sun: 0.7, color: 0xffeedb, eye: 0.8, day: [0.22, 0.22, 0.22], fill: [0.46, 0.37, 0.27], lamp: [0, 0, 0] },     // dark page, in the studio
-    evening: { dir: [0.681, 0.42, 0.454], sun: 0.16, color: 0xa9c0ea, eye: 0.85, day: [0.075, 0.095, 0.15], fill: [0.07, 0.08, 0.115], lamp: [1.25, 0.86, 0.48] },
+    evening: { dir: [0.681, 0.42, 0.454], sun: 0.16, color: 0xa9c0ea, eye: 0.85, day: [0.075, 0.095, 0.15], fill: [0.07, 0.08, 0.115], lamp: [1.25, 0.86, 0.48], led: 4.2 },
   };
   let timeWant = null; const timeNow = () => (sceneKind === 'studio' ? (themeNow === 'dark' ? 'studio' : 'day') : timeWant ?? (themeNow === 'dark' ? 'evening' : 'day'));
   function setTime(name) { timeWant = name !== 'studio' && TIME[name] ? name : null; setTheme(themeNow); }
