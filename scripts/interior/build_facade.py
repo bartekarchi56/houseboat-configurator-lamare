@@ -1,5 +1,6 @@
-"""Elevation design element for Modern 10 / 15 / 16: white cut panel (pattern taken from the
-Modern 11 model) and grass wall, fitted to the solid parts of the side walls.
+"""Elevation design element for Modern 10 / 12 / 14 / 15 / 16: white cut panel (pattern taken from the Modern 11 model), one piece per
+side from the stern to the front windows, over the smaller windows; and grass wall, fitted to the solid parts of the side walls.
+To put a new cut panel into packed models: scripts/fixes/one_panel.py
 
 Run:  bvenv/bin/python build_facade.py -- <m10|m15|m16|m10_1|m15_1|m15_2|m16_1> <modern-proline-11.gltf.json> <out.gltf>
 """
@@ -18,8 +19,8 @@ L = {
           'N': (19.52, +1, [(152.42, 153.54, []), (155.15, 156.41, []), (157.86, 159.29, [])],
                 [(152.42, 153.54), (155.15, 156.41), (156.83, 157.40), (157.86, 159.29)])},
   # Modern 16: the solid wall between the living-room windows and the small kitchen window, and aft of it
-  'm16': {'S': (14.63, -1, [(153.70, 156.86, []), (157.26, 160.18, [])], [(153.70, 156.86), (157.26, 160.18)]),
-          'N': (19.89, +1, [(153.70, 157.08, []), (157.48, 160.18, [])], [(153.70, 157.08), (157.48, 160.18)])},
+  'm16': {'S': (15.00, -1, [(153.70, 156.86, []), (157.26, 160.18, [])], [(153.70, 156.86), (157.26, 160.18)]),
+          'N': (19.52, +1, [(153.70, 157.08, []), (157.48, 160.18, [])], [(153.70, 157.08), (157.48, 160.18)])},
 }
 Z0, Z1 = 0.04, 2.29
 if '_' in MODEL:      # an order-form plan, e.g. m15_2: windows from layout_windows.py
@@ -27,6 +28,11 @@ if '_' in MODEL:      # an order-form plan, e.g. m15_2: windows from layout_wind
     q = SHELL[MODEL[:3]]; r = solid_runs(MODEL)
     L = {k: ({'S': q['OS'] - .003, 'N': q['ON'] + .003}[k], {'S': -1, 'N': 1}[k], [(a, b, h) for a, b, h in r[k] if b - a > .6], r[k]) for k in 'SN'}
 else: L = {k: (*v[:3], [(a, b, []) for a, b in v[3]]) for k, v in L[MODEL].items()}
+
+# The cut panel is one piece (as on Modern 9 and 11): from where the front windows end to the stern, across the other windows
+FRONT = {'m10': 86.76, 'm15': 150.65, 'm16': 153.70}
+L = {k: (wy, out, [(FRONT[MODEL] if MODEL in FRONT else min(c[0] for c in grass), {'m10': 91.59}.get(MODEL, max(c[1] for c in grass)), [])], grass)
+     for k, (wy, out, cuts, grass) in L.items()}
 
 # ---- source pattern: DesignPanelA of Modern 11 (south wall, outer face at y≈14.59, x 86.00–91.59)
 tmp = os.path.join(os.path.dirname(os.path.abspath(SRC)), f'.__src{os.getpid()}.gltf'); shutil.copy(SRC, tmp)
@@ -40,6 +46,11 @@ white_idx = [i for i, m in enumerate(src.data.materials) if 'Biel' in m.name]
 bmesh.ops.delete(bm_src, geom=[f for f in bm_src.faces if f.material_index not in white_idx], context='FACES')
 xs = [v.co.x for v in bm_src.verts]; SX0, SX1 = min(xs), max(xs); SL = SX1 - SX0
 ys = [v.co.y for v in bm_src.verts]; SYOUT = min(ys)
+# the two ends made exactly upright and open, so that copies side by side join into one sheet without a line
+for v in bm_src.verts:
+    for X in (SX0, SX1):
+        if abs(v.co.x - X) < .004: v.co.x = X
+bmesh.ops.delete(bm_src, geom=[f for f in bm_src.faces if any(all(abs(v.co.x - X) < 1e-5 for v in f.verts) for X in (SX0, SX1))], context='FACES')
 print('source', round(SX0, 3), round(SX1, 3), 'outer y', round(SYOUT, 3))
 for o in new: bpy.data.objects.remove(o, do_unlink=True)
 
@@ -58,6 +69,7 @@ def cut_panel(name, wall_y, out, x0, x1, holes):
         if k % 2: bmesh.ops.reverse_faces(part, faces=part.faces)
         me = bpy.data.meshes.new('tmp'); part.to_mesh(me); part.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
         x += SL; k += 1
+    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if any(abs(v.co.x - x0 - SL * i) < 1e-3 for i in range(1, k))], dist=5e-4)
     # trim to [x0, x1]
     g = bm.verts[:] + bm.edges[:] + bm.faces[:]
     bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x0, 0, 0), plane_no=(1, 0, 0), clear_inner=True)
