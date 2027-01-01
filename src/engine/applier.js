@@ -172,6 +172,7 @@ export function createApplier(root, model, stage) {
 
   /* Option material inputs:
        color, roughness, metalness                      — base values (color tints any texture)
+       brushed: true                                    — brushed steel with an upright grain (look.js)
        textures: { color, normal, rough, size, rotation, normalScale }
                  PBR set; size = metres per tile (model UVs are 1 unit = 1 m), rotation in degrees
        map: 'none'                                      — plain colour, drop the model's own texture
@@ -200,6 +201,7 @@ export function createApplier(root, model, stage) {
     if (opt.roughness != null) m.roughness = opt.roughness; else if (rough) m.roughness = 1;
     if (ud.lookRough && m.roughness >= 0.3) m.roughness = ud.lookRough;
     if (opt.metalness != null) m.metalness = opt.metalness;
+    if (!!opt.brushed !== !!ud.lookBrushed) { ud.lookBrushed = !!opt.brushed; m.needsUpdate = true; }        // look.js draws the grain and the room in it
     if (normal) m.normalScale.setScalar(tx?.normalScale ?? 1);
     const changed = m.map !== map || m.normalMap !== normal || m.roughnessMap !== rough;
     m.map = map; m.normalMap = normal; m.roughnessMap = rough;

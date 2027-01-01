@@ -215,7 +215,7 @@ def plan_b(key, part, kx, tx, bx, sx, wy, ward_door, bed_x, table=None, sofa=148
     if twin: oil_heater('Twin', (kx + .05, 16.45), (0, 1), (1, 0))
     m = (kx + tx) / 2
     lights([(149.4, 16.0), (149.4, 18.3), (151.4, 16.8), (kx - 1.0, 18.0), *([(kx + .6, 15.62), (m, 17.0)] if twin else [(c[0], 16.9), (c[0] + 1.0, 15.7)]), (tx + .6, 15.62), ((tx + bx) / 2, 17.2), ((tx + bx) / 2, 18.6), ((sx + E) / 2, (wy + N) / 2), (bed_x, 15.7), (bx + .4, 15.9)])
-    if twin: sockets([('Switch_Twin', tx - 1.05, CY - .052, 1.05, '-y'), ('Socket_Twin', kx + .052, 17.35, .30, '+x', 2)])
+    if twin: sockets([('Switch_Twin', tx - 1.05, CY - .052, 1.05, '-y'), ('Socket_Twin', kx + .052, 18.40, .80, '+x', 2)])
     sockets([('Switch_Bath', tx + .10, CY - .052, 1.05, '-y'), ('Switch_Bed', bx + .052, 16.13, 1.05, '+x'), ('Switch_Ward', sx + .052, wy - .3, 1.05, '+x') if ward_door < bed_x else ('Switch_Ward', E - .002, wy - .3, 1.05, '-x'),
              ('Socket_TV', kx - .052, 16.20, .75, '-x', 2), ('Socket_Bed', bx + .052, 16.55, .30, '+x', 2)])
     skirt_room('SkL', [(W, S), (bx - .05, S), (bx - .05, CY - .05), (kx - .05, CY - .05), (kx - .05, N), (W, N)], [BOW, *cuts])
@@ -229,7 +229,8 @@ def bar(x0, x1, y1):
     G = 'CFG_Bar'; y = S + .62
     box('Bar_Cab', (x0 + .02, S, .10), (x1, y - .022, .879), M['front'], G, bevel=0); box('Bar_Plinth', (x0 + .06, S, 0), (x1, y - .08, .10), M['front'], G, bevel=0)
     box('Bar_Top', (x0, S, .88), (x1, y1, .915), M['top'], G, bevel=.002); box('Bar_Leg', (x0 + .03, y1 - .05, 0), (x1 - .03, y1 - .015, .88), M['top'], G, bevel=.002)
-    box('Bar_KWall', (max(x0, WIN[KEY]['S'][0][1] + .05), S + .0035, .935), (x1, S + .0095, 1.50), M['kwall'], G, bevel=0)      # its splashback comes with it
+    f, w = max(x0, WIN[KEY]['S'][0][1] + .05), WIN[KEY]['S'][1]; c = min(x1, w[0])      # its splashback comes with it, round the end of the kitchen window
+    for k, (a, b, z0, z1) in enumerate([(f, c, .935, 1.50), *([(c, x1, .935, w[2]), (c, x1, w[3], 1.50)] if c < x1 else [])]): box('Bar_KWall' + str(k or ''), (a, S + .0035, z0), (b, S + .0095, z1), M['kwall'], G, bevel=0)
     box('Bar_Rail', (x0 + .10, y - .03, .80), (x1 - .10, y1 - .05, .88), M['top'], G, bevel=.002)
 def plan_c():
     """BW, BE bathroom walls, TW technical room, HX bedroom wall: the Modern 11 walls 1.26 m further astern (measured on the four plans)."""
@@ -243,12 +244,12 @@ def plan_c():
     # kitchen up to the technical room, wooden bar at its end (total 2.13 / 1.80 / 2.40 m on the plans)
     mods, bw, bl = ([.40, .60, .60], .53, 1.17) if not two else ([.60] * 3, .60, 1.34) if big else ([.60, .60], .60, 1.37)
     kx = TW - .05 - sum(mods); w = WIN[KEY]['S'][1]; n = len(mods)
-    kitchen_run('K', mods, turn(dst=(kx, 0)), sink=n - 2, hob=n - 1, oven=n - 1, hole=(w[0] - kx, w[1] - kx, w[2], w[3]), micro=0, socket=w[0] - kx - .16)
+    kitchen_run('K', mods, turn(dst=(kx, 0)), sink=n - 2, hob=n - 1, oven=n - 1, hole=(max(0, w[0] - kx), w[1] - kx, w[2], w[3]), micro=0, socket=(w[0] - kx) / 2 if w[0] - kx > .18 else None)      # in the middle of the panel beside the window
     bar(kx - bw, kx, S + bl); KIT = ((TW - .05 - sum(mods) / 2, S), sum(mods))      # the skirting runs on behind the bar
     partition('TechW', (TW, S), (TW, TY)); partition('TechN', (TW - .05, TY), (HX + .05, TY), door=.495)
     # bathroom: WC and washbasin on the west wall, shower 120 x 80 in the corner
     wc('W', BW + .05, 18.42); basin(0, 'W', BW + .05, 17.66, .60); piece('shower', 'INT_Bathroom', turn(dst=(BE - .05 - 89.64, 0)))
-    cam = [('Socket_Kitchen', TW - .052, 15.80, 1.10, '-x', 2), ('Socket_TV', BW - .052, 17.62, .75, '-x', 2)]
+    cam = [*([('Socket_Kitchen', TW - .052, 15.36, 1.10, '-x', 2), ('Socket_Bar', kx - .35, S + .0095, .30, '+y', 2)] if w[0] < kx else [('Socket_Hall', TW - .052, 15.80, .30, '-x', 2)]), ('Socket_TV', BW - .052, 17.62, .75, '-x', 2)]
     if not two:
         SY, WY, WD = 17.19, 17.63, 93.63 if big else 91.92           # bathroom and wardrobe room walls, wardrobe door
         partition('BathW', (BW, SY - .05), (BW, N)); partition('BathS', (BW + .05, SY), (HX - .05, SY), door=.935); partition('BedW', (HX, S), (HX, WY + .05), door=1.8025)

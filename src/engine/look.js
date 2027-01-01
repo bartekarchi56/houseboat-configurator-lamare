@@ -83,6 +83,22 @@ const HEAD = /* glsl */`
       return vec4(c / 16.0, 1.0);
     }
   #endif
+  #ifdef LOOK_BRUSHED
+    float lookHash(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
+    float lookGrain(float u, float v) { float i = floor(u), a = lookHash(i + 57.0 * floor(v)), b = lookHash(i + 57.0 * (floor(v) + 1.0)); return mix(a, b, smoothstep(0.0, 1.0, fract(v))) - 0.5; }
+    /* Brushed steel: an upright grain spreads what it mirrors sideways. Smooth metal under the wall units would mirror only a dark corner;
+       this takes the light on the room in front of the panel, at two distances, over a fan of directions */
+    vec3 lookSteel(vec3 v, vec3 n) {
+      vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), n)), sum = vec3(0.0);
+      for (int i = -2; i <= 2; i++) {
+        vec3 r = reflect(-v, normalize(n + side * float(i) * 0.24)); r = normalize(r + n * max(0.0, 0.15 - dot(r, n)));
+        for (int k = 0; k < 2; k++) { vec3 p = vLookW + n * 0.12 + r * (k == 0 ? 0.45 : 1.25); sum += min(lookLight(p, -r) * lookDay + lookGlow(p, -r), vec3(lookOpen * 0.5)) * (i == 0 ? 0.15 : 0.0875); }
+      }
+      float u = dot(vLookW, side), w = fwidth(u);
+      float g = 0.55 * lookGrain(u * 1400.0, vLookW.y * 9.0) * clamp(1.5 - w * 1400.0, 0.0, 1.0) + 0.45 * lookGrain(u * 420.0, vLookW.y * 4.0) * clamp(1.5 - w * 420.0, 0.0, 1.0) + 0.3 * lookGrain(u * 90.0, vLookW.y * 1.5) * clamp(1.5 - w * 90.0, 0.0, 1.0);
+      return sum * (1.0 + 0.6 * g);
+    }
+  #endif
   #ifdef LOOK_DETAIL
     uniform sampler2D lookTex; uniform vec4 lookK;   // tiles per metre, bump, tone
     vec3 lookW3(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / (w.x + w.y + w.z); }
@@ -151,12 +167,12 @@ export async function createLook(modelId, leds = null) {
     if (kind && !glossy()) m.roughness = kind[4];
     const detail = () => !!own && !m.normalMap && !glossy() && !(kind[0] === 'oak' && m.map);   // a wood picture brings its own grain
     m.onBeforeCompile = (sh) => {
-      const room = m.userData.lookRoom, flat = m.userData.lookPlane;
+      const room = m.userData.lookRoom, flat = m.userData.lookPlane, steel = m.userData.lookBrushed;
       Object.assign(sh.uniforms, U, own, room, flat, pane && S);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
         .replace('#include <fog_vertex>', `#include <fog_vertex>
           vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
-      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${HEAD}\n${pane ? LAKE : ''}`);
+      let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${steel ? '#define LOOK_BRUSHED' : ''}\n${HEAD}\n${pane ? LAKE : ''}`);
       if (pane) f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', '( lookOnLake > 0.5 ? vec4( lookOutside( reflectVec ), 1.0 ) : textureCubeUV( envMap, reflectVec, roughness ) )'));
       if (room || flat) {
         const far = `textureCubeUV( envMap, ${room ? 'lookBoxed( reflectVec )' : 'reflectVec'}, roughness )`;
@@ -182,7 +198,10 @@ export async function createLook(modelId, leds = null) {
           // rooms with little daylight have their lamps on
           vec3 lamps = lookFill * 2.4 * exp(-9.0 * dot(vol, vec3(0.333)));
           irradiance = vol * lookDay + lookFill + lookGlow(at, wn) + lookLeds(vLookW, wn) + lamps * (0.72 + 0.3 * wn.y + 0.09 * wn.x - 0.05 * wn.z);
-          #if defined(USE_ENVMAP) && !defined(LOOK_ROOM)
+          #if defined(USE_ENVMAP) && defined(LOOK_BRUSHED)
+            vec3 steelN = normalize(lookGeo);
+            radiance = (lookSteel(inverseTransformDirection(geometryViewDir, viewMatrix), steelN) + lookFill + lamps * 0.8) * 0.22;    // 0.22: a light room, seen in metal
+          #elif defined(USE_ENVMAP) && !defined(LOOK_ROOM)
             vec3 rw = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
             vec3 seen = (lookLight(at, rw) * lookDay + lookGlow(at, rw) * 0.8 + lamps * (0.5 + 0.4 * rw.y)) / lookOpen;                                  // rooms reflect the room, not the open sky
             #ifdef LOOK_PLANE
@@ -199,7 +218,7 @@ export async function createLook(modelId, leds = null) {
         #include <opaque_fragment>`);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${pane ? 'G' : ''}${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}`;
+    m.customProgramCacheKey = () => `look${pane ? 'G' : ''}${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}${m.userData.lookBrushed ? 'B' : ''}`;
     m.needsUpdate = true;
   }
   return {

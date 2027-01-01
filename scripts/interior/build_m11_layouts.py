@@ -67,7 +67,7 @@ vanity_stand(PB, 0.40, 0.66, 0.865, 'INT_Bathroom'); slim_mixer('Wash_Tap', PB, 
 window_curtains('Curtain_Bed12', 89.72, 90.89, 14.775, 'X', +1, 'CFG_Curtains_Side')
 plisse('Plisse_Bed12', 89.72, 90.89, 14.775, 'X', +1, 1.55, 2.35, 'CFG_Plisse')
 venetian('Venetian_Bed12', 89.72, 90.89, 14.863, 'X', +1, 2.23, 1.25, 'CFG_Venetian')
-sockets([('Socket_Sofa', 87.29, 17.20, 0.30, '-x', 2), ('Socket_Kitchen', 87.795, 14.872, 1.10, '+y', 2)])
+sockets([('Socket_Sofa', 87.29, 17.20, 0.30, '-x', 2), ('Socket_Kitchen', 86.37, 14.872, 1.28, '+y', 2)])
 capture('CFG_Layout_12')
 WIN12 = list(WINDOWS); DOOR12 = list(DOORS)
 LIV_WIN = [(Vector((85.19, S)), 1.62), (Vector((85.19, N)), 1.62)]     # living-room side windows (shared shell)
@@ -163,7 +163,7 @@ vanity_stand(PB, 0.40, 0.66, 0.865, B); slim_mixer('Wash_Tap', PB, 0.045, 0, 1.0
 MY = mirror_y((S + N) / 2)
 old = snapshot(); piece('kitchen', 'INT_Kitchen')
 kitchen_kit(mods=[(86.029, 86.629), (86.629, 87.229)], front_y=15.461, up_y=15.261, up_z0=1.526, up_z1=2.099, hob=(86.93, 15.155), hob_z=0.915, oven_mod=1, wall=(86.029, 87.229, 14.866, 0.935, 1.50))
-plate('Socket_Kitchen', 87.15, 14.872, 1.10, '+y', 2)
+plate('Socket_Kitchen', 86.68, 14.872, 1.10, '+y', 2)
 for o in built_since(old):
     if o.parent.name.startswith('CFG_Hob_'): bpy.data.objects.remove(o)
 for n in [n for n in ROOT if n.startswith('CFG_Hob_')]: bpy.data.objects.remove(ROOT.pop(n))
@@ -182,7 +182,7 @@ DOORS.append((Vector((91.055, 17.63)), Vector((1, 0)), 0.65)); WINDOWS.append((V
 sauna(89.735, E, 17.68, N, stove=(91.26, 18.52))
 bathtub(91.14, 15.80, 0.80, 1.70, tap=(-1, 0.0))
 sockets([('Switch_Bath', 88.25, 17.138, 1.05, '-y'), ('Socket_Sofa', 87.29, 17.20, 0.30, '-x', 2), ('Switch_Bed', 88.232, 16.20, 1.05, '+x'),
-         ('Socket_Bed', 88.232, 14.95, 0.45, '+x'), ('Switch_Sauna', 90.60, 17.578, 1.05, '-y')])
+         ('Socket_Bed', 88.232, 16.115, 1.05, '+x'), ('Switch_Sauna', 90.60, 17.578, 1.05, '-y')])
 skirting_from_segments(os.path.join(HERE, 'data', 'm11_walls_z003.json'), (84.30, 91.70, 14.80, 19.02), r'^(Tynk|Beton)', cuts_path=os.path.join(HERE, 'data', 'm11_openings.json'))
 capture('CFG_Layout_3')
 

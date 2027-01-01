@@ -46,8 +46,8 @@ for k, PB in enumerate((frame(wall_y=18.174, along=156.862, out=-1), frame(wall_
     slim_mixer(f'Wash{k}_Tap', PB, 0.04, 0, 1.0, reach=0.13, parent='INT_Bathroom', h=0.18)
 
 # ---------------------------------------------------------------- sockets and switches
-plate('Socket_Kitchen', 154.85, 14.892, 1.10, '+y', 2)
-plate('Socket_Kitchen2', 153.25, 14.892, 1.10, '+y', 2)
+plate('Socket_Kitchen', 154.125, 14.892, 1.28, '+y', 2)
+plate('Socket_Kitchen2', 153.955, 14.892, 1.28, '+y', 2)
 
 # ---------------------------------------------------------------- skirting, roof, terrace
 print('skirting pieces', skirting_from_segments(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_walls_z003.json'), (148.35, 159.35, 14.84, 19.70), r'^(Tynk|Beton)', cuts_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'm15_openings.json')))

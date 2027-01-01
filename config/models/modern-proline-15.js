@@ -42,7 +42,7 @@ const KIT = {
   sink: { inside: true, pos: [-0.09, 2.42, -0.93], target: [0.03, 1.87, -1.73] },
   lamp: { inside: true, pos: [2.17, 2.47, -0.87], target: [4.06, 2.82, 0.01] },
   bath: { inside: true, pos: [-3.45, 2.65, 0.9], target: [-2.7, 1.95, 1.25] },   // basin, tap and WC
-  sockets: cad([153.65, 16.32, 1.35], [153.25, 15.27, 1.05]),
+  sockets: cad([153.64, 16.32, 1.50], [154.04, 15.27, 1.20]),
   ceiling: cad([151.4, 17.43, 1.45], [149.66, 17.2, 2]),
   skirt: cad([150.36, 17.2, 0.95], [149.36, 19.43, 0.05]),
   curtains: cad([151, 17.56, 1.6], [148.76, 15.57, 1.5]),
@@ -245,7 +245,7 @@ const model = {
         'osternas-uchwyt': { show: ['CFG_Handle_Strap'] }, 'osternas-gaka': { show: ['CFG_Handle_Knob'] } } })),
     catalogGroup(CAT, 'worktop', { target: 'MAT_Worktop', camera: 'kitchen', siteModel: SITE, roughness: 0.4 }),
     catalogGroup(CAT, 'kwall', { target: 'MAT_Kitchen_Wall', camera: 'kitchen', siteModel: SITE, items: {
-      'biaa-pyta': { color: '#f3f3f1', roughness: 0.35 }, 'pyta-ze-stali-nierdzewnej': { color: '#c9ccce', roughness: 0.3, metalness: 1 },
+      'biaa-pyta': { color: '#f3f3f1', roughness: 0.35 }, 'pyta-ze-stali-nierdzewnej': { color: '#c9ccce', roughness: 0.3, metalness: 1, brushed: true },
       'tapeta-w-kolorze-scandinavian-grey': { color: '#a9aaa7', roughness: 0.9 } } }),
     catalogGroup(CAT, 'hob', { type: 'variant', camera: 'kitchen', siteModel: SITE, items: {
       'indukcja-valbildad': { show: ['CFG_Hob_Induction'] }, 'lagan-1-pole': { show: ['CFG_Hob_Lagan1'] },

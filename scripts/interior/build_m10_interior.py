@@ -282,7 +282,7 @@ for tag, (dt, _) in DINING.items():
 # Sockets and switches (anthracite or white)
 plate('Switch_Bath', 88.30, 16.569, 1.05, '-y')          # outside the bathroom door
 plate('Socket_Sofa', 87.268, 16.75, 0.30, '-x', 2)       # living side of the bathroom wall
-plate('Socket_Kitchen', 88.98, 14.872, 1.10, '+y', 2)    # on the kitchen wall panel
+plate('Socket_Kitchen', 88.98, 14.872, 1.10, '+y', 2)    # scripts/fixes/sockets.py stands it upright at the free end of the panel
 plate('Switch_Bunk', 89.75, 16.279, 1.05, '+y')
 plate('Socket_Bunk', 91.10, 16.279, 0.30, '+y')
 plate('Switch_Stern', 89.95, 16.179, 1.05, '-y')
