@@ -119,7 +119,7 @@ const model = {
   tagline: '10.00 × 4.00 m · house 7.00 × 3.65 m (25.5 m²) · draught 0.40–0.50 m · CE cat. D',
   basePrice: 107900,
   look: true,   // light volume in assets/look (scripts/look)
-  leds: { wall: [1.83, -1.82], edge: 2.03, cabin: [-3.57, 3.42], ends: [-4.61, 5.12], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
+  leds: { wall: [1.83, -1.82], edge: 2.03, cabin: [-3.57, 3.42], ends: [-4.61, 5.12], bow: [3.38, 1.70], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
   glb: 'models/modern-proline-10.gltf.json',
   // Interior furniture and details, modelled separately (tools: build_m10_interior.py in Blender)
   parts: ['models/modern-proline-10-interior.gltf.json', 'models/modern-proline-10-layouts.gltf.json', 'models/modern-proline-10-wardrobe.gltf.json', 'models/modern-proline-10-facade.gltf.json', 'models/modern-proline-10-sills.gltf.json', 'models/modern-proline-10-emotor.gltf.json', 'models/modern-proline-10-floats.gltf.json'],

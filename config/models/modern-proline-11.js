@@ -92,7 +92,7 @@ const model = {
   parts: ['models/modern-proline-11-interior.gltf.json', 'models/modern-proline-11-layouts.gltf.json', 'models/modern-proline-11-sills.gltf.json', 'models/modern-proline-11-emotor.gltf.json', 'models/modern-proline-11-floats.gltf.json'],
   ao: undefined,
   look: true,   // light volume in assets/look (scripts/look)
-  leds: { wall: [2.25, -2.25], edge: 2.46, cabin: [-4.12, 3.63], ends: [-5.16, 5.67], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
+  leds: { wall: [2.25, -2.25], edge: 2.46, cabin: [-4.12, 3.63], ends: [-5.16, 5.67], bow: [3.93, 2.13], top: 3.365, foot: 1.115 },   // strips outside, on when it is dark (src/engine/leds.js)
   materialAliases: [
     // Ceiling edges inside carry the decking material in the CAD file: painted like the ceiling
     { match: '^MAT_Deck', object: 'Stropy', above: 1.2, to: 'MAT_Ceiling' },

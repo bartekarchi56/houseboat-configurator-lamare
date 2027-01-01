@@ -85,7 +85,7 @@ const model = {
   tagline: '16.00 × 4.85 m · house 12.00 × 4.02 m (48.2 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
   basePrice: 239750,
   look: true,   // light volume in assets/look (scripts/look)
-  leds: { wall: [2.28, -2.23], edge: 2.44, cabin: [-6.48, 5.79], ends: [-7.58, 8.05], top: 3.690, foot: 1.409 },   // strips outside, on when it is dark (src/engine/leds.js)
+  leds: { wall: [2.28, -2.23], edge: 2.44, cabin: [-6.48, 5.79], ends: [-7.58, 8.05], bow: [6.32, 2.11], top: 3.690, foot: 1.409 },   // strips outside, on when it is dark (src/engine/leds.js)
   glb: 'models/modern-proline-16.gltf.json',
   // Catalogue details added to the Archicad interior (scripts/interior/build_m16_interior.py)
   layoutParts: { one: 'models/modern-proline-16-layout-one.gltf.json', two: 'models/modern-proline-16-layouts.gltf.json' },   // downloaded when the plan is chosen
