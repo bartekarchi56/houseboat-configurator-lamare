@@ -12,6 +12,11 @@ export const SEEN = { seenMap: { value: null }, seenSize: { value: new THREE.Vec
 export const SEEN_GLSL = THREE.ShaderChunk.transmission_pars_fragment
   .replace('uniform sampler2D transmissionSamplerMap;', 'uniform sampler2D transmissionSamplerMap, seenMap; uniform vec2 seenSize; uniform float seenOn;')
   .replace('log2( transmissionSamplerSize.x )', 'log2( seenOn > 0.5 ? seenSize.x : transmissionSamplerSize.x )')
+  // window panes (LOOK_CLEAR) are perfectly clear: what is behind them pixel for pixel, no softening
+  .replace('float lod =', `#ifdef LOOK_CLEAR
+      return seenOn > 0.5 ? texelFetch( seenMap, ivec2( gl_FragCoord.xy ), 0 ) : textureLod( transmissionSamplerMap, fragCoord.xy, 0.0 );
+    #endif
+    float lod =`)
   .replace('return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );', 'if (seenOn > 0.5) return textureBicubic( seenMap, fragCoord.xy, lod ); return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );');
 
 export class OnePass extends Pass {

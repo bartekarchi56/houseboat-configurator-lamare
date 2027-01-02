@@ -461,7 +461,7 @@ export function createStage(container) {
   const _size = new THREE.Vector2(); renderer.shadowMap.autoUpdate = false;
   const before = new Set(), beforeDraw = (fn) => { before.add(fn); return () => before.delete(fn); };      // pictures a frame needs first (mirror.js)
   function prepare(moved, boat) {
-    steady = 0;
+    steady = 0; look?.setPlace(camera.position);
     if (moved || boat) aoReady = false;
     if (boat) renderer.shadowMap.needsUpdate = true;
     if (sceneKind === 'water') {
