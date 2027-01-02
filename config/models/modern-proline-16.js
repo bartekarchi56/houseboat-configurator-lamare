@@ -194,12 +194,13 @@ const model = {
     },
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: see('ceiling', KIT.ceiling),
-      desc: 'White matt or glossy as standard; stretch ceiling in black or beige as an option.',
+      desc: 'White matt or glossy as standard; stretch ceiling as an option.',
       options: [
         { id: 'matt',   name: 'Matt white',               price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, ...NONE },
         { id: 'glossy', name: 'Glossy white',             price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, ...NONE },
-        { id: 'black', code: '23',  name: 'Stretch ceiling · black',  price: 4300, color: '#16161a', roughness: 0.3,  metalness: 0, ...NONE },
-        { id: 'beige', code: '23',  name: 'Stretch ceiling · beige',  price: 4300, color: '#e3d6c3', roughness: 0.3,  metalness: 0, ...NONE },
+        { id: 'swhite', code: '23', name: 'Stretch ceiling · white', price: 4300, color: '#ffffff', roughness: 0.2, metalness: 0, ...NONE },
+        { id: 'black', code: '23', name: 'Stretch ceiling · black', price: 4300, color: '#16161a', roughness: 0.3, metalness: 0, ...NONE },
+        { id: 'beige', code: '23', name: 'Stretch ceiling · beige', price: 4300, color: '#e3d6c3', roughness: 0.3, metalness: 0, ...NONE },
       ],
     },
     /* ---------------- Interior: La Mare catalogue (lamare.pl) ---------------- */

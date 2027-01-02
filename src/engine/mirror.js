@@ -135,7 +135,8 @@ export function createMirrors(root, stage, room = () => null) {
     }
     if (!e) { e = build(materialName); if (!e) return; made.set(materialName, e); }
     e.on = true; e.shine = shine;
-    e.mats.forEach((m) => { m.envMapIntensity = strength; m.needsUpdate = true; });
+    // the file of Modern 15 gives its ceiling 0, a surface that mirrors nothing; 0.76 is what the other boats have
+    e.mats.forEach((m) => { m.envMapIntensity = strength; if (m.specularIntensity === 0) m.specularIntensity = 0.76; m.needsUpdate = true; });
     // after this frame's visibility and colours are in place
     requestAnimationFrame(async () => { await stage.whenWarm?.(); if (!e.on) return; capture(e); stage.invalidate(5); });
   }

@@ -318,12 +318,14 @@ boat: 'modern-proline-10', lent: 'victron',
         desc: 'Standard: white wall radiator. Design radiator in the living room as an extra.' })),
     {
       id: 'ceiling', title: 'Ceiling', type: 'material', target: 'MAT_Ceiling', camera: KIT.ceiling,
-      desc: 'Stretch-ceiling material. White is standard; black is the stretch-ceiling option.',
+      desc: 'White matt or glossy as standard; stretch ceiling as an option.',
       options: [
         { id: 'matt',        name: 'Matt white',   price: 0,    color: '#ffffff', roughness: 0.9,  metalness: 0, map: 'none' },
         { id: 'glossy',      name: 'Glossy white', price: 0,    color: '#ffffff', roughness: 0.12, metalness: 0, mirror: 1, map: 'none' },
-        { id: 'mattblack', code: '24',   name: 'Matt black',   price: 1700, color: '#16161a', roughness: 0.85, metalness: 0, map: 'none' },
-        { id: 'glossyblack', code: '24', name: 'Glossy black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, mirror: 1, map: 'none' },
+        { id: 'swhite', code: '24', name: 'Stretch ceiling · white', price: 1700, color: '#ffffff', roughness: 0.2, metalness: 0, map: 'none' },
+        { id: 'glossyblack', code: '24', name: 'Stretch ceiling · black', price: 1700, color: '#0e0e11', roughness: 0.05, metalness: 0, mirror: 1, map: 'none' },
+        { id: 'mattblack', code: '24', name: 'Stretch ceiling · matt black', price: 1700, color: '#16161a', roughness: 0.85, metalness: 0, map: 'none' },
+        { id: 'beige', code: '24', name: 'Stretch ceiling · beige', price: 1700, color: '#e3d6c3', roughness: 0.3, metalness: 0, map: 'none' },
       ],
     },
     /* ---------------- Drive (form items 3 – 5) ---------------- */

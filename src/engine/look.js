@@ -13,6 +13,11 @@ import { fresh } from '../files.js';
 import { SKY_GLSL } from './lake.js';
 import { LED_LINES, LED_COLOR, ledLines, ledStrips } from './leds.js';
 
+// A compiled surface keeps the values it was built with. Mirrors are made anew when more parts of a boat arrive, so the
+// number of its mirror is part of a surface's key: with the old one it would show the thrown-away picture, flat black.
+const ids = new WeakMap(); let lastId = 0;
+const idOf = (o) => { if (!ids.has(o)) ids.set(o, ++lastId); return ids.get(o); };
+
 export const SUN_DIR = new THREE.Vector3(0.681, 0.42, 0.454).normalize();   // low sun over the bow, as the lake
 export const LIGHT = { sun: 6.2, sunColor: 0xffeedb };                      // same numbers in scripts/look/bake.js
 
@@ -218,7 +223,7 @@ export async function createLook(modelId, leds = null) {
         #include <opaque_fragment>`);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => `look${pane ? 'G' : ''}${detail() ? 'D' : ''}${m.userData.lookRoom ? 'R' : ''}${m.userData.lookPlane ? 'P' : ''}${m.userData.lookBrushed ? 'B' : ''}`;
+    m.customProgramCacheKey = () => `look${pane ? 'G' : ''}${detail() ? 'D' : ''}${m.userData.lookRoom ? `R${idOf(m.userData.lookRoom)}` : ''}${m.userData.lookPlane ? `P${idOf(m.userData.lookPlane)}` : ''}${m.userData.lookBrushed ? 'B' : ''}`;
     m.needsUpdate = true;
   }
   return {
