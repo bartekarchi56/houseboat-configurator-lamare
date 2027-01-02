@@ -29,7 +29,8 @@ export function applyPanelPrices(model, sitePrices, ovr) {
   if (!ovr || !sitePrices) return model;
   const id = model.siteModel, num = (v) => (v !== null && v !== '' && Number.isFinite(+v) ? +v : null);
   const key = (code) => `${id}|${sitePrices.items[code]?.cat}|${code}`;
-  if (num(ovr.base?.[id]) !== null) model.basePrice = +ovr.base[id];
+  const kept = (model.baseIncludes ?? []).reduce((a, code) => a + (num(ovr.price?.[key(code)]) ?? num(sitePrices.items[code]?.price) ?? 0), 0);   // always part of this boat
+  if (num(ovr.base?.[id]) !== null || kept) model.basePrice = (num(ovr.base?.[id]) ?? sitePrices.base) + kept;
   const uses = new Map();
   for (const g of model.groups) for (const o of g.options) if (o.code) uses.set(String(o.code), (uses.get(String(o.code)) ?? 0) + 1);
   for (const g of model.groups) {

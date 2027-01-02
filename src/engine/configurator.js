@@ -206,7 +206,7 @@ export class Configurator {
     return sum;
   }
   lines() {
-    const out = [{ group: t('Model'), base: true, name: this.model.name, price: this.model.basePrice }];
+    const out = [{ group: t('Model'), base: true, name: this.model.baseNote ? `${this.model.name}, ${t(this.model.baseNote)}` : this.model.name, price: this.model.basePrice }];
     for (const g of this.model.groups) {
       const sel = this.selectedOptions(g.id);
       if (!this.available(g.id)) continue;

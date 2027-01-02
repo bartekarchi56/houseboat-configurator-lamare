@@ -83,7 +83,8 @@ const model = {
   id: 'apart-l',
   name: 'Apart L',
   tagline: '10.80 × 4.25 m · house 7.20 × 3.90 m (28.1 m²) · inside height 2.18 m · draught 0.40–0.50 m · CE cat. D',
-  basePrice: 109750,
+  basePrice: 112150,             // order form 109 750 + the longer front roof, which every Apart L has here
+  baseIncludes: ['t1.51'], baseNote: 'incl. 1 m longer front terrace roof',
   look: true,   // light volume in assets/look (scripts/look)
   // strips outside, on when it is dark (src/engine/leds.js); path: the strip under the roof goes round its curved front
   leds: { wall: [1.952, -1.952], edge: 2.125, cabin: [-4.23, 2.97], ends: [-4.38, 4.70], bow: [3.95, 1.25], top: 3.25, foot: 1.058, path: roofLine(0.085) },
@@ -391,7 +392,7 @@ orderByRoom(model);
 
 // Base price and option prices from the website's price list (by order-form code). Comfortable stairs (t1.45) are the roof terrace of code 23
 model.groups.find((g) => g.id === 'elevation').options.push({ id: 'wood', code: 't1.6', name: 'Wooden elevation', price: 1500, swatch: '#c49a68', ...grain('#cf935a', '#4d3a24') });
-completeExtras(model, PRICES.models[SITE], { skip: ['t1.45'] });
+completeExtras(model, PRICES.models[SITE], { skip: ['t1.45', 't1.51'] });
 const option = (g, id) => model.groups.find((x) => x.id === g).options.find((o) => o.id === id);
 Object.assign(option('energy', 'panels'), { show: ['CFG_Solar_X'], camera: VIEW.roof, when: 'roofterrace:none|ladder|stairs' });
 applySitePrices(model, PRICES.models[SITE]);

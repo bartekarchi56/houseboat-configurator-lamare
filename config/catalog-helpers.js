@@ -58,7 +58,8 @@ export function ovenGroup(cat, { code, ...opts }) {
    price written in the config and is reported in the console. */
 export function applySitePrices(model, sitePrices) {
   if (!sitePrices) { console.warn(`[prices] no website price list for ${model.id}`); return model; }
-  model.basePrice = sitePrices.base;
+  // baseIncludes: order-form items that are always part of this boat, so their price is in its base price
+  model.basePrice = sitePrices.base + (model.baseIncludes ?? []).reduce((a, code) => a + (+sitePrices.items[code]?.price || 0), 0);
   const missing = [];
   for (const g of model.groups) for (const o of g.options) {
     if (!o.code) continue;

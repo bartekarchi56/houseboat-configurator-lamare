@@ -255,7 +255,7 @@ export async function makeConfigurationPdf({ stage, cfg, brand, shareUrl, qrUrl 
   };
   head();
   room(t('Model'), 8);
-  row(t('Base price'), model.name, null, model.basePrice);
+  row(t('Base price'), model.baseNote ? `${model.name}, ${t(model.baseNote)}` : model.name, model.baseIncludes?.join(', ') ?? null, model.basePrice);
   let section = null, lastRoom = null;
   for (const it of items) {
     if (it.section !== section) { section = it.section; lastRoom = null; y += 3; room(t(section), 9); }
