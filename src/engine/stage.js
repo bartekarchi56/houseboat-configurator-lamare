@@ -10,7 +10,8 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OnePass } from './onepass.js';
+import { createWaterMask, MASK, MASK_GLSL } from './watermask.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -19,14 +20,14 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { CameraSpring } from './spring.js';
 import { hullPoints, fitPose } from './frame.js';
 import { createLake, SUNSET_AT } from './lake.js';
+import { HIGH_QUALITY, TOUCH, BY_HAND, light } from './quality.js';
+import { createSqueeze } from './squeeze.js';
 
 const THREE_VERSION = '0.160.0';
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// High quality (ambient occlusion, real glass) on desktops; phones get the lighter path.
-// Override with ?quality=high or ?quality=low (high also turns off automatic downgrading).
-const QUALITY_PARAM = new URLSearchParams(location.search).get('quality');
-export const HIGH_QUALITY = QUALITY_PARAM ? QUALITY_PARAM === 'high' : !matchMedia('(max-width: 820px), (pointer: coarse)').matches;
-const ADAPTIVE = QUALITY_PARAM !== 'high';
+const ADAPTIVE = !(BY_HAND && HIGH_QUALITY);
+// Pictures packed on phones and tablets (squeeze.js); by hand: ?textures=packed or ?textures=full
+const TEXTURES = new URLSearchParams(location.search).get('textures'), PACK = TEXTURES ? TEXTURES === 'packed' : TOUCH;
 
 /* Start downloads before anyone asks for them (main.js: the boat, while the page is still being built); readJson picks them up */
 const early = new Map();                       // url → { answer, stop }
@@ -95,19 +96,17 @@ export function createStage(container) {
     type: THREE.HalfFloatType, samples: HIGH_QUALITY || screen.width * screen.height * Math.min(devicePixelRatio, 2) ** 2 < 2.2e6 ? 4 : 2,      // a phone has few pixels: smooth edges are cheap there
   }));
   composer.renderTarget1.samples = 0;            // only ever holds the finished picture with its occlusion: nothing to smooth there
-  composer.addPass(new RenderPass(scene, camera));
+  Object.assign(composer.renderTarget2.texture, { minFilter: THREE.LinearMipmapLinearFilter });       // the glass looks at it, a little blurred
+  const boatPass = new OnePass(scene, camera); composer.addPass(boatPass);
   let gtao = null;
-  if (HIGH_QUALITY) {
+  if (HIGH_QUALITY) {             // not one of the composer's passes: see paint()
     gtao = new GTAOPass(scene, camera, 1, 1);
     gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
     gtao.blendIntensity = 0.85;
-    composer.addPass(gtao);
   }
   const output = new OutputPass(); composer.addPass(output);
-  output.uniforms.solid = output.material.uniforms.solid = { value: 1 };        // on screen nothing is see-through; refine() wants to know where the water is
-  output.material.fragmentShader = output.material.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float solid;')
-    .replace(/(gl_FragColor = texture2D\( tDiffuse, vUv \);)/, '$1 gl_FragColor.a = max(gl_FragColor.a, solid);');
+  output.material.fragmentShader = output.material.fragmentShader.replace(/\}\s*$/, 'gl_FragColor.a = 1.0;\n}');      // the water's mark (lake.js) ends here
 
   // Test drive: nothing stands still there to be averaged (refine), so the steps left where a dark frame meets the bright lake are smoothed here
   const edges = new ShaderPass(FXAAShader); edges.enabled = false; composer.addPass(edges);
@@ -145,19 +144,15 @@ export function createStage(container) {
   /* ---------- Lake (engine/lake.js) or studio ----------
      'water' is shown once its pictures are there, until then (or without them) the studio. */
   const lake = createLake({ renderer, scene, camera, boatRoot, lights: [hemi, sun], high: HIGH_QUALITY, onReady: () => setScene(sceneWant) });
-  let sameView = false, aoReady = false;                      // only the water moved: the occlusion of the last frame still fits
-  if (gtao) {                        // no occlusion on the sky; on the lake it read every wave as a crease and made the water black
-    const render = gtao.render.bind(gtao);
-    const size = gtao.setSize.bind(gtao); gtao.setSize = (...a) => { aoReady = false; size(...a); };
-    gtao.render = (...a) => {
-      if (sameView && aoReady) {
-        const [r, out, picture] = a, put = (m) => gtao.renderPass(r, m, gtao.renderToScreen ? null : out);
-        gtao.copyMaterial.uniforms.tDiffuse.value = picture.texture; gtao.copyMaterial.blending = THREE.NoBlending; put(gtao.copyMaterial);
-        gtao.blendMaterial.uniforms.intensity.value = gtao.blendIntensity; gtao.blendMaterial.uniforms.tDiffuse.value = gtao.pdRenderTarget.texture; put(gtao.blendMaterial);
-        return;
-      }
-      aoReady = true; const v = lake.sky.visible, w = lake.water.visible; lake.sky.visible = lake.water.visible = false; render(...a); lake.sky.visible = v; lake.water.visible = w;
-    };
+  let aoReady = false;                      // only the water moved: the occlusion of the last frame still fits
+  function occlusion() {                    // not on the sky; on the lake it read every wave as a crease and made the water black
+    if (aoReady) return; aoReady = true;
+    const v = lake.sky.visible, w = lake.water.visible, g = gtao.gtaoMaterial.uniforms, d = gtao.pdMaterial.uniforms; lake.sky.visible = lake.water.visible = false;
+    gtao.overrideVisibility(); gtao.renderOverride(renderer, gtao.normalMaterial, gtao.normalRenderTarget, 0x7777ff, 1); gtao.restoreVisibility();
+    lake.sky.visible = v; lake.water.visible = w;
+    g.cameraNear.value = camera.near; g.cameraFar.value = camera.far; g.cameraProjectionMatrix.value.copy(camera.projectionMatrix);
+    g.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse); g.cameraWorldMatrix.value.copy(camera.matrixWorld); d.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
+    gtao.renderPass(renderer, gtao.gtaoMaterial, gtao.gtaoRenderTarget, 0xffffff, 1); gtao.renderPass(renderer, gtao.pdMaterial, gtao.pdRenderTarget, 0xffffff, 1);
   }
   let sceneKind = 'studio', sceneWant = 'studio', themeNow = 'dark';
   const studioBg = { dark: studioGradient(true), light: studioGradient(false) };
@@ -253,7 +248,7 @@ export function createStage(container) {
   const insets = { right: 0, bottom: 0, top: 0 };
   let safeArea = null, fitted = null, hull = null, fitMax = 0;      // whole-boat views, see framed()
   // Touch devices: sharp, but never more pixels than a tablet can draw smoothly
-  const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
+  const pixelRatio = (w, h) => Math.min(devicePixelRatio, 2, HIGH_QUALITY && !TOUCH ? 2 : Math.max(1, Math.sqrt(3.2e6 / Math.max(1, w * h))));
   let drive = null;                             // test drive (src/drive): it moves the camera and asks for every frame
   function resize() {
     if (capturing) return;                       // a picture is being taken: beginCapture's end resizes
@@ -261,7 +256,7 @@ export function createStage(container) {
     renderer.setPixelRatio(pixelRatio(w, h));
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(w, h);
+    composer.setSize(w, h); gtao?.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); aoReady = false;
     renderer.getDrawingBufferSize(edges.uniforms.resolution.value); edges.uniforms.resolution.value.set(1 / edges.uniforms.resolution.value.x, 1 / edges.uniforms.resolution.value.y);
     frameView();
   }
@@ -320,6 +315,38 @@ export function createStage(container) {
     lastFrame = now;
   }
 
+  /* A phone or tablet with the full picture that cannot turn the boat smoothly: first the shadows in the corners wait until
+     the view stands still; is that not enough, it gets the lighter glass from the next visit on (quality.js). Never on computers. */
+  let calm = false, turnFrame = 0; const turns = [];
+  function watchTurning(now, moving) {
+    if (!TOUCH || !HIGH_QUALITY || BY_HAND) return;
+    if (!moving) { turnFrame = 0; return; }
+    if (turnFrame && now - turnFrame < 1000) turns.push(now - turnFrame);
+    turnFrame = now; if (turns.length < 45) return;
+    const median = turns.sort((a, b) => a - b)[22]; turns.length = 0;
+    if (median > 30) { if (calm) light(`${Math.round(median)} ms a frame`); calm = true; }
+  }
+  const frameWatch = new Set(), tell = (kind, now) => { for (const fn of frameWatch) fn(kind, now); };                       // src/ui/fps.js
+
+  /* Packing pictures away, one at a time, once nobody has touched anything for a moment */
+  let squeeze = null, tidyAt = 0;
+  function tidy(now) {
+    if (!PACK || now < tidyAt || now - lastUse < 1500 || !boatRoot.children.length) return; tidyAt = now + 1e9;
+    squeeze ??= createSqueeze(api); squeeze.step().then((more) => { tidyAt = performance.now() + (more ? 250 : 4000); });
+  }
+
+  /* The phone took the graphics memory away (too much of it in use, or the page was long in the background): the page comes back
+     by itself with the same boat and choices, they are in its address. Not more than twice in a row. */
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); if (gone) return; squeeze?.stop(); paused = true;
+    const K = 'configurator.lost'; let times = []; try { times = JSON.parse(sessionStorage.getItem(K)) ?? []; } catch { /* no memory of it */ }
+    times = times.filter((t) => Date.now() - t < 120000); if (document.visibilityState === 'visible') light('graphics memory ran out');
+    const again = () => { try { sessionStorage.setItem(K, JSON.stringify([...times, Date.now()])); } catch { return lost?.(); } location.reload(); };
+    if (times.length >= 2) return lost?.();
+    if (document.visibilityState === 'visible') setTimeout(again, 300); else document.addEventListener('visibilitychange', again, { once: true });
+  });
+  let gone = false, lost = null; addEventListener('pagehide', (e) => { if (!e.persisted) gone = true; });
+
   /* As soon as the camera stands still, every new frame is drawn a fraction of a pixel further and averaged with the ones
      before: within half a second edges and fine patterns are as smooth as in a rendering, also while the water moves. The
      water itself (alpha 0, lake.js) is shown as drawn, sharp, until it rests; then it is averaged too, FINE frames.
@@ -328,19 +355,46 @@ export function createStage(container) {
   let fine = 0, shift = 0, fineNow = null, fineNext = null;
   const quad = (fragmentShader, uniforms) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false,
     blending: THREE.NoBlending, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }' }));
-  const addQuad = quad(`uniform sampler2D map, before; uniform bool first, waves;
+  // Occlusion, light and colour of the finished picture in one go: what the passes of three.js do one after another, each over the full screen
+  const TONED = `uniform sampler2D map, ao; uniform float aoK; ${MASK_GLSL}
+    #include <tonemapping_pars_fragment>
+    vec4 toned(ivec2 at) { vec4 c = texelFetch(map, at, 0); if (aoK > 0.0) c.rgb *= mix(vec3(1.0), texelFetch(ao, at, 0).rgb, aoK); return clamp(sRGBTransferOETF(vec4(ACESFilmicToneMapping(c.rgb), c.a)), 0.0, 1.0); }`;
+  const finish = { map: { value: null }, ao: { value: null }, aoK: { value: 0 }, toneMappingExposure: { value: 1 }, ...MASK };
+  const toneQuad = quad(`uniform sampler2D kept; ${TONED}
+    void main() { ivec2 at = ivec2(gl_FragCoord.xy); gl_FragColor = masked > 0.5 && waterAt(gl_FragCoord.xy).r < 0.5 ? texelFetch(kept, at, 0) : vec4(toned(at).rgb, 1.0); }`, { ...finish, kept: { value: null } });
+  const addQuad = quad(`uniform sampler2D before; uniform bool first, waves; ${TONED}
     void main() {
       ivec2 at = ivec2(gl_FragCoord.xy), end = textureSize(map, 0) - 1;
-      vec4 c = clamp(texelFetch(map, at, 0), 0.0, 1.0), b = first ? vec4(0.0) : texelFetch(before, at, 0);
+      if (masked > 0.5 && waterAt(gl_FragCoord.xy).r < 0.5) { gl_FragColor = texelFetch(before, at, 0); return; }
+      vec4 c = toned(at), b = first ? vec4(0.0) : texelFetch(before, at, 0);
       if (waves && !first) {
-        vec4 lo = c, hi = c;
-        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec4 n = clamp(texelFetch(map, clamp(at + ivec2(x, y), ivec2(0), end), 0), 0.0, 1.0); lo = min(lo, n); hi = max(hi, n); }
-        if (hi.a < 0.02) b.a = 0.0;                                   // water
-        else if (lo.a < 0.98) { b.rgb = clamp(b.rgb, lo.rgb, hi.rgb); b.a = min(b.a, 31.0); }   // where it meets the boat
+        float lo = c.a, hi = c.a;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float a = texelFetch(map, clamp(at + ivec2(x, y), ivec2(0), end), 0).a; lo = min(lo, a); hi = max(hi, a); }
+        if (hi < 0.02) b.a = 0.0;                                     // water
+        else if (lo < 0.98) {                                         // where it meets the boat
+          vec3 l = c.rgb, h = c.rgb;
+          for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 n = toned(clamp(at + ivec2(x, y), ivec2(0), end)).rgb; l = min(l, n); h = max(h, n); }
+          b.rgb = clamp(b.rgb, l, h); b.a = min(b.a, 31.0);
+        }
       }
       gl_FragColor = vec4(mix(b.rgb, c.rgb, 1.0 / (b.a + 1.0)), min(b.a + 1.0, 512.0));
-    }`, { map: { value: null }, before: { value: null }, first: { value: true }, waves: { value: false } });
+    }`, { ...finish, before: { value: null }, first: { value: true }, waves: { value: false } });
   const showQuad = quad('uniform sampler2D map; void main() { gl_FragColor = vec4(texelFetch(map, ivec2(gl_FragCoord.xy), 0).rgb, 1.0); }', { map: { value: null } });
+  /* Nothing but the water has changed for `steady` frames: see watermask.js. On computers the boat is averaged over 16 frames first. */
+  const waterMask = createWaterMask(renderer); let steady = 0, kept = null;
+  const waterOnly = (on) => { if (on) waterMask.update(composer.renderTarget2); MASK.masked.value = on ? 1 : 0; boatPass.wall = on ? waterMask.wall : null; };
+  const FULL = 45;                              // now and then everything after all, for whatever changed without a word
+  function waveFrame(dt) {
+    const n = steady, first = HIGH_QUALITY ? 17 : 2;
+    waterOnly(waveFrame.part && n >= first && n % FULL !== 0 && (!HIGH_QUALITY || fine > 0));
+    try { if (HIGH_QUALITY) refine(dt, true); else draw(dt, false, false); } finally { waterOnly(false); }
+    steady = n + 1;
+    if (!HIGH_QUALITY && (n === 1 || n && n % FULL === 0)) {         // the finished picture, to be kept where there is no water
+      renderer.getDrawingBufferSize(_size); kept ??= new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      kept.setSize(_size.x, _size.y); toneQuad.material.uniforms.kept.value = null; renderer.setRenderTarget(kept); toneQuad.render(renderer); renderer.setRenderTarget(null); toneQuad.material.uniforms.kept.value = kept.texture;
+    }
+  }
+  waveFrame.part = true;                        // false: every frame in full, to compare
   function refine(dt = 0, waves = false) {
     renderer.getDrawingBufferSize(_size); const W = _size.x, H = _size.y;
     const target = () => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -349,9 +403,8 @@ export function createStage(container) {
     const p = camera.projectionMatrix, back = p.clone(), step = 1 + shift++ % 16;
     p.elements[8] += (halton(step, 2) - 0.5) * 2 / W; p.elements[9] += (halton(step, 3) - 0.5) * 2 / H; camera.projectionMatrixInverse.copy(p).invert();
     if (!waves) aoReady = false;
-    composer.renderToScreen = false; output.uniforms.solid.value = 0;
-    try { draw(dt, false, false); } finally { composer.renderToScreen = true; output.uniforms.solid.value = 1; p.copy(back); camera.projectionMatrixInverse.copy(p).invert(); if (!waves) aoReady = false; }
-    Object.assign(addQuad.material.uniforms, { map: { value: composer.readBuffer.texture }, before: { value: fineNow.texture }, first: { value: !fine }, waves: { value: waves } }); fine = waves ? 1 : fine + 1;
+    try { picture(false, false); } finally { p.copy(back); camera.projectionMatrixInverse.copy(p).invert(); if (!waves) aoReady = false; }
+    Object.assign(addQuad.material.uniforms, { before: { value: fineNow.texture }, first: { value: !fine }, waves: { value: waves } }); fine = waves ? 1 : fine + 1;
     renderer.setRenderTarget(fineNext); addQuad.render(renderer); [fineNow, fineNext] = [fineNext, fineNow];
     showQuad.material.uniforms.map.value = fineNow.texture; renderer.setRenderTarget(null); showQuad.render(renderer);
   }
@@ -396,18 +449,19 @@ export function createStage(container) {
     const waves = onLake && waterRate > 0 && now - lastWater > 30;      // only the water moves: 30 frames a second do
     if (animating || dirty > 0 || waves) {
       photo?.cancel(now);                // any change drops the photoreal view
-      if (HIGH_QUALITY && !animating && dirty <= 0) refine(dt, true); else { fine = 0; draw(dt, animating || dirty > 0, busy || dirty > 0); }
-      if (animating || dirty > 0) lastFrame = 0; else watchWaves(now); lastWater = now;
+      if (!animating && dirty <= 0) { waveFrame(dt); tidy(now); } else { fine = 0; draw(dt, animating || dirty > 0, busy || dirty > 0); }
+      if (animating || dirty > 0) lastFrame = 0; else watchWaves(now); lastWater = now; watchTurning(now, visibleMove); tell(visibleMove ? 'move' : animating || dirty > 0 ? 'other' : 'water', now);
       if (!animating && dirty > 0) dirty--;
     } else if (!waterRate || !onLake) {
-      lastFrame = 0; if (!photo?.frame(now) && HIGH_QUALITY && fine < FINE) refine();      // at rest
+      lastFrame = 0; if (!photo?.frame(now) && HIGH_QUALITY && fine < FINE) refine(); else tidy(now);      // at rest
     }
   });
   /* One frame. moved: boat or camera changed (else the lake keeps its mirror picture), boat: the boat itself
      changed (new shadows; turning the camera leaves them as they are). */
   const _size = new THREE.Vector2(); renderer.shadowMap.autoUpdate = false;
   const before = new Set(), beforeDraw = (fn) => { before.add(fn); return () => before.delete(fn); };      // pictures a frame needs first (mirror.js)
-  function draw(dt = 0, moved = true, boat = true) {
+  function prepare(moved, boat) {
+    steady = 0;
     if (moved || boat) aoReady = false;
     if (boat) renderer.shadowMap.needsUpdate = true;
     if (sceneKind === 'water') {
@@ -415,9 +469,17 @@ export function createStage(container) {
       lake.update({ w: _size.x, h: _size.y, exposure: exposureWant / (interior ? (look ? 1.8 : 1.6) : 1), interior, changed: moved, boat });
     }
     if (before.size) { renderer.getDrawingBufferSize(_size); for (const fn of before) fn({ w: _size.x, h: _size.y, changed: moved || boat }); }
-    // the picture is always drawn into the second target, whichever passes are on
-    composer.writeBuffer = composer.renderTarget1; composer.readBuffer = composer.renderTarget2;
-    sameView = !moved && !boat; composer.render(dt); sameView = false;
+  }
+  /* The scene in composer.renderTarget2 and its occlusion, ready for toneQuad or addQuad */
+  function picture(moved, boat) {
+    prepare(moved, boat); boatPass.render(renderer, null, composer.renderTarget2);
+    const on = gtao?.enabled && !(calm && moved); if (on) occlusion();
+    finish.map.value = composer.renderTarget2.texture; finish.ao.value = on ? gtao.pdRenderTarget.texture : null; finish.aoK.value = on ? gtao.blendIntensity : 0; finish.toneMappingExposure.value = renderer.toneMappingExposure;
+  }
+  function draw(dt = 0, moved = true, boat = true) {
+    if (!edges.enabled) { picture(moved, boat); renderer.setRenderTarget(null); toneQuad.render(renderer); return; }
+    prepare(moved, boat);
+    composer.writeBuffer = composer.renderTarget1; composer.readBuffer = composer.renderTarget2; composer.render(dt);       // always drawn into the second target
   }
 
   /* ---------- Shaders ----------
@@ -458,7 +520,7 @@ export function createStage(container) {
     restWater ??= ['sunDir', 'absorb', 'scatter'].map((k) => [k, w[k].value.clone()]);
     if (l) {
       sun.userData.time = null;                                  // setTheme below puts the sun in its place
-      sun.shadow.mapSize.set(4096, 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.012;
+      sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.012;
       frameShadow(!!drive);
       if (gtao) { gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.2, thickness: 0.8, scale: 1.15, samples: 16 }); gtao.blendIntensity = 1; }
       w.absorb.value.set(0.50, 0.185, 0.115); w.scatter.value.set(0.030, 0.056, 0.082); w.glow.value = 0.2;      // deeper, bluer lake
@@ -470,19 +532,22 @@ export function createStage(container) {
     setTheme(themeNow); invalidate(4);
   }
   /* The shadow picture holds the whole boat: a corner outside it has no shadow, and the sun would shine through the roof there.
-     In the drive the sun goes round the boat, so the frame fits from every side. */
+     In the drive the sun goes round the boat, so the frame fits from every side. Phones and tablets: the picture lies along the
+     boat and is as fine as the upright one, with much less empty space in it. */
   function frameShadow(round) {
-    const D = sun.position.clone().normalize(), up = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-    let l = -2, r = 2, t = 2, b = -2;
-    for (let k = 0; k < (round ? 72 : 1); k++, D.applyAxisAngle(Y, Math.PI / 36)) {
-      side.crossVectors(Y, D).normalize(); up.crossVectors(D, side);
-      for (let i = 0; i < 8; i++) {
-        p.set(i & 1 ? boatBox.max.x : boatBox.min.x, i & 2 ? boatBox.max.y : boatBox.min.y, i & 4 ? boatBox.max.z : boatBox.min.z);
-        const x = p.dot(side), y = p.dot(up); l = Math.min(l, x); r = Math.max(r, x); b = Math.min(b, y); t = Math.max(t, y);
-      }
+    const D = sun.position.clone().normalize(), up = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), e = round ? 0.6 : 0.15, c = sun.shadow.camera;     // the boat also rocks
+    const box = (r) => { for (let i = 0; i < 8; i++) {
+      p.set(i & 1 ? boatBox.max.x : boatBox.min.x, i & 2 ? boatBox.max.y : boatBox.min.y, i & 4 ? boatBox.max.z : boatBox.min.z);
+      const x = p.dot(side), y = p.dot(up); r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); r[2] = Math.min(r[2], y); r[3] = Math.max(r[3], y);
+    } return r; };
+    let r = [-2, 2, -2, 2], W = 4096, H = 4096; c.up.set(0, 1, 0);
+    for (let k = 0; k < (round ? 72 : 1); k++, D.applyAxisAngle(Y, Math.PI / 36)) { side.crossVectors(Y, D).normalize(); up.crossVectors(D, side); box(r); }
+    if (TOUCH && !round) {
+      const fine = (r[1] - r[0] + 2 * e) / 4096, n = (m) => Math.min(4096, Math.ceil((m + 2 * e) / fine / 256) * 256);
+      side.set(1, 0, 0).addScaledVector(D, -D.x).normalize(); up.crossVectors(D, side); r = box([-2, 2, -2, 2]); c.up.copy(up); W = n(r[1] - r[0]); H = n(r[3] - r[2]);
     }
-    const e = round ? 0.6 : 0.15, c = sun.shadow.camera;               // the boat also rocks
-    Object.assign(c, { left: l - e, right: r + e, top: t + e, bottom: b - e, near: 5, far: 70 }); c.updateProjectionMatrix();
+    Object.assign(c, { left: r[0] - e, right: r[1] + e, bottom: r[2] - e, top: r[3] + e, near: 5, far: 70 }); c.updateProjectionMatrix();
+    if (sun.shadow.mapSize.x !== W || sun.shadow.mapSize.y !== H) { sun.shadow.mapSize.set(W, H); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   }
   /* Test drive: d = { frame(dt, now), shadows() → true when the sun has turned on the boat }; null gives the stage back */
   function setDrive(d) {
@@ -497,7 +562,7 @@ export function createStage(container) {
   // Hidden behind something full-size (e.g. the interior 360° view): draw nothing, no photo mode
   const setPaused = (on) => { paused = !!on; photo?.cancel(); if (!paused) invalidate(3); };
   const setPhoto = (p) => { photo = p; };
-  const renderBase = () => draw();
+  const renderBase = (moved = true, boat = true) => draw(0, moved, boat);
   // Hide the stage helpers the path tracer must not see; returns a restore function
   function hideHelpers() {
     const extra = []; scene.traverse((o) => { if (o.userData.rasterOnly) extra.push(o); });   // e.g. ceiling reflections
@@ -519,7 +584,7 @@ export function createStage(container) {
     const pr = renderer.getPixelRatio();
     const height = frameForCapture(width);
     renderer.setPixelRatio(1); renderer.setSize(width, height, false);
-    composer.setPixelRatio(1); composer.setSize(width, height);
+    composer.setPixelRatio(1); composer.setSize(width, height); gtao?.setSize(width, height); aoReady = false;
     return () => { renderer.setPixelRatio(pr); capturing = false; resize(); invalidate(3); };
   }
 
@@ -893,7 +958,7 @@ export function createStage(container) {
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(1);
-    composer.setSize(width, height);
+    composer.setSize(width, height); gtao?.setSize(width, height); aoReady = false;
     draw();                                  // same AO + anti-aliasing as on screen
     if (best && HIGH_QUALITY) for (fine = 0; fine < 16;) refine();
     const url = renderer.domElement.toDataURL('image/png');
@@ -906,13 +971,15 @@ export function createStage(container) {
   const isInterior = () => interior;
   const sceneChanged = (kind = 'geometry') => { photo?.changed(kind); invalidate(); };
 
-  return {
+  const api = {
+    onFrame: (fn) => frameWatch.add(fn), onLost: (fn) => { lost = fn; }, calm: () => calm, packed: () => squeeze && { ok: squeeze.report.filter((r) => r.ok).length, kept: squeeze.report.filter((r) => !r.ok).length },
     THREE, renderer, scene, camera, controls, boatRoot, setTheme, setTime, time: () => timeNow(), timeWanted: () => timeWant, setScene, sceneWanted: () => sceneWant, lake, setModel, normalize, loadGLB, flyTo,
-    waterline: () => waterline, snapshot, refineNow: refine, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, highQuality: HIGH_QUALITY,
+    waterline: () => waterline, snapshot, refineNow: refine, tickers, setInsets, setSafeArea, walkThrough, setDoors, isWalking, setEnvironment, invalidate, sceneChanged, composer, gtao, boatPass, waveFrame, highQuality: HIGH_QUALITY,
     // photo mode hooks
     warm, whenWarm: () => warmed, setLook, onLight, beforeDraw, setDrive, setInside, doorsMoving: () => doors.length > 0 && Math.abs(doorT - doorWant) > 1e-4, sun, setPhoto, renderBase, hideHelpers, beginCapture, setPaused,
     hdrEquirect: () => hdrEquirect, sceneKind: () => sceneKind, isInterior,
   };
+  return api;
 }
 
 /* base64 → bytes without fetch(data:) */

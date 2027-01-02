@@ -93,5 +93,6 @@ export default {
   'This is as far as the test drive goes. Turn around.': ['Dalej jazda próbna nie sięga. Zawróć.', 'Weiter geht die Probefahrt nicht. Bitte umkehren.'],
   'Moored. Well done!': ['Zacumowane. Brawo!', 'Angelegt. Gut gemacht!'], '{0}, {1} buoys, {2} min.': ['{0}, boje: {1}, czas: {2} min.', '{0}, {1} Bojen, {2} Min.'],
   'You drove with {0}. It is not in your configuration yet.': ['Płynąłeś z opcją: {0}. Nie ma jej jeszcze w Twojej konfiguracji.', 'Sie fuhren mit: {0}. Das ist noch nicht in Ihrer Konfiguration.'],
+  'The 3D view has stopped. Your choices are kept.': ['Widok 3D się zatrzymał. Twoje wybory są zachowane.', 'Die 3D-Ansicht wurde angehalten. Ihre Auswahl bleibt erhalten.'], 'Load again': ['Wczytaj ponownie', 'Neu laden'],
   'Drive again': ['Jeszcze raz', 'Noch einmal'], 'Back to the configurator': ['Wróć do konfiguratora', 'Zurück zum Konfigurator'], 'Preparing the lake': ['Przygotowujemy jezioro', 'Der See wird vorbereitet'], 'The test drive did not load. Try again.': ['Jazda próbna się nie wczytała. Spróbuj ponownie.', 'Die Probefahrt wurde nicht geladen. Bitte erneut versuchen.'],
 };

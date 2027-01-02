@@ -127,6 +127,8 @@ async function boot() {
 
   /* Stage */
   const stage = createStage($('#stage'));
+  stage.onLost(() => toast(t('The 3D view has stopped. Your choices are kept.'), 6e5, { label: t('Load again'), run: () => location.reload() }));
+  if (params.has('fps')) import('./ui/fps.js').then((m) => m.createFps(stage));
   if (firstPick) stage.setPaused(true);          // nothing to draw until a boat is chosen
   stage.setEnvironment(brand.environment);   // studio HDRI for lighting and reflections
   // Photoreal stills by path tracing for "Save image" and the PDF. brand.photorealLive: the view

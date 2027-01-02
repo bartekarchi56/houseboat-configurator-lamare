@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { fresh } from '../files.js';
 import { SKY_GLSL } from './lake.js';
+import { SEEN, SEEN_GLSL } from './onepass.js';
 import { LED_LINES, LED_COLOR, ledLines, ledStrips } from './leds.js';
 
 // A compiled surface keeps the values it was built with. Mirrors are made anew when more parts of a boat arrive, so the
@@ -173,11 +174,12 @@ export async function createLook(modelId, leds = null) {
     const detail = () => !!own && !m.normalMap && !glossy() && !(kind[0] === 'oak' && m.map);   // a wood picture brings its own grain
     m.onBeforeCompile = (sh) => {
       const room = m.userData.lookRoom, flat = m.userData.lookPlane, steel = m.userData.lookBrushed;
-      Object.assign(sh.uniforms, U, own, room, flat, pane && S);
+      Object.assign(sh.uniforms, U, own, room, flat, pane && S, SEEN);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLookW; varying vec3 vLookN;')
         .replace('#include <fog_vertex>', `#include <fog_vertex>
           vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLookN = mat3(modelMatrix) * objectNormal;`);
       let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${detail() ? '#define LOOK_DETAIL' : ''}\n${room ? '#define LOOK_ROOM' : ''}\n${flat ? '#define LOOK_PLANE' : ''}\n${steel ? '#define LOOK_BRUSHED' : ''}\n${HEAD}\n${pane ? LAKE : ''}`);
+      f = f.replace('#include <transmission_pars_fragment>', SEEN_GLSL);
       if (pane) f = f.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', '( lookOnLake > 0.5 ? vec4( lookOutside( reflectVec ), 1.0 ) : textureCubeUV( envMap, reflectVec, roughness ) )'));
       if (room || flat) {
         const far = `textureCubeUV( envMap, ${room ? 'lookBoxed( reflectVec )' : 'reflectVec'}, roughness )`;

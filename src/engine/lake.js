@@ -184,14 +184,15 @@ export function createLake({ renderer, scene, camera, boatRoot, lights, high, on
   const skyU = { tSky: u(null), tShore: u(null), ex: u(1), tint: u(V3(1, 1, 1)), low: u(V3()), burn: u(V3()), pose: u(new THREE.Vector4(0, 0, 1, 0)) };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({
     uniforms: skyU, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false }));
-  sky.name = 'SYS_Sky'; sky.renderOrder = -10; sky.frustumCulled = false;
+  sky.name = 'SYS_Sky'; sky.renderOrder = 20;              // last of the solid things, and the water before it: only what the boat leaves free is worked out
+  sky.frustumCulled = false;
   const uni = { ...skyU, t: u(0), tWater: u(null), tMirror: u(null), tUnder: u(null), tUnderZ: u(null),
     vp: u(new THREE.Matrix4()), mirrorMat: u(new THREE.Matrix4()), underInv: u(new THREE.Matrix4()), box: u(new THREE.Vector4(0, 0, 6, 2.5)),
     sunDir: u(V3(0.681, 0.574, 0.454).normalize()), level: u(0.4), bed: u(-2.6), light: u(1), glow: u(0.27), sunK: u(1), sunCol: u(V3(1, 0.95, 0.86)), shine: u(1), boat: u(0), deep: u(0),
     /* per metre, red green blue. ABSORB: more = darker, clearer colour. SCATTER: more = cloudier, lighter */
     absorb: u(V3(0.44, 0.155, 0.135)), scatter: u(V3(0.045, 0.078, 0.088)) };
   const water = new THREE.Mesh(rings(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG }));
-  water.name = 'SYS_Lake'; water.frustumCulled = false; water.renderOrder = -5;
+  water.name = 'SYS_Lake'; water.frustumCulled = false; water.renderOrder = 10;
   sky.visible = water.visible = false; scene.add(sky, water);
 
   const target = (depth) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: depth ? 0 : high ? 4 : 0,

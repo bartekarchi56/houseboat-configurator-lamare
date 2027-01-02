@@ -3,6 +3,7 @@
    round parts with fewer triangles, plain materials. Cut off at the water line, so it lies on the water.
    ========================================================================= */
 import * as THREE from 'three';
+import { plain as unpacked } from '../engine/squeeze.js';
 import { MeshoptSimplifier } from '../vendor/meshopt_simplifier.js';
 
 const SKIP = /socket|stitch|pinhole|screw|drain|hob_ring|display/i;       // nobody sees these on a phone
@@ -71,7 +72,7 @@ function merge(list, map, water) {
 function plain(m) {
   const glass = m.transparent || m.transmission > 0, o = new THREE.MeshStandardMaterial({ name: m.name, color: m.color, roughness: m.roughness, metalness: m.metalness, side: m.side });
   if (glass) Object.assign(o, { color: new THREE.Color(0x1b2226), transparent: true, opacity: Math.min(m.transmission > 0 ? 0.28 : m.opacity, 0.6), roughness: 0.05, metalness: 0, depthWrite: false });
-  else if (m.map?.image) { o.map = m.map.clone(); o.map.repeat.set(1, 1); o.map.offset.set(0, 0); o.map.rotation = 0; o.map.channel = 0; o.map.flipY = false; }
+  else if (m.map?.image) { o.map = unpacked(m.map.clone()); o.map.repeat.set(1, 1); o.map.offset.set(0, 0); o.map.rotation = 0; o.map.channel = 0; o.map.flipY = false; }
   if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0) { o.emissive.copy(m.emissive); o.emissiveIntensity = Math.min(m.emissiveIntensity, 1.5); }
   return o;
 }
